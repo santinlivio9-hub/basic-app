@@ -1,7 +1,9 @@
 import { developpeAssis } from './developpe-assis.ts'
+import { bancAbdos, bancDecline, bancDeveloppe, bancGhd, bancIncline, bancLombaires, bancPlat, cageSquat, pupitreCurl, smith } from './bancs.ts'
 import { beltSquat, developpeDecline, developpeEpaulesDisques, developpeIncline, developpeIso, hackSquat, hipThrust, legCurlGenoux, molletsAssis, molletsDebout, pendulumSquat, presseInclinee, reverseHyper, rowingIso, rowingT, squatLevier, tirageVerticalDisques } from './disques.ts'
 import { curlBiceps, developpeEpaules, ecarte, elevationLaterale, extensionTriceps, tirageHorizontal, tricepsAssis } from './haut-assis.ts'
 import { adducteurs, extensionJambes, legCurlAllonge, legCurlAssis, presseMollets } from './jambes.ts'
+import { barreEz, barreOlympique, barresDips, barreTraction, chaiseRomaine, disquesLibres, halteres, kettlebells, tapisSol } from './libres.ts'
 import { poulieBasse, poulieHaute, visAVis } from './poulies.ts'
 import { presseCuisses } from './presse-cuisses.ts'
 import { abdominaux, extensionLombaire, fessiers, multiHanche, rotationBuste, tractionsAssistees } from './tronc.ts'
@@ -51,4 +53,23 @@ export const MODELES_3D: Record<string, () => Modele> = {
   'mollets-debout': molletsDebout,
   'leg-curl-genoux': legCurlGenoux,
   'reverse-hyper': reverseHyper,
+  smith,
+  'cage-squat': cageSquat,
+  'banc-developpe': bancDeveloppe,
+  'banc-plat': bancPlat,
+  'banc-incline': bancIncline,
+  'banc-decline': bancDecline,
+  pupitre: pupitreCurl,
+  'banc-lombaires': bancLombaires,
+  'banc-ghd': bancGhd,
+  'banc-abdos': bancAbdos,
+  halteres,
+  'barre-olympique': barreOlympique,
+  'barre-ez': barreEz,
+  kettlebells,
+  disques: disquesLibres,
+  'barre-traction': barreTraction,
+  'barres-dips': barresDips,
+  'chaise-romaine': chaiseRomaine,
+  'tapis-sol': tapisSol,
 }
