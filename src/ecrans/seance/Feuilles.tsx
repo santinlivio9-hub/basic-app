@@ -1,5 +1,4 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router'
 import { chargeAVide } from '../../catalogue/charges.ts'
 import { remplacements } from '../../catalogue/remplacements.ts'
 import type { Exercice, Machine } from '../../catalogue/types.ts'
@@ -172,20 +171,18 @@ export function FeuillePlan({ s, onFermer, onAjouter }: { s: Seance; onFermer: (
   )
 }
 
-export function FeuilleFin({ s, onFermer }: { s: Seance; onFermer: () => void }) {
-  const nav = useNavigate()
+export function FeuilleFin({ s, avantFin, onFermer }: { s: Seance; avantFin: () => void; onFermer: () => void }) {
   const [sur, setSur] = useState(false)
   const faites = s.exercices.reduce((n, e) => n + nbValidees(e), 0)
   const reste = s.exercices.reduce((n, e) => n + e.series.length, 0) - faites
-  const finir = async () => { const id = await terminerSeance(); if (id) void nav(`/progres/${id}?fin=1`, { replace: true }) }
-  const abandonner = async () => { await abandonnerSeance(); void nav('/', { replace: true }) }
+  const finir = () => { avantFin(); void terminerSeance() }
   return (
     <Feuille ouvert titre={sur ? 'Supprimer cette séance ?' : 'Terminer la séance ?'} onFermer={onFermer}>
       {sur ? (
         <>
           <p className="mb-4">{faites ? `${faites} ${faites > 1 ? 'séries validées seront perdues' : 'série validée sera perdue'}. ` : ''}C’est définitif.</p>
           <div className="grid gap-2">
-            <Bouton variante="danger" className="bg-surface-2" onClick={() => void abandonner()}>Supprimer la séance</Bouton>
+            <Bouton variante="danger" className="bg-surface-2" onClick={() => void abandonnerSeance()}>Supprimer la séance</Bouton>
             <Bouton variante="principal" onClick={() => setSur(false)}>Garder</Bouton>
           </div>
         </>
@@ -193,7 +190,7 @@ export function FeuilleFin({ s, onFermer }: { s: Seance; onFermer: () => void })
         <>
           <p className="mb-4">{faites ? `${faites} ${faites > 1 ? 'séries enregistrées' : 'série enregistrée'}.` : 'Aucune série validée : il n’y a rien à enregistrer.'}{faites > 0 && reste > 0 && ` ${reste} non ${reste > 1 ? 'validées seront ignorées' : 'validée sera ignorée'}.`}</p>
           <div className="grid gap-2">
-            {faites > 0 && <Bouton variante="principal" className="min-h-16 text-lg" onClick={() => void finir()}>Terminer et enregistrer</Bouton>}
+            {faites > 0 && <Bouton variante="principal" className="min-h-16 text-lg" onClick={finir}>Terminer et enregistrer</Bouton>}
             <Bouton className="bg-surface-2" onClick={onFermer}>Continuer</Bouton>
             <Bouton variante="danger" onClick={() => setSur(true)}>Supprimer la séance</Bouton>
           </div>

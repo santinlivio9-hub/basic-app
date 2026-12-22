@@ -11,6 +11,7 @@ Appli de suivi de musculation, PWA iPhone, en français, hors ligne. Le plan est
 - `npm run vignettes` : régénère les vignettes WebP depuis les modèles 3D
 
 ## Publication
+- Toujours par `npm run publier` : il vérifie, construit, teste, puis pousse seulement si tout passe.
 - Push sur `main` autorisé à chaque étape terminée, uniquement si `verifier`, `build` et `e2e` passent.
 - Jamais de force push.
 - Dépôt public : jamais d'export Hevy, de sauvegarde, de photo, de nom de club ou d'autre donnée personnelle. Les exemples de test sont inventés.

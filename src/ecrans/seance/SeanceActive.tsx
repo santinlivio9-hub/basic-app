@@ -23,9 +23,11 @@ type Panneau = 'plan' | 'ajout' | 'exercice' | 'serie' | 'remplacement' | 'disqu
 export function SeanceActive() {
   // undefined : lecture en cours. null : aucune séance.
   const s = useLiveQuery(async () => (await seanceEnCours()) ?? null)
+  // Seule redirection de fin : elle suit la base. Un second appel à navigate ferait la course avec elle.
+  const [sortie, setSortie] = useState('/')
   if (s === undefined) return null
-  if (s === null) return <Navigate to="/" replace />
-  return <Deroule s={s} />
+  if (s === null) return <Navigate to={sortie} replace />
+  return <Deroule s={s} avantFin={() => setSortie(`/progres/${s.id}?fin=1`)} />
 }
 
 function Entete({ s, ouvrir }: { s: Seance; ouvrir: (p: Panneau) => void }) {
@@ -77,7 +79,7 @@ const resume = (x: Serie | null, mesure: string): string => {
   return `${x.dureeS ? minutesSecondes(x.dureeS) : '–'}${x.distanceKm ? `, ${nombreFr(x.distanceKm, 2)} km` : ''}`
 }
 
-function Deroule({ s }: { s: Seance }) {
+function Deroule({ s, avantFin }: { s: Seance; avantFin: () => void }) {
   useEcranAllume()
   const [panneau, ouvrir] = useState<Panneau>(null)
   const e = s.exercices.find((x) => x.uid === s.exerciceActif) ?? s.exercices[0]
@@ -98,7 +100,7 @@ function Deroule({ s }: { s: Seance }) {
       )}
       <ChoixExercice ouvert={panneau === 'ajout'} onFermer={fermer} onChoisir={(ids) => void ajouterExercices(ids)} />
       {panneau === 'plan' && <FeuillePlan s={s} onFermer={fermer} onAjouter={() => ouvrir('ajout')} />}
-      {panneau === 'fin' && <FeuilleFin s={s} onFermer={fermer} />}
+      {panneau === 'fin' && <FeuilleFin s={s} avantFin={avantFin} onFermer={fermer} />}
     </div>
   )
 }

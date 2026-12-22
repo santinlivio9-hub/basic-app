@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { NOMS_ZONES, type Zone } from '../../catalogue/types.ts'
-import { basculerMachine, majClub, majPrefs } from '../../db/actions.ts'
-import { db } from '../../db/base.ts'
+import { basculerMachine, majClub, supprimerClub } from '../../db/actions.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { DISQUES_DEFAUT } from '../../domaine/disques.ts'
 import { nombreFr } from '../../domaine/crans.ts'
@@ -58,11 +57,7 @@ export default function EcranClub() {
           <p className="mb-4">Les réglages et les crans notés dans ce club seront perdus. Tes séances sont gardées.</p>
           <div className="grid gap-2">
             <Bouton variante="danger" className="bg-surface-2" onClick={async () => {
-              await db.transaction('rw', db.clubs, db.reglagesMachine, db.prefs, async () => {
-                await db.reglagesMachine.where('clubId').equals(c.id).delete()
-                await db.clubs.delete(c.id)
-                if (d.club.id === c.id) await majPrefs({ clubActifId: d.clubs.find((x) => x.id !== c.id)!.id })
-              })
+              await supprimerClub(c.id, d.clubs.find((x) => x.id !== c.id)!.id)
               void nav('/moi', { replace: true })
             }}>Supprimer</Bouton>
             <Bouton variante="principal" onClick={() => setSur(false)}>Garder</Bouton>

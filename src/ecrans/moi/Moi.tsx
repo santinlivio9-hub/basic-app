@@ -1,10 +1,7 @@
 import { useNavigate } from 'react-router'
-import { majPrefs } from '../../db/actions.ts'
-import { db } from '../../db/base.ts'
+import { creerClub, majPrefs } from '../../db/actions.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import type { Theme } from '../../db/types.ts'
-import { DISQUES_DEFAUT } from '../../domaine/disques.ts'
-import { uid } from '../../domaine/seance.ts'
 import { Bouton, Interrupteur, Ligne, Segments } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 
@@ -14,9 +11,7 @@ export default function Moi() {
   const { prefs, clubs, club } = useDonnees()
   const nav = useNavigate()
   const ajouter = async () => {
-    const id = uid()
-    await db.clubs.add({ id, nom: `Club ${clubs.length + 1}`, machines: [], disques: DISQUES_DEFAUT })
-    await majPrefs({ clubActifId: id })
+    const id = await creerClub(`Club ${clubs.length + 1}`)
     void nav(`/moi/club/${id}`)
   }
   return (

@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
-import { demarrerRoutine, dupliquerRoutine, enregistrerRoutine, majReglageExercice, nouvelleRoutine, seriesDefaut } from '../../db/actions.ts'
+import { creerDossier, demarrerRoutine, dupliquerRoutine, enregistrerRoutine, majReglageExercice, nouvelleRoutine, seriesDefaut, supprimerRoutine } from '../../db/actions.ts'
 import { db } from '../../db/base.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { donnerFichier } from '../../db/sauvegarde.ts'
@@ -103,7 +103,7 @@ function Editeur({ r, nouvelle }: { r: Routine; nouvelle?: boolean }) {
         <Feuille ouvert titre="Supprimer cette routine ?" onFermer={() => ouvrir(null)}>
           <p className="mb-4">Les séances déjà faites restent dans ton historique.</p>
           <div className="grid gap-2">
-            <Bouton variante="danger" className="bg-surface-2" onClick={() => { void db.routines.delete(r.id); void nav('/', { replace: true }) }}>Supprimer « {r.nom} »</Bouton>
+            <Bouton variante="danger" className="bg-surface-2" onClick={() => { void supprimerRoutine(r.id); void nav('/', { replace: true }) }}>Supprimer « {r.nom} »</Bouton>
             <Bouton variante="principal" onClick={() => ouvrir(null)}>Garder</Bouton>
           </div>
         </Feuille>
@@ -172,7 +172,7 @@ function ChoixDossier({ r, onFermer }: { r: Routine; onFermer: () => void }) {
   const dossiers = useLiveQuery(() => db.dossiers.orderBy('ordre').toArray()) ?? []
   const [nom, setNom] = useState('')
   const ranger = (dossierId: string | null) => { void enregistrerRoutine({ ...r, dossierId }); onFermer() }
-  const creer = async () => { const id = uid(); await db.dossiers.add({ id, nom: nom.trim(), ordre: Date.now() }); ranger(id) }
+  const creer = async () => ranger(await creerDossier(nom))
   return (
     <Feuille ouvert titre="Ranger dans un dossier" onFermer={onFermer}>
       {[{ id: null, nom: 'Sans dossier' }, ...dossiers].map((x) => <Ligne key={x.id ?? 'aucun'} titre={x.nom} onClick={() => ranger(x.id)} droite={r.dossierId === x.id ? <Icone nom="valide" className="text-accent-texte" strokeWidth={2.8} /> : null} />)}

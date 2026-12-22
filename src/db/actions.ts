@@ -4,8 +4,9 @@ import { suggerer, type Suggestion } from '../domaine/progression.ts'
 import { avecExercices, preparerSeries, remplacerExercice, terminer, uid } from '../domaine/seance.ts'
 import type { ExerciceSeance, Fourchette, Seance, Serie, TypeSerie } from '../domaine/types.ts'
 import { db } from './base.ts'
+import { DISQUES_DEFAUT } from '../domaine/disques.ts'
 import { lireDonnees, type Donnees } from './donnees.tsx'
-import type { Club, Prefs, ReglageExercice, Routine, RoutineExercice } from './types.ts'
+import type { Club, Dossier, Prefs, ReglageExercice, Routine, RoutineExercice } from './types.ts'
 
 // ——— Historique d'un exercice ———
 
@@ -125,6 +126,10 @@ export async function abandonnerSeance(): Promise<void> {
   if (s) await db.seances.delete(s.id)
 }
 
+/** Rouvre une séance terminée pour la corriger. */
+export const rouvrirSeance = (s: Seance) => db.seances.update(s.id, { etat: 'en_cours', exerciceActif: s.exercices[0]?.uid ?? null })
+export const supprimerSeance = (id: string) => db.seances.delete(id)
+
 // ——— Routines ———
 
 export const nouvelleRoutine = (nom: string, exercices: RoutineExercice[], dossierId: string | null = null): Routine => {
@@ -134,6 +139,17 @@ export const nouvelleRoutine = (nom: string, exercices: RoutineExercice[], dossi
 
 export const enregistrerRoutine = (r: Routine) => db.routines.put({ ...r, modifieLe: Date.now() })
 
+export const supprimerRoutine = (id: string) => db.routines.delete(id)
+
+/** Ajoute un programme entier : un dossier et ses routines, dans l'ordre. */
+export async function ajouterProgramme(nom: string, seances: { nom: string; exercices: Omit<RoutineExercice, 'uid' | 'supersetId' | 'note'>[] }[]): Promise<void> {
+  await db.transaction('rw', db.dossiers, db.routines, async () => {
+    const dossierId = await creerDossier(nom)
+    const t = Date.now()
+    await db.routines.bulkAdd(seances.map((s, i) => ({ ...nouvelleRoutine(s.nom, s.exercices.map((e) => ({ uid: uid(), ...e, supersetId: null, note: '' })), dossierId), ordre: t + i })))
+  })
+}
+
 export async function dupliquerRoutine(r: Routine): Promise<void> {
   const groupes = new Map<string, string>()
   const idGroupe = (g: string | null) => (g ? (groupes.get(g) ?? groupes.set(g, uid()).get(g)!) : null)
@@ -142,6 +158,14 @@ export async function dupliquerRoutine(r: Routine): Promise<void> {
 
 /** Réécrit l'ordre complet d'une liste de routines. */
 export const ordonnerRoutines = (l: Routine[]) => db.routines.bulkPut(l.map((r, i) => ({ ...r, ordre: i })))
+
+export async function creerDossier(nom: string): Promise<string> {
+  const id = uid()
+  await db.dossiers.add({ id, nom: nom.trim(), ordre: Date.now() })
+  return id
+}
+export const renommerDossier = (id: string, nom: string) => db.dossiers.update(id, { nom: nom.trim() })
+export const ordonnerDossiers = (l: Dossier[]) => db.dossiers.bulkPut(l.map((d, i) => ({ ...d, ordre: i })))
 
 export const supprimerDossier = (id: string) =>
   db.transaction('rw', db.dossiers, db.routines, async () => {
@@ -153,6 +177,24 @@ export const supprimerDossier = (id: string) =>
 
 export const majPrefs = (p: Partial<Prefs>) => db.prefs.update('prefs', p)
 export const majClub = (id: string, p: Partial<Club>) => db.clubs.update(id, p)
+
+/** Crée un club et le rend actif. */
+export async function creerClub(nom: string): Promise<string> {
+  const id = uid()
+  await db.transaction('rw', db.clubs, db.prefs, async () => {
+    await db.clubs.add({ id, nom, machines: [], disques: DISQUES_DEFAUT })
+    await majPrefs({ clubActifId: id })
+  })
+  return id
+}
+
+/** Supprime un club et ses réglages. `suivant` devient actif s'il l'était. */
+export const supprimerClub = (id: string, suivant: string) =>
+  db.transaction('rw', db.clubs, db.reglagesMachine, db.prefs, async () => {
+    await db.reglagesMachine.where('clubId').equals(id).delete()
+    await db.clubs.delete(id)
+    if ((await db.prefs.get('prefs'))?.clubActifId === id) await majPrefs({ clubActifId: suivant })
+  })
 
 export const basculerMachine = (clubId: string, machineId: string) =>
   db.clubs.where('id').equals(clubId).modify((c) => {

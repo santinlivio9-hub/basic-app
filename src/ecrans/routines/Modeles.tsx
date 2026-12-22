@@ -1,10 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { MODELES, realiser, type ModeleProgramme } from '../../catalogue/modeles.ts'
-import { nouvelleRoutine } from '../../db/actions.ts'
-import { db } from '../../db/base.ts'
+import { ajouterProgramme } from '../../db/actions.ts'
 import { useDonnees } from '../../db/donnees.tsx'
-import { uid } from '../../domaine/seance.ts'
 import { Bouton, EnTete, Ligne, PageSecondaire } from '../../ui/base.tsx'
 
 export default function Modeles() {
@@ -25,12 +23,7 @@ function Apercu({ p, onRetour }: { p: ModeleProgramme; onRetour: () => void }) {
   const seances = useMemo(() => realiser(p, (id) => { const e = d.exercice(id); return !!e && d.faisable(e) }), [p, d])
   const ajouter = async () => {
     setOccupe(true)
-    const dossier = { id: uid(), nom: p.nom, ordre: Date.now() }
-    const t = Date.now()
-    await db.transaction('rw', db.dossiers, db.routines, async () => {
-      await db.dossiers.add(dossier)
-      await db.routines.bulkAdd(seances.map((s, i) => ({ ...nouvelleRoutine(s.nom, s.exercices.map((e) => ({ uid: uid(), ...e, supersetId: null, note: '' })), dossier.id), ordre: t + i })))
-    })
+    await ajouterProgramme(p.nom, seances)
     void nav('/', { replace: true })
   }
   return (

@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
-import { ordonnerRoutines, supprimerDossier } from '../../db/actions.ts'
+import { ordonnerDossiers, ordonnerRoutines, renommerDossier, supprimerDossier } from '../../db/actions.ts'
 import { db } from '../../db/base.ts'
 import type { Dossier } from '../../db/types.ts'
 import { deplacer } from '../../domaine/seance.ts'
@@ -11,7 +11,7 @@ export default function Organiser() {
   const dossiers = useLiveQuery(() => db.dossiers.orderBy('ordre').toArray())
   const [edite, editer] = useState<Dossier | null>(null)
   if (!routines || !dossiers) return null
-  const bougerDossier = (i: number, v: number) => void db.dossiers.bulkPut(deplacer(dossiers, i, i + v).map((d, k) => ({ ...d, ordre: k })))
+  const bougerDossier = (i: number, v: number) => void ordonnerDossiers(deplacer(dossiers, i, i + v))
   return (
     <PageSecondaire>
       <EnTete titre="Organiser les routines" />
@@ -51,7 +51,7 @@ function EditerDossier({ d, onFermer }: { d: Dossier; onFermer: () => void }) {
     <Feuille ouvert titre="Dossier" onFermer={onFermer}>
       <Champ nom="Nom" valeur={nom} onChange={setNom} maxLength={40} />
       <div className="grid gap-2">
-        <Bouton variante="principal" disabled={!nom.trim()} onClick={() => { void db.dossiers.update(d.id, { nom: nom.trim() }); onFermer() }}>Renommer</Bouton>
+        <Bouton variante="principal" disabled={!nom.trim()} onClick={() => { void renommerDossier(d.id, nom); onFermer() }}>Renommer</Bouton>
         <Bouton variante="danger" icone="corbeille" className="bg-surface-2" onClick={() => { void supprimerDossier(d.id); onFermer() }}>Supprimer le dossier, garder les routines</Bouton>
       </div>
     </Feuille>

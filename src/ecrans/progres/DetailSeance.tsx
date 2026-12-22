@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
-import { enregistrerRoutine, nouvelleRoutine, planDepuisSeance, refaireSeance, seanceEnCours } from '../../db/actions.ts'
+import { enregistrerRoutine, nouvelleRoutine, planDepuisSeance, refaireSeance, rouvrirSeance, seanceEnCours, supprimerSeance } from '../../db/actions.ts'
 import { db } from '../../db/base.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { bilan, precedenteIdentique, type InfoExercice } from '../../domaine/bilan.ts'
@@ -97,7 +97,7 @@ export default function DetailSeance() {
         {fin && differe && <Bouton icone="retablir" onClick={async () => { await enregistrerRoutine({ ...x.routine!, exercices: plan }); setMessage(`« ${x.routine!.nom} » suit maintenant cette séance.`) }}>Mettre à jour la routine</Bouton>}
         {!fin && !x.encours && <Bouton variante="principal" className="min-h-16 text-lg" onClick={async () => { await refaireSeance(s); void nav('/seance') }}>Refaire cette séance</Bouton>}
         {(!s.routineId || !x.routine) && <Bouton icone="liste" onClick={async () => { const r = nouvelleRoutine(s.nom === 'Séance libre' ? 'Ma routine' : s.nom, plan); await enregistrerRoutine(r); void nav(`/routines/${r.id}`) }}>En faire une routine</Bouton>}
-        {!x.encours && <Bouton icone="crayon" onClick={async () => { await db.seances.update(s.id, { etat: 'en_cours', exerciceActif: s.exercices[0]?.uid ?? null }); void nav('/seance') }}>Corriger cette séance</Bouton>}
+        {!x.encours && <Bouton icone="crayon" onClick={async () => { await rouvrirSeance(s); void nav('/seance') }}>Corriger cette séance</Bouton>}
         <Bouton variante="danger" icone="corbeille" className="bg-transparent" onClick={() => ouvrir('supprimer')}>Supprimer</Bouton>
       </div>
       <p role="status" className="min-h-6 pt-3">{message}</p>
@@ -105,7 +105,7 @@ export default function DetailSeance() {
       {feuille === 'supprimer' && (
         <Feuille ouvert titre="Supprimer cette séance ?" onFermer={() => ouvrir(null)}>
           <p className="mb-4">Ses charges ne compteront plus dans tes records ni dans la progression. C’est définitif.</p>
-          <div className="grid gap-2"><Bouton variante="danger" className="bg-surface-2" onClick={() => { void db.seances.delete(s.id); void nav('/progres', { replace: true }) }}>Supprimer</Bouton><Bouton variante="principal" onClick={() => ouvrir(null)}>Garder</Bouton></div>
+          <div className="grid gap-2"><Bouton variante="danger" className="bg-surface-2" onClick={() => { void supprimerSeance(s.id); void nav('/progres', { replace: true }) }}>Supprimer</Bouton><Bouton variante="principal" onClick={() => ouvrir(null)}>Garder</Bouton></div>
         </Feuille>
       )}
     </PageSecondaire>
