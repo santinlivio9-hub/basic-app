@@ -17,7 +17,7 @@ async function nouvelleRoutine(p: Page, nom: string, recherches: [string, RegExp
 }
 
 const clavier = (p: Page) => p.getByRole('group', { name: 'Clavier' })
-const taper = async (p: Page, nombre: string) => { for (const c of nombre) await clavier(p).getByRole('button', { name: c, exact: true }).click() }
+const taper = async (p: Page, nombre: string) => { for (const c of nombre) await clavier(p).getByRole('button', { name: c === ',' ? 'virgule' : c, exact: true }).click() }
 
 async function saisirCharge(p: Page, kg: string) {
   await p.getByRole('button', { name: /^Charge : .*saisir au clavier/ }).click()
@@ -64,6 +64,47 @@ test('créer une routine, faire la séance, puis valider en un appui la fois sui
   await bouton(page, 'Valider la série 1').click()
   await expect(bouton(page, 'Série 1, validée')).toBeVisible()
   expect(erreurs).toEqual([])
+})
+
+test('un record s’annonce dès la série validée, avec le 1RM en direct', async ({ page }) => {
+  await nouvelleRoutine(page, 'Record', [['developpe couche', /^Développé couché/]])
+  const remplir = async (kg: string, reps: string) => {
+    await page.getByRole('button', { name: /^Charge : .*saisir au clavier/ }).click()
+    await taper(page, kg)
+    await clavier(page).getByRole('button', { name: /^Répétitions/ }).click()
+    await taper(page, reps)
+    await bouton(page, 'Fermer le clavier').click()
+  }
+  await bouton(page, 'Démarrer').click()
+  await remplir('100', '1')
+  await bouton(page, /^Valider/).click()
+  // Première séance : elle pose les repères, sans rien annoncer.
+  await expect(bouton(page, 'Série 1, validée')).toBeVisible()
+  await expect(page.getByText(/Record battu|records battus/)).toHaveCount(0)
+  await bouton(page, 'Terminer').first().click()
+  await bouton(page, 'Terminer et enregistrer').click()
+  await bouton(page, 'Fini').click()
+
+  await bouton(page, 'Démarrer').click()
+  await remplir('100', '5')
+  // 100 × (1 + 5 / 30) = 116,7
+  await expect(page.getByRole('button', { name: /^1RM estimé : 117 kg/ })).toBeVisible()
+  await remplir('100', '2')
+  await bouton(page, /^Valider/).click()
+  await expect(page.getByRole('status').filter({ hasText: 'records battus' })).toContainText('2 répétitions à 100 kg, avant 1')
+  await expect(bouton(page, 'Série 1, validée, record')).toBeVisible()
+  await remplir('102,5', '1')
+  await bouton(page, /^Valider/).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Record battu' })).toContainText('Charge record : 102,5 kg, avant 100')
+
+  // Une ligne du tableau remplit la série suivante.
+  await page.getByRole('button', { name: /^1RM estimé/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: /^5 rép/ }).click()
+  await expect(page.getByRole('button', { name: /^Répétitions : 5/ })).toBeVisible()
+  await bouton(page, 'Terminer').first().click()
+  await bouton(page, 'Terminer et enregistrer').click()
+  await page.goto('./#/records')
+  await expect(page.getByRole('link', { name: /Développé couché/ })).toContainText('102,5')
 })
 
 test('fermer l’appli en pleine séance, puis reprendre au même endroit', async ({ context, page }) => {

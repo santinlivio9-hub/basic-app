@@ -1,4 +1,4 @@
-import { useNavigate } from 'react-router'
+import { Link, useNavigate } from 'react-router'
 import { useDonnees } from '../../db/donnees.tsx'
 import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
@@ -8,6 +8,7 @@ import { Bouton, BoutonIcone, Ligne, Section, Titre } from '../../ui/base.tsx'
 import { imageMachine } from '../../ui/Vignette.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
+import { usePalmares } from '../records/Records.tsx'
 import { compter, nbSeries, useDemarrage } from './demarrage.ts'
 
 const JOURS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
@@ -42,6 +43,7 @@ export function Accueil() {
   const nav = useNavigate()
   const t = useMaintenant(true, 60_000)
   const x = useDemarrage(t)
+  const dernier = usePalmares()?.records[0]
   if (!x) return null
   const { encours, prochaine: p } = x
   const derniere = x.faites[0]
@@ -67,7 +69,7 @@ export function Accueil() {
             <div className="min-w-0 flex-1">
               <p className="font-semibold">Prochaine séance</p>
               <h2 className="mt-1 mb-2.5 text-[38px] wrap-break-word">{p.nom}</h2>
-              <p className="leading-snug">{compter(p.exercices.length, 'exercice')}<br />{compter(nbSeries(p), 'série')}, {x.derniereFois(p)}</p>
+              <p className="leading-snug">{compter(p.exercices.length, 'exercice')}<br />{compter(nbSeries(p), 'série')}<br />{x.derniereFois(p)}</p>
             </div>
             {premiere && <img src={premiere} alt="" width={640} height={512} className="-mt-3 -mr-4 h-[158px] w-[190px] shrink-0 object-contain drop-shadow-[0_10px_12px_#6b1d0066]" />}
           </div>
@@ -92,6 +94,17 @@ export function Accueil() {
         <div className="groupe mt-3">
           <Ligne vers="/moi/donnees" debut={<Icone nom="info" className="shrink-0 text-accent-texte" />} titre="Sauvegarder mes séances" detail={d.prefs.derniereSauvegarde ? `Dernière sauvegarde ${ilYA(d.prefs.derniereSauvegarde, t)}` : 'Elles n’existent que sur cet appareil'} />
         </div>
+      )}
+
+      {dernier && (
+        <Link to="/records" className="carte mt-4 flex items-center gap-4 active:brightness-110">
+          <span className="min-w-0 flex-1">
+            <span className="block font-bold text-or">Dernier record</span>
+            <span className="mt-1 block text-[20px] leading-tight font-bold">{nom(dernier.exerciceId)}</span>
+            <span className="mt-0.5 block text-[15px] text-encre-2">{dernier.record.type === 'e1rm' ? 'en 1RM estimé' : dernier.record.type === 'charge' ? 'jamais aussi lourd' : 'jamais autant de répétitions'}, {ilYA(dernier.date, t)}</span>
+          </span>
+          <span className="shrink-0 text-right leading-none"><span className="chiffres text-[38px]">{dernier.record.charge.etiquette}</span><span className="mt-1 block text-[15px] font-semibold text-encre-2">kg × {dernier.record.reps}</span></span>
+        </Link>
       )}
 
       <Semaine faites={x.faites} t={t} />

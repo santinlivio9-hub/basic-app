@@ -1,4 +1,4 @@
-import type { ExerciceSeance, SensCharge, Serie } from './types.ts'
+import type { Charge, ExerciceSeance, SensCharge, Serie } from './types.ts'
 import { estTravail } from './types.ts'
 
 export const REPS_MAX_1RM_AFFICHE = 12
@@ -19,6 +19,17 @@ export function e1rmAffichable(charge: number, reps: number): number | null {
 export function repsPrevues(max: number, charge: number): number {
   if (charge <= 0) return Infinity
   return Math.max(0, 30 * (max / charge - 1))
+}
+
+/** Charge théorique pour un nombre de répétitions, au maximum (Epley inversée). */
+export const chargePour = (max: number, reps: number): number => (reps <= 1 ? max : max / (1 + reps / 30))
+
+/** Charges conseillées de 1 à 12 répétitions. Avec les crans de la machine, on descend au cran du dessous : jamais plus lourd que prévu. */
+export function tableauCharges(max: number, crans: Charge[] = []): { reps: number; theorique: number; charge: Charge | null }[] {
+  return Array.from({ length: REPS_MAX_1RM_AFFICHE }, (_, i) => {
+    const theorique = chargePour(max, i + 1)
+    return { reps: i + 1, theorique, charge: crans.findLast((c) => c.exact <= theorique + 0.05) ?? null }
+  })
 }
 
 export interface OptionsVolume {

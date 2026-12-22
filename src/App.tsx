@@ -21,6 +21,7 @@ const APropos = lazy(() => import('./ecrans/moi/APropos.tsx'))
 const Club = lazy(() => import('./ecrans/moi/Club.tsx'))
 const Sauvegarde = lazy(() => import('./ecrans/moi/Donnees.tsx'))
 const DetailSeance = lazy(() => import('./ecrans/progres/DetailSeance.tsx'))
+const Records = lazy(() => import('./ecrans/records/Records.tsx'))
 const Fiche = lazy(() => import('./ecrans/machines/Fiche.tsx'))
 const Charges = lazy(() => import('./ecrans/machines/Charges.tsx'))
 const MachinePerso = lazy(() => import('./ecrans/machines/MachinePerso.tsx'))
@@ -92,7 +93,7 @@ function Theme() {
 }
 
 /** La couleur de l'appli suit l'écran : voir les univers dans `styles.css`. */
-const universDe = (chemin: string) => (chemin.startsWith('/progres') ? 'suivi' : 'muscu')
+const universDe = (chemin: string) => (chemin.startsWith('/progres') ? 'suivi' : chemin.startsWith('/records') ? 'records' : 'muscu')
 
 /** Chaque écran s'ouvre en haut et prend la couleur de son univers. Le retour arrière reste géré par le navigateur. */
 function HautDePage() {
@@ -127,6 +128,7 @@ export function App() {
             <Route path="machines/:id/charges" element={<Charges />} />
             <Route path="exercices/:id" element={<FicheExercice />} />
             <Route path="progres/:id" element={<DetailSeance />} />
+            <Route path="records" element={<Records />} />
             <Route path="moi" element={<Moi />} />
             <Route path="moi/club/:id" element={<Club />} />
             <Route path="moi/donnees" element={<Sauvegarde />} />

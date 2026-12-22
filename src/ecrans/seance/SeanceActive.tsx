@@ -8,7 +8,9 @@ import { dureeLisible, minutesSecondes } from '../../domaine/chrono.ts'
 import { chargeSaisie, cranPrecedent, cranSuivant, memeCharge, nombreFr } from '../../domaine/crans.ts'
 import { calculerDisques } from '../../domaine/disques.ts'
 import { ajouterSerie, annulerSerie, modifierSerie, nbValidees, prochaineSerie, seriePrecedente, validerSerie } from '../../domaine/seance.ts'
-import type { ExerciceSeance, Seance, Serie } from '../../domaine/types.ts'
+import { e1rmAffichable } from '../../domaine/force.ts'
+import { recordsSerie, type RecordBattu } from '../../domaine/records.ts'
+import { estTravail, type ExerciceSeance, type Seance, type Serie } from '../../domaine/types.ts'
 import { Bouton, BoutonIcone, Vide } from '../../ui/base.tsx'
 import { ChoixExercice } from '../../ui/ChoixExercice.tsx'
 import { useEcranAllume, useMaintenant } from '../../ui/hooks.ts'
@@ -16,10 +18,11 @@ import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
 import { Clavier, type ChampClavier } from './Clavier.tsx'
 import { FeuilleDisques, FeuilleExercice, FeuilleFin, FeuillePlan, FeuilleReglages, FeuilleRemplacement, FeuilleSerie } from './Feuilles.tsx'
+import { AnnonceRecord, FeuilleRM } from './Record.tsx'
 import { Reglette } from './Reglette.tsx'
 import { Repos } from './Repos.tsx'
 
-type Panneau = 'plan' | 'ajout' | 'exercice' | 'serie' | 'remplacement' | 'disques' | 'reglages' | 'fin' | 'charge' | 'reps' | 'duree' | 'distance' | null
+type Panneau = 'plan' | 'ajout' | 'exercice' | 'serie' | 'remplacement' | 'disques' | 'reglages' | 'fin' | 'charge' | 'reps' | 'duree' | 'distance' | 'rm' | null
 /** Un nombre ne se sépare pas de son unité en fin de ligne. */
 const insecable = (t: string) => t.replace(/(\d) (?=kg|fois|rép)/g, '$1\u00a0')
 const AU_CLAVIER: Panneau[] = ['charge', 'reps', 'duree', 'distance']
@@ -133,6 +136,16 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
     [d, info, e.machineId, e.fourchette, historique, mesure],
   )
   const passee = historique?.[0]?.series
+
+  // Records et 1RM : recalculés à chaque frappe, sur ce qui est à l'écran.
+  const sens = machine?.sens ?? 'charge'
+  const passees = useMemo(() => historique?.flatMap((h) => h.series) ?? [], [historique])
+  const battus = useMemo(() => new Map(mesure === 'charge' ? e.series.map((x) => [x.uid, recordsSerie(x, e.series, passees, sens)] as const).filter(([, r]) => r.length) : []), [e.series, passees, sens, mesure])
+  const avecRM = mesure === 'charge' && sens === 'charge' && machine?.charges.mode !== 'corps'
+  const rmDe = (x: Serie) => (x.charge && x.reps ? e1rmAffichable(x.charge.exact, x.reps) : null) ?? 0
+  const rmSerie = serie && avecRM ? rmDe(serie) : 0
+  const rmMeilleur = avecRM ? Math.max(0, ...[...passees, ...e.series].filter(estTravail).map(rmDe)) : 0
+  const [annonce, annoncer] = useState<RecordBattu[] | null>(null)
   const clavier = AU_CLAVIER.includes(panneau) && !!serie
 
   // La série active reste toujours visible au-dessus des commandes, clavier ouvert ou non.
@@ -158,7 +171,10 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
   const valider = (x: Serie) => {
     const m = manque(x)
     if (m) { choisir(x.uid); return ouvrir(m) }
-    void agir((y) => validerSerie(y, e.uid, x.uid, Date.now()))
+    const maintenant = Date.now()
+    void agir((y) => validerSerie(y, e.uid, x.uid, maintenant))
+    const r = mesure === 'charge' ? recordsSerie({ ...x, valideeLe: maintenant }, e.series, passees, sens) : []
+    annoncer(r.length ? r : null)
     choisir(null)
     ouvrir(null)
   }
@@ -213,6 +229,12 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
           </div>
 
           <div className="defile -mx-3 my-2 flex gap-2 px-3">
+            {(rmSerie > 0 || rmMeilleur > 0) && (
+              <button type="button" onClick={() => ouvrir('rm')} aria-label={`1RM estimé : ${nombreFr(rmSerie || rmMeilleur, 0)} kg, voir les charges conseillées`} className="touche flex min-h-12 shrink-0 items-center gap-1.5 rounded-m bg-surface-2 px-4 whitespace-nowrap"><span className="flex items-baseline gap-1.5">
+                <span className="text-[15px] font-semibold text-or">1RM</span><span className="chiffres text-[24px] leading-none">{nombreFr(rmSerie || rmMeilleur, 0)}</span><span className="text-[15px] text-encre-2">kg</span></span>
+                {rmSerie > rmMeilleur + 0.05 && rmMeilleur > 0 && <Icone nom="haut" taille={16} strokeWidth={3.4} className="text-or" />}
+              </button>
+            )}
             {machine && machine.reglages.length > 0 && (
               <button type="button" onClick={() => ouvrir('reglages')} aria-label="Mes réglages sur cette machine" className="flex min-h-12 shrink-0 items-center gap-3 touche rounded-m bg-surface-2 px-4">
                 <Icone nom="reglage" taille={20} />
@@ -239,6 +261,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
                 const active = x.uid === serie?.uid
                 const fait = x.valideeLe !== null
                 const nom = nomType(e.series, i)
+                const record = battus.has(x.uid)
                 return (
                   <tr key={x.uid} ref={active ? rangee : undefined} aria-current={active ? 'true' : undefined} className="scroll-mt-14 scroll-mb-2 text-center">
                     <th scope="row" className="p-0">
@@ -257,7 +280,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
                       </>
                     )}
                     <td className="p-0">
-                      <button type="button" aria-pressed={fait} aria-label={fait ? `Série ${nom}, validée` : `Série ${nom} : valider`} onClick={() => { if (fait) { choisir(x.uid); void agir((y) => annulerSerie(y, e.uid, x.uid)) } else valider(x) }} className={`grid size-12 place-items-center rounded-[15px] ${fait ? 'plein' : 'border-2 border-surface-3 text-encre-2'} ${fait && Date.now() - x.valideeLe! < 600 ? 'animate-[pulse-valide_240ms_var(--ease-net)]' : ''}`}><Icone nom="valide" strokeWidth={fait ? 3.2 : 2.2} /></button>
+                      <button type="button" data-univers={record ? 'records' : 'muscu'} aria-pressed={fait} aria-label={fait ? `Série ${nom}, validée${record ? ', record' : ''}` : `Série ${nom} : valider`} onClick={() => { if (fait) { choisir(x.uid); void agir((y) => annulerSerie(y, e.uid, x.uid)) } else valider(x) }} className={`grid size-12 place-items-center rounded-[15px] ${fait ? 'plein' : 'border-2 border-surface-3 text-encre-2'} ${fait && Date.now() - x.valideeLe! < 600 ? 'animate-[pulse-valide_240ms_var(--ease-net)]' : ''}`}>{record ? <Icone nom="record" fill="currentColor" /> : <Icone nom="valide" strokeWidth={fait ? 3.2 : 2.2} />}</button>
                     </td>
                   </tr>
                 )
@@ -335,6 +358,8 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
         )}
       </div>
 
+      {annonce && <AnnonceRecord records={annonce} onFermer={() => annoncer(null)} />}
+      {panneau === 'rm' && serie && <FeuilleRM serie={rmSerie} texte={rmSerie > 0 ? `${serie.reps} × ${serie.charge!.etiquette} kg` : null} meilleur={rmMeilleur} crans={crans} nom={rang} onFermer={() => ouvrir(null)} onChoisir={serie.valideeLe === null ? (reps, ch) => { changer({ reps, charge: ch }); ouvrir(null) } : undefined} />}
       {panneau === 'serie' && serie && <FeuilleSerie e={e} serie={serie} nom={rang} onFermer={() => ouvrir(null)} onAnnuler={() => { void agir((x) => annulerSerie(x, e.uid, serie.uid)); ouvrir(null) }} onChange={changer} />}
       {panneau === 'exercice' && <FeuilleExercice e={e} propre={!!info?.consignes} onFermer={() => ouvrir(null)} onFiche={() => void nav(info?.consignes ? `/exercices/${e.exerciceId}` : `/machines/${e.machineId}`)} />}
       {panneau === 'reglages' && machine && <FeuilleReglages machine={machine} onFermer={() => ouvrir(null)} />}

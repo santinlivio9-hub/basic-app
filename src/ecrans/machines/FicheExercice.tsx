@@ -9,6 +9,7 @@ import { e1rmAffichable } from '../../domaine/force.ts'
 import { estTravail, type Serie } from '../../domaine/types.ts'
 import { EnTete, Ligne, PageSecondaire, Section } from '../../ui/base.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
+import { ExplicationRM, TableauCharges } from '../records/TableauCharges.tsx'
 import { CarteMuscles, Conseils } from './Fiche.tsx'
 
 export const texteSerie = (s: Serie): string =>
@@ -32,13 +33,19 @@ export default function FicheExercice() {
       <p className="mt-1.5 mb-4 text-encre-2">{e.nomEn}</p>
       {e.mesure === 'charge' && lourde && m?.sens !== 'assistance' && (
         <dl className="grid grid-cols-2 gap-3">
-          <div className="carte"><dt className="text-[15px] text-encre-2">Meilleure charge</dt><dd className="chiffres text-[38px] leading-tight">{lourde.charge!.etiquette}<span className="text-[17px] font-medium tracking-normal text-encre-2"> kg × {lourde.reps}</span></dd></div>
-          <div className="carte"><dt className="text-[15px] text-encre-2">1RM estimé</dt><dd className="chiffres text-[38px] leading-tight">{rm ? nombreFr(rm, 0) : '–'}<span className="text-[17px] font-medium tracking-normal text-encre-2"> kg</span></dd></div>
+          <div className="carte"><dt className="text-[15px] font-semibold text-or">Meilleure charge</dt><dd className="chiffres text-[38px] leading-tight">{lourde.charge!.etiquette}<span className="text-[17px] font-medium tracking-normal text-encre-2"> kg × {lourde.reps}</span></dd></div>
+          <div className="carte"><dt className="text-[15px] font-semibold text-or">1RM estimé</dt><dd className="chiffres text-[38px] leading-tight">{rm ? nombreFr(rm, 0) : '–'}<span className="text-[17px] font-medium tracking-normal text-encre-2"> kg</span></dd></div>
         </dl>
       )}
       <CarteMuscles {...e.muscles} />
       {m && <div className="groupe mt-3"><Ligne vers={`/machines/${m.id}`} debut={<VignetteMachine machine={m} className="h-14 w-16" />} titre={m.nomFr} detail="Réglages, charges et mouvement" /></div>}
       <Conseils consignes={e.consignes ?? m?.consignes ?? []} erreurs={e.erreurs ?? m?.erreurs ?? []} />
+      {rm > 0 && m && m.sens !== 'assistance' && m.charges.mode !== 'corps' && (
+        <Section titre="Charges conseillées" ton="or">
+          <div data-univers="records"><TableauCharges rm={rm} crans={d.crans(m.id)} /></div>
+          <ExplicationRM />
+        </Section>
+      )}
       <Section titre="Historique" droite={h.length ? `${h.length} ${h.length > 1 ? 'séances' : 'séance'}` : undefined}>
         {h.length ? (
           <div className="groupe">

@@ -179,5 +179,6 @@
 }
 
 @keyframes monte { from { transform: translateY(32px); opacity: 0; } }
+@keyframes descend { from { transform: translateY(-32px); opacity: 0; } }
 @keyframes apparait { from { opacity: 0; } }
 @keyframes pulse-valide { 40% { transform: scale(1.2); } }

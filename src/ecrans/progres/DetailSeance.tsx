@@ -6,9 +6,8 @@ import { db } from '../../db/base.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { bilan, precedenteIdentique, type InfoExercice } from '../../domaine/bilan.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
-import { nombreFr } from '../../domaine/crans.ts'
 import { dateCourte, dateLongue } from '../../domaine/dates.ts'
-import type { RecordBattu } from '../../domaine/records.ts'
+import { texteRecord } from '../../domaine/records.ts'
 import { Bouton, EnTete, Feuille, PageSecondaire, Section } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { texteSerie } from '../machines/FicheExercice.tsx'
@@ -16,12 +15,6 @@ import { VignetteMachine } from '../../ui/Vignette.tsx'
 
 const kg = (n: number) => Math.round(n).toLocaleString('fr-FR')
 const ecart = (n: number, unite: string) => (n === 0 ? 'identique' : `${n > 0 ? '+' : '−'}${Math.abs(n).toLocaleString('fr-FR')} ${unite}`)
-
-function texteRecord(r: RecordBattu): string {
-  if (r.type === 'charge') return `Charge record : ${r.charge.etiquette} kg, avant ${nombreFr(r.avant, 0)}`
-  if (r.type === 'e1rm') return `1RM estimé : ${nombreFr(r.valeur, 0)} kg, avant ${nombreFr(r.avant, 0)}`
-  return `${r.reps} répétitions à ${r.charge.etiquette} kg, avant ${r.avant}`
-}
 
 export default function DetailSeance() {
   const { id = '' } = useParams()

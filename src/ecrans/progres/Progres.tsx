@@ -6,6 +6,7 @@ import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
 import { dateLongue, grilleMois } from '../../domaine/dates.ts'
 import { BoutonIcone, Ligne, Section, Titre, Vide } from '../../ui/base.tsx'
+import { Icone } from '../../ui/icones.tsx'
 
 export default function Progres() {
   const d = useDonnees()
@@ -17,6 +18,7 @@ export default function Progres() {
       {seances.length ? (
         <>
           <Calendrier seances={seances} />
+          <div className="groupe mt-4"><Ligne vers="/records" debut={<Icone nom="record" fill="currentColor" className="shrink-0 text-or" />} titre="Mes records" detail="Meilleure charge et 1RM estimé, par exercice" /></div>
           <Section titre="Historique" droite={`${seances.length} ${seances.length > 1 ? 'séances' : 'séance'}`}><div className="groupe">
           {seances.map((s) => (
             <div key={s.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_84px]">

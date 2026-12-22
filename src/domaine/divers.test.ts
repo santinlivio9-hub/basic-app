@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { ajusterChrono, demarrerChrono, dureeLisible, minutesSecondes, restantS } from './chrono.ts'
 import { calculerDisques } from './disques.ts'
 import { normaliser, pertinence } from './recherche.ts'
-import { recordsBattus } from './records.ts'
+import { palmares, recordsBattus, recordsSerie } from './records.ts'
 import { charge } from './crans.ts'
-import type { Serie } from './types.ts'
+import type { Seance, Serie } from './types.ts'
 
 describe('chrono de repos', () => {
   const t0 = 1_000_000
@@ -61,6 +61,28 @@ describe('records', () => {
     expect(types([s(80, 8)], [])).toEqual([])
     expect(types([s(73, 12)], [s(73, 12)])).toEqual([])
     expect(types([s(100, 12, { type: 'echauffement' })], [s(73, 12)])).toEqual([])
+  })
+  it('en direct : 2 × 100 après 1 × 100, ou 1 × 102,5, battent un record', () => {
+    const passe = [s(100, 1)]
+    const direct = (n: Serie, jour: Serie[] = []) => recordsSerie({ ...n, uid: 'n', valideeLe: 10 }, jour, passe).map((r) => r.type)
+    expect(direct(s(100, 2))).toEqual(['e1rm', 'repetitions'])
+    expect(direct(s(102.5, 1))).toEqual(['charge', 'e1rm'])
+    expect(direct(s(100, 1))).toEqual([])
+    // Une série du jour déjà faite compte : la refaire à l'identique n'est plus un record.
+    expect(direct(s(102.5, 1), [s(102.5, 1, { uid: 'j', valideeLe: 5 })])).toEqual([])
+    // Première séance de l'exercice : tout serait un record, on n'en annonce aucun.
+    expect(recordsSerie(s(100, 5), [], [])).toEqual([])
+  })
+  it('palmarès : le meilleur de chaque exercice et la liste datée', () => {
+    const seance = (id: string, debut: number, series: Serie[]) => ({ id, debut, etat: 'terminee', exercices: [{ exerciceId: 'a', machineId: 'm', series }] }) as unknown as Seance
+    const p = palmares([seance('3', 30, [s(80, 12)]), seance('1', 10, [s(100, 1)]), seance('2', 20, [s(100, 2), s(60, 15)])], () => 'charge')
+    expect(p.records.map((r) => [r.seanceId, r.record.type])).toEqual([['3', 'e1rm'], ['3', 'repetitions'], ['2', 'e1rm'], ['2', 'repetitions']])
+    expect(p.meilleurs).toHaveLength(1)
+    expect(p.meilleurs[0]).toMatchObject({ lourde: { reps: 2, charge: { exact: 100 } }, lourdeLe: 20, rmLe: 30 })
+    expect(p.meilleurs[0]!.rm).toBeCloseTo(112)
+    const a = palmares([seance('1', 10, [s(30, 8)]), seance('2', 20, [s(20, 8)])], () => 'assistance').meilleurs[0]!
+    expect(a.lourde.charge!.exact).toBe(20)
+    expect(a.rm).toBeNull()
   })
   it('assistance : moins d’aide pour autant de répétitions n’est pas une charge record', () => {
     expect(recordsBattus([s(30, 10)], [s(30, 8)], 'assistance').map((r) => r.type)).toEqual(['repetitions'])
