@@ -8,10 +8,10 @@ function studio(): Scene {
     m.position.set(x, y, z)
     s.add(m)
   }
-  boite(20, 12, 20, 0, 4, 0, new Color(0.34, 0.33, 0.32), true)
-  boite(9, 0.2, 9, 0, 9, 0, new Color(5, 4.9, 4.7))
+  boite(20, 12, 20, 0, 4, 0, new Color(0.33, 0.33, 0.34), true)
+  boite(9, 0.2, 9, 0, 9, 0, new Color(5, 5, 5))
   boite(0.2, 5, 7, -9, 4, 2, new Color(3.2, 3.2, 3.3))
-  boite(7, 5, 0.2, 3, 4, 9, new Color(2.2, 2.1, 2))
+  boite(7, 5, 0.2, 3, 4, 9, new Color(2.1, 2.1, 2.1))
   return s
 }
 
@@ -32,9 +32,9 @@ export function eclairer(scene: Scene, r: WebGLRenderer, sombre: boolean): () =>
   st.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose() } })
   const env: Texture = cible.texture
   scene.environment = env
-  scene.environmentIntensity = 0.62
-  const ciel = new HemisphereLight(0xfff8ee, 0x6b6259, 0.55)
-  const soleil = new DirectionalLight(0xfff4e6, 2.1)
+  scene.environmentIntensity = 0.76
+  const ciel = new HemisphereLight(0xffffff, 0x606066, 0.55)
+  const soleil = new DirectionalLight(0xfffaf4, 2.3)
   soleil.position.set(-2.2, 4.2, 3)
   soleil.target.position.set(0.1, 0.6, 0.2)
   soleil.castShadow = true

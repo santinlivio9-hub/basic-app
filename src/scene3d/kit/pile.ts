@@ -51,7 +51,7 @@ export function dessinerPile(fixe: Piece, mobile: Piece, p: Pile): void {
   const top = BAS + p.plaques * PAS
   mobile.bloc(M(0, top + 0.014, 0), L * 0.8, 0.028, P * 0.8, 0.01, CAPOT)
   mobile.cylindre(at(0, top + 0.04, 0), v(0, 1, 0), 0.012, 0.03, CHROME, 0.003, 12)
-  // Broche : le seul point laiton de la tour.
+  // Broche : le seul point blanc de la tour.
   const yb = BAS + (p.plaques - p.broche + 0.5) * PAS
   mobile.reglage(() => {
     mobile.cylindre(at(0, yb, P / 2 + 0.02), v(0, 0, 1), 0.0055, 0.045, CHROME, 0.001, 10)

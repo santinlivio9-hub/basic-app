@@ -16,9 +16,9 @@ export function materiauMachine(u: Uniformes): MeshStandardMaterial {
       .replace('#include <common>', '#include <common>\nuniform float uReglage;\nvarying vec2 vMatiere;\nvarying float vRegle;')
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = vMatiere.x;')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = vMatiere.y * (1.0 - 0.8 * uReglage * vRegle);')
-      // Réglages : les pièces à régler passent au laiton, le reste s'efface.
-      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 laiton = vec3(0.791, 0.503, 0.045);\ndiffuseColor.rgb = mix(diffuseColor.rgb, mix(diffuseColor.rgb * 0.45, laiton, vRegle), uReglage);')
-      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += laiton * 0.35 * uReglage * vRegle;')
+      // Réglages : la machine passe en gris, seules les pièces à régler sont orange.
+      .replace('#include <color_fragment>', '#include <color_fragment>\nvec3 repere = vec3(1.0, 0.17, 0.0);\ndiffuseColor.rgb = mix(diffuseColor.rgb, mix(vec3(0.025 + 0.6 * dot(diffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722))), repere, vRegle), uReglage);')
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += repere * 0.35 * uReglage * vRegle;')
   }
   return m
 }
@@ -31,9 +31,9 @@ export interface Teintes {
 
 /** Couleurs du mannequin, un peu plus sombres que dans l'interface : l'éclairage les remonte. */
 export const TEINTES: Record<'sombre' | 'clair' | 'vignette', Teintes> = {
-  sombre: { corps: '#8f877d', principal: '#e6bc3c', secondaire: '#a98f4e' },
-  clair: { corps: '#a39a8e', principal: '#b88700', secondaire: '#cdb36c' },
-  vignette: { corps: '#968e83', principal: '#d2a21c', secondaire: '#b39a5a' },
+  sombre: { corps: '#8d8d93', principal: '#ff2763', secondaire: '#a3445c' },
+  clair: { corps: '#a9a9b0', principal: '#ff2763', secondaire: '#e58fa2' },
+  vignette: { corps: '#97979d', principal: '#ff2763', secondaire: '#b85a70' },
 }
 
 /** Peau : les muscles sont des distances interpolées, seuillées au pixel. Le bord reste net même sur un maillage léger. */

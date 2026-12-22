@@ -122,7 +122,7 @@ function Scene({ machine, vue, lecture, reglages, onTourne, onPret, onEchec }: P
   return null
 }
 
-const classe = (actif: boolean) => `flex min-h-12 flex-1 items-center justify-center gap-2 rounded-m px-3 font-semibold transition-colors ${actif ? 'bg-accent text-sur-accent' : 'bg-surface-2'}`
+const classe = (actif: boolean) => `flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-3 font-semibold transition-colors duration-150 ${actif ? 'bg-encre text-fond' : 'bg-surface active:bg-surface-2'}`
 
 /** La machine animée. Un seul canvas, monté à la demande par la fiche et détruit avec elle. */
 export default function Visionneuse({ machine, onEchec }: { machine: Machine; onEchec: () => void }) {
@@ -144,7 +144,7 @@ export default function Visionneuse({ machine, onEchec }: { machine: Machine; on
 
   return (
     <div data-pret={pret}>
-      <div ref={cadre} role="img" aria-label={`${machine.nomFr} en 3D, mouvement en boucle`} className="relative aspect-[1/1.02] w-full overflow-hidden rounded-m bg-surface">
+      <div ref={cadre} role="img" aria-label={`${machine.nomFr} en 3D, mouvement en boucle`} className="relative aspect-[1/1.02] w-full overflow-hidden rounded-l bg-surface">
         <Canvas
           dpr={[1, 2]}
           shadows
@@ -161,7 +161,7 @@ export default function Visionneuse({ machine, onEchec }: { machine: Machine; on
           <button type="button" className={classe(false)} onClick={() => lire(!lecture)}><Icone nom={lecture ? 'pause' : 'lecture'} taille={20} />{lecture ? 'Pause' : 'Lecture'}</button>
           {aRegler.length > 0 && <button type="button" aria-pressed={reglages} className={classe(reglages)} onClick={() => montrer(!reglages)}><Icone nom="reglage" taille={20} />Réglages</button>}
         </div>
-        {reglages && <p className="text-[15px] text-encre-2">En laiton, à régler avant de commencer : {aRegler.join(', ').toLowerCase()}. La broche de la pile règle la charge.</p>}
+        {reglages && <p className="px-1 text-[15px] text-encre-2">En orange, à régler avant de commencer : {aRegler.join(', ').toLowerCase()}. La broche de la pile règle la charge.</p>}
       </div>
     </div>
   )
