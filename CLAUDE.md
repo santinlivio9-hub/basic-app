@@ -8,7 +8,8 @@ Appli de suivi de musculation, PWA iPhone, en français, hors ligne. Le plan est
 - `npm run build` : build de production
 - `npm run e2e` : tests Playwright en 390 × 844 (sur le build)
 - `npm run captures` : captures de tous les écrans, clair et sombre, dans `captures/` (ignoré par git)
-- `npm run vignettes` : régénère les vignettes WebP depuis les modèles 3D
+- `npm run vignettes` : régénère les vignettes WebP depuis les modèles 3D. À relancer après toute modification de `src/scene3d/` (un test le vérifie)
+- `npm run captures3d` : face, profil et trois quarts de chaque machine 3D, départ et arrivée, dans `captures/3d/`
 
 ## Publication
 - Toujours par `npm run publier` : il vérifie, construit, teste, puis pousse seulement si tout passe.
@@ -46,4 +47,5 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Moins de 40 000 triangles et 60 appels de dessin par scène.
 - Contacts des mains et des pieds calculés (cinématique inverse) et testés à moins de 1 cm.
 - Longueur de câble constante pendant le mouvement, testée.
+- Budget compté sur la géométrie de la scène ; l'ombre la redessine une seconde fois.
 - Les listes n'affichent que des images WebP.

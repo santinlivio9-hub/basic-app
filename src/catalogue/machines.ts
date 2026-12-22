@@ -36,7 +36,7 @@ export const MACHINES: Machine[] = [
     ...VERSA, id: 'tirage-vertical', autresReferences: ['VS-S331', 'G3-S30', 'G3-S33', 'G7-S33'], nomFr: 'Tirage vertical', nomEn: 'Lat pulldown', reference: 'VS-S33', statut: 'confirme',
     alias: ['lat pulldown', 'tirage poitrine', 'tirage haut', 'poulie haute dos', 'pulldown'],
     muscles: m(['dorsaux'], ['biceps', 'milieu_dos', 'epaules_arriere']), reglages: ['Siège', 'Boudins'],
-    consignes: ['Cale les cuisses sous les boudins, pieds à plat.', 'Prends la barre un peu plus large que les épaules.', 'Tire les coudes vers les côtes, barre en haut de la poitrine.', 'Remonte bras presque tendus, sans décoller du siège.'],
+    consignes: ['Cale les cuisses sous les boudins, pieds à plat.', 'Prends les poignées, ou la barre un peu plus large que les épaules.', 'Tire les coudes vers les côtes, mains à hauteur du haut de la poitrine.', 'Remonte bras presque tendus, sans décoller du siège.'],
     erreurs: ['Se balancer en arrière pour lancer la charge.', 'Tirer derrière la nuque.', 'Plier seulement les bras sans descendre les épaules.'], modele3d: 'tirage-vertical',
   },
   {
@@ -49,8 +49,8 @@ export const MACHINES: Machine[] = [
   {
     ...VERSA, id: 'presse-cuisses', autresReferences: ['G3-S70', 'G7-S70'], nomFr: 'Presse à cuisses / mollets', nomEn: 'Leg press / calf press', reference: 'VS-S70', statut: 'confirme', charges: PILE_PRESSE,
     alias: ['leg press', 'presse jambes', 'presse à jambes', 'calf press', 'presse assise'],
-    muscles: m(['quadriceps', 'fessiers'], ['ischios', 'adducteurs', 'mollets']), reglages: ['Siège', 'Dossier'],
-    consignes: ['Règle le siège : genoux à 90° environ au départ.', 'Pieds à plat, largeur du bassin.', 'Pousse avec tout le pied, genoux dans l’axe des orteils.', 'Arrête juste avant de verrouiller les genoux.'],
+    muscles: m(['quadriceps', 'fessiers'], ['ischios', 'adducteurs', 'mollets']), reglages: ['Plateau', 'Siège', 'Dossier'],
+    consignes: ['Règle le plateau ou le siège : genoux à 90° environ au départ.', 'Pieds à plat, largeur du bassin.', 'Pousse avec tout le pied, genoux dans l’axe des orteils.', 'Arrête juste avant de verrouiller les genoux.'],
     erreurs: ['Bas du dos qui se décolle en bas du mouvement.', 'Genoux qui rentrent vers l’intérieur.', 'Verrouiller les genoux en fin de poussée.'], modele3d: 'presse-cuisses',
   },
   {

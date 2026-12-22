@@ -42,6 +42,11 @@ Consultées le 22/12/2026. `confirme` veut dire « cité sur le site de Basic-Fi
 | Plaques | 10 lb (standard), 15 lb et 10 lb (lourde) | idem |
 | Appoint | 5 lb (2,3 kg) | idem |
 | VS-S13, encombrement | 139 × 135 × 167 cm | fiche VS-S13 |
+| VS-S33, encombrement et réglage | 155 × 150 × 188 cm, boudins de cuisses réglables | page VS-S33 |
+| VS-S70, encombrement et réglage | 232 × 102 × 167 cm, siège fixe, départ réglé sur le plateau | page VS-S70 |
+| VS-S70, pile lourde | 415 lb (188 kg) par plaques de 25 lb, appoint de 5 lb. Les crans relevés en salle (107 et 113 kg) collent mieux à un pas de 15 lb : les crans par défaut suivent le relevé, à vérifier sur la pile | page VS-S70 |
+
+Les modèles 3D de `src/scene3d/machines/` sont dessinés pour l'appli. Ils reprennent l'encombrement et le principe du mouvement publiés, pas les formes ni l'habillage du fabricant.
 | VS-S23, encombrement | 171 × 144 × 204 cm | fiche VS-S23 |
 | VS-S71, encombrement | 184 × 129 × 167 cm | fiche VS-S71 |
 

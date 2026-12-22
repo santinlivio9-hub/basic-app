@@ -15,6 +15,8 @@ export default defineConfig({
     locale: 'fr-FR',
     timezoneId: 'Europe/Paris',
     trace: 'off',
+    // Un élément introuvable se signale en 8 s, sans attendre la fin du délai du test.
+    actionTimeout: 8000,
   },
   webServer: { command: 'npm run apercu', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
 })

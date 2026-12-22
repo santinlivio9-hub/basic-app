@@ -41,6 +41,7 @@ export default defineConfig({
       },
     }),
   ],
-  build: { target: 'es2022', chunkSizeWarningLimit: 900 },
+  // Three.js pèse 1 Mo (265 ko compressé) : il n'est chargé qu'à l'ouverture d'une vue 3D.
+  build: { target: 'es2022', chunkSizeWarningLimit: 1100 },
   test: { include: ['src/**/*.test.ts'], environment: 'node', setupFiles: ['src/test-config.ts'] },
 })

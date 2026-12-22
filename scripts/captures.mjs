@@ -8,7 +8,7 @@ const filtre = process.argv[2]
 const ECHELLE = Number(process.env.ECHELLE ?? 1)
 mkdirSync('captures', { recursive: true })
 
-const nav = await chromium.launch()
+const nav = await chromium.launch({ args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] })
 let erreurs = 0
 
 await Promise.all(['sombre', 'clair'].map(async (theme) => {
@@ -48,6 +48,13 @@ await Promise.all(['sombre', 'clair'].map(async (theme) => {
   await photo('club')
   await aller('/machines/developpe-assis')
   await photo('fiche-machine', true)
+  await bouton('Voir le mouvement en 3D').click()
+  await p.locator('[data-pret=true] canvas').waitFor({ timeout: 15_000 })
+  await p.waitForTimeout(500)
+  await photo('fiche-3d')
+  await bouton('Réglages', true).click()
+  await p.waitForTimeout(400)
+  await photo('fiche-3d-reglages')
   await bouton(/Mes réglages/).click()
   await photo('fiche-reglages')
   await p.getByLabel('Siège').fill('4')
