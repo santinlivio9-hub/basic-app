@@ -1,10 +1,79 @@
-import { Vide } from '../../ui/base.tsx'
+import { useLiveQuery } from 'dexie-react-hooks'
+import { useState } from 'react'
+import { db } from '../../db/base.ts'
+import { useDonnees } from '../../db/donnees.tsx'
+import type { Seance } from '../../db/types.ts'
+import { dureeLisible } from '../../domaine/chrono.ts'
+import { dateLongue, grilleMois } from '../../domaine/dates.ts'
+import { BoutonIcone, Ligne, Vide } from '../../ui/base.tsx'
 
 export default function Progres() {
+  const d = useDonnees()
+  const seances = useLiveQuery(async () => (await db.seances.where('etat').equals('terminee').toArray()).sort((a, b) => b.debut - a.debut))
+  if (!seances) return null
   return (
     <>
-      <h1 className="text-3xl">Progrès</h1>
-      <Vide titre="Rien à montrer encore">Ta première séance terminée apparaîtra ici.</Vide>
+      <h1 className="mb-3 flex min-h-12 items-center text-3xl">Progrès</h1>
+      {seances.length ? (
+        <>
+          <Calendrier seances={seances} />
+          <h2 className="mt-7 border-b border-trait pb-1.5 text-xl">{seances.length} {seances.length > 1 ? 'séances' : 'séance'}</h2>
+          {seances.map((s) => (
+            <div key={s.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_84px]">
+              <Ligne vers={`/progres/${s.id}`} titre={s.nom} detail={<><span className="block first-letter:uppercase">{dateLongue(s.debut)}, {dureeLisible((s.fin ?? s.debut) - s.debut)}</span><span className="block truncate">{s.exerciceIds.map((e) => d.exercice(e)?.nomFr ?? 'Exercice supprimé').join(', ')}</span></>} />
+            </div>
+          ))}
+        </>
+      ) : (
+        <Vide titre="Rien à montrer encore">Ta première séance terminée apparaîtra ici, avec ses charges et ses records.</Vide>
+      )}
     </>
+  )
+}
+
+const JOURS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+
+function Calendrier({ seances }: { seances: Seance[] }) {
+  const [m, setM] = useState(() => { const t = new Date(); return { a: t.getFullYear(), m: t.getMonth() } })
+  const [jour, setJour] = useState<number | null>(null)
+  const bouger = (v: number) => { const t = new Date(m.a, m.m + v, 1); setM({ a: t.getFullYear(), m: t.getMonth() }); setJour(null) }
+  const duMois = seances.filter((s) => { const t = new Date(s.debut); return t.getFullYear() === m.a && t.getMonth() === m.m })
+  const parJour = new Map<number, Seance[]>()
+  for (const s of duMois) { const j = new Date(s.debut).getDate(); parJour.set(j, [...(parJour.get(j) ?? []), s]) }
+  const t = new Date()
+  const ceMois = t.getFullYear() === m.a && t.getMonth() === m.m
+  return (
+    <section aria-label="Calendrier">
+      <div className="flex items-center">
+        <h2 className="flex-1 text-xl first-letter:uppercase">{new Date(m.a, m.m, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</h2>
+        <BoutonIcone icone="retour" nom="Mois précédent" onClick={() => bouger(-1)} />
+        <BoutonIcone icone="suivant" nom="Mois suivant" disabled={ceMois} onClick={() => bouger(1)} />
+      </div>
+      <table className="tab w-full table-fixed text-center">
+        <thead><tr className="text-sm text-encre-2">{JOURS.map((j, i) => <th key={i} className="h-8 font-medium">{j}</th>)}</tr></thead>
+        <tbody>
+          {grilleMois(m.a, m.m).map((sem, i) => (
+            <tr key={i}>
+              {sem.map((j, k) => {
+                const fait = j ? parJour.get(j) : undefined
+                const auj = ceMois && j === t.getDate()
+                return (
+                  <td key={k} className="h-12 p-0">
+                    {j && (fait ? (
+                      <button type="button" aria-label={`${j}, ${fait.map((s) => s.nom).join(', ')}`} aria-pressed={jour === j} onClick={() => setJour(jour === j ? null : j)} className="grid size-full min-h-12 place-items-center">
+                        <span className={`grid size-10 place-items-center rounded-full bg-accent font-bold text-sur-accent ${jour === j ? 'outline-2 outline-offset-2 outline-encre' : ''}`}>{j}</span>
+                      </button>
+                    ) : (
+                      <span className={auj ? 'font-bold underline decoration-2 underline-offset-4' : 'text-encre-2'}>{j}</span>
+                    ))}
+                  </td>
+                )
+              })}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {jour && parJour.get(jour)?.map((s) => <Ligne key={s.id} vers={`/progres/${s.id}`} titre={s.nom} detail={dureeLisible((s.fin ?? s.debut) - s.debut)} />)}
+    </section>
   )
 }
