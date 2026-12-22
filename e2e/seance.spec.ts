@@ -62,7 +62,7 @@ test('créer une routine, faire la séance, puis valider en un appui la fois sui
   await expect(page.getByRole('button', { name: /^Répétitions : 10/ })).toBeVisible()
   await expect(page.getByRole('cell', { name: '73 × 9' }).first()).toBeVisible()
   await bouton(page, 'Valider la série 1').click()
-  await expect(bouton(page, 'Série 1, validée')).toBeVisible()
+  await expect(bouton(page, 'Série 1, validée, record')).toBeVisible()
   expect(erreurs).toEqual([])
 })
 
