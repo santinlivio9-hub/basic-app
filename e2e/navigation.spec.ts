@@ -21,7 +21,7 @@ test('le mini-lecteur suit la séance sur les onglets et la rouvre', async ({ pa
   await clavier.getByRole('button', { name: 'Valider la série 1' }).click()
   await bouton(page, 'Réduire la séance').click()
   const lecteur = page.getByRole('link', { name: /^Reprendre la séance/ })
-  for (const onglet of ['Machines', 'Progrès', 'Routines']) {
+  for (const onglet of ['Manger', 'Progrès', 'Routines']) {
     await page.getByRole('navigation').getByRole('link', { name: onglet }).click()
     await expect(lecteur).toContainText('1 sur 3 séries')
     await expect(lecteur.getByRole('timer')).toBeVisible()

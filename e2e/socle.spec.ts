@@ -5,7 +5,7 @@ test('les cinq onglets s’ouvrent, sans erreur', async ({ page }) => {
   page.on('pageerror', (e) => erreurs.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()) })
   await page.goto('./')
-  for (const [nom, titre] of [['Routines', 'Routines'], ['Machines', 'Machines'], ['Progrès', 'Progrès'], ['Accueil', 'Aujourd’hui']] as const) {
+  for (const [nom, titre] of [['Routines', 'Routines'], ['Manger', 'Aujourd’hui'], ['Progrès', 'Progrès'], ['Accueil', 'Aujourd’hui']] as const) {
     await page.getByRole('navigation').getByRole('link', { name: nom }).click()
     await expect(page.getByRole('heading', { level: 1, name: titre })).toBeVisible()
   }
@@ -24,8 +24,8 @@ test('s’ouvre et fonctionne sans réseau', async ({ page, context }) => {
   await expect.poll(() => page.evaluate(async () => { let n = 0; for (const k of await caches.keys()) n += (await (await caches.open(k)).keys()).length; return n })).toBeGreaterThan(8)
   await context.setOffline(true)
   await page.reload()
-  await page.getByRole('navigation').getByRole('link', { name: 'Machines' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Machines' })).toBeVisible()
+  await page.getByRole('navigation').getByRole('link', { name: 'Manger' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Aujourd’hui' })).toBeVisible()
   await page.getByRole('navigation').getByRole('link', { name: 'Routines' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Routines' })).toBeVisible()
 })

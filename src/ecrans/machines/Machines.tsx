@@ -4,14 +4,14 @@ import { GROUPES, type Muscle } from '../../catalogue/muscles.ts'
 import { NOMS_ZONES, type Zone } from '../../catalogue/types.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { chercherMachines } from '../../db/recherche.ts'
-import { Bouton, BoutonIcone, Feuille, Ligne, Puce, Recherche, Titre, Vide } from '../../ui/base.tsx'
+import { Bouton, BoutonIcone, Feuille, Ligne, PageSecondaire, Puce, Recherche, Titre, Vide } from '../../ui/base.tsx'
 import { CarteCorps } from '../../ui/CarteCorps.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
 
 const compter = (n: number) => `${n} ${n > 1 ? 'machines' : 'machine'}`
 
-export function Machines() {
+export default function Machines() {
   const d = useDonnees()
   const nav = useNavigate()
   // Les filtres vivent dans l'adresse : on les retrouve en revenant d'une fiche.
@@ -27,10 +27,10 @@ export function Machines() {
   const muscles = GROUPES.find((g) => g.id === groupe)?.muscles ?? []
 
   return (
-    <>
-      <Titre actions={<BoutonIcone icone="plus" nom="Ajouter une machine" onClick={() => void nav('/machines/nouvelle')} />}>Machines</Titre>
-      <div className="sticky top-0 z-10 barre -mx-4 px-4 pt-[env(safe-area-inset-top)] pb-3">
+    <PageSecondaire>
+      <div className="sticky top-0 z-10 barre -mx-4 px-4 pt-[calc(env(safe-area-inset-top)+6px)] pb-3">
         <div className="flex gap-2">
+          <BoutonIcone icone="retour" nom="Retour" onClick={() => (window.history.state?.idx > 0 ? nav(-1) : nav('/routines', { replace: true }))} />
           <div className="min-w-0 flex-1"><Recherche nom="Rechercher une machine" placeholder="Nom ou référence" valeur={q} onChange={(v) => regler('q', v)} /></div>
           <BoutonIcone icone="filtre" nom="Choisir un muscle ou un type" onClick={() => ouvrir(true)} />
         </div>
@@ -40,6 +40,7 @@ export function Machines() {
           {GROUPES.map((g) => <Puce key={g.id} actif={groupe === g.id} onClick={() => regler('m', groupe === g.id ? null : g.id)}>{g.nom}</Puce>)}
         </div>
       </div>
+      <div className="mt-2"><Titre actions={<BoutonIcone icone="plus" nom="Ajouter une machine" onClick={() => void nav('/machines/nouvelle')} />}>Machines</Titre></div>
       {!d.club.machines.length && !q && <div className="groupe mb-4"><Ligne vers={`/moi/club/${d.club.id}`} debut={<Icone nom="valide" className="shrink-0 text-accent-texte" strokeWidth={2.6} />} titre="Coche les machines de ton club" detail="Elles passeront en premier partout" /></div>}
       {res.length > 0 && <p role="status" className="mb-2.5 px-1 text-[15px] text-encre-2">{compter(res.length)}</p>}
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
@@ -78,6 +79,6 @@ export function Machines() {
           <div className="flex flex-wrap gap-2">{(Object.keys(NOMS_ZONES) as Zone[]).map((z) => <Puce key={z} actif={zone === z} onClick={() => regler('z', zone === z ? null : z)}>{NOMS_ZONES[z]}</Puce>)}</div>
         </Feuille>
       )}
-    </>
+    </PageSecondaire>
   )
 }

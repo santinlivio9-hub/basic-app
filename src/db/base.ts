@@ -1,6 +1,6 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import { DISQUES_DEFAUT } from '../domaine/disques.ts'
-import type { Club, Dossier, ExercicePerso, MachinePerso, Prefs, ReglageExercice, ReglageMachine, Routine, Seance } from './types.ts'
+import type { AlimentPerso, Club, Dossier, ExercicePerso, MachinePerso, Mesure, Prefs, Prise, Profil, ReglageExercice, ReglageMachine, RepasPerso, Routine, Seance } from './types.ts'
 
 export const NOM_BASE = 'fonte'
 
@@ -19,6 +19,12 @@ export class BaseFonte extends Dexie {
   routines!: EntityTable<Routine, 'id'>
   seances!: EntityTable<Seance, 'id'>
 
+  profil!: EntityTable<Profil, 'id'>
+  mesures!: EntityTable<Mesure, 'id'>
+  prises!: EntityTable<Prise, 'id'>
+  alimentsPerso!: EntityTable<AlimentPerso, 'id'>
+  repasPerso!: EntityTable<RepasPerso, 'id'>
+
   constructor(nom = NOM_BASE) {
     super(nom)
     this.version(1).stores({
@@ -31,6 +37,14 @@ export class BaseFonte extends Dexie {
       dossiers: 'id, ordre',
       routines: 'id, dossierId, ordre',
       seances: 'id, etat, debut, routineId, *exerciceIds, cleImport',
+    })
+    // Profil, mesures et repas. Rien à convertir : ce sont des tables nouvelles.
+    this.version(2).stores({
+      profil: 'id',
+      mesures: 'id, type, jour',
+      prises: 'id, jour',
+      alimentsPerso: 'id',
+      repasPerso: 'id',
     })
     this.on('populate', () => {
       void this.clubs.add({ id: 'club-1', nom: 'Mon club', machines: [], disques: DISQUES_DEFAUT })

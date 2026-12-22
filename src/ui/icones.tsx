@@ -6,6 +6,7 @@ const T: Record<string, ReactNode> = {
   routines: <><path d="M10 6h10M10 12h10M10 18h10" /><path d="M4 6l1 1 1.8-2M4 12l1 1 1.8-2M4 18l1 1 1.8-2" /></>,
   seance: <><path d="M3 9.5v5M6.5 7v10M17.5 7v10M21 9.5v5M6.5 12h11" /></>,
   machines: <><path d="M5 20V4h9M5 20h4M14 4v5" /><path d="M10.5 9h7v3h-7zM10.5 14.5h7v3h-7z" /></>,
+  manger: <><path d="M6 3.8v5.4a2.6 2.6 0 0 0 5.2 0V3.8M8.6 3.8v16.4" /><path d="M17.6 13.6V20.2M17.6 13.6h-2.4c0-5.4.7-8.6 2.4-9.8z" /></>,
   progres: <><path d="M4 20h16" /><path d="M5 15l4.5-4.5 3.5 3L19.5 6" /><path d="M15 6h4.5v4.5" /></>,
   moi: <><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6" /></>,
   // Actions

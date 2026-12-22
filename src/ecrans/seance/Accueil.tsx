@@ -6,8 +6,10 @@ import { dateLongue, debutJour, ilYA, jourDeSemaine } from '../../domaine/dates.
 import { nbValidees } from '../../domaine/seance.ts'
 import { Bouton, BoutonIcone, Ligne, Section, Titre } from '../../ui/base.tsx'
 import { imageMachine } from '../../ui/Vignette.tsx'
+import { Anneau } from '../../ui/Anneau.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
+import { entier, useNutrition, type Nutrition } from '../manger/useNutrition.ts'
 import { usePalmares } from '../records/Records.tsx'
 import { compter, nbSeries, useDemarrage } from './demarrage.ts'
 
@@ -38,13 +40,41 @@ function Semaine({ faites, t }: { faites: Seance[]; t: number }) {
   )
 }
 
+/** Ce qu'il reste à manger, ou l'invitation à calculer son quota. */
+function Calories({ n, seul }: { n: Nutrition; seul: boolean }) {
+  const b = n.besoins
+  const { total } = n.duJour(n.jour)
+  const reste = b ? b.kcal - total.kcal : 0
+  const bloc = seul ? 'col-span-2 flex items-center gap-5' : 'flex flex-col'
+  if (!b) return (
+    <Link to="/profil" data-univers="nutrition" className={`carte p-4! active:brightness-110 ${seul ? 'col-span-2' : 'flex flex-col'}`}>
+      <span className="block font-bold text-vert">Calories</span>
+      <span className="mt-1.5 block text-[20px] leading-tight font-bold">Calcule ton quota du jour</span>
+      <span className="mt-1.5 block text-[15px] text-encre-2">Sèche, maintien ou prise de masse</span>
+    </Link>
+  )
+  return (
+    <Link to="/manger" data-univers="nutrition" className={`carte p-4! active:brightness-110 ${bloc}`}>
+      {!seul && <span className="mb-2.5 block font-bold text-vert">Calories</span>}
+      <span className={seul ? '' : 'mx-auto'}>
+        <Anneau part={total.kcal / b.kcal} taille={124} trait={14} nom={`${entier(total.kcal)} kilocalories sur ${entier(b.kcal)}`}>
+          <span className="chiffres block text-[29px]">{entier(Math.abs(reste))}</span>
+          <span className="mt-1 block text-[13px] font-semibold text-encre-2">{reste >= 0 ? 'restantes' : 'en plus'}</span>
+        </Anneau>
+      </span>
+      {seul && <span className="min-w-0 flex-1"><span className="block font-bold text-vert">Calories</span><span className="tab mt-1 block text-[20px] font-bold">{entier(total.kcal)} sur {entier(b.kcal)}</span><span className="tab mt-1 block text-[15px] text-encre-2">Protéines : {entier(total.p)} sur {entier(b.p)} g</span></span>}
+    </Link>
+  )
+}
+
 export function Accueil() {
   const d = useDonnees()
   const nav = useNavigate()
   const t = useMaintenant(true, 60_000)
   const x = useDemarrage(t)
   const dernier = usePalmares()?.records[0]
-  if (!x) return null
+  const n = useNutrition(t)
+  if (!x || !n) return null
   const { encours, prochaine: p } = x
   const derniere = x.faites[0]
   const nom = (id: string) => d.exercice(id)?.nomFr ?? 'Exercice supprimé'
@@ -54,7 +84,7 @@ export function Accueil() {
 
   return (
     <>
-      <Titre surtitre={<span className="inline-block first-letter:uppercase">{dateLongue(t)}</span>} actions={<BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} />}>Aujourd’hui</Titre>
+      <Titre surtitre={<span className="inline-block first-letter:uppercase">{dateLongue(t)}</span>} actions={<><BoutonIcone icone="moi" nom="Mon profil" onClick={() => void nav('/profil')} /><BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} /></>}>{n.profil.prenom ? `Salut ${n.profil.prenom}` : 'Aujourd’hui'}</Titre>
 
       {encours ? (
         <section className="heros">
@@ -96,16 +126,19 @@ export function Accueil() {
         </div>
       )}
 
-      {dernier && (
-        <Link to="/records" className="carte mt-4 flex items-center gap-4 active:brightness-110">
-          <span className="min-w-0 flex-1">
-            <span className="block font-bold text-or">Dernier record</span>
-            <span className="mt-1 block text-[20px] leading-tight font-bold">{nom(dernier.exerciceId)}</span>
-            <span className="mt-0.5 block text-[15px] text-encre-2">{dernier.record.type === 'e1rm' ? 'en 1RM estimé' : dernier.record.type === 'charge' ? 'jamais aussi lourd' : 'jamais autant de répétitions'}, {ilYA(dernier.date, t)}</span>
-          </span>
-          <span className="shrink-0 text-right leading-none"><span className="chiffres text-[38px]">{dernier.record.charge.etiquette}</span><span className="mt-1 block text-[15px] font-semibold text-encre-2">kg × {dernier.record.reps}</span></span>
-        </Link>
-      )}
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <Calories n={n} seul={!dernier} />
+        {dernier && (
+          <Link to="/records" className="carte flex flex-col p-4! active:brightness-110">
+            <span className="font-bold text-or">Dernier record</span>
+            <span className="my-auto block py-2">
+              <span className="block leading-none whitespace-nowrap"><span className="chiffres text-[40px]">{dernier.record.charge.etiquette}</span> <span className="text-[15px] font-semibold text-encre-2">kg × {dernier.record.reps}</span></span>
+              <span className="mt-2 block leading-tight font-semibold">{nom(dernier.exerciceId)}</span>
+            </span>
+            <span className="block text-[15px] text-encre-2">{ilYA(dernier.date, t)}</span>
+          </Link>
+        )}
+      </div>
 
       <Semaine faites={x.faites} t={t} />
 

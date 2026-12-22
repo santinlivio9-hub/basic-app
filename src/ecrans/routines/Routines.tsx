@@ -31,14 +31,15 @@ export function Routines() {
   const groupes = [...x.dossiers, null].map((dos) => ({ dos, l: x.routines.filter((r) => r.dossierId === (dos?.id ?? null)) })).filter((g) => g.l.length)
   return (
     <>
-      <Titre actions={<>{x.routines.length > 1 && <BoutonIcone icone="reglage" nom="Organiser les routines" onClick={() => void nav('/routines/organiser')} />}<BoutonIcone icone="plus" nom="Nouvelle routine" onClick={() => void nav('/routines/nouvelle')} /></>}>Routines</Titre>
+      <Titre actions={<>{x.routines.length > 1 && <BoutonIcone icone="reglage" nom="Organiser les routines" onClick={() => void nav('/routines/organiser')} />}<BoutonIcone icone="recherche" nom="Chercher une machine" onClick={() => void nav('/machines')} /><BoutonIcone icone="plus" nom="Nouvelle routine" onClick={() => void nav('/routines/nouvelle')} /></>}>Routines</Titre>
       {!groupes.length && <p className="px-1 text-encre-2">Une routine garde tes machines dans l’ordre, avec le nombre de séries. Tu la lances en un appui.</p>}
       {groupes.map(({ dos, l }, i) => (
         <Section key={dos?.id ?? 'libres'} titre={dos?.nom ?? (x.dossiers.length ? 'Sans dossier' : undefined)} className={i ? '' : 'mt-0!'}>
           <ul className="grid gap-3">{l.map((r) => <Carte key={r.id} r={r} x={x} />)}</ul>
         </Section>
       ))}
-      <Section titre={groupes.length ? 'En ajouter' : undefined}>
+      <div className="groupe mt-4"><Ligne vers="/machines" debut={<Icone nom="machines" className="text-accent-texte" />} titre="Toutes les machines" detail="Mouvement en 3D, réglages, charges" /></div>
+      <Section titre={groupes.length ? 'Ajouter une routine' : undefined}>
         <div className="groupe">
           <Ligne vers="/modeles" debut={<Icone nom="liste" className="text-accent-texte" />} titre="Programmes tout prêts" />
           <Ligne vers="/routines/nouvelle" debut={<Icone nom="plus" className="text-accent-texte" />} titre="Créer ma routine" />

@@ -30,7 +30,7 @@ function Apercu({ p, onRetour }: { p: ModeleProgramme; onRetour: () => void }) {
     <PageSecondaire>
       <div className="pt-[calc(env(safe-area-inset-top)+6px)] pb-2"><BoutonIcone icone="retour" nom="Retour" onClick={onRetour} /></div>
       <h1 className="grand-titre mt-1">{p.nom}</h1>
-      <p className="mt-1.5 text-encre-2">{d.club.machines.length ? 'Exercices choisis parmi les machines cochées dans ton club. Tout reste modifiable.' : 'Coche les machines de ton club dans l’onglet Machines pour un programme adapté. Tout reste modifiable.'}</p>
+      <p className="mt-1.5 text-encre-2">{d.club.machines.length ? 'Exercices choisis parmi les machines cochées dans ton club. Tout reste modifiable.' : 'Coche les machines de ton club dans Réglages, « Mon club », pour un programme adapté. Tout reste modifiable.'}</p>
       {seances.map((s) => (
         <Section key={s.nom} titre={s.nom}>
           <ol className="carte grid gap-2">{s.exercices.map((e) => <li key={e.exerciceId} className="flex items-baseline gap-3"><span className="chiffres w-7 text-xl text-accent-texte">{e.series.filter((x) => x !== 'echauffement').length}×</span>{d.exercice(e.exerciceId)?.nomFr}</li>)}</ol>

@@ -17,7 +17,8 @@ export default function Moi() {
   return (
     <PageSecondaire>
       <EnTete titre="Réglages" retour="/" />
-      <Section titre={clubs.length > 1 ? 'Mes clubs' : 'Mon club'} className="mt-0!">
+      <div className="groupe"><Ligne vers="/profil" debut={<Icone nom="moi" className="shrink-0 text-accent-texte" />} titre="Mon profil" detail="Âge, taille, poids, objectif, mensurations" /></div>
+      <Section titre={clubs.length > 1 ? 'Mes clubs' : 'Mon club'}>
         <div className="groupe">
           {clubs.map((c) => (
             <div key={c.id} className="flex items-center">

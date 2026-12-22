@@ -24,6 +24,9 @@
   --vert: #7ee6b0;
   --bleu: #8fc3ff;
   --or: #ffd25a;
+  --proteines: #ff7a14;
+  --glucides: #4f97f2;
+  --lipides: #e0a800;
   --muscle-1: #ff2d55;
   --muscle-2: #8f2f48;
   --corps: #4a4145;
@@ -47,6 +50,9 @@
   --vert: #0a6843;
   --bleu: #1b5ba6;
   --or: #7a5400;
+  --proteines: #e05a00;
+  --glucides: #2f74d0;
+  --lipides: #b98600;
   --muscle-1: #ff2d55;
   --muscle-2: #ffa9ba;
   --corps: #d8c9c2;
@@ -92,6 +98,9 @@
   --color-vert: var(--vert);
   --color-bleu: var(--bleu);
   --color-or: var(--or);
+  --color-proteines: var(--proteines);
+  --color-glucides: var(--glucides);
+  --color-lipides: var(--lipides);
   --font-sans: 'Figtree', -apple-system, system-ui, sans-serif;
   --font-chiffres: 'Figtree', ui-rounded, system-ui, sans-serif;
   --radius-*: initial;

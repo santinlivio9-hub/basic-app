@@ -1,7 +1,8 @@
 import { expect, test } from '@playwright/test'
 
-// Rendu 3D sans carte graphique.
-test.use({ launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
+// Rendu 3D sans carte graphique : sur les machines de GitHub, une seule image peut bloquer un clic plusieurs secondes.
+test.setTimeout(120_000)
+test.use({ actionTimeout: 40_000, launchOptions: { args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] } })
 
 test('la 3D ne se charge qu’à la demande et disparaît en quittant la fiche', async ({ page }) => {
   const erreurs: string[] = [], scripts: string[] = []

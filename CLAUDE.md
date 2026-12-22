@@ -13,6 +13,7 @@ Appli de suivi de musculation, PWA iPhone, en français, hors ligne. Le plan est
 
 ## Publication
 - Toujours par `npm run publier` : il vérifie, construit, teste, puis pousse seulement si tout passe.
+- Après le push, attendre que l'action GitHub « Vérifier et publier » soit verte : tant qu'elle ne l'est pas, le site n'est pas à jour. Ne rien annoncer avant.
 - Push sur `main` autorisé à chaque étape terminée, uniquement si `verifier`, `build` et `e2e` passent.
 - Jamais de force push.
 - Dépôt public : jamais d'export Hevy, de sauvegarde, de photo, de nom de club ou d'autre donnée personnelle. Les exemples de test sont inventés.
@@ -33,13 +34,18 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - `statut` : `confirme` (cité par Basic-Fit) ou `a_verifier`. Ne jamais inventer une référence, un pas de charge ou une présence en club. Toute source va dans `docs/machines-sources.md`.
 - Une machine n'est pas un exercice : l'historique est par exercice.
 
+## Nutrition
+- Calculs dans `src/domaine/nutrition.ts` et `menus.ts`, testés. Toute formule ou valeur a sa source dans `docs/nutrition-sources.md`. Aucune valeur d'aliment inventée : Ciqual, sinon moyenne d'étiquettes avec `aVerifier`.
+- Garde-fous à garder : pas de déficit avant 18 ans ni sous un IMC de 18,5, jamais sous le métabolisme de base. Pas de rouge ni de reproche quand le quota est dépassé.
+- Une prise copie les valeurs de l'aliment : le passé ne change pas. Tout reste sur le téléphone.
+
 ## Interface
 - Style « Braise » : sombre et chaud, lumière venue du haut, relief. Couleurs uniquement par les variables de `src/styles.css` ; `src/ui/contrastes.test.ts` vérifie l'AA.
 - Une couleur par univers, posée par `data-univers` : orange muscu, vert nutrition, bleu suivi, or records. `accent` suit l'univers ; `orange`, `vert`, `bleu`, `or` teintent un titre ou un chiffre hors de leur univers.
 - Texte sombre (`sur-accent`) sur les aplats d'accent, jamais blanc.
 - Rouge : erreurs et suppressions, toujours avec une icône. Rouge framboisé : muscles travaillés, et rien d'autre. Une donnée « à vérifier » n'est pas une erreur : composant `AVerifier`.
 - Relief par les classes de `styles.css` : `.carte` et `.groupe`, `.heros` (une seule carte vedette par écran), `.touche`, `.touche-accent`, `.touche-sombre` (boutons, qui s'enfoncent), `.plein` (pastille d'accent), `.creux` (champs), `.barre`. Pas de bouton plat en pilule. Police Figtree, chiffres en `.chiffres`.
-- 5 onglets : Accueil, Routines, Séance (bouton central), Machines, Progrès. Réglages par la roue dentée de l'accueil. Mini-lecteur au-dessus des onglets quand une séance est en cours.
+- 5 onglets : Accueil, Routines, Séance (bouton central), Manger, Progrès. Les machines s'ouvrent depuis Routines. Réglages par la roue dentée de l'accueil. Mini-lecteur au-dessus des onglets quand une séance est en cours.
 - Séance en plein écran : repos en haut, commandes et clavier intégré en bas, feuilles qui montent du bas.
 - Zones tactiles de 48 px minimum, action principale en bas de l'écran, contraste AA.
 - Pas d'information donnée par la couleur seule. Pas d'emoji. Flou réservé aux barres qui recouvrent la page. Pas de mascotte.

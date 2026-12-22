@@ -1,8 +1,10 @@
 import type { ReglageMachine } from '../catalogue/charges.ts'
 import type { Exercice, Machine } from '../catalogue/types.ts'
+import type { Aliment } from '../catalogue/aliments.ts'
+import type { Macros, Profil, TypeRepas } from '../domaine/nutrition.ts'
 import type { Fourchette, Seance, TypeSerie } from '../domaine/types.ts'
 
-export type { ReglageMachine, Seance }
+export type { Profil, ReglageMachine, Seance }
 
 export interface Club {
   id: string
@@ -56,4 +58,48 @@ export interface Prefs {
   rirVisible: boolean
   son: boolean
   derniereSauvegarde: number | null
+}
+
+export const MESURES = {
+  poids: { nom: 'Poids', unite: 'kg', min: 30, max: 300 },
+  graisse: { nom: 'Masse grasse', unite: '%', min: 3, max: 60 },
+  cou: { nom: 'Cou', unite: 'cm', min: 20, max: 70 },
+  epaules: { nom: 'Épaules', unite: 'cm', min: 70, max: 200 },
+  poitrine: { nom: 'Poitrine', unite: 'cm', min: 50, max: 200 },
+  bras: { nom: 'Bras', unite: 'cm', min: 15, max: 70 },
+  avantbras: { nom: 'Avant-bras', unite: 'cm', min: 12, max: 60 },
+  ventre: { nom: 'Ventre', unite: 'cm', min: 40, max: 200 },
+  hanches: { nom: 'Hanches', unite: 'cm', min: 50, max: 200 },
+  cuisse: { nom: 'Cuisse', unite: 'cm', min: 25, max: 110 },
+  mollet: { nom: 'Mollet', unite: 'cm', min: 18, max: 70 },
+} as const
+export type TypeMesure = keyof typeof MESURES
+
+/** Une valeur par type et par jour : se repeser le même jour remplace. */
+export interface Mesure {
+  id: string
+  type: TypeMesure
+  jour: string
+  valeur: number
+}
+
+/** Un aliment mangé. Ses valeurs pour 100 g sont copiées : modifier l'aliment plus tard ne change pas le passé. */
+export interface Prise extends Macros {
+  id: string
+  jour: string
+  repas: TypeRepas
+  alimentId: string
+  nom: string
+  grammes: number
+  ajouteLe: number
+}
+
+export type AlimentPerso = Aliment & { perso: true; creeLe: number }
+
+/** Un repas enregistré, à remettre en un appui. */
+export interface RepasPerso {
+  id: string
+  nom: string
+  elements: { alimentId: string; g: number }[]
+  creeLe: number
 }

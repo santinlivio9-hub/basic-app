@@ -46,7 +46,7 @@ export function ChoixExercice({ ouvert, onFermer, onChoisir }: { ouvert: boolean
           )
         })}
       </ul>
-      {!res.length && <p className="px-1 py-8 text-encre-2">Aucun exercice trouvé. Essaie un mot plus court, ou ajoute la machine dans l’onglet Machines.</p>}
+      {!res.length && <p className="px-1 py-8 text-encre-2">Aucun exercice trouvé. Essaie un mot plus court, ou ajoute la machine depuis Routines, « Toutes les machines ».</p>}
       </div>
     </Feuille>
   )

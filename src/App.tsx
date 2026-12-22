@@ -9,13 +9,18 @@ import { useDemarrage } from './ecrans/seance/demarrage.ts'
 import { FeuilleDemarrer } from './ecrans/seance/FeuilleDemarrer.tsx'
 import { MiniLecteur } from './ecrans/seance/MiniLecteur.tsx'
 import { SeanceActive } from './ecrans/seance/SeanceActive.tsx'
-import { Machines } from './ecrans/machines/Machines.tsx'
 import { useMaintenant } from './ui/hooks.ts'
 import { MiseAJour } from './ui/MiseAJour.tsx'
 import { Icone } from './ui/icones.tsx'
 import { appliquerTheme } from './ui/theme.ts'
 
 const Progres = lazy(() => import('./ecrans/progres/Progres.tsx'))
+const Manger = lazy(() => import('./ecrans/manger/Manger.tsx'))
+const Idees = lazy(() => import('./ecrans/manger/Idees.tsx'))
+const Calcul = lazy(() => import('./ecrans/manger/Calcul.tsx'))
+const Profil = lazy(() => import('./ecrans/profil/Profil.tsx'))
+const Mesures = lazy(() => import('./ecrans/profil/Mesures.tsx'))
+const Machines = lazy(() => import('./ecrans/machines/Machines.tsx'))
 const Moi = lazy(() => import('./ecrans/moi/Moi.tsx'))
 const APropos = lazy(() => import('./ecrans/moi/APropos.tsx'))
 const Club = lazy(() => import('./ecrans/moi/Club.tsx'))
@@ -32,7 +37,7 @@ const Modeles = lazy(() => import('./ecrans/routines/Modeles.tsx'))
 const Partage = lazy(() => import('./ecrans/routines/Partage.tsx'))
 
 const GAUCHE = [{ vers: '/', nom: 'Accueil', icone: 'accueil' }, { vers: '/routines', nom: 'Routines', icone: 'routines' }]
-const DROITE = [{ vers: '/machines', nom: 'Machines', icone: 'machines' }, { vers: '/progres', nom: 'Progrès', icone: 'progres' }]
+const DROITE = [{ vers: '/manger', nom: 'Manger', icone: 'manger' }, { vers: '/progres', nom: 'Progrès', icone: 'progres' }]
 
 const Onglet = ({ vers, nom, icone }: (typeof GAUCHE)[number]) => (
   <NavLink to={vers} end className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold ${isActive ? 'text-accent-texte' : 'text-encre-2'}`}>
@@ -93,7 +98,8 @@ function Theme() {
 }
 
 /** La couleur de l'appli suit l'écran : voir les univers dans `styles.css`. */
-const universDe = (chemin: string) => (chemin.startsWith('/progres') ? 'suivi' : chemin.startsWith('/records') ? 'records' : 'muscu')
+const UNIVERS: [debut: string, univers: string][] = [['/manger', 'nutrition'], ['/progres', 'suivi'], ['/profil', 'suivi'], ['/records', 'records']]
+const universDe = (chemin: string) => UNIVERS.find(([d]) => chemin.startsWith(d))?.[1] ?? 'muscu'
 
 /** Chaque écran s'ouvre en haut et prend la couleur de son univers. Le retour arrière reste géré par le navigateur. */
 function HautDePage() {
@@ -113,7 +119,7 @@ export function App() {
             <Route element={<Onglets />}>
               <Route index element={<Accueil />} />
               <Route path="routines" element={<Routines />} />
-              <Route path="machines" element={<Machines />} />
+              <Route path="manger" element={<Manger />} />
               <Route path="progres" element={<Progres />} />
               <Route path="*" element={<Accueil />} />
             </Route>
@@ -122,6 +128,11 @@ export function App() {
             <Route path="routines/:id" element={<Routine />} />
             <Route path="modeles" element={<Modeles />} />
             <Route path="partage" element={<Partage />} />
+            <Route path="manger/idees" element={<Idees />} />
+            <Route path="manger/calcul" element={<Calcul />} />
+            <Route path="profil" element={<Profil />} />
+            <Route path="profil/mesures" element={<Mesures />} />
+            <Route path="machines" element={<Machines />} />
             <Route path="machines/nouvelle" element={<MachinePerso />} />
             <Route path="machines/:id" element={<Fiche />} />
             <Route path="machines/:id/modifier" element={<MachinePerso />} />

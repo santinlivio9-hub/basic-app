@@ -55,8 +55,16 @@ Fait le 22 décembre 2026 : les 66 entrées du catalogue ont leur modèle 3D, en
 
 Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (face, profil, trois quarts, départ et arrivée).
 
+### Demande du 22 décembre 2026
+| Étape | Fini quand |
+|---|---|
+| A. Style Braise | Fait. Une couleur par univers, relief, clair et sombre |
+| B. Records et 1RM | Fait. Annonce dès la série validée, 1RM en direct, page des records |
+| C. Profil et calories | Fait. Profil, mensurations et courbes, quota selon l'objectif et recalé sur le poids réel, 260 aliments hors ligne, idées de repas ajustées |
+| D. Écorché | Mannequin aux fibres visibles, muscles par chefs, trois niveaux de couleur |
+
 ### Phase 5 : progression, statistiques, import
-Courbes, records, volume par muscle, calendrier, mensurations, import Hevy (après lecture des vraies colonnes), export CSV.
+Volume par muscle, courbes de 1RM, import Hevy (après lecture des vraies colonnes), export CSV.
 
 ### Phase 6 : finitions
 Première ouverture, accessibilité, performances, README en français.

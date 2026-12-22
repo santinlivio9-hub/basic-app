@@ -5,8 +5,12 @@ import { useDonnees } from '../../db/donnees.tsx'
 import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
 import { dateLongue, grilleMois } from '../../domaine/dates.ts'
+import { decaler } from '../../domaine/nutrition.ts'
 import { BoutonIcone, Ligne, Section, Titre, Vide } from '../../ui/base.tsx'
+import { Courbe } from '../../ui/Courbe.tsx'
+import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
+import { useNutrition } from '../manger/useNutrition.ts'
 
 export default function Progres() {
   const d = useDonnees()
@@ -15,6 +19,7 @@ export default function Progres() {
   return (
     <>
       <Titre>Progrès</Titre>
+      <Corps />
       {seances.length ? (
         <>
           <Calendrier seances={seances} />
@@ -31,6 +36,19 @@ export default function Progres() {
         <Vide titre="Rien à montrer encore">Ta première séance terminée apparaîtra ici, avec ses charges et ses records.</Vide>
       )}
     </>
+  )
+}
+
+/** Poids récent, puis l'accès aux autres mensurations. */
+function Corps() {
+  const x = useNutrition(useMaintenant(true, 60_000))
+  if (!x) return null
+  const points = x.serie('poids').filter((p) => p.jour >= decaler(x.jour, -90))
+  return (
+    <section aria-label="Mon corps" className="mb-4">
+      {points.length > 1 && <div className="carte mb-3"><h2 className="mb-1 text-[17px] text-bleu">Poids, 3 mois</h2><Courbe points={points} unite="kg" nom="Poids" /></div>}
+      <div className="groupe"><Ligne vers="/profil/mesures" debut={<Icone nom="moi" className="shrink-0 text-accent-texte" />} titre="Poids et mensurations" detail={points.length ? 'Noter, et voir chaque courbe' : 'Note ton poids pour suivre sa courbe'} /></div>
+    </section>
   )
 }
 
