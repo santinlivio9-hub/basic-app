@@ -37,6 +37,10 @@ test('avec « réduire les animations », le mouvement attend', async ({ page })
   await page.getByRole('button', { name: 'Voir le mouvement en 3D' }).click()
   await expect(page.locator('[data-pret=true] canvas')).toHaveCount(1, { timeout: 20_000 })
   await expect(page.getByRole('button', { name: 'Lecture' })).toBeVisible()
+  // Une autre fiche repart de son image, sans garder la 3D de la précédente.
+  await page.goto('./#/machines/tirage-vertical')
+  await expect(page.getByRole('button', { name: 'Voir le mouvement en 3D' })).toBeVisible()
+  await expect(page.locator('canvas')).toHaveCount(0)
 })
 
 test('sans WebGL, l’image reste et un message l’explique', async ({ page }) => {

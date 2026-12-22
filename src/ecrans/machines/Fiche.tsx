@@ -71,7 +71,7 @@ export default function Fiche() {
       <p className="mt-1 text-encre-2">{[m.nomEn, NOMS_ZONES[m.zone], m.reference && `${m.marque} ${m.reference}`].filter(Boolean).join(', ')}</p>
       {!m.perso && <p className="mt-1 flex items-center gap-1.5 text-[15px] text-encre-2"><Icone nom={m.statut === 'confirme' ? 'valide' : 'info'} taille={18} />{m.statut === 'confirme' ? 'Citée par Basic-Fit, à confirmer dans ton club' : 'Présence en club à vérifier'}</p>}
 
-      {!m.perso && m.modele3d && <div className="mt-4"><Apercu3D machine={m} /></div>}
+      {!m.perso && m.modele3d && <div className="mt-4"><Apercu3D key={m.id} machine={m} /></div>}
       {photo && <img src={photo} alt={`Photo de ${m.nomFr}`} className="mt-4 max-h-80 w-full rounded-m object-cover" />}
 
       <div className="mt-4 border-t border-trait">
