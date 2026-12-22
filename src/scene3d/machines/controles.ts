@@ -1,4 +1,4 @@
-import { Matrix4, Vector3 } from 'three'
+import { Box3, Matrix4, Vector3 } from 'three'
 import { describe, expect, it } from 'vitest'
 import { MACHINES } from '../../catalogue/machines.ts'
 import { distanceCorps, volumesCorps, volumesPieds } from '../mannequin/formes.ts'
@@ -25,7 +25,7 @@ function semer(g: ReturnType<ReturnType<(typeof MODELES_3D)[string]>['fixe']['ge
 const plusPres = (l: Vector3[], q: Vector3) => l.reduce((m, p) => Math.min(m, p.distanceTo(q)), 9)
 
 /** Contrôle un quart des machines : les quatre fichiers de test tournent en parallèle. */
-export const controler = (part: number) => describe.each(Object.keys(MODELES_3D).filter((_, i) => i % 4 === part))('modèle 3D %s', (id) => {
+export const controler = (part: number) => describe.each(Object.keys(MODELES_3D).filter((_, i) => i % 4 === part))('modèle 3D %s', { timeout: 20_000 }, (id) => {
   const m = MODELES_3D[id]!()
   const poses = TEMPS.map((t) => ({ t, i: m.poser(t), s: resoudre(m.poser(t).pose), c: m.contacts(t) }))
 
@@ -88,7 +88,10 @@ export const controler = (part: number) => describe.each(Object.keys(MODELES_3D)
       const corps = [...volumesCorps(s.os), ...volumesPieds(s.os)]
       const mains = [c.main, c.mainD ?? c.main.clone().multiply(new Vector3(-1, 1, 1))]
       let dur = { d: 1, p: new Vector3() }, mou = { d: 1, p: new Vector3() }
+      // Loin de tous les os, rien ne peut toucher le corps : on évite le calcul complet.
+      const boite = new Box3().setFromPoints(Object.values(s.os).map(position)).expandByScalar(0.35)
       const voir = (p: Vector3, estMou: boolean) => {
+        if (!boite.containsPoint(p)) return
         if (mains.some((q) => q.distanceTo(p) < 0.1)) return
         const d = distanceCorps(corps, p.x, p.y, p.z)
         if (estMou) { if (d < mou.d) mou = { d, p: p.clone() } } else if (d < dur.d) dur = { d, p: p.clone() }

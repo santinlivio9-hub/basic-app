@@ -1,4 +1,4 @@
-import { BufferAttribute, BufferGeometry, Vector3 } from 'three'
+import { BufferAttribute, BufferGeometry, Vector3, Matrix4 } from 'three'
 import type { Muscles } from '../../catalogue/types.ts'
 import { couper, distance, distanceCorps, fondre, volumesCorps, volumesMain, volumesPied, type Volume } from './formes.ts'
 import { OS, VOISINS, type Os, type Squelette } from './squelette.ts'
@@ -161,9 +161,12 @@ export function maillerCorps(liaison: Squelette, muscles: Muscles, pas = 0.0138)
     for (const c of [1, -1]) {
       const base = s.pos.length / 3
       const o = OS.indexOf(`${os}${c > 0 ? 'G' : 'D'}`)
+      // Le côté droit peut avoir sa propre pose : on passe par le repère de l'os.
+      const M = c > 0 ? new Matrix4() : liaison.os[`${os}D`].clone().multiply(new Matrix4().makeScale(-1, 1, 1)).multiply(liaison.os[`${os}G`].clone().invert())
       for (let i = 0; i < m.pos.length; i += 3) {
-        s.pos.push(m.pos[i]! * c, m.pos[i + 1]!, m.pos[i + 2]!)
-        s.nor.push(m.nor[i]! * c, m.nor[i + 1]!, m.nor[i + 2]!)
+        const q = new Vector3(m.pos[i]!, m.pos[i + 1]!, m.pos[i + 2]!).applyMatrix4(M), n = new Vector3(m.nor[i]!, m.nor[i + 1]!, m.nor[i + 2]!).transformDirection(M)
+        s.pos.push(q.x, q.y, q.z)
+        s.nor.push(n.x, n.y, n.z)
         osIdx.push(o, 0, 0, 0)
         poids.push(1, 0, 0, 0)
         // Chaussures : entre -1 et -2, la hauteur au-dessus de la semelle, pour peindre la semelle et la tige.

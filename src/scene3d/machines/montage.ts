@@ -4,7 +4,7 @@ import { CAOUTCHOUC, CAPOT, CHASSIS, CHROME, MOUSSE, REGLAGE } from '../kit/mati
 import { Piece, repere, v } from '../kit/piece.ts'
 import { dessinerPile, type Pile, teteRepos } from '../kit/pile.ts'
 import { distanceCorps, type Volume, volumesCorps, volumesPieds } from '../mannequin/formes.ts'
-import { type Cote, type Pose, resoudre } from '../mannequin/squelette.ts'
+import { type Cote, type Os, type Pose, resoudre } from '../mannequin/squelette.ts'
 import { enMiroir, melange, type Modele } from './type.ts'
 
 /** Mouvement d'une pièce par rapport à sa place au départ : l'identité à t = 0. */
@@ -35,6 +35,12 @@ export const auSol = (x: number, z: number, ouverture = 0.14, y = 0): Cote['pied
 
 /** Corps assis, jambes à l'équerre. Chaque machine précise les bras. */
 export const assis = (y: number, penche = -0.1): Omit<Pose, 'main' | 'coude' | 'pied' | 'genou'> => ({ bassin: v(0, y, 0), penche, lombaires: 0, thorax: 0.02, cou: Math.min(0.12, -penche * 0.5 + 0.03), tete: 0.02 })
+
+/** Corps debout, bassin à la hauteur `y`. */
+export const debout = (y: number, z = 0, penche = 0.04): Omit<Pose, 'main' | 'coude' | 'pied' | 'genou'> => ({ bassin: v(0, y, z), penche, lombaires: 0, thorax: 0, cou: 0, tete: 0 })
+/** Position d'un os du corps. */
+export const os = (p: Pose, o: Os): Vector3 => new Vector3().setFromMatrixPosition(resoudre(p).os[o])
+const repereSuivi = (g: Vector3, axe: Vector3, vers: Vector3) => plan(g, vers.clone().sub(g).projectOnPlane(axe.clone().normalize()), axe)
 
 export interface OptionsCoussin {
   /** Endroit visé, à l'intérieur du corps : le coussin vient s'y poser depuis l'arrière de `vers`. */
@@ -134,8 +140,8 @@ export class Montage {
    * Câble d'un point mobile jusqu'à la pile. Il arrive sur une première poulie dans la direction `arrive`, repart dans la direction `sens`,
    * longe la machine à la hauteur de cette poulie, puis rejoint la tour par le bas, ou directement par le haut.
    */
-  tirer(attache0: Vector3, m: Mouvement, o: { x: number; z: number; y?: number; sens?: Vector3; arrive?: Vector3; zc?: number; dx?: number; parLeHaut?: boolean; chape?: boolean }): void {
-    const P = this.laPile!, zc = o.zc ?? P.z - 0.09, px = P.x + (o.dx ?? 0)
+  tirer(attache0: Vector3, m: Mouvement, o: { x: number; z: number; y?: number; sens?: Vector3; arrive?: Vector3; zc?: number; dx?: number; parLeHaut?: boolean; chape?: boolean; pile?: Pile }): void {
+    const P = o.pile ?? this.laPile!, zc = o.zc ?? P.z - 0.09, px = P.x + (o.dx ?? 0)
     const centre = v(o.x, o.y ?? 0.13, o.z)
     const d = o.sens ?? v(0, 0, Math.sign(zc - o.z) || 1)
     const poulie: Poulie = { centre, rayon: 0.045, axe: (o.arrive ?? v(0, -1, 0)).clone().cross(d) }
@@ -151,6 +157,10 @@ export class Montage {
     suite.push(v(px, y, fond))
     if (!o.parLeHaut) suite.push(v(px, haut, fond))
     if (Math.abs(fond - P.z) > 0.01) suite.push(v(px, haut, P.z))
+    // Un sommet confondu avec le précédent, ou aligné, ne porte pas de poulie.
+    const bas = v(px, teteRepos(P), P.z)
+    for (let i = suite.length - 1; i > 0; i--) if (suite[i]!.distanceTo(suite[i - 1]!) < 0.02) suite.splice(i === suite.length - 1 ? i - 1 : i, 1)
+    for (let i = suite.length - 2; i > 0; i--) if (suite[i]!.clone().sub(suite[i - 1]!).angleTo((suite[i + 1] ?? bas).clone().sub(suite[i]!)) < 0.02) suite.splice(i, 1)
     const c = new Cable(poulie, suite, teteRepos(P), attache(0), 0.038)
     c.dessinerPoulies(this.fixe)
     if (o.chape !== false && centre.y < 0.3) for (const k of [-1, 1]) {
@@ -164,6 +174,24 @@ export class Montage {
   tirerPaire(attache0: Vector3, m: Mouvement, o: Parameters<Montage['tirer']>[2]): void {
     this.tirer(attache0, m, { ...o, dx: -0.022 })
     this.tirer(autre(attache0), (t) => enMiroir(m(t)), { ...o, x: -o.x, dx: 0.022, zc: (o.zc ?? this.laPile!.z - 0.09) - 0.026 })
+  }
+
+  /** Poignée souple tenue en `g(t)`, dont la sangle se tourne vers la poulie. Rend son mouvement et le point d'attache du câble au départ. */
+  etrier(g: (t: number) => Vector3, axe: (t: number) => Vector3, poulie: Vector3, longueur = 0.12): { p: Piece; m: Mouvement; attache: Vector3 } {
+    const M0 = repereSuivi(g(0), axe(0), poulie), inverse = M0.clone().invert()
+    const m: Mouvement = (t) => repereSuivi(g(t), axe(t), poulie).multiply(inverse)
+    const p = this.mobile(m), en = (y: number, z: number) => v(0, y, z).applyMatrix4(M0), k = longueur / 2 + 0.012
+    p.poignee(en(0, 0), axe(0), longueur)
+    p.barre([en(-k, 0), en(-k, 0.03), en(-0.012, 0.13), en(0.012, 0.13), en(k, 0.03), en(k, 0)], 0.007, CAPOT, 0.02, 8)
+    p.barre([en(-k, 0), en(k, 0)], 0.009, CHROME)
+    p.cylindre(en(0, 0.135), axe(0), 0.013, 0.03, CHROME, 0.003, 14)
+    p.barre([en(0, 0.14), en(0, 0.175)], 0.007, CHROME)
+    return { p, m, attache: en(0, 0.17) }
+  }
+
+  /** Râtelier de disques sur un montant du châssis. */
+  reserve(base: Vector3, axe: Vector3, rayons: number[] = [0.225]): void {
+    this.fixe.porteDisques(base, axe, rayons, 0.16)
   }
 
   /** Longeron ou traverse au sol, avec ses bouchons et ses patins. */

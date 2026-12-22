@@ -52,7 +52,7 @@ export function assembler(m: Modele, muscles: Muscles, teintes: Teintes): Scene3
   semer((groupe.children[0] as Mesh).geometry)
   for (const t of m.cycle ? [0, 0.25, 0.5, 0.75] : [0, 1]) m.poser(t).mobiles.forEach((M, k) => semer(mobiles[k]!.geometry, M))
   // Le corps aussi doit rester dans le cadre jusqu'au bout du mouvement.
-  for (const t of m.cycle ? [0.25, 0.5, 0.75] : [1]) {
+  for (const t of m.cycle ? [0, 0.25, 0.5, 0.75] : [0, 1]) {
     const s = resoudre(m.poser(t).pose)
     for (const o of OS) for (const d of o === 'tete' ? [[0, 0.26, 0], [0, 0.1, 0.1], [0, 0.1, -0.1]] : [[0.05, 0.05, 0.05], [-0.05, 0.05, -0.05]]) points.push(new Vector3(...(d as [number, number, number])).applyMatrix4(s.os[o]))
   }

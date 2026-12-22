@@ -1,6 +1,8 @@
 import { developpeAssis } from './developpe-assis.ts'
+import { beltSquat, developpeDecline, developpeEpaulesDisques, developpeIncline, developpeIso, hackSquat, hipThrust, legCurlGenoux, molletsAssis, molletsDebout, pendulumSquat, presseInclinee, reverseHyper, rowingIso, rowingT, squatLevier, tirageVerticalDisques } from './disques.ts'
 import { curlBiceps, developpeEpaules, ecarte, elevationLaterale, extensionTriceps, tirageHorizontal, tricepsAssis } from './haut-assis.ts'
 import { adducteurs, extensionJambes, legCurlAllonge, legCurlAssis, presseMollets } from './jambes.ts'
+import { poulieBasse, poulieHaute, visAVis } from './poulies.ts'
 import { presseCuisses } from './presse-cuisses.ts'
 import { abdominaux, extensionLombaire, fessiers, multiHanche, rotationBuste, tractionsAssistees } from './tronc.ts'
 import { tirageVertical } from './tirage-vertical.ts'
@@ -29,4 +31,24 @@ export const MODELES_3D: Record<string, () => Modele> = {
   'tractions-assistees': tractionsAssistees,
   fessiers,
   'multi-hanche': multiHanche,
+  'poulie-haute': poulieHaute,
+  'poulie-basse': poulieBasse,
+  'vis-a-vis': visAVis,
+  'rowing-iso': rowingIso,
+  'developpe-iso': developpeIso,
+  'developpe-incline-disques': developpeIncline,
+  'developpe-decline-disques': developpeDecline,
+  'developpe-epaules-disques': developpeEpaulesDisques,
+  'tirage-vertical-disques': tirageVerticalDisques,
+  'rowing-t': rowingT,
+  'presse-inclinee': presseInclinee,
+  'hack-squat': hackSquat,
+  'pendulum-squat': pendulumSquat,
+  'squat-levier': squatLevier,
+  'belt-squat': beltSquat,
+  'hip-thrust': hipThrust,
+  'mollets-assis': molletsAssis,
+  'mollets-debout': molletsDebout,
+  'leg-curl-genoux': legCurlGenoux,
+  'reverse-hyper': reverseHyper,
 }
