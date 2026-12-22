@@ -67,6 +67,15 @@ describe('catalogue', () => {
   })
 })
 
+describe('piles par défaut', () => {
+  const sommet = (id: string) => cransDe(parId.get(id)!).at(-1)!.exact
+  it('dépassent d’au moins 20 % la pile la plus lourde connue', () => {
+    expect(sommet('developpe-assis')).toBeGreaterThan(104 * 1.2)
+    expect(sommet('presse-cuisses')).toBeGreaterThan(188 * 1.2)
+    expect(sommet('poulie-haute')).toBeGreaterThan(104 * 1.2)
+  })
+})
+
 describe('machine occupée', () => {
   it('propose 3 exercices des mêmes muscles sur d’autres machines', () => {
     for (const e of EXERCICES.filter((x) => x.mesure === 'charge')) {

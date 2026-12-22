@@ -20,6 +20,19 @@
         if (t === 'systeme') t = matchMedia('(prefers-color-scheme: light)').matches ? 'clair' : 'sombre'
         document.documentElement.dataset.theme = t
       } catch (e) {}
+      // Pendant une publication, les fichiers de l'appli manquent environ une minute : on le dit et on réessaie.
+      addEventListener('error', function (e) {
+        if (!e.target || e.target.tagName !== 'SCRIPT') return
+        var prevenir = function () {
+          var d = document.documentElement
+          d.style.colorScheme = d.dataset.theme === 'clair' ? 'light' : 'dark'
+          document.getElementById('racine').innerHTML =
+            '<p role="status" style="font:600 20px/1.4 system-ui;text-align:center;margin:40vh 24px 0">FONTE se met à jour.<br>La page se recharge toute seule.</p>'
+          setTimeout(function () { location.reload() }, 15000)
+        }
+        if (document.readyState === 'loading') addEventListener('DOMContentLoaded', prevenir)
+        else prevenir()
+      }, true)
     </script>
   </head>
   <body>

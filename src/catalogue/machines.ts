@@ -2,9 +2,10 @@ import type { Muscle } from './muscles.ts'
 import type { Machine, ReglesCharge } from './types.ts'
 
 // Crans déduits de charges relevées en salle, tous à vérifier : voir docs/machines-sources.md.
-const PILE: ReglesCharge = { mode: 'pile', regles: { unite: 'lb', premier: 10, pas: 15, nombre: 15 } }
-const PILE_PRESSE: ReglesCharge = { mode: 'pile', regles: { unite: 'lb', premier: 10, pas: 15, nombre: 28 } }
-const PILE_FINE: ReglesCharge = { mode: 'pile', regles: { unite: 'lb', premier: 10, pas: 10, nombre: 20 } }
+// Les piles vont exprès plus haut que les plus lourdes connues : mieux vaut un cran en trop qu'une saisie bloquée.
+const PILE: ReglesCharge = { mode: 'pile', regles: { unite: 'lb', premier: 10, pas: 15, nombre: 20 } }
+const PILE_PRESSE: ReglesCharge = { mode: 'pile', regles: { unite: 'lb', premier: 10, pas: 15, nombre: 34 } }
+const PILE_FINE: ReglesCharge = { mode: 'pile', regles: { unite: 'lb', premier: 10, pas: 10, nombre: 30 } }
 const disques = (vide: number | null, pas = 2.5, max = 300): ReglesCharge => ({ mode: 'disques', vide, pas, max })
 const m = (principaux: Muscle[], secondaires: Muscle[] = []) => ({ principaux, secondaires })
 const VERSA = { marque: 'Matrix', zone: 'guidees', type: 'pile', charges: PILE } as const

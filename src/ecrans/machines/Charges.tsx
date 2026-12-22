@@ -50,7 +50,7 @@ function Pile({ id }: { id: string }) {
   const [appoint, setAppoint] = useState(r?.appoint ? nombreFr(r.appoint.exact, 2) : '')
   const [nbAppoint, setNbAppoint] = useState(String(r?.appoint?.nombre ?? 1))
   const [unite, setUnite] = useState<Unite>('lb')
-  const [g, setG] = useState({ premier: '10', pas: '15', nombre: '15' })
+  const [g, setG] = useState({ premier: '10', pas: '15', nombre: '20' })
   const maj = (i: number, p: Partial<LigneCran>) => setLignes(lignes.map((l, k) => (k === i ? { ...l, ...p } : l)))
   const lues = lignes.map((l) => { const e = lire(l.exact) ?? lire(l.etiquette); return e === null ? null : charge(e, l.etiquette.trim() || undefined) })
   const valides = lues.every((x) => x !== null) && lues.length > 0
@@ -67,12 +67,12 @@ function Pile({ id }: { id: string }) {
     <PageSecondaire>
       <EnTete titre="Charges" />
       <p className="-mt-2 mb-3 px-1 text-encre-2">{m.nomFr}, {d.club.nom}</p>
-      {!r?.crans && <AVerifier className="carte mb-3">Ces crans sont supposés. Compare avec les étiquettes de la pile, puis enregistre.</AVerifier>}
+      {!r?.crans && <AVerifier className="carte mb-3">Crans supposés, avec de la marge en haut. Corrige-les si la pile de ton club est différente.</AVerifier>}
 
       <details className="groupe group mb-5">
         <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-4 font-semibold [&::-webkit-details-marker]:hidden">Remplir d’un coup<Icone nom="bas" taille={20} className="text-encre-2 transition-transform duration-200 group-open:rotate-180" /></summary>
         <div className="px-4 pt-4 pb-4 [&_input]:bg-surface-2 [&_[role=radiogroup]]:bg-surface-2">
-          <Segments nom="Unité des plaques" valeur={unite} options={[{ v: 'lb', nom: 'Plaques en lb' }, { v: 'kg', nom: 'Plaques en kg' }]} onChange={(u) => { setUnite(u); setG(u === 'kg' ? { premier: '5', pas: '5', nombre: '20' } : { premier: '10', pas: '15', nombre: '15' }) }} />
+          <Segments nom="Unité des plaques" valeur={unite} options={[{ v: 'lb', nom: 'Plaques en lb' }, { v: 'kg', nom: 'Plaques en kg' }]} onChange={(u) => { setUnite(u); setG(u === 'kg' ? { premier: '5', pas: '5', nombre: '25' } : { premier: '10', pas: '15', nombre: '20' }) }} />
           <div className="mt-4 grid grid-cols-3 gap-3">
             <Champ nom={`Première (${unite})`} inputMode="decimal" valeur={g.premier} onChange={(premier) => setG({ ...g, premier })} />
             <Champ nom={`Pas (${unite})`} inputMode="decimal" valeur={g.pas} onChange={(pas) => setG({ ...g, pas })} />

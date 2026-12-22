@@ -60,7 +60,10 @@ Courbes, records, volume par muscle, calendrier, mensurations, import Hevy (apr�
 Première ouverture, accessibilité, performances, README en français.
 
 ## En attente de Livio
-- OK après renommage du dépôt en `fonte` (puis : remote et base de Vite).
-- Photos des étiquettes de piles (crans réels, appoint).
-- Pages : passer Source sur « GitHub Actions » (réglé sur une branche, GitHub publie le code brut quelques secondes à chaque push).
+- Accord sur les 3 machines pilotes, avant la phase 4.
 - Export CSV Hevy, avant la phase 5. Il ne sera jamais mis dans le dépôt.
+
+## Réglé sans lui
+- Dépôt : il garde le nom `basic-app`. L'appli s'appelle FONTE, et changer l'adresse casserait l'icône déjà installée.
+- Piles : pas de photos. Crans par défaut avec de la marge en haut, modifiables dans l'appli.
+- Pages : reste sur « Deploy from a branch ». GitHub sert le code brut 35 à 65 s à chaque publication ; `index.html` affiche alors un message et se recharge.

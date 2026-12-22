@@ -52,7 +52,9 @@ Les modèles 3D de `src/scene3d/machines/` sont dessinés pour l'appli. Ils repr
 
 ## Crans par défaut
 
-Les charges relevées en salle (52, 59, 66, 73) tombent sur 115, 130, 145 et 160 lb, soit un pas de 15 lb. Les crans par défaut prolongent cette suite : 10, 25, 40 lb, etc. **C'est une déduction, pas une donnée fabricant** : tous ces crans restent `a_verifier` jusqu'aux photos des étiquettes.
+Les charges relevées en salle (52, 59, 66, 73) tombent sur 115, 130, 145 et 160 lb, soit un pas de 15 lb. Les crans par défaut prolongent cette suite : 10, 25, 40 lb, etc. **C'est une déduction, pas une donnée fabricant** : tous ces crans restent `a_verifier`, et se corrigent machine par machine dans l'appli.
+
+Marge en haut, choisie faute de relevé : 134 kg pour les machines guidées (pile lourde Versa : 104 kg), 229 kg pour la presse (pile lourde : 188 kg), 136 kg pour les poulies. Le dernier cran affiché peut donc ne pas exister sur la machine.
 
 ## Références Matrix équivalentes
 
