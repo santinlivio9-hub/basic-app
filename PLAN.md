@@ -51,7 +51,9 @@ Carnet de musculation personnel, en français, pour iPhone, hors ligne, utilisab
 **Accord donné par Livio le 22 décembre 2026 : pilotes à refaire au plus détaillé, puis toutes les autres machines.**
 
 ### Phase 4 : reste des machines
-Par lots de 5, les `confirme` d'abord. Contrôle visuel de chaque lot (face, profil, trois quarts, départ et arrivée).
+Fait le 22 décembre 2026 : les 66 entrées du catalogue ont leur modèle 3D, en quatre lots (guidées, poulies et disques, bancs et charges libres, cardio). Fluidité à mesurer sur l'iPhone, proportions à comparer en salle.
+
+Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (face, profil, trois quarts, départ et arrivée).
 
 ### Phase 5 : progression, statistiques, import
 Courbes, records, volume par muscle, calendrier, mensurations, import Hevy (après lecture des vraies colonnes), export CSV.

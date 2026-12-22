@@ -1,5 +1,6 @@
 import { developpeAssis } from './developpe-assis.ts'
 import { bancAbdos, bancDecline, bancDeveloppe, bancGhd, bancIncline, bancLombaires, bancPlat, cageSquat, pupitreCurl, smith } from './bancs.ts'
+import { elliptique, escalier, rameur, tapisCourse, veloDroit, veloSemiAllonge } from './cardio.ts'
 import { beltSquat, developpeDecline, developpeEpaulesDisques, developpeIncline, developpeIso, hackSquat, hipThrust, legCurlGenoux, molletsAssis, molletsDebout, pendulumSquat, presseInclinee, reverseHyper, rowingIso, rowingT, squatLevier, tirageVerticalDisques } from './disques.ts'
 import { curlBiceps, developpeEpaules, ecarte, elevationLaterale, extensionTriceps, tirageHorizontal, tricepsAssis } from './haut-assis.ts'
 import { adducteurs, extensionJambes, legCurlAllonge, legCurlAssis, presseMollets } from './jambes.ts'
@@ -72,4 +73,10 @@ export const MODELES_3D: Record<string, () => Modele> = {
   'barres-dips': barresDips,
   'chaise-romaine': chaiseRomaine,
   'tapis-sol': tapisSol,
+  'tapis-course': tapisCourse,
+  'velo-droit': veloDroit,
+  'velo-semi-allonge': veloSemiAllonge,
+  elliptique,
+  rameur,
+  escalier,
 }
