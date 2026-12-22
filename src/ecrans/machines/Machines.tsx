@@ -1,17 +1,22 @@
-import { useDeferredValue, useMemo } from 'react'
-import { Link, useSearchParams } from 'react-router'
-import { GROUPES } from '../../catalogue/muscles.ts'
+import { useDeferredValue, useMemo, useState } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { GROUPES, type Muscle } from '../../catalogue/muscles.ts'
 import { NOMS_ZONES, type Zone } from '../../catalogue/types.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { chercherMachines } from '../../db/recherche.ts'
-import { Puce, Recherche, Vide } from '../../ui/base.tsx'
+import { Bouton, BoutonIcone, Feuille, Ligne, Puce, Recherche, Titre, Vide } from '../../ui/base.tsx'
+import { CarteCorps } from '../../ui/CarteCorps.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
 
+const compter = (n: number) => `${n} ${n > 1 ? 'machines' : 'machine'}`
+
 export function Machines() {
   const d = useDonnees()
+  const nav = useNavigate()
   // Les filtres vivent dans l'adresse : on les retrouve en revenant d'une fiche.
   const [p, setP] = useSearchParams()
+  const [filtre, ouvrir] = useState(false)
   const q = p.get('q') ?? ''
   const groupe = p.get('m')
   const zone = p.get('z') as Zone | null
@@ -19,43 +24,59 @@ export function Machines() {
   const regler = (k: string, v: string | null) => setP((x) => { const n = new URLSearchParams(x); if (v) n.set(k, v); else n.delete(k); return n }, { replace: true })
   const requete = useDeferredValue(q)
   const res = useMemo(() => chercherMachines(d, requete, { groupe, zone, clubSeul }), [d, requete, groupe, zone, clubSeul])
-  const nbClub = d.club.machines.length
+  const muscles = GROUPES.find((g) => g.id === groupe)?.muscles ?? []
 
   return (
     <>
-      <header className="mb-3 flex items-center justify-between">
-        <h1 className="text-3xl">Machines</h1>
-        <Link to="/machines/nouvelle" className="-mr-2 flex min-h-12 items-center gap-1.5 rounded-m px-2 font-semibold active:bg-surface"><Icone nom="plus" taille={22} />Ajouter</Link>
-      </header>
-      <div className="sticky top-0 z-10 -mx-5 bg-fond px-5 pt-[env(safe-area-inset-top)] pb-2">
-        <Recherche nom="Rechercher une machine" placeholder="Nom ou référence de la plaque" valeur={q} onChange={(v) => regler('q', v)} />
-        <div className="defile -mx-5 mt-2 flex gap-2 px-5">
+      <Titre actions={<BoutonIcone icone="plus" nom="Ajouter une machine" onClick={() => void nav('/machines/nouvelle')} />}>Machines</Titre>
+      <div className="sticky top-0 z-10 -mx-4 bg-fond px-4 pt-[env(safe-area-inset-top)] pb-3">
+        <div className="flex gap-2">
+          <div className="min-w-0 flex-1"><Recherche nom="Rechercher une machine" placeholder="Nom ou référence" valeur={q} onChange={(v) => regler('q', v)} /></div>
+          <BoutonIcone icone="filtre" nom="Choisir un muscle ou un type" onClick={() => ouvrir(true)} />
+        </div>
+        <div className="defile -mx-4 mt-2 flex gap-2 px-4">
           <Puce actif={clubSeul} onClick={() => regler('c', clubSeul ? null : '1')}>Mon club</Puce>
+          {zone && <Puce actif onClick={() => regler('z', null)}>{NOMS_ZONES[zone]}</Puce>}
           {GROUPES.map((g) => <Puce key={g.id} actif={groupe === g.id} onClick={() => regler('m', groupe === g.id ? null : g.id)}>{g.nom}</Puce>)}
         </div>
-        <div className="defile -mx-5 mt-2 flex gap-2 px-5">
-          {(Object.keys(NOMS_ZONES) as Zone[]).map((z) => <Puce key={z} actif={zone === z} onClick={() => regler('z', zone === z ? null : z)}>{NOMS_ZONES[z]}</Puce>)}
-        </div>
       </div>
-      {!nbClub && !q && <Link to={`/moi/club/${d.club.id}`} className="my-2 flex min-h-14 items-center gap-3 border-y border-trait py-2"><span className="flex-1"><span className="block font-semibold">Coche les machines de ton club</span><span className="block text-[15px] text-encre-2">Elles passeront en premier partout.</span></span><Icone nom="suivant" taille={20} className="text-encre-2" /></Link>}
-      <ul className="grid grid-cols-2 gap-x-3 gap-y-5 pt-2 sm:grid-cols-3">
+      {!d.club.machines.length && !q && <div className="groupe mb-4"><Ligne vers={`/moi/club/${d.club.id}`} debut={<Icone nom="valide" className="shrink-0 text-accent-texte" strokeWidth={2.6} />} titre="Coche les machines de ton club" detail="Elles passeront en premier partout" /></div>}
+      {res.length > 0 && <p role="status" className="mb-2.5 px-1 text-[15px] text-encre-2">{compter(res.length)}</p>}
+      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {res.map((m) => (
-          <li key={m.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_220px]">
-            <Link to={`/machines/${m.id}`} className="block active:opacity-80">
-              <VignetteMachine machine={m} className="aspect-[5/4] w-full bg-surface" />
-              <span className="mt-2 block leading-tight font-semibold">{m.nomFr}</span>
-              <span className="mt-0.5 flex items-center gap-1 text-sm text-encre-2">
-                {d.machinesClub.has(m.id) ? <><Icone nom="valide" taille={16} strokeWidth={3} className="text-accent-texte" />Dans mon club</> : m.perso ? 'Ajoutée par moi' : m.nomEn}
+          <li key={m.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_232px]">
+            <Link to={`/machines/${m.id}`} className="relative flex h-full flex-col overflow-hidden rounded-l bg-surface active:bg-surface-2">
+              <VignetteMachine nue machine={m} className="aspect-[5/4] w-full" />
+              <span className="block px-3.5 pt-1.5 pb-4 leading-tight">
+                <span className="block font-semibold">{m.nomFr}</span>
+                <span className="mt-1 block text-[15px] text-encre-2">{m.perso ? 'Ajoutée par moi' : m.nomEn}</span>
               </span>
+              {d.machinesClub.has(m.id) && <span className="absolute top-2.5 right-2.5 grid size-7 place-items-center rounded-full bg-accent text-sur-accent"><Icone nom="valide" taille={18} strokeWidth={3} /><span className="sr-only">Dans mon club</span></span>}
             </Link>
           </li>
         ))}
       </ul>
       {!res.length && (
         <Vide titre="Aucune machine trouvée">
-          {clubSeul ? 'Rien dans ton club avec ces filtres. ' : 'Essaie un mot plus court ou le nom anglais. '}
-          <Link to={`/machines/nouvelle?nom=${encodeURIComponent(q)}`} className="inline-flex min-h-12 items-center font-semibold text-accent-texte underline underline-offset-4">Ajouter cette machine</Link>
+          <p className="mb-4">{clubSeul ? 'Rien dans ton club avec ces filtres.' : 'Essaie un mot plus court ou le nom anglais.'}</p>
+          <Bouton icone="plus" className="text-encre" onClick={() => void nav(`/machines/nouvelle?nom=${encodeURIComponent(q)}`)}>Ajouter cette machine</Bouton>
         </Vide>
+      )}
+
+      {filtre && (
+        <Feuille ouvert titre="Filtrer" onFermer={() => ouvrir(false)} pied={<Bouton variante="principal" className="w-full" disabled={!res.length} onClick={() => ouvrir(false)}>{res.length ? `Voir ${compter(res.length)}` : 'Aucune machine'}</Bouton>}>
+          <div className="carte grid place-items-center">
+            <CarteCorps
+              teintes={Object.fromEntries(muscles.map((m) => [m, 1]))} className="h-[270px]"
+              description={muscles.length ? undefined : 'Corps de face et de dos. Touche un muscle, ou choisis dans la liste.'}
+              onMuscle={(m: Muscle) => { const g = GROUPES.find((x) => x.muscles.includes(m)); if (g) regler('m', g.id === groupe ? null : g.id) }}
+            />
+          </div>
+          <h3 className="mt-5 mb-2 px-1 text-[17px]">Muscle</h3>
+          <div className="flex flex-wrap gap-2">{GROUPES.map((g) => <Puce key={g.id} actif={groupe === g.id} onClick={() => regler('m', groupe === g.id ? null : g.id)}>{g.nom}</Puce>)}</div>
+          <h3 className="mt-5 mb-2 px-1 text-[17px]">Type de machine</h3>
+          <div className="flex flex-wrap gap-2">{(Object.keys(NOMS_ZONES) as Zone[]).map((z) => <Puce key={z} actif={zone === z} onClick={() => regler('z', zone === z ? null : z)}>{NOMS_ZONES[z]}</Puce>)}</div>
+        </Feuille>
       )}
     </>
   )

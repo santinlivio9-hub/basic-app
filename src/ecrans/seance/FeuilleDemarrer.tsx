@@ -1,0 +1,31 @@
+import { useNavigate } from 'react-router'
+import { useDonnees } from '../../db/donnees.tsx'
+import { BandeMachines } from '../../ui/BandeMachines.tsx'
+import { Bouton, Feuille, Ligne } from '../../ui/base.tsx'
+import { Icone } from '../../ui/icones.tsx'
+import { compter, type Demarrage } from './demarrage.ts'
+
+/** Ouverte par le bouton central quand aucune séance n'est en cours. */
+export function FeuilleDemarrer({ x, onFermer }: { x: Demarrage; onFermer: () => void }) {
+  const d = useDonnees()
+  const nav = useNavigate()
+  const p = x.prochaine?.exercices.length ? x.prochaine : null
+  const autres = x.routines.filter((r) => r.id !== p?.id && r.exercices.length > 0)
+  return (
+    <Feuille ouvert titre="Démarrer une séance" onFermer={onFermer}>
+      {p && (
+        <div className="carte mb-3">
+          <p className="text-[15px] text-encre-2">Prochaine, {x.derniereFois(p)}</p>
+          <h3 className="mb-3 text-[26px]">{p.nom}</h3>
+          <BandeMachines exercices={p.exercices.map((e) => e.exerciceId)} />
+          <Bouton variante="principal" icone="lecture" className="mt-4 min-h-14 w-full text-lg" onClick={() => x.lancer(p)}>Démarrer</Bouton>
+        </div>
+      )}
+      <div className="groupe">
+        {autres.map((r) => <Ligne key={r.id} onClick={() => x.lancer(r)} titre={r.nom} detail={`${compter(r.exercices.length, 'exercice')}, ${x.derniereFois(r)}`} droite={<Icone nom="lecture" taille={22} className="shrink-0 text-accent-texte" />} />)}
+        <Ligne onClick={x.libre} titre="Séance libre" detail="J’ajoute les machines au fur et à mesure" droite={<Icone nom="lecture" taille={22} className="shrink-0 text-accent-texte" />} />
+        {!x.routines.length && <Ligne onClick={() => { onFermer(); void nav('/modeles') }} titre="Choisir un programme" detail={d.club.machines.length ? 'Adapté aux machines de ton club' : 'Prêt à l’emploi, tout reste modifiable'} />}
+      </div>
+    </Feuille>
+  )
+}

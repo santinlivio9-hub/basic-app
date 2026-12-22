@@ -5,7 +5,7 @@ import { useDonnees } from '../../db/donnees.tsx'
 import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
 import { dateLongue, grilleMois } from '../../domaine/dates.ts'
-import { BoutonIcone, Ligne, Vide } from '../../ui/base.tsx'
+import { BoutonIcone, Ligne, Section, Titre, Vide } from '../../ui/base.tsx'
 
 export default function Progres() {
   const d = useDonnees()
@@ -13,16 +13,17 @@ export default function Progres() {
   if (!seances) return null
   return (
     <>
-      <h1 className="mb-3 flex min-h-12 items-center text-3xl">Progrès</h1>
+      <Titre>Progrès</Titre>
       {seances.length ? (
         <>
           <Calendrier seances={seances} />
-          <h2 className="mt-7 border-b border-trait pb-1.5 text-xl">{seances.length} {seances.length > 1 ? 'séances' : 'séance'}</h2>
+          <Section titre="Historique" droite={`${seances.length} ${seances.length > 1 ? 'séances' : 'séance'}`}><div className="groupe">
           {seances.map((s) => (
             <div key={s.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_84px]">
               <Ligne vers={`/progres/${s.id}`} titre={s.nom} detail={<><span className="block first-letter:uppercase">{dateLongue(s.debut)}, {dureeLisible((s.fin ?? s.debut) - s.debut)}</span><span className="block truncate">{s.exerciceIds.map((e) => d.exercice(e)?.nomFr ?? 'Exercice supprimé').join(', ')}</span></>} />
             </div>
           ))}
+          </div></Section>
         </>
       ) : (
         <Vide titre="Rien à montrer encore">Ta première séance terminée apparaîtra ici, avec ses charges et ses records.</Vide>
@@ -43,14 +44,15 @@ function Calendrier({ seances }: { seances: Seance[] }) {
   const t = new Date()
   const ceMois = t.getFullYear() === m.a && t.getMonth() === m.m
   return (
-    <section aria-label="Calendrier">
-      <div className="flex items-center">
-        <h2 className="flex-1 text-xl first-letter:uppercase">{new Date(m.a, m.m, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</h2>
-        <BoutonIcone icone="retour" nom="Mois précédent" onClick={() => bouger(-1)} />
-        <BoutonIcone icone="suivant" nom="Mois suivant" disabled={ceMois} onClick={() => bouger(1)} />
+    <section aria-label="Calendrier" className="groupe">
+      <div className="px-2 pb-2">
+      <div className="flex items-center pt-1.5 pl-2">
+        <h2 className="flex-1 text-[20px] first-letter:uppercase">{new Date(m.a, m.m, 1).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })}</h2>
+        <BoutonIcone nu icone="retour" nom="Mois précédent" onClick={() => bouger(-1)} />
+        <BoutonIcone nu icone="suivant" nom="Mois suivant" disabled={ceMois} onClick={() => bouger(1)} />
       </div>
-      <table className="tab w-full table-fixed text-center">
-        <thead><tr className="text-sm text-encre-2">{JOURS.map((j, i) => <th key={i} className="h-8 font-medium">{j}</th>)}</tr></thead>
+      <table className="chiffres w-full table-fixed text-center text-[17px]">
+        <thead><tr className="text-[13px] text-encre-2">{JOURS.map((j, i) => <th key={i} className="h-7 font-semibold">{j}</th>)}</tr></thead>
         <tbody>
           {grilleMois(m.a, m.m).map((sem, i) => (
             <tr key={i}>
@@ -61,10 +63,10 @@ function Calendrier({ seances }: { seances: Seance[] }) {
                   <td key={k} className="h-12 p-0">
                     {j && (fait ? (
                       <button type="button" aria-label={`${j}, ${fait.map((s) => s.nom).join(', ')}`} aria-pressed={jour === j} onClick={() => setJour(jour === j ? null : j)} className="grid size-full min-h-12 place-items-center">
-                        <span className={`grid size-10 place-items-center rounded-full bg-accent font-bold text-sur-accent ${jour === j ? 'outline-2 outline-offset-2 outline-encre' : ''}`}>{j}</span>
+                        <span className={`grid size-10 place-items-center rounded-full bg-accent text-sur-accent ${jour === j ? 'outline-2 outline-offset-2 outline-encre' : ''}`}>{j}</span>
                       </button>
                     ) : (
-                      <span className={auj ? 'font-bold underline decoration-2 underline-offset-4' : 'text-encre-2'}>{j}</span>
+                      <span className={`mx-auto grid size-10 place-items-center rounded-full ${auj ? 'outline-2 -outline-offset-2 outline-encre' : 'text-encre-2'}`}>{j}</span>
                     ))}
                   </td>
                 )
@@ -73,6 +75,7 @@ function Calendrier({ seances }: { seances: Seance[] }) {
           ))}
         </tbody>
       </table>
+      </div>
       {jour && parJour.get(jour)?.map((s) => <Ligne key={s.id} vers={`/progres/${s.id}`} titre={s.nom} detail={dureeLisible((s.fin ?? s.debut) - s.debut)} />)}
     </section>
   )

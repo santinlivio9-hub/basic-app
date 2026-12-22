@@ -1,5 +1,7 @@
 const JOUR = 86_400_000
 export const debutJour = (t: number): number => new Date(t).setHours(0, 0, 0, 0)
+/** 0 pour lundi, 6 pour dimanche. */
+export const jourDeSemaine = (t: number): number => (new Date(t).getDay() + 6) % 7
 
 /** « aujourd’hui », « hier », « il y a 5 jours », « il y a 3 semaines ». */
 export function ilYA(t: number, maintenant: number): string {

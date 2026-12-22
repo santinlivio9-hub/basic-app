@@ -9,7 +9,7 @@ import { dureeLisible } from '../../domaine/chrono.ts'
 import { nombreFr } from '../../domaine/crans.ts'
 import { dateCourte, dateLongue } from '../../domaine/dates.ts'
 import type { RecordBattu } from '../../domaine/records.ts'
-import { Bouton, EnTete, Feuille, PageSecondaire } from '../../ui/base.tsx'
+import { Bouton, EnTete, Feuille, PageSecondaire, Section } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { texteSerie } from '../machines/FicheExercice.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
@@ -54,58 +54,62 @@ export default function DetailSeance() {
   return (
     <PageSecondaire>
       {fin ? <div className="h-[calc(env(safe-area-inset-top)+28px)]" /> : <EnTete titre="" retour="/progres" />}
-      {fin && <p className="text-lg font-semibold text-accent-texte">Séance terminée</p>}
-      <h1 className="text-[34px] leading-none">{s.nom}</h1>
-      <p className="mt-2 text-encre-2 first-letter:uppercase">{dateLongue(s.debut)}</p>
+      {fin && <p className="mb-1 flex items-center gap-2 text-[17px] font-semibold text-accent-texte"><Icone nom="valide" taille={22} strokeWidth={3} />Séance terminée</p>}
+      <h1 className="grand-titre mt-1">{s.nom}</h1>
+      <p className="mt-1.5 mb-4 text-encre-2 first-letter:uppercase">{dateLongue(s.debut)}</p>
 
-      <dl className="mt-5 grid grid-cols-[1fr_1.35fr_0.7fr] gap-3 border-y border-trait py-3">
+      <dl className="grid grid-cols-2 gap-3">
+        <div className="carte col-span-2">
+          <dt className="text-[15px] text-encre-2">Volume</dt>
+          <dd className="chiffres text-[46px] leading-tight">{kg(b.volume)}<span className="font-sans text-xl font-normal tracking-normal text-encre-2"> kg</span></dd>
+          {ba && <dd className="tab text-[15px] text-encre-2">{ecart(Math.round(b.volume - ba.volume), 'kg')}</dd>}
+        </div>
         {[
           { n: 'Durée', v: dureeLisible(b.dureeMs), c: ba && ecart(Math.round((b.dureeMs - ba.dureeMs) / 60000), 'min') },
-          { n: 'Volume', v: `${kg(b.volume)} kg`, c: ba && ecart(Math.round(b.volume - ba.volume), 'kg') },
           { n: 'Séries', v: String(b.series), c: ba && (b.series === ba.series ? 'identique' : `${b.series > ba.series ? '+' : '−'}${Math.abs(b.series - ba.series)}`) },
-        ].map((l) => <div key={l.n}><dt className="text-[15px] text-encre-2">{l.n}</dt><dd className="chiffres text-[28px] leading-tight whitespace-nowrap">{l.v}</dd>{l.c && <dd className="tab text-sm text-encre-2">{l.c}</dd>}</div>)}
+        ].map((l) => <div key={l.n} className="carte"><dt className="text-[15px] text-encre-2">{l.n}</dt><dd className="chiffres text-[30px] leading-tight whitespace-nowrap">{l.v}</dd>{l.c && <dd className="tab text-[15px] text-encre-2">{l.c}</dd>}</div>)}
       </dl>
-      {avant && <p className="mt-2 text-sm text-encre-2">Comparé à la même séance du {dateCourte(avant.debut)}.</p>}
+      {avant && <p className="mt-2 px-1 text-[15px] text-encre-2">Comparé à la même séance du {dateCourte(avant.debut)}.</p>}
 
       {b.records.length > 0 && (
-        <section className="mt-6">
-          <h2 className="mb-1 flex items-center gap-2 text-xl"><Icone nom="record" className="text-accent-texte" />{b.records.length} {b.records.length > 1 ? 'records' : 'record'}</h2>
-          <ul>{b.records.map((r, i) => <li key={i} className="border-b border-trait py-2"><span className="block font-semibold">{d.exercice(r.exerciceId)?.nomFr}</span><span className="tab text-encre-2">{texteRecord(r.record)}</span></li>)}</ul>
-        </section>
+        <Section titre={<span className="flex items-center gap-2"><Icone nom="record" className="text-accent-texte" />{b.records.length} {b.records.length > 1 ? 'records' : 'record'}</span>}>
+          <ul className="groupe">{b.records.map((r, i) => <li key={i} className="px-4 py-3"><span className="block font-semibold">{d.exercice(r.exerciceId)?.nomFr}</span><span className="tab text-[15px] text-encre-2">{texteRecord(r.record)}</span></li>)}</ul>
+        </Section>
       )}
 
-      <section className="mt-6">
-        <h2 className="border-b border-trait pb-1.5 text-xl">Séries</h2>
+      <Section titre="Séries">
+        <div className="groupe">
         {s.exercices.map((e) => {
           const info = d.exercice(e.exerciceId)
           const m = d.machine(e.machineId)
           return (
-            <Link key={e.uid} to={`/exercices/${e.exerciceId}`} className="flex gap-3 border-b border-trait py-3 active:bg-surface">
-              {m && <VignetteMachine machine={m} muscles={info?.muscles} className="size-14 bg-surface" />}
+            <Link key={e.uid} to={`/exercices/${e.exerciceId}`} className="flex items-center gap-3 py-2.5 pr-4 pl-2.5 active:bg-surface-2">
+              {m && <VignetteMachine machine={m} muscles={info?.muscles} className="h-[60px] w-[72px] self-start" />}
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">{info?.nomFr ?? 'Exercice supprimé'}</span>
-                <span className="tab flex flex-wrap gap-x-4 text-[17px]">{e.series.map((y) => <span key={y.uid} className={y.type === 'echauffement' ? 'text-encre-2' : ''}>{texteSerie(y)}{y.type === 'echauffement' ? ' éch.' : y.type === 'degressive' ? ' dég.' : y.type === 'echec' ? ' max' : ''}{y.cote ? (y.cote === 'gauche' ? ' G' : ' D') : ''}</span>)}</span>
+                <span className="block leading-snug font-semibold">{info?.nomFr ?? 'Exercice supprimé'}</span>
+                <span className="tab flex flex-wrap gap-x-4">{e.series.map((y) => <span key={y.uid} className={y.type === 'echauffement' ? 'text-encre-2' : ''}>{texteSerie(y)}{y.type === 'echauffement' ? ' éch.' : y.type === 'degressive' ? ' dég.' : y.type === 'echec' ? ' max' : ''}{y.cote ? (y.cote === 'gauche' ? ' G' : ' D') : ''}</span>)}</span>
                 {e.note && <span className="block text-[15px] text-encre-2">{e.note}</span>}
               </span>
             </Link>
           )
         })}
-      </section>
+        </div>
+      </Section>
 
       <div className="mt-6 grid gap-2">
-        {fin && <Bouton variante="principal" className="min-h-16 text-lg" onClick={() => void nav('/', { replace: true })}>Fini</Bouton>}
+        {fin && <Bouton variante="principal" className="min-h-[60px] text-lg" onClick={() => void nav('/', { replace: true })}>Fini</Bouton>}
         {fin && differe && <Bouton icone="retablir" onClick={async () => { await enregistrerRoutine({ ...x.routine!, exercices: plan }); setMessage(`« ${x.routine!.nom} » suit maintenant cette séance.`) }}>Mettre à jour la routine</Bouton>}
-        {!fin && !x.encours && <Bouton variante="principal" className="min-h-16 text-lg" onClick={async () => { await refaireSeance(s); void nav('/seance') }}>Refaire cette séance</Bouton>}
+        {!fin && !x.encours && <Bouton variante="principal" className="min-h-[60px] text-lg" onClick={async () => { await refaireSeance(s); void nav('/seance') }}>Refaire cette séance</Bouton>}
         {(!s.routineId || !x.routine) && <Bouton icone="liste" onClick={async () => { const r = nouvelleRoutine(s.nom === 'Séance libre' ? 'Ma routine' : s.nom, plan); await enregistrerRoutine(r); void nav(`/routines/${r.id}`) }}>En faire une routine</Bouton>}
         {!x.encours && <Bouton icone="crayon" onClick={async () => { await rouvrirSeance(s); void nav('/seance') }}>Corriger cette séance</Bouton>}
-        <Bouton variante="danger" icone="corbeille" className="bg-transparent" onClick={() => ouvrir('supprimer')}>Supprimer</Bouton>
+        <Bouton variante="danger" icone="corbeille" onClick={() => ouvrir('supprimer')}>Supprimer</Bouton>
       </div>
       <p role="status" className="min-h-6 pt-3">{message}</p>
 
       {feuille === 'supprimer' && (
         <Feuille ouvert titre="Supprimer cette séance ?" onFermer={() => ouvrir(null)}>
-          <p className="mb-4">Ses charges ne compteront plus dans tes records ni dans la progression. C’est définitif.</p>
-          <div className="grid gap-2"><Bouton variante="danger" className="bg-surface-2" onClick={() => { void supprimerSeance(s.id); void nav('/progres', { replace: true }) }}>Supprimer</Bouton><Bouton variante="principal" onClick={() => ouvrir(null)}>Garder</Bouton></div>
+          <p className="mb-5 px-1">Ses charges ne compteront plus dans tes records ni dans la progression. C’est définitif.</p>
+          <div className="grid gap-2"><Bouton variante="danger" onClick={() => { void supprimerSeance(s.id); void nav('/progres', { replace: true }) }}>Supprimer</Bouton><Bouton variante="principal" onClick={() => ouvrir(null)}>Garder</Bouton></div>
         </Feuille>
       )}
     </PageSecondaire>

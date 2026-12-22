@@ -2,6 +2,8 @@ import type { ReactNode, SVGProps } from 'react'
 
 const T: Record<string, ReactNode> = {
   // Onglets
+  accueil: <path d="M4 11.2L12 4.5l8 6.7V19a1 1 0 0 1-1 1h-4.6v-5.4H9.6V20H5a1 1 0 0 1-1-1z" />,
+  routines: <><path d="M10 6h10M10 12h10M10 18h10" /><path d="M4 6l1 1 1.8-2M4 12l1 1 1.8-2M4 18l1 1 1.8-2" /></>,
   seance: <><path d="M3 9.5v5M6.5 7v10M17.5 7v10M21 9.5v5M6.5 12h11" /></>,
   machines: <><path d="M5 20V4h9M5 20h4M14 4v5" /><path d="M10.5 9h7v3h-7zM10.5 14.5h7v3h-7z" /></>,
   progres: <><path d="M4 20h16" /><path d="M5 15l4.5-4.5 3.5 3L19.5 6" /><path d="M15 6h4.5v4.5" /></>,
@@ -28,12 +30,16 @@ const T: Record<string, ReactNode> = {
   disque: <><circle cx="12" cy="12" r="8.3" /><circle cx="12" cy="12" r="2.2" /></>,
   crayon: <path d="M5 19l.8-3.8L16 5l3 3L8.8 18.2zM14 7l3 3" />,
   horloge: <><circle cx="12" cy="12.5" r="7.7" /><path d="M12 8.2v4.5l3 1.8" /></>,
+  effacer: <><path d="M9 6h10.5v12H9l-5-6z" /><path d="M12 9.8l4.4 4.4M16.4 9.8L12 14.2" /></>,
   retablir: <path d="M5 5v5h5M5.5 9.7A7.5 7.5 0 1 1 5 14.5" />,
   record: <path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" />,
   info: <><circle cx="12" cy="12" r="8.3" /><path d="M12 11v5" /><path d="M12 8h.01" strokeWidth="2.6" /></>,
   lecture: <path d="M8 5.5v13l10.5-6.5z" />,
   pause: <path d="M8.5 6v12M15.5 6v12" />,
   cube: <><path d="M12 3.8l7 4v8.4l-7 4-7-4V7.8z" /><path d="M5 7.8l7 4 7-4M12 11.8v8.4" /></>,
+  alerte: <><path d="M12 4.2l8.6 15H3.4z" /><path d="M12 10v4.2" /><path d="M12 16.8h.01" strokeWidth="2.6" /></>,
+  filtre: <path d="M4 7h16M7 12h10M10 17h4" />,
+  roue: <><circle cx="12" cy="12" r="5.9" /><circle cx="12" cy="12" r="2.1" /><path strokeWidth="3" strokeLinecap="butt" d="M12 6.2V3.4M12 17.8v2.8M6.2 12H3.4M17.8 12h2.8M7.9 7.9l-2-2M16.1 16.1l2 2M7.9 16.1l-2 2M16.1 7.9l2-2" /></>,
   reglage: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
 }
 

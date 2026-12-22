@@ -16,10 +16,13 @@ async function nouvelleRoutine(p: Page, nom: string, recherches: [string, RegExp
   await expect(p.getByLabel('Nom de la routine')).toHaveValue(nom)
 }
 
+const clavier = (p: Page) => p.getByRole('group', { name: 'Clavier' })
+const taper = async (p: Page, nombre: string) => { for (const c of nombre) await clavier(p).getByRole('button', { name: c, exact: true }).click() }
+
 async function saisirCharge(p: Page, kg: string) {
   await p.getByRole('button', { name: /^Charge : .*saisir au clavier/ }).click()
-  for (const c of kg) await p.getByRole('dialog').getByRole('button', { name: c, exact: true }).click()
-  await p.getByRole('dialog').getByRole('button', { name: /^Garder/ }).click()
+  await taper(p, kg)
+  await bouton(p, 'Fermer le clavier').click()
 }
 
 const valeurCharge = (p: Page) => p.getByRole('button', { name: /^Charge : .*saisir au clavier/ })
@@ -33,11 +36,12 @@ test('créer une routine, faire la séance, puis valider en un appui la fois sui
 
   // Première fois : aucune charge inventée, le bouton mène au clavier.
   await bouton(page, 'Saisir la charge').click()
-  await page.getByRole('dialog').getByRole('button', { name: '7', exact: true }).click()
-  await page.getByRole('dialog').getByRole('button', { name: '3', exact: true }).click()
-  await page.getByRole('dialog').getByRole('button', { name: /^Garder 73/ }).click()
-  await page.getByRole('button', { name: 'Répétitions : plus' }).click()
-  await bouton(page, 'Valider la série 1').click()
+  await taper(page, '73')
+  await clavier(page).getByRole('button', { name: /^Répétitions 8/ }).click()
+  await taper(page, '9')
+  // La touche du clavier valide directement : pas de fermeture à part.
+  await clavier(page).getByRole('button', { name: 'Valider la série 1' }).click()
+  await expect(clavier(page)).toHaveCount(0)
   await expect(bouton(page, 'Série 1, validée')).toBeVisible()
   await expect(page.getByRole('timer')).toBeVisible()
   // Les séries suivantes reprennent la charge : un seul appui chacune.
@@ -86,7 +90,7 @@ test('fermer l’appli en pleine séance, puis reprendre au même endroit', asyn
 test('le repos reste juste après une mise en veille', async ({ page }) => {
   await page.clock.install({ time: new Date('2026-05-04T18:00:00') })
   await page.goto('./#/')
-  await bouton(page, /^Séance vide/).click()
+  await bouton(page, /^Séance libre/).click()
   await bouton(page, 'Ajouter un exercice').click()
   await page.getByRole('dialog').getByRole('searchbox').fill('leg curl allonge')
   await page.getByRole('dialog').getByRole('button', { name: /^Leg curl allongé/ }).first().click()
@@ -172,7 +176,7 @@ test('ajouter une machine absente, elle arrive dans le club et se choisit en sé
   await expect(page.getByRole('heading', { name: 'Pull-over rouge' })).toBeVisible()
   await expect(page.getByRole('switch', { name: /Dans mon club/ })).toBeChecked()
   await page.goto('./#/')
-  await bouton(page, /^Séance vide/).click()
+  await bouton(page, /^Séance libre/).click()
   await bouton(page, 'Ajouter un exercice').click()
   await page.getByRole('dialog').getByRole('searchbox').fill('rouge')
   await page.getByRole('dialog').getByRole('button', { name: /^Pull-over rouge/ }).click()

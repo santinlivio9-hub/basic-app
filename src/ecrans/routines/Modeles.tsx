@@ -3,15 +3,15 @@ import { useNavigate } from 'react-router'
 import { MODELES, realiser, type ModeleProgramme } from '../../catalogue/modeles.ts'
 import { ajouterProgramme } from '../../db/actions.ts'
 import { useDonnees } from '../../db/donnees.tsx'
-import { Bouton, EnTete, Ligne, PageSecondaire } from '../../ui/base.tsx'
+import { Bouton, BoutonIcone, EnTete, Ligne, PageSecondaire, PiedDePage, Section } from '../../ui/base.tsx'
 
 export default function Modeles() {
   const [choisi, choisir] = useState<ModeleProgramme | null>(null)
   if (choisi) return <Apercu p={choisi} onRetour={() => choisir(null)} />
   return (
     <PageSecondaire>
-      <EnTete titre="Programmes tout prêts" />
-      {MODELES.map((p) => <Ligne key={p.id} onClick={() => choisir(p)} titre={<span className="text-xl">{p.nom}</span>} detail={p.resume} />)}
+      <EnTete titre="Programmes" retour="/routines" />
+      <div className="groupe">{MODELES.map((p) => <Ligne key={p.id} onClick={() => choisir(p)} titre={<span className="text-[20px]">{p.nom}</span>} detail={p.resume} />)}</div>
     </PageSecondaire>
   )
 }
@@ -24,22 +24,21 @@ function Apercu({ p, onRetour }: { p: ModeleProgramme; onRetour: () => void }) {
   const ajouter = async () => {
     setOccupe(true)
     await ajouterProgramme(p.nom, seances)
-    void nav('/', { replace: true })
+    void nav('/routines', { replace: true })
   }
   return (
     <PageSecondaire>
-      <h1 className="pt-[calc(env(safe-area-inset-top)+20px)] text-3xl">{p.nom}</h1>
-      <p className="mt-2 text-encre-2">{d.club.machines.length ? 'Exercices choisis parmi les machines cochées dans ton club. Tout reste modifiable.' : 'Coche les machines de ton club dans l’onglet Machines pour un programme adapté. Tout reste modifiable.'}</p>
+      <div className="pt-[calc(env(safe-area-inset-top)+6px)] pb-2"><BoutonIcone icone="retour" nom="Retour" onClick={onRetour} /></div>
+      <h1 className="grand-titre mt-1">{p.nom}</h1>
+      <p className="mt-1.5 text-encre-2">{d.club.machines.length ? 'Exercices choisis parmi les machines cochées dans ton club. Tout reste modifiable.' : 'Coche les machines de ton club dans l’onglet Machines pour un programme adapté. Tout reste modifiable.'}</p>
       {seances.map((s) => (
-        <section key={s.nom} className="mt-6">
-          <h2 className="border-b border-trait pb-1.5 text-xl">{s.nom}</h2>
-          <ol className="pt-1">{s.exercices.map((e) => <li key={e.exerciceId} className="flex items-baseline gap-3 py-1"><span className="chiffres w-7 text-xl text-accent-texte">{e.series.filter((x) => x !== 'echauffement').length}×</span>{d.exercice(e.exerciceId)?.nomFr}</li>)}</ol>
-        </section>
+        <Section key={s.nom} titre={s.nom}>
+          <ol className="carte grid gap-2">{s.exercices.map((e) => <li key={e.exerciceId} className="flex items-baseline gap-3"><span className="chiffres w-7 text-xl text-accent-texte">{e.series.filter((x) => x !== 'echauffement').length}×</span>{d.exercice(e.exerciceId)?.nomFr}</li>)}</ol>
+        </Section>
       ))}
-      <div className="sticky bottom-0 -mx-5 mt-6 grid grid-cols-[auto_1fr] gap-2 bg-fond px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
-        <Bouton className="min-h-16" onClick={onRetour}>Retour</Bouton>
-        <Bouton variante="principal" className="min-h-16 text-lg" disabled={occupe} onClick={() => void ajouter()}>Ajouter ces {seances.length} routines</Bouton>
-      </div>
+      <PiedDePage>
+        <Bouton variante="principal" className="min-h-[60px] w-full text-lg" disabled={occupe} onClick={() => void ajouter()}>Ajouter ces {seances.length} routines</Bouton>
+      </PiedDePage>
     </PageSecondaire>
   )
 }

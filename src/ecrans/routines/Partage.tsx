@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useDonnees } from '../../db/donnees.tsx'
 import { decoder, importerPartage, type Partage as P } from '../../db/partage.ts'
-import { Bouton, EnTete, PageSecondaire, Zone } from '../../ui/base.tsx'
+import { Bouton, EnTete, Erreur, PageSecondaire, Zone } from '../../ui/base.tsx'
 
 const estInstallee = () => matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
 const estIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent)
@@ -30,31 +30,30 @@ export default function Partage() {
 
   return (
     <PageSecondaire>
-      <EnTete titre="Routine d’un ami" />
+      <EnTete titre={recu ? recu.nom : 'Routine d’un ami'} retour="/routines" />
       {recu ? (
         <>
-          <h2 className="text-[32px] leading-none">{recu.nom}</h2>
-          <ol className="mt-4 mb-6">{recu.exercices.map((e, i) => <li key={i} className="flex items-baseline gap-3 border-b border-trait py-2.5"><span className="chiffres w-7 text-xl text-accent-texte">{e.s.replace(/e/g, '').length}×</span>{nom(e.id)}</li>)}</ol>
+          <ol className="carte mb-5 grid gap-2">{recu.exercices.map((e, i) => <li key={i} className="flex items-baseline gap-3"><span className="chiffres w-7 text-xl text-accent-texte">{e.s.replace(/e/g, '').length}×</span>{nom(e.id)}</li>)}</ol>
           {dansSafari && (
-            <div className="mb-4 border-y border-trait py-4">
+            <div className="carte mb-4">
               <p className="font-semibold">Tu as FONTE sur l’écran d’accueil ?</p>
               <p className="mt-1 mb-3 text-encre-2">Copie le lien, ouvre l’appli, puis « Ajouter la routine d’un ami » et colle-le. Ici, tu es dans Safari : la routine n’irait pas dans l’appli.</p>
-              <Bouton icone="copie" className="w-full" onClick={async () => { await navigator.clipboard.writeText(location.href); setCopie(true) }}>{copie ? 'Lien copié' : 'Copier le lien'}</Bouton>
+              <Bouton icone="copie" className="w-full bg-surface-2" onClick={async () => { await navigator.clipboard.writeText(location.href); setCopie(true) }}>{copie ? 'Lien copié' : 'Copier le lien'}</Bouton>
             </div>
           )}
-          <Bouton variante={dansSafari ? 'second' : 'principal'} className="min-h-16 w-full text-lg" onClick={async () => { const id = await importerPartage(recu); void nav(`/routines/${id}`, { replace: true }) }}>{dansSafari ? 'Ajouter ici quand même' : 'Ajouter à mes routines'}</Bouton>
+          <Bouton variante={dansSafari ? 'second' : 'principal'} className="min-h-[60px] w-full text-lg" onClick={async () => { const id = await importerPartage(recu); void nav(`/routines/${id}`, { replace: true }) }}>{dansSafari ? 'Ajouter ici quand même' : 'Ajouter à mes routines'}</Bouton>
         </>
       ) : (
         <>
           <Zone nom="Lien reçu" valeur={texte} onChange={setTexte} placeholder="Colle le lien ici" />
           <Bouton variante="principal" className="w-full" disabled={!texte.trim()} onClick={() => void lire(texte)}>Voir la routine</Bouton>
-          <label className="mt-3 flex min-h-12 cursor-pointer items-center justify-center rounded-m bg-surface font-semibold focus-within:outline-3 focus-within:outline-accent-texte">
+          <label className="mt-3 flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-surface font-semibold focus-within:outline-3 focus-within:outline-accent-texte active:bg-surface-2">
             Ouvrir un fichier
             <input type="file" accept="application/json,.json" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) void lire(await f.text()) }} />
           </label>
         </>
       )}
-      {erreur && <p role="alert" className="mt-4 text-alerte">{erreur}</p>}
+      {erreur && <div className="mt-3 px-1"><Erreur>{erreur}</Erreur></div>}
     </PageSecondaire>
   )
 }

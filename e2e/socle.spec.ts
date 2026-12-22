@@ -1,14 +1,19 @@
 import { expect, test } from '@playwright/test'
 
-test('les quatre onglets s’ouvrent, sans erreur', async ({ page }) => {
+test('les cinq onglets s’ouvrent, sans erreur', async ({ page }) => {
   const erreurs: string[] = []
   page.on('pageerror', (e) => erreurs.push(e.message))
   page.on('console', (m) => { if (m.type() === 'error') erreurs.push(m.text()) })
   await page.goto('./')
-  for (const nom of ['Machines', 'Progrès', 'Moi', 'Séance']) {
+  for (const [nom, titre] of [['Routines', 'Routines'], ['Machines', 'Machines'], ['Progrès', 'Progrès'], ['Accueil', 'Aujourd’hui']] as const) {
     await page.getByRole('navigation').getByRole('link', { name: nom }).click()
-    await expect(page.getByRole('heading', { level: 1, name: nom })).toBeAttached()
+    await expect(page.getByRole('heading', { level: 1, name: titre })).toBeVisible()
   }
+  await page.getByRole('navigation').getByRole('button', { name: 'Séance' }).click()
+  await expect(page.getByRole('dialog', { name: 'Démarrer une séance' })).toBeVisible()
+  await page.getByRole('button', { name: 'Fermer' }).click()
+  await page.getByRole('button', { name: 'Réglages' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Réglages' })).toBeVisible()
   expect(erreurs).toEqual([])
 })
 
@@ -21,8 +26,8 @@ test('s’ouvre et fonctionne sans réseau', async ({ page, context }) => {
   await page.reload()
   await page.getByRole('navigation').getByRole('link', { name: 'Machines' }).click()
   await expect(page.getByRole('heading', { level: 1, name: 'Machines' })).toBeVisible()
-  await page.getByRole('navigation').getByRole('link', { name: 'Moi' }).click()
-  await expect(page.getByRole('heading', { level: 1, name: 'Moi' })).toBeVisible()
+  await page.getByRole('navigation').getByRole('link', { name: 'Routines' }).click()
+  await expect(page.getByRole('heading', { level: 1, name: 'Routines' })).toBeVisible()
 })
 
 test('le thème choisi reste après rechargement', async ({ page }) => {

@@ -1,11 +1,16 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { lazy, Suspense, useEffect } from 'react'
-import { HashRouter, Link, NavLink, Outlet, Route, Routes, useLocation } from 'react-router'
+import { lazy, Suspense, useEffect, useState } from 'react'
+import { HashRouter, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
 import { seanceEnCours } from './db/actions.ts'
 import { FournisseurDonnees, useDonnees } from './db/donnees.tsx'
+import { Routines } from './ecrans/routines/Routines.tsx'
 import { Accueil } from './ecrans/seance/Accueil.tsx'
+import { useDemarrage } from './ecrans/seance/demarrage.ts'
+import { FeuilleDemarrer } from './ecrans/seance/FeuilleDemarrer.tsx'
+import { MiniLecteur } from './ecrans/seance/MiniLecteur.tsx'
 import { SeanceActive } from './ecrans/seance/SeanceActive.tsx'
 import { Machines } from './ecrans/machines/Machines.tsx'
+import { useMaintenant } from './ui/hooks.ts'
 import { MiseAJour } from './ui/MiseAJour.tsx'
 import { Icone } from './ui/icones.tsx'
 import { appliquerTheme } from './ui/theme.ts'
@@ -25,40 +30,48 @@ const Organiser = lazy(() => import('./ecrans/routines/Organiser.tsx'))
 const Modeles = lazy(() => import('./ecrans/routines/Modeles.tsx'))
 const Partage = lazy(() => import('./ecrans/routines/Partage.tsx'))
 
-const ONGLETS = [
-  { vers: '/', nom: 'Séance', icone: 'seance' },
-  { vers: '/machines', nom: 'Machines', icone: 'machines' },
-  { vers: '/progres', nom: 'Progrès', icone: 'progres' },
-  { vers: '/moi', nom: 'Moi', icone: 'moi' },
-]
+const GAUCHE = [{ vers: '/', nom: 'Accueil', icone: 'accueil' }, { vers: '/routines', nom: 'Routines', icone: 'routines' }]
+const DROITE = [{ vers: '/machines', nom: 'Machines', icone: 'machines' }, { vers: '/progres', nom: 'Progrès', icone: 'progres' }]
 
-/** Depuis n'importe quel onglet, la séance en cours reste à un appui. L'accueil a déjà son gros bouton. */
-function BandeauSeance() {
-  const s = useLiveQuery(seanceEnCours)
-  const { pathname } = useLocation()
-  if (!s || pathname === '/') return null
+const Onglet = ({ vers, nom, icone }: (typeof GAUCHE)[number]) => (
+  <NavLink to={vers} end className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold ${isActive ? 'text-accent-texte' : 'text-encre-2'}`}>
+    {({ isActive }) => <><Icone nom={icone} taille={26} strokeWidth={isActive ? 2.4 : 1.9} />{nom}</>}
+  </NavLink>
+)
+
+/** Bouton central : il ouvre la séance en cours, ou propose d'en démarrer une. Il rentre dans la barre quand le mini-lecteur est au-dessus. */
+function BoutonSeance({ encours }: { encours: boolean }) {
+  const nav = useNavigate()
+  const [ouvert, setOuvert] = useState(false)
   return (
-    <Link to="/seance" className="mx-auto flex min-h-14 max-w-[640px] items-center gap-3 border-b border-trait px-5 active:bg-surface">
-      <span className="size-2.5 rounded-full bg-accent" />
-      <span className="min-w-0 flex-1 truncate font-semibold">{s.nom}</span>
-      <span className="font-semibold text-accent-texte">Reprendre</span>
-    </Link>
+    <>
+      <button type="button" onClick={() => (encours ? void nav('/seance') : setOuvert(true))} className="flex min-h-14 flex-col items-center justify-end gap-0.5 pb-[7px] text-[12px] font-semibold text-encre">
+        <span className={`grid place-items-center rounded-full bg-accent text-sur-accent ${encours ? 'h-[30px] w-14' : '-mt-6 size-[58px] ring-6 ring-fond'}`}><Icone nom={encours ? 'horloge' : 'seance'} taille={encours ? 22 : 30} strokeWidth={2.4} /></span>
+        Séance
+      </button>
+      {ouvert && <Demarrer onFermer={() => setOuvert(false)} />}
+    </>
   )
 }
 
+function Demarrer({ onFermer }: { onFermer: () => void }) {
+  const x = useDemarrage(useMaintenant(true, 60_000))
+  return x && <FeuilleDemarrer x={x} onFermer={onFermer} />
+}
+
 function Onglets() {
+  const s = useLiveQuery(async () => (await seanceEnCours()) ?? null)
   return (
     <div className="flex min-h-dvh flex-col">
       <main className="page w-full flex-1"><Outlet /></main>
-      <div className="sticky bottom-0 z-30 border-t border-trait bg-fond">
-        <BandeauSeance />
-        <nav aria-label="Principale" className="mx-auto flex max-w-[640px] pb-[env(safe-area-inset-bottom)]">
-          {ONGLETS.map((o) => (
-            <NavLink key={o.vers} to={o.vers} end={o.vers === '/'} className={({ isActive }) => `flex min-h-14 flex-1 flex-col items-center justify-center gap-0.5 border-t-3 text-[13px] font-semibold ${isActive ? 'border-accent text-encre' : 'border-transparent text-encre-2'}`}>
-              <Icone nom={o.icone} />
-              {o.nom}
-            </NavLink>
-          ))}
+      <div className="pointer-events-none sticky bottom-0 z-30 *:pointer-events-auto">
+        <div className="mx-auto max-w-[640px]">{s && <MiniLecteur s={s} />}</div>
+        <nav aria-label="Principale" className="border-t border-trait bg-fond pb-[env(safe-area-inset-bottom)]">
+          <div className="mx-auto grid max-w-[640px] grid-cols-5">
+            {GAUCHE.map((o) => <Onglet key={o.vers} {...o} />)}
+            <BoutonSeance encours={!!s} />
+            {DROITE.map((o) => <Onglet key={o.vers} {...o} />)}
+          </div>
         </nav>
       </div>
     </div>
@@ -95,13 +108,13 @@ export function App() {
           <Routes>
             <Route element={<Onglets />}>
               <Route index element={<Accueil />} />
+              <Route path="routines" element={<Routines />} />
               <Route path="machines" element={<Machines />} />
               <Route path="progres" element={<Progres />} />
-              <Route path="moi" element={<Moi />} />
               <Route path="*" element={<Accueil />} />
             </Route>
             <Route path="seance" element={<SeanceActive />} />
-            <Route path="routines" element={<Organiser />} />
+            <Route path="routines/organiser" element={<Organiser />} />
             <Route path="routines/:id" element={<Routine />} />
             <Route path="modeles" element={<Modeles />} />
             <Route path="partage" element={<Partage />} />
@@ -111,6 +124,7 @@ export function App() {
             <Route path="machines/:id/charges" element={<Charges />} />
             <Route path="exercices/:id" element={<FicheExercice />} />
             <Route path="progres/:id" element={<DetailSeance />} />
+            <Route path="moi" element={<Moi />} />
             <Route path="moi/club/:id" element={<Club />} />
             <Route path="moi/donnees" element={<Sauvegarde />} />
             <Route path="moi/a-propos" element={<APropos />} />

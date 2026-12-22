@@ -6,7 +6,9 @@ Carnet de musculation personnel, en français, pour iPhone, hors ligne, utilisab
 
 | Sujet | Décision |
 |---|---|
-| Accent | Laiton `#E6BC3C` (texte en thème clair : `#7A5A00`) |
+| Couleurs | Orange `#FF7300`, noir, blanc. Texte noir sur orange, texte orange `#B84A00` en thème clair. Muscles en framboise `#FF2D55`, erreurs en rouge avec icône |
+| Navigation | 5 onglets, « Séance » au centre, mini-lecteur pendant une séance, réglages par la roue dentée |
+| Images des machines | Modèles 3D partout : fiche animée, vignettes tirées du modèle. Pas de dessin 2D |
 | Gamme de référence | Matrix Versa, crans `a_verifier`, modifiables machine par machine dans l'appli |
 | Charges | Valeur exacte stockée (79,4 kg), étiquette de la pile affichée (79) |
 | Appoint | Facultatif, réglé machine par machine (2,3 kg sur les fiches Versa) |
@@ -21,7 +23,7 @@ Carnet de musculation personnel, en français, pour iPhone, hors ligne, utilisab
 | Étape | Fichiers | Fini quand |
 |---|---|---|
 | 1.1 Projet et thème | `vite.config.ts`, `src/styles.css`, `src/ui/` | Build strict sans erreur, thèmes sombre et clair |
-| 1.2 Navigation | `src/App.tsx`, `src/ecrans/` | 4 onglets, retour, safe-area |
+| 1.2 Navigation | `src/App.tsx`, `src/ecrans/` | 5 onglets, retour, safe-area |
 | 1.3 Base de données | `src/db/` | Schéma versionné, migrations testées, stockage persistant demandé |
 | 1.4 PWA | `vite.config.ts`, `public/`, `scripts/icones.mjs` | Installable, s'ouvre sans réseau (test Playwright) |
 | 1.5 Déploiement | `.github/workflows/deployer.yml` | Le site répond et l'appli s'ouvre |
@@ -43,6 +45,8 @@ Carnet de musculation personnel, en français, pour iPhone, hors ligne, utilisab
 | 3.2 Mannequin | `src/scene3d/mannequin/` | Articulé, contacts calculés, muscles colorés |
 | 3.3 Trois machines | `src/scene3d/machines/` | Développé assis, tirage vertical, presse à cuisses : contacts, axes et câbles testés |
 | 3.4 Fiche et vignettes | `src/scene3d/Visionneuse.tsx`, `scripts/vignettes.mjs` | Vues, pause, réglages surlignés, WebP au build, budget respecté |
+
+| 3.5 Nouvelle direction visuelle | `src/styles.css`, `src/ui/`, `src/ecrans/`, `src/scene3d/kit/matieres.ts` | Style iOS noir et orange sur tous les écrans, clair et sombre, AA testé, 3 pilotes recolorés |
 
 **ARRÊT : captures montrées, attente de l'accord avant la phase 4.**
 

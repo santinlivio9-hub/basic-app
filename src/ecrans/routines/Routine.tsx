@@ -10,7 +10,7 @@ import type { Routine, RoutineExercice } from '../../db/types.ts'
 import { minutesSecondes } from '../../domaine/chrono.ts'
 import { basculerSuperset, deplacer, normaliserSupersets, uid } from '../../domaine/seance.ts'
 import type { TypeSerie } from '../../domaine/types.ts'
-import { Bouton, BoutonIcone, EnTete, Feuille, Interrupteur, Ligne, PageSecondaire, Vide, Zone } from '../../ui/base.tsx'
+import { AVerifier, Bouton, BoutonIcone, CHAMP, EnTete, Feuille, Interrupteur, Ligne, PageSecondaire, PiedDePage, Vide, Zone } from '../../ui/base.tsx'
 import { ChoixExercice } from '../../ui/ChoixExercice.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
@@ -22,7 +22,7 @@ export default function EcranRoutine() {
   const [brouillon] = useState(() => nouvelleRoutine('', []))
   if (id === 'nouvelle') return <Editeur r={brouillon} nouvelle />
   if (r === undefined) return null
-  return r ? <Editeur key={r.id} r={r} /> : <Navigate to="/" replace />
+  return r ? <Editeur key={r.id} r={r} /> : <Navigate to="/routines" replace />
 }
 
 function Editeur({ r, nouvelle }: { r: Routine; nouvelle?: boolean }) {
@@ -49,10 +49,11 @@ function Editeur({ r, nouvelle }: { r: Routine; nouvelle?: boolean }) {
 
   return (
     <PageSecondaire>
-      <EnTete titre={nouvelle ? 'Nouvelle routine' : 'Routine'} action={!nouvelle && <BoutonIcone icone="points" nom="Actions sur la routine" onClick={() => ouvrir('menu')} />} />
-      <input aria-label="Nom de la routine" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Nom de la routine" maxLength={60} className="mb-2 min-h-14 w-full border-b-2 border-trait bg-transparent text-[30px] leading-tight font-bold placeholder:text-encre-2 focus:border-encre focus:outline-none" style={{ fontStretch: '88%' }} />
+      <EnTete titre="" retour="/routines" action={!nouvelle && <BoutonIcone icone="points" nom="Actions sur la routine" onClick={() => ouvrir('menu')} />} />
+      <h1 className="sr-only">{nouvelle ? 'Nouvelle routine' : `Routine ${r.nom}`}</h1>
+      <input aria-label="Nom de la routine" value={nom} onChange={(e) => setNom(e.target.value)} placeholder="Nom de la routine" maxLength={60} className="grand-titre mb-3 min-h-14 w-full rounded-m bg-transparent placeholder:text-encre-2 focus:bg-surface focus:px-3 focus:outline-none" />
 
-      <ol>
+      <ol className="groupe">
         {r.exercices.map((e, i) => {
           const info = d.exercice(e.exerciceId)
           const m = info && d.machine(info.machineId)
@@ -62,28 +63,28 @@ function Editeur({ r, nouvelle }: { r: Routine; nouvelle?: boolean }) {
           const f = d.reglageExercice(e.exerciceId)?.fourchette ?? info?.fourchette
           return (
             <li key={e.uid}>
-              <button type="button" onClick={() => ouvrir({ uid: e.uid })} className={`flex min-h-20 w-full items-center gap-3 py-2 text-left active:bg-surface ${lie ? '' : 'border-b border-trait'}`}>
-                {m && <VignetteMachine machine={m} muscles={info.muscles} className="size-16 bg-surface" />}
+              <button type="button" onClick={() => ouvrir({ uid: e.uid })} className="flex min-h-[84px] w-full items-center gap-3 py-2.5 pr-4 pl-2.5 text-left active:bg-surface-2">
+                {m && <VignetteMachine machine={m} muscles={info.muscles} className="h-16 w-[76px]" />}
                 <span className="min-w-0 flex-1">
                   <span className="block leading-snug font-semibold">{info?.nomFr ?? 'Exercice supprimé'}</span>
                   <span className="tab block text-[15px] text-encre-2">
-                    {info?.mesure === 'cardio' ? 'Cardio' : `${n} ${n > 1 ? 'séries' : 'série'}${info?.mesure === 'charge' && f ? ` de ${f.min} à ${f.max}` : ''}${e.series.length > n ? ' + échauffement' : ''}`}
+                    {info?.mesure === 'cardio' ? 'Cardio' : `${info?.mesure === 'charge' && f ? `${n} × ${f.min} à ${f.max}` : `${n} ${n > 1 ? 'séries' : 'série'}`}${e.series.length > n ? ', échauffement' : ''}`}
                   </span>
-                  {info && !d.faisable(info) && d.club.machines.length > 0 && <span className="block text-sm text-alerte">Pas cochée dans ton club</span>}
+                  {info && !d.faisable(info) && d.club.machines.length > 0 && <AVerifier className="text-[15px] text-encre-2">Pas cochée dans ton club</AVerifier>}
                 </span>
-                <Icone nom="suivant" taille={20} className="text-encre-2" />
+                <Icone nom="suivant" taille={18} strokeWidth={2.4} className="shrink-0 text-encre-2" />
               </button>
-              {lie && <p className="flex items-center gap-2 border-l-4 border-accent pl-3 text-sm font-semibold text-accent-texte"><Icone nom="lien" taille={16} />En supersérie avec</p>}
+              {lie && <p className="flex items-center gap-2 px-4 pb-3 text-[15px] font-semibold text-accent-texte"><Icone nom="lien" taille={16} />En supersérie avec</p>}
             </li>
           )
         })}
       </ol>
       {!r.exercices.length && <Vide titre="Aucun exercice">Ajoute les machines dans l’ordre où tu les fais.</Vide>}
 
-      <div className="sticky bottom-0 -mx-5 mt-4 grid grid-cols-[auto_1fr] gap-2 bg-fond px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
-        <Bouton icone="plus" variante={r.exercices.length ? 'second' : 'principal'} className={`min-h-16 ${r.exercices.length ? '' : 'col-span-2 text-lg'}`} onClick={() => ouvrir('ajout')}>{r.exercices.length ? 'Exercice' : 'Ajouter des exercices'}</Bouton>
-        {r.exercices.length > 0 && (encours ? <Bouton variante="principal" className="min-h-16 text-lg" onClick={() => void nav('/seance')}>Reprendre la séance</Bouton> : <Bouton variante="principal" className="min-h-16 text-lg" onClick={async () => { await demarrerRoutine(r); void nav('/seance') }}>Démarrer</Bouton>)}
-      </div>
+      <PiedDePage className="grid grid-cols-[auto_1fr] gap-2">
+        <Bouton icone="plus" variante={r.exercices.length ? 'second' : 'principal'} className={`min-h-[60px] ${r.exercices.length ? '' : 'col-span-2 text-lg'}`} onClick={() => ouvrir('ajout')}>{r.exercices.length ? 'Exercice' : 'Ajouter des exercices'}</Bouton>
+        {r.exercices.length > 0 && (encours ? <Bouton variante="principal" className="min-h-[60px] text-lg" onClick={() => void nav('/seance')}>Reprendre la séance</Bouton> : <Bouton variante="principal" className="min-h-[60px] text-lg" onClick={async () => { await demarrerRoutine(r); void nav('/seance') }}>Démarrer</Bouton>)}
+      </PiedDePage>
 
       <ChoixExercice ouvert={feuille === 'ajout'} onFermer={() => ouvrir(null)} onChoisir={(ids) => void ajouter(ids)} />
       {choisi && (
@@ -101,9 +102,9 @@ function Editeur({ r, nouvelle }: { r: Routine; nouvelle?: boolean }) {
       {feuille === 'dossier' && <ChoixDossier r={r} onFermer={() => ouvrir(null)} />}
       {feuille === 'supprimer' && (
         <Feuille ouvert titre="Supprimer cette routine ?" onFermer={() => ouvrir(null)}>
-          <p className="mb-4">Les séances déjà faites restent dans ton historique.</p>
+          <p className="mb-5 px-1">Les séances déjà faites restent dans ton historique.</p>
           <div className="grid gap-2">
-            <Bouton variante="danger" className="bg-surface-2" onClick={() => { void supprimerRoutine(r.id); void nav('/', { replace: true }) }}>Supprimer « {r.nom} »</Bouton>
+            <Bouton variante="danger" onClick={() => { void supprimerRoutine(r.id); void nav('/routines', { replace: true }) }}>Supprimer « {r.nom} »</Bouton>
             <Bouton variante="principal" onClick={() => ouvrir(null)}>Garder</Bouton>
           </div>
         </Feuille>
@@ -126,6 +127,7 @@ function FeuilleRoutineExercice({ e, index, total, lie, onFermer, onChange, onDe
   }
   return (
     <Feuille ouvert titre={info?.nomFr ?? 'Exercice'} onFermer={onFermer} pied={<Bouton variante="principal" className="w-full" onClick={onFermer}>OK</Bouton>}>
+      <div className="groupe">
       {info?.mesure === 'charge' && <Compteur nom="Échauffement" valeur={compte('echauffement')} max={5} onChange={(n) => regler('echauffement', n)} />}
       <Compteur nom="Séries normales" valeur={compte('normale')} min={e.series.length === compte('normale') ? 1 : 0} max={12} onChange={(n) => regler('normale', n)} />
       {info?.mesure === 'charge' && (
@@ -138,11 +140,12 @@ function FeuilleRoutineExercice({ e, index, total, lie, onFermer, onChange, onDe
       <Compteur nom="Repos" valeur={repos} affiche={repos ? minutesSecondes(repos) : 'Aucun'} pas={15} max={600} onChange={(reposS) => void majReglageExercice(e.exerciceId, { reposS })} />
       {info && <Interrupteur titre="Un bras ou une jambe à la fois" actif={r?.parCote ?? info.parCote} onChange={(parCote) => void majReglageExercice(e.exerciceId, { parCote })} />}
       {index < total - 1 && <Interrupteur titre="Supersérie avec le suivant" detail="On alterne, repos en fin de tour" actif={lie} onChange={onLier} />}
-      <div className="mt-4"><Zone nom="Note" lignes={2} valeur={e.note} onChange={(note) => onChange({ note })} /></div>
+      </div>
+      <div className="mt-5"><Zone nom="Note" lignes={2} valeur={e.note} onChange={(note) => onChange({ note })} /></div>
       <div className="grid grid-cols-2 gap-2">
-        <Bouton icone="haut" className="bg-surface-2" disabled={index === 0} onClick={() => onDeplacer(-1)}>Monter</Bouton>
-        <Bouton icone="bas" className="bg-surface-2" disabled={index === total - 1} onClick={() => onDeplacer(1)}>Descendre</Bouton>
-        <Bouton variante="danger" icone="corbeille" className="col-span-2 bg-surface-2" onClick={onRetirer}>Retirer de la routine</Bouton>
+        <Bouton icone="haut" disabled={index === 0} onClick={() => onDeplacer(-1)}>Monter</Bouton>
+        <Bouton icone="bas" disabled={index === total - 1} onClick={() => onDeplacer(1)}>Descendre</Bouton>
+        <Bouton variante="danger" icone="corbeille" className="col-span-2" onClick={onRetirer}>Retirer de la routine</Bouton>
       </div>
     </Feuille>
   )
@@ -158,12 +161,14 @@ function Menu({ r, onFermer, onDossier, onSupprimer }: { r: Routine; onFermer: (
   const fichier = async () => { if (await donnerFichier(`routine-${r.nom.toLowerCase().replace(/[^\p{L}\d]+/gu, '-')}.json`, JSON.stringify(await versPartage(r)))) onFermer() }
   return (
     <Feuille ouvert titre={r.nom} onFermer={onFermer}>
+      <div className="groupe">
       <Ligne onClick={() => void lien()} debut={<Icone nom="lien" />} titre="Partager par lien" droite={null} />
       <Ligne onClick={() => void fichier()} debut={<Icone nom="partage" />} titre="Partager en fichier" droite={null} />
-      <Ligne onClick={() => { void dupliquerRoutine(r); onFermer() }} debut={<Icone nom="copie" />} titre="Dupliquer" detail="La copie arrive juste après, sur l’accueil" droite={null} />
+      <Ligne onClick={() => { void dupliquerRoutine(r); onFermer() }} debut={<Icone nom="copie" />} titre="Dupliquer" detail="La copie arrive juste après, dans Routines" droite={null} />
       <Ligne onClick={onDossier} debut={<Icone nom="dossier" />} titre="Ranger dans un dossier" droite={null} />
       <Ligne onClick={onSupprimer} debut={<Icone nom="corbeille" className="text-alerte" />} titre={<span className="text-alerte">Supprimer</span>} droite={null} />
-      <p role="status" className="min-h-6 pt-3 break-all">{message}</p>
+      </div>
+      <p role="status" className="min-h-6 px-1 pt-3 break-all">{message}</p>
     </Feuille>
   )
 }
@@ -175,9 +180,9 @@ function ChoixDossier({ r, onFermer }: { r: Routine; onFermer: () => void }) {
   const creer = async () => ranger(await creerDossier(nom))
   return (
     <Feuille ouvert titre="Ranger dans un dossier" onFermer={onFermer}>
-      {[{ id: null, nom: 'Sans dossier' }, ...dossiers].map((x) => <Ligne key={x.id ?? 'aucun'} titre={x.nom} onClick={() => ranger(x.id)} droite={r.dossierId === x.id ? <Icone nom="valide" className="text-accent-texte" strokeWidth={2.8} /> : null} />)}
+      <div className="groupe">{[{ id: null, nom: 'Sans dossier' }, ...dossiers].map((x) => <Ligne key={x.id ?? 'aucun'} titre={x.nom} onClick={() => ranger(x.id)} droite={r.dossierId === x.id ? <Icone nom="valide" className="text-accent-texte" strokeWidth={2.8} /> : null} />)}</div>
       <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (nom.trim()) void creer() }}>
-        <input aria-label="Nom du nouveau dossier" placeholder="Nouveau dossier" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={40} className="min-h-12 min-w-0 flex-1 rounded-m border-2 border-trait bg-fond px-3 text-[17px] placeholder:text-encre-2 focus:border-encre focus:outline-none" />
+        <input aria-label="Nom du nouveau dossier" placeholder="Nouveau dossier" value={nom} onChange={(e) => setNom(e.target.value)} maxLength={40} className={`${CHAMP} min-w-0 flex-1`} />
         <Bouton type="submit" variante="principal" disabled={!nom.trim()}>Créer</Bouton>
       </form>
     </Feuille>

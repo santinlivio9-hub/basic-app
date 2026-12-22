@@ -5,7 +5,7 @@ import { majReglage } from '../../db/actions.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { charge, genererCrans, nombreFr, type Unite } from '../../domaine/crans.ts'
 import type { Charge } from '../../domaine/types.ts'
-import { Bouton, BoutonIcone, Champ, EnTete, PageSecondaire, Segments } from '../../ui/base.tsx'
+import { AVerifier, Bouton, BoutonIcone, CHAMP, Champ, EnTete, PageSecondaire, PiedDePage, Section, Segments } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 
 const lire = (t: string): number | null => { const n = Number(t.trim().replace(',', '.')); return t.trim() && Number.isFinite(n) && n >= 0 ? n : null }
@@ -30,10 +30,10 @@ function ADisques({ id }: { id: string }) {
   return (
     <PageSecondaire>
       <EnTete titre="Charges" />
-      <p className="mb-5 text-encre-2">{m.nomFr}, {d.club.nom}</p>
+      <p className="-mt-2 mb-5 px-1 text-encre-2">{m.nomFr}, {d.club.nom}</p>
       <Champ nom="Charge à vide, en kg" inputMode="decimal" valeur={vide} onChange={setVide} placeholder="Inconnue" aide="Poids de la barre ou du chariot sans disque. Laisse vide si tu ne sais pas." />
       <Champ nom="Pas entre deux charges, en kg" inputMode="decimal" valeur={pas} onChange={setPas} aide="Deux fois ton plus petit disque : 2,5 kg avec des disques de 1,25." />
-      <Bouton variante="principal" className="w-full" disabled={!p} onClick={async () => { await majReglage(d.club.id, id, { vide: lire(vide) ?? undefined, pas: p! }); void nav(-1) }}>Enregistrer</Bouton>
+      <Bouton variante="principal" className="min-h-[60px] w-full text-lg" disabled={!p} onClick={async () => { await majReglage(d.club.id, id, { vide: lire(vide) ?? undefined, pas: p! }); void nav(-1) }}>Enregistrer</Bouton>
     </PageSecondaire>
   )
 }
@@ -66,19 +66,19 @@ function Pile({ id }: { id: string }) {
   return (
     <PageSecondaire>
       <EnTete titre="Charges" />
-      <p className="mb-1 text-encre-2">{m.nomFr}, {d.club.nom}</p>
-      {!r?.crans && <p className="mb-4 text-alerte">Ces crans sont supposés. Compare avec les étiquettes de la pile, puis enregistre.</p>}
+      <p className="-mt-2 mb-3 px-1 text-encre-2">{m.nomFr}, {d.club.nom}</p>
+      {!r?.crans && <AVerifier className="carte mb-3">Ces crans sont supposés. Compare avec les étiquettes de la pile, puis enregistre.</AVerifier>}
 
-      <details className="group mb-5 border-y border-trait">
-        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">Remplir d’un coup<Icone nom="bas" taille={20} className="text-encre-2 transition-transform duration-200 group-open:rotate-180" /></summary>
-        <div className="pb-4">
+      <details className="groupe group mb-5">
+        <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between px-4 font-semibold [&::-webkit-details-marker]:hidden">Remplir d’un coup<Icone nom="bas" taille={20} className="text-encre-2 transition-transform duration-200 group-open:rotate-180" /></summary>
+        <div className="px-4 pt-4 pb-4 [&_input]:bg-surface-2 [&_[role=radiogroup]]:bg-surface-2">
           <Segments nom="Unité des plaques" valeur={unite} options={[{ v: 'lb', nom: 'Plaques en lb' }, { v: 'kg', nom: 'Plaques en kg' }]} onChange={(u) => { setUnite(u); setG(u === 'kg' ? { premier: '5', pas: '5', nombre: '20' } : { premier: '10', pas: '15', nombre: '15' }) }} />
           <div className="mt-4 grid grid-cols-3 gap-3">
             <Champ nom={`Première (${unite})`} inputMode="decimal" valeur={g.premier} onChange={(premier) => setG({ ...g, premier })} />
             <Champ nom={`Pas (${unite})`} inputMode="decimal" valeur={g.pas} onChange={(pas) => setG({ ...g, pas })} />
             <Champ nom="Nombre" inputMode="numeric" valeur={g.nombre} onChange={(nombre) => setG({ ...g, nombre })} />
           </div>
-          <Bouton className="w-full" disabled={gen.premier === null || !gen.pas || !gen.nombre || gen.nombre > 60} onClick={() => setLignes(versLignes(genererCrans({ unite, premier: gen.premier!, pas: gen.pas!, nombre: gen.nombre! })))}>Remplacer la liste</Bouton>
+          <Bouton className="w-full bg-surface-2" disabled={gen.premier === null || !gen.pas || !gen.nombre || gen.nombre > 60} onClick={() => setLignes(versLignes(genererCrans({ unite, premier: gen.premier!, pas: gen.pas!, nombre: gen.nombre! })))}>Remplacer la liste</Bouton>
         </div>
       </details>
 
@@ -87,20 +87,21 @@ function Pile({ id }: { id: string }) {
         <Champ nom="Combien de fois" inputMode="numeric" valeur={nbAppoint} onChange={setNbAppoint} disabled={!a} />
       </div>
 
-      <h2 className="text-xl">Crans</h2>
-      <div className="grid grid-cols-[1fr_1fr_48px] items-center gap-x-2 text-sm text-encre-2"><span>Écrit sur la pile</span><span>Valeur exacte, en kg</span><span /></div>
+      <Section titre="Crans" droite={`${lignes.length} plaques`} className="mt-4!">
+      <div className="grid grid-cols-[1fr_1fr_48px] items-center gap-x-2 px-1 text-[15px] text-encre-2"><span>Écrit sur la pile</span><span>Exact, en kg</span><span /></div>
       {lignes.map((l, i) => (
         <div key={i} className="mt-2 grid grid-cols-[1fr_1fr_48px] items-center gap-x-2">
-          <input aria-label={`Cran ${i + 1}, étiquette`} value={l.etiquette} maxLength={6} onChange={(e) => maj(i, { etiquette: e.target.value })} className="chiffres min-h-12 w-full min-w-0 rounded-m border-2 border-trait bg-fond px-3 text-xl focus:border-encre focus:outline-none" />
-          <input aria-label={`Cran ${i + 1}, valeur exacte`} inputMode="decimal" value={l.exact} onChange={(e) => maj(i, { exact: e.target.value })} className={`tab min-h-12 w-full min-w-0 rounded-m border-2 bg-fond px-3 focus:border-encre focus:outline-none ${lues[i] ? 'border-trait' : 'border-alerte'}`} />
-          <BoutonIcone icone="croix" nom={`Retirer le cran ${l.etiquette}`} onClick={() => setLignes(lignes.filter((_, k) => k !== i))} />
+          <input aria-label={`Cran ${i + 1}, étiquette`} value={l.etiquette} maxLength={6} onChange={(e) => maj(i, { etiquette: e.target.value })} className={`chiffres ${CHAMP} min-w-0 text-xl`} />
+          <input aria-label={`Cran ${i + 1}, valeur exacte`} inputMode="decimal" value={l.exact} onChange={(e) => maj(i, { exact: e.target.value })} aria-invalid={!lues[i]} className={`tab ${CHAMP} min-w-0 aria-invalid:border-alerte`} />
+          <BoutonIcone nu icone="croix" nom={`Retirer le cran ${l.etiquette}`} onClick={() => setLignes(lignes.filter((_, k) => k !== i))} />
         </div>
       ))}
-      <Bouton variante="discret" icone="plus" className="mt-2 -ml-4" onClick={() => setLignes([...lignes, { etiquette: '', exact: '' }])}>Ajouter un cran</Bouton>
+      <Bouton icone="plus" className="mt-3 w-full" onClick={() => setLignes([...lignes, { etiquette: '', exact: '' }])}>Ajouter un cran</Bouton>
+      </Section>
 
-      <div className="sticky bottom-0 -mx-5 mt-4 bg-fond px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)]">
-        <Bouton variante="principal" className="min-h-16 w-full text-lg" disabled={!valides} onClick={() => void garder()}>{valides ? `Enregistrer ${lignes.length} crans` : 'Complète les crans vides'}</Bouton>
-      </div>
+      <PiedDePage>
+        <Bouton variante="principal" className="min-h-[60px] w-full text-lg" disabled={!valides} onClick={() => void garder()}>{valides ? `Enregistrer ${lignes.length} crans` : 'Complète les crans vides'}</Bouton>
+      </PiedDePage>
     </PageSecondaire>
   )
 }

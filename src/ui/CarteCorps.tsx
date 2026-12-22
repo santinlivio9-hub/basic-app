@@ -44,20 +44,21 @@ export type Teinte = 1 | 2
 interface Props {
   /** 1 : muscle principal, 2 : secondaire. */
   teintes: Partial<Record<Muscle, Teinte>>
-  vue?: 'face' | 'dos' | 'deux'
   className?: string
   /** Description lue par VoiceOver. Sans elle, l'image est décorative. */
   description?: string
+  /** Rend chaque muscle touchable. Toujours doublé d'une liste : certains muscles sont petits. */
+  onMuscle?: (m: Muscle) => void
 }
 
-function Vue({ traces, teintes, x }: { traces: Traces; teintes: Props['teintes']; x: number }) {
+function Vue({ traces, teintes, x, onMuscle }: { traces: Traces; teintes: Props['teintes']; x: number; onMuscle?: Props['onMuscle'] }) {
   const moitie = (
     <>
       <path d={SILHOUETTE} fill="var(--corps)" stroke="var(--corps)" strokeWidth=".6" />
       {(Object.keys(traces) as Muscle[]).map((m) => {
         const t = teintes[m]
         return traces[m]!.map((d, i) => (
-          <path key={m + i} d={d} fill={t === 1 ? 'var(--muscle-1)' : t === 2 ? 'var(--muscle-2)' : 'var(--fond)'} fillOpacity={t ? 1 : 0.22} />
+          <path key={m + i} d={d} fill={t === 1 ? 'var(--muscle-1)' : t === 2 ? 'var(--muscle-2)' : 'var(--fond)'} fillOpacity={t ? 1 : 0.28} {...(onMuscle && { onClick: () => onMuscle(m), stroke: 'transparent', strokeWidth: 3, className: 'cursor-pointer' })} />
         ))
       })}
     </>
@@ -70,12 +71,29 @@ function Vue({ traces, teintes, x }: { traces: Traces; teintes: Props['teintes']
   )
 }
 
-export function CarteCorps({ teintes, vue = 'deux', className, description }: Props) {
-  const deux = vue === 'deux'
+/** Corps de face et de dos, côte à côte. */
+export function CarteCorps({ teintes, className, description, onMuscle }: Props) {
   return (
-    <svg viewBox={deux ? '0 0 180 200' : '10 0 80 200'} className={className} {...(description ? { role: 'img', 'aria-label': description } : { 'aria-hidden': true })}>
-      {vue !== 'dos' && <Vue traces={FACE} teintes={teintes} x={deux ? -4 : 0} />}
-      {vue !== 'face' && <Vue traces={DOS} teintes={teintes} x={deux ? 84 : 0} />}
+    <svg viewBox="0 0 180 200" className={className} {...(description ? { role: 'img', 'aria-label': description } : { 'aria-hidden': true })}>
+      <Vue traces={FACE} teintes={teintes} x={-4} onMuscle={onMuscle} />
+      <Vue traces={DOS} teintes={teintes} x={84} onMuscle={onMuscle} />
+    </svg>
+  )
+}
+
+/** Hauteur de chaque muscle sur la silhouette, de 0 (tête) à 200 (pieds). */
+const HAUTEURS: Record<Muscle, number> = {
+  trapezes: 38, epaules_avant: 42, epaules_cote: 42, epaules_arriere: 42, pectoraux: 48, milieu_dos: 52, biceps: 58, triceps: 58, dorsaux: 62, abdominaux: 72, obliques: 74, lombaires: 78, avant_bras: 80,
+  fessiers: 100, abducteurs: 102, adducteurs: 118, quadriceps: 126, ischios: 130, mollets: 160,
+}
+
+/** Gros plan sur les muscles travaillés, pour les petites images : de loin, une silhouette entière ne dit rien. */
+export function GrosPlan({ principaux, secondaires }: { principaux: Muscle[]; secondaires: Muscle[] }) {
+  const vue = meilleureVue(principaux)
+  const y = Math.min(154, Math.max(46, principaux.reduce((s, m) => s + HAUTEURS[m], 0) / Math.max(1, principaux.length)))
+  return (
+    <svg viewBox={`4 ${y - 46} 92 92`} preserveAspectRatio="xMidYMid slice" className="size-full" aria-hidden="true">
+      <Vue traces={vue === 'face' ? FACE : DOS} teintes={teintesDe({ principaux, secondaires })} x={0} />
     </svg>
   )
 }

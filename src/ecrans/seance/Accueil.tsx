@@ -1,111 +1,102 @@
-import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router'
-import { demarrerRoutine, demarrerSeance, seanceEnCours } from '../../db/actions.ts'
-import { db } from '../../db/base.ts'
+import { useNavigate } from 'react-router'
 import { useDonnees } from '../../db/donnees.tsx'
-import type { Routine } from '../../db/types.ts'
+import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
-import { ilYA } from '../../domaine/dates.ts'
-import { prochaineRoutine } from '../../domaine/routines.ts'
+import { dateLongue, debutJour, ilYA, jourDeSemaine } from '../../domaine/dates.ts'
 import { nbValidees } from '../../domaine/seance.ts'
-import { Bouton, BoutonIcone, Ligne } from '../../ui/base.tsx'
+import { BandeMachines } from '../../ui/BandeMachines.tsx'
+import { Bouton, BoutonIcone, Ligne, Section, Titre } from '../../ui/base.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
-import { Logo } from '../../ui/Logo.tsx'
+import { compter, nbSeries, useDemarrage } from './demarrage.ts'
+
+const JOURS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+const NOMS_JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche']
+
+/** Les sept jours en cours : pleins avec une coche s'il y a eu une séance, cerclé pour aujourd'hui. */
+function Semaine({ faites, t }: { faites: Seance[]; t: number }) {
+  const auj = jourDeSemaine(t)
+  const lundi = new Date(debutJour(t))
+  lundi.setDate(lundi.getDate() - auj)
+  const dates = JOURS.map((_, i) => { const x = new Date(lundi); x.setDate(lundi.getDate() + i); return x })
+  const parJour = dates.map((x) => faites.filter((s) => debutJour(s.debut) === x.getTime()).length)
+  const n = parJour.reduce((a, b) => a + b, 0)
+  return (
+    <Section titre="Cette semaine" droite={n ? compter(n, 'séance') : 'pas encore de séance'}>
+      <ol className="carte grid grid-cols-7">
+        {dates.map((x, i) => (
+          <li key={i} aria-label={`${NOMS_JOURS[i]} ${x.getDate()}, ${parJour[i] ? compter(parJour[i]!, 'séance') : 'repos'}`} className="grid justify-items-center gap-2">
+            <span aria-hidden="true" className={`text-[13px] font-semibold ${i === auj ? 'text-encre' : 'text-encre-2'}`}>{JOURS[i]}</span>
+            <span aria-hidden="true" className={`chiffres grid size-9 place-items-center rounded-full ${parJour[i] ? 'bg-accent text-sur-accent' : 'text-encre-2'} ${i === auj ? 'outline-2 outline-offset-2 outline-encre' : ''} ${i === auj && !parJour[i] ? 'text-encre' : ''}`}>
+              {parJour[i] ? <Icone nom="valide" taille={20} strokeWidth={3.2} /> : x.getDate()}
+            </span>
+          </li>
+        ))}
+      </ol>
+    </Section>
+  )
+}
 
 export function Accueil() {
   const d = useDonnees()
   const nav = useNavigate()
-  const [lance, setLance] = useState(false)
   const t = useMaintenant(true, 60_000)
-  const x = useLiveQuery(async () => {
-    const [routines, dossiers, encours, faites] = await Promise.all([db.routines.orderBy('ordre').toArray(), db.dossiers.orderBy('ordre').toArray(), seanceEnCours(), db.seances.where('etat').equals('terminee').toArray()])
-    return { routines, dossiers, encours, faites: faites.map(({ routineId, debut }) => ({ routineId, debut })) }
-  })
-  const prochaine = useMemo(() => (x ? prochaineRoutine(x.routines, x.faites) : null), [x])
+  const x = useDemarrage(t)
   if (!x) return null
-
-  const partir = async (f: () => Promise<string>) => {
-    if (lance) return
-    setLance(true)
-    void navigator.storage?.persist?.()
-    await f()
-    void nav('/seance')
-  }
-  const derniere = (r: Routine) => {
-    const debut = Math.max(0, ...x.faites.filter((s) => s.routineId === r.id).map((s) => s.debut))
-    return debut ? ilYA(debut, t) : 'jamais faite'
-  }
+  const { encours, prochaine: p } = x
+  const derniere = x.faites[0]
   const nom = (id: string) => d.exercice(id)?.nomFr ?? 'Exercice supprimé'
   const rappel = x.faites.length >= 5 && (!d.prefs.derniereSauvegarde || t - d.prefs.derniereSauvegarde > 30 * 86_400_000)
 
   return (
-    <div className="flex min-h-[calc(100dvh-env(safe-area-inset-top)-env(safe-area-inset-bottom)-96px)] flex-col">
-      <header className="-mt-1 mb-4 flex min-h-12 items-center justify-between">
-        <h1 className="flex items-center gap-1.5 text-xl tracking-wide"><Logo taille={34} />FONTE<span className="sr-only"> : Séance</span></h1>
-        {x.routines.length > 0 && <BoutonIcone icone="reglage" nom="Organiser les routines" className="-mr-3" onClick={() => void nav('/routines')} />}
-      </header>
+    <>
+      <Titre surtitre={<span className="inline-block first-letter:uppercase">{dateLongue(t)}</span>} actions={<BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} />}>Aujourd’hui</Titre>
 
-      {x.encours ? (
-        <section className="mb-6">
-          <h2 className="text-[34px] leading-none">{x.encours.nom}</h2>
-          <p className="mt-2 mb-4 text-encre-2">Séance en cours depuis {dureeLisible(t - x.encours.debut)}, {x.encours.exercices.reduce((n, e) => n + nbValidees(e), 0)} séries faites</p>
-          <Bouton variante="principal" className="min-h-[72px] w-full text-xl" onClick={() => void nav('/seance')}>Reprendre la séance</Bouton>
+      {encours ? (
+        <section className="carte p-5">
+          <p className="text-[15px] font-semibold text-accent-texte">Séance en cours</p>
+          <h2 className="mt-1 text-[30px]">{encours.nom}</h2>
+          <p className="tab mt-1.5 mb-5 text-encre-2">Depuis {dureeLisible(t - encours.debut)}, {compter(encours.exercices.reduce((n, e) => n + nbValidees(e), 0), 'série faite', 'séries faites')}</p>
+          <Bouton variante="principal" icone="lecture" className="min-h-[60px] w-full text-xl" onClick={() => void nav('/seance')}>Reprendre la séance</Bouton>
         </section>
-      ) : prochaine ? (
-        <section className="mb-6">
-          <p className="text-encre-2">Prochaine séance, {derniere(prochaine)}</p>
-          <h2 className="mt-1 text-[40px] leading-none">{prochaine.nom}</h2>
-          <ol className="mt-4 mb-5">
-            {prochaine.exercices.slice(0, 6).map((e) => (
-              <li key={e.uid} className="flex items-baseline gap-3 py-1">
-                <span className="chiffres w-7 text-xl text-accent-texte">{e.series.filter((s) => s !== 'echauffement').length}×</span>
-                <span className="min-w-0 truncate">{nom(e.exerciceId)}</span>
-              </li>
-            ))}
-            {prochaine.exercices.length > 6 && <li className="pl-10 text-encre-2">et {prochaine.exercices.length - 6} de plus</li>}
-          </ol>
+      ) : p ? (
+        <section className="carte p-5">
+          <p className="text-[15px] text-encre-2">Prochaine séance, {x.derniereFois(p)}</p>
+          <h2 className="mt-1 mb-4 text-[32px]">{p.nom}</h2>
+          <BandeMachines exercices={p.exercices.map((e) => e.exerciceId)} />
+          <p className="mt-3 text-[15px]"><span className="font-semibold">{compter(p.exercices.length, 'exercice')}, {compter(nbSeries(p), 'série')}</span></p>
+          <p className="mb-5 line-clamp-2 text-[15px] text-encre-2">{p.exercices.map((e) => nom(e.exerciceId)).join(', ')}</p>
           <div className="flex gap-2">
-            <Bouton variante="principal" className="min-h-[72px] flex-1 text-xl" disabled={!prochaine.exercices.length} onClick={() => void partir(() => demarrerRoutine(prochaine))}>Démarrer</Bouton>
-            <Link to={`/routines/${prochaine.id}`} aria-label={`Modifier ${prochaine.nom}`} className="grid w-[72px] place-items-center rounded-m bg-surface active:bg-surface-2"><Icone nom="crayon" /></Link>
+            <Bouton variante="principal" icone="lecture" className="min-h-[60px] flex-1 text-xl" disabled={!p.exercices.length} onClick={() => x.lancer(p)}>Démarrer</Bouton>
+            <BoutonIcone icone="crayon" nom={`Modifier ${p.nom}`} className="size-[60px] bg-surface-2" onClick={() => void nav(`/routines/${p.id}`)} />
           </div>
         </section>
       ) : (
-        <section className="mt-auto mb-6">
-          <h2 className="text-[34px] leading-none">Par quoi on commence ?</h2>
-          <p className="mt-3 mb-5 max-w-[36ch] text-encre-2">Prends un programme tout prêt, adapté aux machines de ton club, ou lance une séance et ajoute les machines au fur et à mesure.</p>
-          <Bouton variante="principal" className="min-h-[72px] w-full text-xl" onClick={() => void nav('/modeles')}>Choisir un programme</Bouton>
+        <section className="carte p-5">
+          <h2 className="text-[30px]">Par quoi on commence ?</h2>
+          <p className="mt-2 mb-5 text-encre-2">Prends un programme tout prêt, adapté aux machines de ton club, ou lance une séance et ajoute les machines au fur et à mesure.</p>
+          <div className="grid gap-2">
+            <Bouton variante="principal" className="min-h-[60px] text-xl" onClick={() => void nav('/modeles')}>Choisir un programme</Bouton>
+            <Bouton className="min-h-14 bg-surface-2" onClick={x.libre}>Séance libre</Bouton>
+          </div>
         </section>
       )}
 
-      {rappel && <Link to="/moi/donnees" className="mb-4 flex min-h-12 items-center gap-2 border-y border-trait py-2 text-[15px]"><Icone nom="info" taille={20} className="shrink-0 text-accent-texte" />{d.prefs.derniereSauvegarde ? `Dernière sauvegarde ${ilYA(d.prefs.derniereSauvegarde, t)}.` : 'Tes séances n’ont pas encore de sauvegarde.'} Sauvegarder</Link>}
+      {rappel && (
+        <div className="groupe mt-3">
+          <Ligne vers="/moi/donnees" debut={<Icone nom="info" className="shrink-0 text-accent-texte" />} titre="Sauvegarder mes séances" detail={d.prefs.derniereSauvegarde ? `Dernière sauvegarde ${ilYA(d.prefs.derniereSauvegarde, t)}` : 'Elles n’existent que sur cet appareil'} />
+        </div>
+      )}
 
-      {[...x.dossiers, null].map((dos) => {
-        const l = x.routines.filter((r) => r.dossierId === (dos?.id ?? null) && (x.encours || r.id !== prochaine?.id))
-        if (!l.length) return null
-        return (
-          <section key={dos?.id ?? 'libres'} className="mb-5">
-            <h2 className="border-b border-trait pb-1.5 text-[15px] text-encre-2">{dos?.nom ?? (x.dossiers.length ? 'Sans dossier' : 'Autres routines')}</h2>
-            {l.map((r) => (
-              <div key={r.id} className="flex items-center border-b border-trait">
-                <Link to={`/routines/${r.id}`} className="min-h-16 min-w-0 flex-1 py-2.5 active:bg-surface">
-                  <span className="block truncate font-semibold">{r.nom}</span>
-                  <span className="block text-[15px] text-encre-2">{r.exercices.length} {r.exercices.length > 1 ? 'exercices' : 'exercice'}, {derniere(r)}</span>
-                </Link>
-                {!x.encours && r.exercices.length > 0 && <Bouton variante="discret" className="text-accent-texte" aria-label={`Démarrer ${r.nom}`} onClick={() => void partir(() => demarrerRoutine(r))}>Démarrer</Bouton>}
-              </div>
-            ))}
-          </section>
-        )
-      })}
+      <Semaine faites={x.faites} t={t} />
 
-      <section className="border-t border-trait">
-        {!x.encours && <Ligne onClick={() => void partir(() => demarrerSeance('Séance libre', []))} debut={<Icone nom="seance" className="text-encre-2" />} titre="Séance vide" detail="J’ajoute les machines au fur et à mesure" />}
-        <Ligne vers="/routines/nouvelle" debut={<Icone nom="plus" className="text-encre-2" />} titre="Nouvelle routine" />
-        {(prochaine || x.encours) && <Ligne vers="/modeles" debut={<Icone nom="liste" className="text-encre-2" />} titre="Programmes tout prêts" />}
-        <Ligne vers="/partage" debut={<Icone nom="lien" className="text-encre-2" />} titre="Ajouter la routine d’un ami" />
-      </section>
-    </div>
+      {derniere && (
+        <Section titre="Dernière séance">
+          <div className="groupe">
+            <Ligne vers={`/progres/${derniere.id}`} titre={derniere.nom} detail={<span className="block first-letter:uppercase">{ilYA(derniere.debut, t)}, {dureeLisible((derniere.fin ?? derniere.debut) - derniere.debut)}, {compter(derniere.exercices.length, 'exercice')}</span>} />
+          </div>
+        </Section>
+      )}
+    </>
   )
 }

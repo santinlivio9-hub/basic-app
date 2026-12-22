@@ -7,9 +7,9 @@ import { minutesSecondes } from '../../domaine/chrono.ts'
 import { nombreFr } from '../../domaine/crans.ts'
 import { e1rmAffichable } from '../../domaine/force.ts'
 import { estTravail, type Serie } from '../../domaine/types.ts'
-import { EnTete, Ligne, PageSecondaire, Vide } from '../../ui/base.tsx'
-import { CarteCorps, teintesDe } from '../../ui/CarteCorps.tsx'
-import { Conseils, Legende } from './Fiche.tsx'
+import { EnTete, Ligne, PageSecondaire, Section } from '../../ui/base.tsx'
+import { VignetteMachine } from '../../ui/Vignette.tsx'
+import { CarteMuscles, Conseils } from './Fiche.tsx'
 
 export const texteSerie = (s: Serie): string =>
   s.charge && s.reps ? `${s.charge.etiquette} × ${s.reps}` : `${s.dureeS ? minutesSecondes(s.dureeS) : ''}${s.distanceKm ? ` pour ${nombreFr(s.distanceKm, 2)} km` : ''}`
@@ -28,22 +28,26 @@ export default function FicheExercice() {
   return (
     <PageSecondaire>
       <EnTete titre="" retour="/machines" />
-      <h1 className="text-[32px]">{e.nomFr}</h1>
-      <p className="mt-1 text-encre-2">{e.nomEn}</p>
+      <h1 className="grand-titre mt-1">{e.nomFr}</h1>
+      <p className="mt-1.5 mb-4 text-encre-2">{e.nomEn}</p>
       {e.mesure === 'charge' && lourde && m?.sens !== 'assistance' && (
-        <dl className="mt-5 grid grid-cols-2 border-y border-trait py-3">
-          <div><dt className="text-[15px] text-encre-2">Meilleure charge</dt><dd className="chiffres text-[40px] leading-tight">{lourde.charge!.etiquette}<span className="font-sans text-lg font-normal tracking-normal text-encre-2"> kg × {lourde.reps}</span></dd></div>
-          <div><dt className="text-[15px] text-encre-2">1RM estimé</dt><dd className="chiffres text-[40px] leading-tight">{rm ? nombreFr(rm, 0) : '–'}<span className="font-sans text-lg font-normal tracking-normal text-encre-2"> kg</span></dd></div>
+        <dl className="grid grid-cols-2 gap-3">
+          <div className="carte"><dt className="text-[15px] text-encre-2">Meilleure charge</dt><dd className="chiffres text-[38px] leading-tight">{lourde.charge!.etiquette}<span className="font-sans text-[17px] font-normal tracking-normal text-encre-2"> kg × {lourde.reps}</span></dd></div>
+          <div className="carte"><dt className="text-[15px] text-encre-2">1RM estimé</dt><dd className="chiffres text-[38px] leading-tight">{rm ? nombreFr(rm, 0) : '–'}<span className="font-sans text-[17px] font-normal tracking-normal text-encre-2"> kg</span></dd></div>
         </dl>
       )}
-      <section className="mt-6 grid grid-cols-[1fr_1.1fr] gap-4"><CarteCorps teintes={teintesDe(e.muscles)} className="w-full" /><Legende {...e.muscles} /></section>
-      {m && <div className="mt-5 border-t border-trait"><Ligne vers={`/machines/${m.id}`} titre={m.nomFr} detail="Réglages et charges" /></div>}
+      <CarteMuscles {...e.muscles} />
+      {m && <div className="groupe mt-3"><Ligne vers={`/machines/${m.id}`} debut={<VignetteMachine machine={m} className="h-14 w-16" />} titre={m.nomFr} detail="Réglages, charges et mouvement" /></div>}
       <Conseils consignes={e.consignes ?? m?.consignes ?? []} erreurs={e.erreurs ?? m?.erreurs ?? []} />
-      <h2 className="mt-6 border-b border-trait pb-1.5 text-xl">Historique</h2>
-      {h.map(({ seance, series: s }) => (
-        <Ligne key={seance.id} vers={`/progres/${seance.id}`} titre={<span className="block first-letter:uppercase">{dateLongue(seance.debut)}</span>} detail={<span className="tab">{s.filter((x) => x.type !== 'echauffement').map(texteSerie).join(', ') || 'Échauffement seul'}</span>} />
-      ))}
-      {!h.length && <Vide titre="Jamais fait">Tes séries sur cet exercice s’afficheront ici, séance par séance.</Vide>}
+      <Section titre="Historique" droite={h.length ? `${h.length} ${h.length > 1 ? 'séances' : 'séance'}` : undefined}>
+        {h.length ? (
+          <div className="groupe">
+            {h.map(({ seance, series: s }) => (
+              <Ligne key={seance.id} vers={`/progres/${seance.id}`} titre={<span className="block first-letter:uppercase">{dateLongue(seance.debut)}</span>} detail={<span className="tab">{s.filter((x) => x.type !== 'echauffement').map(texteSerie).join(', ') || 'Échauffement seul'}</span>} />
+            ))}
+          </div>
+        ) : <p className="px-1 text-encre-2">Jamais fait. Tes séries sur cet exercice s’afficheront ici, séance par séance.</p>}
+      </Section>
     </PageSecondaire>
   )
 }

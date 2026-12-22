@@ -2,8 +2,8 @@
 import { writeFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 
-const FOND = '#1B1917'
-const marque = (f) => `<path d="M14 8h9v48h-9zM26 8h26v11H26zM26 23h26v11H26z" fill="#F3EFE9"/><path d="M26 38h11v11H26z" fill="#E6BC3C"/><circle cx="31.5" cy="28.5" r="2.6" fill="${f}"/>`
+const FOND = '#000000'
+const marque = (f) => `<path d="M14 8h9v48h-9zM26 8h26v11H26zM26 23h26v11H26z" fill="#FFFFFF"/><path d="M26 38h11v11H26z" fill="#FF7300"/><circle cx="31.5" cy="28.5" r="2.6" fill="${f}"/>`
 /** `part` : place du logo dans l'icône. */
 const svg = (part, rx = 0) => {
   const m = (64 * (1 - part)) / 2

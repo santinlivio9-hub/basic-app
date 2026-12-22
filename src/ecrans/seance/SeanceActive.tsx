@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo, useState } from 'react'
-import { Link, Navigate, useNavigate } from 'react-router'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Navigate, useNavigate } from 'react-router'
 import { chargeAVide } from '../../catalogue/charges.ts'
 import { agir, ajouterExercices, conseiller, passages, seanceEnCours } from '../../db/actions.ts'
 import { useDonnees } from '../../db/donnees.tsx'
@@ -13,12 +13,17 @@ import { Bouton, BoutonIcone, Vide } from '../../ui/base.tsx'
 import { ChoixExercice } from '../../ui/ChoixExercice.tsx'
 import { useEcranAllume, useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
-import { Clavier } from './Clavier.tsx'
+import { VignetteMachine } from '../../ui/Vignette.tsx'
+import { Clavier, type ChampClavier } from './Clavier.tsx'
 import { FeuilleDisques, FeuilleExercice, FeuilleFin, FeuillePlan, FeuilleReglages, FeuilleRemplacement, FeuilleSerie } from './Feuilles.tsx'
 import { Reglette } from './Reglette.tsx'
 import { Repos } from './Repos.tsx'
 
 type Panneau = 'plan' | 'ajout' | 'exercice' | 'serie' | 'remplacement' | 'disques' | 'reglages' | 'fin' | 'charge' | 'reps' | 'duree' | 'distance' | null
+/** Un nombre ne se sépare pas de son unité en fin de ligne. */
+const insecable = (t: string) => t.replace(/(\d) (?=kg|fois|rép)/g, '$1\u00a0')
+const AU_CLAVIER: Panneau[] = ['charge', 'reps', 'duree', 'distance']
+const DOCK = 'dock rounded-t-l px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+12px)]'
 
 export function SeanceActive() {
   // undefined : lecture en cours. null : aucune séance.
@@ -31,36 +36,43 @@ export function SeanceActive() {
 }
 
 function Entete({ s, ouvrir }: { s: Seance; ouvrir: (p: Panneau) => void }) {
+  const nav = useNavigate()
   const t = useMaintenant(true, 15_000)
   return (
-    <header className="flex items-center gap-1 pr-2 pl-2">
-      <Link to="/" aria-label="Réduire la séance" className="grid size-12 shrink-0 place-items-center rounded-m active:bg-surface"><Icone nom="bas" /></Link>
-      <div className="min-w-0 flex-1 leading-tight">
-        <h1 className="truncate text-base">{s.nom}</h1>
-        <p className="tab text-sm text-encre-2">{dureeLisible(t - s.debut)}</p>
+    <header className="flex items-center gap-2 px-4 pt-1.5 pb-2">
+      <BoutonIcone icone="bas" nom="Réduire la séance" onClick={() => void nav('/')} />
+      <div className="min-w-0 flex-1 text-center leading-tight">
+        <h1 className="truncate text-[17px]">{s.nom}</h1>
+        <p className="tab text-[15px] text-encre-2">{dureeLisible(t - s.debut)}</p>
       </div>
       <BoutonIcone icone="liste" nom="Plan de la séance" onClick={() => ouvrir('plan')} />
-      <Bouton variante="discret" className="px-3" onClick={() => ouvrir('fin')}>Terminer</Bouton>
+      <Bouton className="px-4!" onClick={() => ouvrir('fin')}>Terminer</Bouton>
     </header>
   )
 }
 
-/** Un segment par exercice : où j'en suis, et un appui pour changer. */
-function Rail({ s, actif }: { s: Seance; actif: string }) {
+/** Une vignette par machine : où j'en suis, et un appui pour changer. */
+function Bande({ s, actif, onAjouter }: { s: Seance; actif: string; onAjouter: () => void }) {
   const d = useDonnees()
+  const courante = useRef<HTMLButtonElement>(null)
+  useEffect(() => { courante.current?.scrollIntoView({ inline: 'center', block: 'nearest' }) }, [actif])
   return (
-    <nav aria-label="Exercices" className="flex gap-1 px-5">
+    <nav aria-label="Exercices" className="defile flex shrink-0 gap-2 px-4 pt-3 pb-1">
       {s.exercices.map((e, i) => {
-        const part = e.series.length ? nbValidees(e) / e.series.length : 0
+        const n = nbValidees(e)
+        const part = e.series.length ? n / e.series.length : 0
         const courant = e.uid === actif
+        const info = d.exercice(e.exerciceId)
+        const m = d.machine(e.machineId)
         return (
-          <button key={e.uid} type="button" aria-current={courant ? 'step' : undefined} aria-label={`${i + 1}. ${d.exercice(e.exerciceId)?.nomFr ?? 'Exercice'}, ${nbValidees(e)} séries sur ${e.series.length}`} onClick={() => void agir((x) => ({ ...x, exerciceActif: e.uid }))} className="flex h-12 min-w-0 flex-1 items-center">
-            <span className={`block w-full overflow-hidden rounded-full bg-surface-2 ${courant ? 'h-2 outline-2 outline-offset-2 outline-encre' : 'h-1.5'}`}>
-              <span className="block h-full bg-accent" style={{ width: `${part * 100}%` }} />
-            </span>
+          <button key={e.uid} ref={courant ? courante : undefined} type="button" aria-current={courant ? 'step' : undefined} aria-label={`${i + 1}. ${info?.nomFr ?? 'Exercice'}, ${n} séries sur ${e.series.length}`} onClick={() => void agir((x) => ({ ...x, exerciceActif: e.uid }))} className="relative w-[60px] shrink-0">
+            {m ? <VignetteMachine machine={m} muscles={info?.muscles} className={`h-[52px] w-full ${courant ? 'outline-3 -outline-offset-3 outline-encre' : ''}`} /> : <span className="block h-[52px] rounded-m bg-surface-2" />}
+            {part === 1 && <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-full bg-accent text-sur-accent"><Icone nom="valide" taille={14} strokeWidth={3.6} /></span>}
+            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-surface-3"><span className="block h-full rounded-full bg-accent" style={{ width: `${part * 100}%` }} /></span>
           </button>
         )
       })}
+      <button type="button" aria-label="Ajouter un exercice" onClick={onAjouter} className="grid h-[52px] w-[60px] shrink-0 place-items-center rounded-m bg-surface text-encre-2 active:bg-surface-2"><Icone nom="plus" /></button>
     </nav>
   )
 }
@@ -85,17 +97,14 @@ function Deroule({ s, avantFin }: { s: Seance; avantFin: () => void }) {
   const e = s.exercices.find((x) => x.uid === s.exerciceActif) ?? s.exercices[0]
   const fermer = () => ouvrir(null)
   return (
-    <div className="mx-auto flex h-dvh max-w-[640px] flex-col pt-[env(safe-area-inset-top)]">
+    <div className="mx-auto flex h-dvh max-w-[640px] animate-[monte_240ms_var(--ease-net)] flex-col pt-[env(safe-area-inset-top)]">
       <Entete s={s} ouvrir={ouvrir} />
       {e ? (
-        <>
-          <Rail s={s} actif={e.uid} />
-          <Exercice key={e.uid} s={s} e={e} panneau={panneau} ouvrir={ouvrir} />
-        </>
+        <Exercice key={e.uid} s={s} e={e} panneau={panneau} ouvrir={ouvrir} />
       ) : (
-        <div className="flex flex-1 flex-col justify-between px-5 pb-[calc(env(safe-area-inset-bottom)+20px)]">
-          <Vide titre="Séance vide">Ajoute ta première machine : les charges de la dernière fois seront déjà remplies.</Vide>
-          <Bouton variante="principal" icone="plus" className="min-h-16 w-full text-xl" onClick={() => ouvrir('ajout')}>Ajouter un exercice</Bouton>
+        <div className="flex flex-1 flex-col justify-between px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
+          <Vide titre="Séance libre">Ajoute ta première machine : les charges de la dernière fois seront déjà remplies.</Vide>
+          <Bouton variante="principal" icone="plus" className="min-h-[60px] w-full text-xl" onClick={() => ouvrir('ajout')}>Ajouter un exercice</Bouton>
         </div>
       )}
       <ChoixExercice ouvert={panneau === 'ajout'} onFermer={fermer} onChoisir={(ids) => void ajouterExercices(ids)} />
@@ -114,6 +123,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
   const crans = d.crans(e.machineId)
   const historique = useLiveQuery(() => passages(e.exerciceId), [e.exerciceId])
   const [choisie, choisir] = useState<string | null>(null)
+  const rangee = useRef<HTMLTableRowElement>(null)
 
   const suivante = prochaineSerie(e)
   const serie = e.series.find((x) => x.uid === choisie) ?? suivante ?? e.series.at(-1)
@@ -123,6 +133,10 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
     [d, info, e.machineId, e.fourchette, historique, mesure],
   )
   const passee = historique?.[0]?.series
+  const clavier = AU_CLAVIER.includes(panneau) && !!serie
+
+  // La série active reste toujours visible au-dessus des commandes, clavier ouvert ou non.
+  useEffect(() => { rangee.current?.scrollIntoView({ block: 'nearest' }) }, [clavier, serie?.uid])
 
   // Une fonction part de la valeur enregistrée, pas de celle affichée : deux appuis rapprochés comptent bien pour deux.
   const changer = (patch: Partial<Serie> | ((a: Serie) => Partial<Serie>)) => {
@@ -139,152 +153,189 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
   const aDisques = machine?.charges.mode === 'disques'
   const lest = machine?.charges.mode === 'corps'
 
-  const valider = () => {
-    if (!serie) return
-    void agir((x) => validerSerie(x, e.uid, serie.uid, Date.now()))
+  /** Ce qui manque à une série avant de pouvoir la valider. */
+  const manque = (x: Serie): Panneau => (mesure !== 'charge' ? (x.dureeS ? null : 'duree') : !x.charge ? 'charge' : !x.reps ? 'reps' : null)
+  const valider = (x: Serie) => {
+    const m = manque(x)
+    if (m) { choisir(x.uid); return ouvrir(m) }
+    void agir((y) => validerSerie(y, e.uid, x.uid, Date.now()))
     choisir(null)
+    ouvrir(null)
+  }
+  const saisir = (x: Serie, p: Panneau) => { choisir(x.uid); ouvrir(p) }
+  const fermerClavier = () => {
+    // Une série déjà validée puis vidée au clavier n'est plus une série faite.
+    if (serie && serie.valideeLe !== null && manque(serie)) void agir((x) => annulerSerie(x, e.uid, serie.uid))
+    ouvrir(null)
   }
 
-  const incomplet = !serie || (mesure === 'charge' ? !serie.charge || !serie.reps : !serie.dureeS)
   const c = serie?.charge ?? null
   const montage = aDisques && c ? calculerDisques(c.exact, vide ?? 0, d.club.disques) : null
   const uniteCharge = assistance ? 'kg d’aide' : lest ? 'kg de lest' : info?.facteurVolume === 2 ? 'kg / haltère' : 'kg'
+  const pasDuree = mesure === 'cardio' ? 60 : 5
+
+  const moinsCharge = c && cranPrecedent(crans, c.exact) ? () => changer((a) => ({ charge: (a.charge && cranPrecedent(crans, a.charge.exact)) ?? a.charge })) : null
+  const plusCharge = cranSuivant(crans, c?.exact ?? -1) ? () => changer((a) => ({ charge: cranSuivant(crans, a.charge?.exact ?? -1) ?? a.charge })) : null
+  const moinsReps = (serie?.reps ?? 0) > 1 ? () => changer((a) => ({ reps: Math.max(1, (a.reps ?? 1) - 1) })) : null
+  const plusReps = () => changer((a) => ({ reps: (a.reps ?? 0) + 1 }))
+  const moinsDuree = (serie?.dureeS ?? 0) > pasDuree ? () => changer((a) => ({ dureeS: Math.max(5, (a.dureeS ?? 0) - pasDuree) })) : null
+  const plusDuree = () => changer((a) => ({ dureeS: (a.dureeS ?? 0) + pasDuree }))
+  const moinsDistance = (serie?.distanceKm ?? 0) > 0.05 ? () => changer((a) => ({ distanceKm: Math.max(0, Math.round(((a.distanceKm ?? 0) - 0.1) * 100) / 100) || null })) : null
+  const plusDistance = () => changer((a) => ({ distanceKm: Math.round(((a.distanceKm ?? 0) + 0.1) * 100) / 100 }))
+
+  const lire = (t: string) => Number(t.replace(',', '.')) || null
+  const champs: ChampClavier[] = mesure === 'charge'
+    ? [
+        { id: 'charge', nom: 'Charge', unite: 'kg', valeur: c?.etiquette ?? '', ecrire: (t) => changer({ charge: lire(t) === null && t !== '0' ? null : chargeSaisie(t, crans) }), moins: moinsCharge, plus: plusCharge },
+        { id: 'reps', nom: 'Répétitions', unite: 'rép.', entier: true, valeur: serie?.reps ? String(serie.reps) : '', ecrire: (t) => changer({ reps: lire(t) }), moins: moinsReps, plus: plusReps },
+      ]
+    : [
+        { id: 'duree', nom: 'Durée', unite: mesure === 'cardio' ? 'min' : 's', valeur: serie?.dureeS ? (mesure === 'cardio' ? nombreFr(serie.dureeS / 60, 1) : String(serie.dureeS)) : '', ecrire: (t) => changer({ dureeS: lire(t) && Math.round(lire(t)! * (mesure === 'cardio' ? 60 : 1)) }), moins: moinsDuree, plus: plusDuree },
+        ...(mesure === 'cardio' ? [{ id: 'distance', nom: 'Distance', unite: 'km', valeur: serie?.distanceKm ? nombreFr(serie.distanceKm, 2) : '', ecrire: (t: string) => changer({ distanceKm: lire(t) }), moins: moinsDistance, plus: plusDistance }] : []),
+      ]
+
+  const rang = nomType(e.series, iSerie)
+  const cellule = (active: boolean, fait: boolean) => `chiffres h-12 w-full rounded-s text-[20px] ${active ? 'bg-surface-3' : fait ? '' : 'bg-surface-2'}`
 
   return (
     <>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5">
-        <div className="flex items-start gap-1">
-          <div className="min-w-0 flex-1">
-            {e.supersetId && <p className="flex items-center gap-1.5 text-sm font-semibold text-accent-texte"><Icone nom="lien" taille={16} />Supersérie</p>}
-            <h2 className="text-[26px] leading-[1.1]">{info?.nomFr ?? 'Exercice supprimé'}</h2>
-            <p className="truncate text-[15px] text-encre-2">{machine && machine.nomFr !== info?.nomFr ? machine.nomFr : info?.nomEn}{e.parCote ? ', par côté' : ''}</p>
-          </div>
-          <BoutonIcone icone="points" nom="Options de l’exercice" className="-mr-3" onClick={() => ouvrir('exercice')} />
-        </div>
-
-        <div className="flex items-center gap-4 border-b border-trait">
-          {machine && machine.reglages.length > 0 && (
-            <button type="button" onClick={() => ouvrir('reglages')} aria-label="Mes réglages sur cette machine" className="flex min-h-14 min-w-0 flex-1 flex-wrap content-center items-baseline gap-x-4 text-left">
-              {machine.reglages.some((r) => reglage?.valeurs[r]) ? (
-                machine.reglages.filter((r) => reglage?.valeurs[r]).map((r) => (
-                  <span key={r} className="flex items-baseline gap-1.5"><span className="text-encre-2">{r}</span><span className="chiffres text-[32px] leading-none">{reglage!.valeurs[r]}</span></span>
-                ))
-              ) : (
-                <span className="flex items-center gap-2 self-center text-encre-2"><Icone nom="reglage" taille={20} />Noter mes réglages</span>
-              )}
-            </button>
-          )}
-          <button type="button" onClick={() => ouvrir('remplacement')} className="ml-auto flex min-h-14 shrink-0 items-center gap-2 font-semibold"><Icone nom="echange" taille={20} />Machine occupée</button>
-        </div>
-
-        {e.note && <button type="button" onClick={() => ouvrir('exercice')} className="block min-h-12 w-full border-b border-trait py-2 text-left text-[15px] text-encre-2">{e.note}</button>}
-
-        <table className="tab w-full border-collapse text-[17px]">
-          <thead>
-            <tr className="text-left text-sm text-encre-2 [&>th]:py-1.5 [&>th]:font-medium">
-              <th className="w-[22%] pl-2">Série</th><th className="w-[28%]">Avant</th>
-              {mesure === 'charge' ? <><th>{assistance ? 'Aide' : 'kg'}</th><th>Rép.</th></> : <><th>Durée</th><th>{mesure === 'cardio' ? 'km' : ''}</th></>}
-              <th className="w-12"><span className="sr-only">État</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {e.series.map((x, i) => {
-              const active = x.uid === serie?.uid
-              const fait = x.valideeLe !== null
-              return (
-                <tr key={x.uid} aria-current={active ? 'true' : undefined} onClick={() => choisir(x.uid)} className={`h-12 ${active ? 'bg-surface' : ''}`}>
-                  <th scope="row" className={`border-l-4 pl-1.5 text-left font-semibold ${active ? 'border-accent' : 'border-transparent'}`}>
-                    <button type="button" className="min-h-12 w-full text-left" aria-label={`Série ${nomType(e.series, i)}${fait ? ', validée' : ''}`}>{nomType(e.series, i)}{x.cote ? (x.cote === 'gauche' ? ' G' : ' D') : ''}</button>
-                  </th>
-                  <td className="text-encre-2">{resume(seriePrecedente(e.series, i, passee), mesure)}</td>
-                  {mesure === 'charge' ? (
-                    <><td className="font-semibold">{x.charge?.etiquette ?? '–'}</td><td className="font-semibold">{x.reps ?? '–'}{x.rir != null ? <span className="ml-1 text-sm font-normal text-encre-2">RIR {x.rir}</span> : null}</td></>
-                  ) : (
-                    <><td className="font-semibold">{x.dureeS ? minutesSecondes(x.dureeS) : '–'}</td><td className="font-semibold">{x.distanceKm ? nombreFr(x.distanceKm, 2) : ''}</td></>
-                  )}
-                  <td className="p-0 text-center">
-                    {active && !fait ? (
-                      <button type="button" aria-label="Options de la série" onClick={() => ouvrir('serie')} className="grid size-12 place-items-center"><Icone nom="points" /></button>
-                    ) : fait ? (
-                      <button type="button" aria-label={active ? 'Options de la série' : 'Série validée'} onClick={() => { choisir(x.uid); if (active) ouvrir('serie') }} className="grid size-12 place-items-center text-accent-texte"><Icone nom="valide" strokeWidth={2.8} className={Date.now() - x.valideeLe! < 600 ? 'animate-[pulse-valide_240ms_var(--ease-net)]' : ''} /></button>
-                    ) : null}
-                  </td>
-                </tr>
-              )
-            })}
-          </tbody>
-        </table>
-        <button type="button" onClick={() => void agir((x) => ajouterSerie(x, e.uid))} className="flex min-h-12 items-center gap-2 pr-4 font-semibold text-encre-2"><Icone nom="plus" taille={20} />Ajouter une série</button>
-      </div>
-
-      <div className="px-5 pt-2 pb-[calc(env(safe-area-inset-bottom)+8px)]">
-        {conseil && serie?.type === 'normale' && serie.valideeLe === null && (
-          <div className="mb-1 flex min-h-10 items-center gap-2 text-[15px] leading-snug text-encre-2">
-            <p className="flex-1">{conseil.raison}</p>
-            {conseil.alternative && !memeCharge(serie.charge, conseil.alternative.charge) && (
-              <Bouton className="shrink-0 px-3 text-[15px]" onClick={() => changer({ charge: conseil.alternative!.charge })}>{conseil.alternative.libelle}</Bouton>
-            )}
-          </div>
-        )}
-        {serie && mesure === 'charge' && (
-          <div className="grid gap-1.5">
-            <Reglette
-              nom="Charge"
-              valeur={c?.etiquette ?? '–'}
-              unite={uniteCharge}
-              detail={montage && (
-                <button type="button" onClick={() => ouvrir('disques')} className="-mt-2 -mb-1 flex min-h-12 items-center gap-1.5 px-3 text-[15px] text-encre-2">
-                  <Icone nom="disque" taille={16} />{montage.parCote.length ? `par côté : ${montage.parCote.map((x) => nombreFr(x, 2)).join(' + ')}` : 'aucun disque'}
-                </button>
-              )}
-              onMoins={c && cranPrecedent(crans, c.exact) ? () => changer((a) => ({ charge: (a.charge && cranPrecedent(crans, a.charge.exact)) ?? a.charge })) : null}
-              onPlus={cranSuivant(crans, c?.exact ?? -1) ? () => changer((a) => ({ charge: cranSuivant(crans, a.charge?.exact ?? -1) ?? a.charge })) : null}
-              onClavier={() => ouvrir('charge')}
-            />
-            <Reglette nom="Répétitions" valeur={String(serie.reps ?? '–')} unite={e.parCote ? 'rép. / côté' : 'rép.'} onMoins={(serie.reps ?? 0) > 1 ? () => changer((a) => ({ reps: Math.max(1, (a.reps ?? 1) - 1) })) : null} onPlus={() => changer((a) => ({ reps: (a.reps ?? 0) + 1 }))} onClavier={() => ouvrir('reps')} />
-          </div>
-        )}
-        {serie && mesure !== 'charge' && (
-          <div className="grid gap-1.5">
-            <Reglette nom="Durée" valeur={minutesSecondes(serie.dureeS ?? 0)} unite={mesure === 'cardio' ? 'min' : 's'} onMoins={(serie.dureeS ?? 0) > (mesure === 'cardio' ? 60 : 5) ? () => changer((a) => ({ dureeS: Math.max(5, (a.dureeS ?? 0) - (mesure === 'cardio' ? 60 : 5)) })) : null} onPlus={() => changer((a) => ({ dureeS: (a.dureeS ?? 0) + (mesure === 'cardio' ? 60 : 5) }))} onClavier={() => ouvrir('duree')} />
-            {mesure === 'cardio' && <Reglette nom="Distance" valeur={serie.distanceKm ? nombreFr(serie.distanceKm, 2) : '–'} unite="km" onMoins={(serie.distanceKm ?? 0) > 0.05 ? () => changer((a) => ({ distanceKm: Math.max(0, Math.round(((a.distanceKm ?? 0) - 0.1) * 100) / 100) || null })) : null} onPlus={() => changer((a) => ({ distanceKm: Math.round(((a.distanceKm ?? 0) + 0.1) * 100) / 100 }))} onClavier={() => ouvrir('distance')} />}
-          </div>
-        )}
-        {d.prefs.rirVisible && mesure === 'charge' && serie && (
-          <div role="group" aria-label="Répétitions en réserve" className="mt-1.5 flex items-center gap-1">
-            <span className="w-10 text-sm text-encre-2">RIR</span>
-            {[0, 1, 2, 3, 4].map((r) => (
-              <button key={r} type="button" aria-pressed={serie.rir === r} onClick={() => changer({ rir: serie.rir === r ? null : r })} className={`chiffres min-h-12 flex-1 rounded-m text-lg ${serie.rir === r ? 'bg-encre text-fond' : 'bg-surface'}`}>{r}{r === 4 ? '+' : ''}</button>
-            ))}
-          </div>
-        )}
-
-        <div className="mt-2">
-          {serie && serie.valideeLe === null ? (
-            <Bouton variante="principal" className="min-h-16 w-full text-xl" onClick={incomplet ? () => ouvrir(mesure !== 'charge' ? 'duree' : serie.charge ? 'reps' : 'charge') : valider}>
-              {!incomplet ? `Valider la série ${nomType(e.series, iSerie)}` : mesure !== 'charge' ? 'Saisir la durée' : serie.charge ? 'Saisir les répétitions' : 'Saisir la charge'}
-            </Bouton>
-          ) : serie && choisie && suivante ? (
-            <Bouton className="min-h-16 w-full text-xl" onClick={() => choisir(null)}>Revenir à la série {nomType(e.series, e.series.indexOf(suivante))}</Bouton>
-          ) : exSuivant ? (
-            <Bouton variante="principal" className="min-h-16 w-full text-lg" onClick={() => void agir((x) => ({ ...x, exerciceActif: exSuivant.uid }))}>
-              <span className="min-w-0 truncate">Suivant : {d.exercice(exSuivant.exerciceId)?.nomFr}</span><Icone nom="suivant" />
-            </Bouton>
-          ) : (
-            <div className="grid grid-cols-2 gap-2">
-              <Bouton className="min-h-16 text-lg" icone="plus" onClick={() => ouvrir('ajout')}>Exercice</Bouton>
-              <Bouton variante="principal" className="min-h-16 text-lg" onClick={() => ouvrir('fin')}>Terminer</Bouton>
+      <div className="px-4"><Repos chrono={s.chrono} prevuS={e.reposS} son={d.prefs.son} onRegler={() => ouvrir('exercice')} /></div>
+      {!clavier && <Bande s={s} actif={e.uid} onAjouter={() => ouvrir('ajout')} />}
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-3">
+        <section className="carte p-3">
+          <div className="flex items-start gap-1 pl-1">
+            <div className="min-w-0 flex-1 py-0.5">
+              {e.supersetId && <p className="flex items-center gap-1.5 text-[15px] font-semibold text-accent-texte"><Icone nom="lien" taille={16} />Supersérie</p>}
+              <h2 className="text-[24px]">{info?.nomFr ?? 'Exercice supprimé'}</h2>
+              <p className="truncate text-[15px] text-encre-2">{machine && machine.nomFr !== info?.nomFr ? machine.nomFr : info?.nomEn}{e.parCote ? ', par côté' : ''}</p>
             </div>
-          )}
-        </div>
-        <Repos chrono={s.chrono} prevuS={e.reposS} son={d.prefs.son} onRegler={() => ouvrir('exercice')} />
+            <BoutonIcone nu icone="points" nom="Options de l’exercice" onClick={() => ouvrir('exercice')} />
+          </div>
+
+          <div className="defile -mx-3 my-2 flex gap-2 px-3">
+            {machine && machine.reglages.length > 0 && (
+              <button type="button" onClick={() => ouvrir('reglages')} aria-label="Mes réglages sur cette machine" className="flex min-h-12 shrink-0 items-center gap-3 rounded-full bg-surface-2 px-4 active:bg-surface-3">
+                <Icone nom="reglage" taille={20} />
+                {machine.reglages.some((r) => reglage?.valeurs[r])
+                  ? machine.reglages.filter((r) => reglage?.valeurs[r]).map((r) => <span key={r} className="flex items-baseline gap-1.5 whitespace-nowrap"><span className="text-[15px] text-encre-2">{r}</span><span className="chiffres text-[24px] leading-none">{reglage!.valeurs[r]}</span></span>)
+                  : <span className="text-[15px] font-semibold whitespace-nowrap">Noter mes réglages</span>}
+              </button>
+            )}
+            <button type="button" aria-label="Machine occupée" onClick={() => ouvrir('remplacement')} className="flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-surface-2 px-4 text-[15px] font-semibold whitespace-nowrap active:bg-surface-3"><Icone nom="echange" taille={20} />Occupée</button>
+          </div>
+
+          {e.note && <button type="button" onClick={() => ouvrir('exercice')} className="mb-1 flex min-h-12 w-full items-center gap-2 px-1 text-left text-[15px] text-encre-2"><Icone nom="note" taille={18} className="shrink-0" />{e.note}</button>}
+
+          <table className="tab w-full table-fixed border-separate border-spacing-x-1 border-spacing-y-1">
+            <thead>
+              <tr className="text-[13px] text-encre-2 [&>th]:pb-0.5 [&>th]:font-semibold">
+                <th className="w-12">Série</th><th>Avant</th>
+                {mesure === 'charge' ? <><th className="w-[74px]">{assistance ? 'Aide' : 'kg'}</th><th className="w-[62px]">Rép.</th></> : <><th className="w-[74px]">Durée</th><th className="w-[62px]">{mesure === 'cardio' ? 'km' : ''}</th></>}
+                <th className="w-12"><span className="sr-only">Valider</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {e.series.map((x, i) => {
+                const active = x.uid === serie?.uid
+                const fait = x.valideeLe !== null
+                const nom = nomType(e.series, i)
+                return (
+                  <tr key={x.uid} ref={active ? rangee : undefined} aria-current={active ? 'true' : undefined} className="scroll-mt-14 scroll-mb-2 text-center">
+                    <th scope="row" className="p-0">
+                      <button type="button" onClick={() => { choisir(x.uid); ouvrir('serie') }} aria-label={`Options de la série ${nom}`} className={`chiffres h-12 w-full rounded-s ${nom.length > 3 ? 'text-[13px]' : 'text-[17px]'} ${active ? 'bg-encre text-fond' : 'bg-surface-2'}`}>{nom}{x.cote ? (x.cote === 'gauche' ? ' G' : ' D') : ''}</button>
+                    </th>
+                    <td className="truncate p-0 text-[15px] text-encre-2">{resume(seriePrecedente(e.series, i, passee), mesure)}</td>
+                    {mesure === 'charge' ? (
+                      <>
+                        <td className="p-0"><button type="button" onClick={() => saisir(x, 'charge')} aria-label={`Série ${nom}, charge ${x.charge?.etiquette ?? 'à saisir'}`} className={`${cellule(active, fait)} ${active && panneau === 'charge' ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}>{x.charge?.etiquette ?? '–'}</button></td>
+                        <td className="p-0"><button type="button" onClick={() => saisir(x, 'reps')} aria-label={`Série ${nom}, ${x.reps ?? 0} répétitions${x.rir != null ? `, ${x.rir} en réserve` : ''}`} className={`${cellule(active, fait)} leading-none ${active && panneau === 'reps' ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}>{x.reps ?? '–'}{x.rir != null && <span className="mt-0.5 block text-[11px] font-semibold text-encre-2">RIR {x.rir}</span>}</button></td>
+                      </>
+                    ) : (
+                      <>
+                        <td className="p-0"><button type="button" onClick={() => saisir(x, 'duree')} aria-label={`Série ${nom}, durée`} className={cellule(active, fait)}>{x.dureeS ? minutesSecondes(x.dureeS) : '–'}</button></td>
+                        <td className="p-0">{mesure === 'cardio' && <button type="button" onClick={() => saisir(x, 'distance')} aria-label={`Série ${nom}, distance`} className={cellule(active, fait)}>{x.distanceKm ? nombreFr(x.distanceKm, 2) : '–'}</button>}</td>
+                      </>
+                    )}
+                    <td className="p-0">
+                      <button type="button" aria-pressed={fait} aria-label={fait ? `Série ${nom}, validée` : `Série ${nom} : valider`} onClick={() => { if (fait) { choisir(x.uid); void agir((y) => annulerSerie(y, e.uid, x.uid)) } else valider(x) }} className={`grid size-12 place-items-center rounded-full ${fait ? 'bg-accent text-sur-accent' : 'border-2 border-surface-3 text-encre-2'} ${fait && Date.now() - x.valideeLe! < 600 ? 'animate-[pulse-valide_240ms_var(--ease-net)]' : ''}`}><Icone nom="valide" strokeWidth={fait ? 3.2 : 2.2} /></button>
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+          <button type="button" onClick={() => void agir((x) => ajouterSerie(x, e.uid))} className="mt-1 flex min-h-12 w-full items-center justify-center gap-2 rounded-full text-[15px] font-semibold text-encre-2 active:bg-surface-2"><Icone nom="plus" taille={20} />Ajouter une série</button>
+        </section>
       </div>
 
-      {panneau === 'charge' && serie && <Clavier titre="Charge" unite="kg" initial={c?.etiquette ?? '0'} onFermer={() => ouvrir(null)} onValider={(v) => { const n = chargeSaisie(v, crans); if (n) changer({ charge: n }); ouvrir(null) }} />}
-      {panneau === 'reps' && serie && <Clavier titre="Répétitions" unite="rép." entier initial={String(serie.reps ?? 0)} onFermer={() => ouvrir(null)} onValider={(v) => { changer({ reps: Math.max(1, Number(v)) }); ouvrir(null) }} />}
-      {panneau === 'duree' && serie && <Clavier titre={mesure === 'cardio' ? 'Durée en minutes' : 'Durée en secondes'} unite={mesure === 'cardio' ? 'min' : 's'} initial={String(mesure === 'cardio' ? Math.round((serie.dureeS ?? 0) / 60) : (serie.dureeS ?? 0))} onFermer={() => ouvrir(null)} onValider={(v) => { changer({ dureeS: Math.round(Number(v.replace(',', '.')) * (mesure === 'cardio' ? 60 : 1)) }); ouvrir(null) }} />}
-      {panneau === 'distance' && serie && <Clavier titre="Distance" unite="km" initial={nombreFr(serie.distanceKm ?? 0, 2)} onFermer={() => ouvrir(null)} onValider={(v) => { changer({ distanceKm: Number(v.replace(',', '.')) || null }); ouvrir(null) }} />}
-      {panneau === 'serie' && serie && <FeuilleSerie e={e} serie={serie} nom={nomType(e.series, iSerie)} onFermer={() => ouvrir(null)} onAnnuler={() => { void agir((x) => annulerSerie(x, e.uid, serie.uid)); ouvrir(null) }} onChange={changer} />}
+      <div className={DOCK}>
+        {clavier ? (
+          <Clavier
+            key={serie.uid} champs={champs} actif={panneau!} choisir={(id) => saisir(serie, id as Panneau)} onFermer={fermerClavier}
+            action={serie.valideeLe !== null ? 'OK' : manque(serie) === null ? `Valider la série ${rang}` : panneau === 'charge' && serie.charge ? 'Répétitions' : 'Suivant'}
+            onAction={() => { if (serie.valideeLe !== null) { choisir(null); fermerClavier() } else valider(serie) }}
+          />
+        ) : (
+          <>
+            {conseil && serie?.type === 'normale' && serie.valideeLe === null && (
+              <div className="mb-2 flex min-h-10 items-center gap-2 px-1 text-[15px] leading-snug text-encre-2">
+                <p className="flex-1 text-balance">{insecable(conseil.raison)}</p>
+                {conseil.alternative && !memeCharge(serie.charge, conseil.alternative.charge) && (
+                  <Bouton className="shrink-0 bg-surface-2 px-4! text-[15px]" onClick={() => changer({ charge: conseil.alternative!.charge })}>{conseil.alternative.libelle}</Bouton>
+                )}
+              </div>
+            )}
+            {serie && mesure === 'charge' && (
+              <div className="grid gap-2">
+                <Reglette
+                  nom="Charge" valeur={c?.etiquette ?? '–'} unite={uniteCharge} onMoins={moinsCharge} onPlus={plusCharge} onClavier={() => saisir(serie, 'charge')}
+                  detail={montage && (
+                    <button type="button" onClick={() => ouvrir('disques')} className="-mt-2.5 -mb-1 flex min-h-12 items-center gap-1.5 px-3 text-[15px] text-encre-2">
+                      <Icone nom="disque" taille={16} />{montage.parCote.length ? `par côté : ${montage.parCote.map((x) => nombreFr(x, 2)).join(' + ')}` : 'aucun disque'}
+                    </button>
+                  )}
+                />
+                <Reglette nom="Répétitions" valeur={String(serie.reps ?? '–')} unite={e.parCote ? 'rép. / côté' : 'rép.'} onMoins={moinsReps} onPlus={plusReps} onClavier={() => saisir(serie, 'reps')} />
+              </div>
+            )}
+            {serie && mesure !== 'charge' && (
+              <div className="grid gap-2">
+                <Reglette nom="Durée" valeur={minutesSecondes(serie.dureeS ?? 0)} unite={mesure === 'cardio' ? 'min' : 's'} onMoins={moinsDuree} onPlus={plusDuree} onClavier={() => saisir(serie, 'duree')} />
+                {mesure === 'cardio' && <Reglette nom="Distance" valeur={serie.distanceKm ? nombreFr(serie.distanceKm, 2) : '–'} unite="km" onMoins={moinsDistance} onPlus={plusDistance} onClavier={() => saisir(serie, 'distance')} />}
+              </div>
+            )}
+            {d.prefs.rirVisible && mesure === 'charge' && serie && (
+              <div role="group" aria-label="Répétitions en réserve" className="mt-2 flex items-center gap-1">
+                <span className="w-10 text-[15px] text-encre-2">RIR</span>
+                {[0, 1, 2, 3, 4].map((r) => (
+                  <button key={r} type="button" aria-pressed={serie.rir === r} onClick={() => changer({ rir: serie.rir === r ? null : r })} className={`chiffres min-h-12 flex-1 rounded-full text-lg ${serie.rir === r ? 'bg-encre text-fond' : 'bg-surface-2'}`}>{r}{r === 4 ? '+' : ''}</button>
+                ))}
+              </div>
+            )}
+
+            <div className="mt-3">
+              {serie && serie.valideeLe === null ? (
+                <Bouton variante="principal" className="min-h-[60px] w-full text-xl" onClick={() => valider(serie)}>
+                  {!manque(serie) ? `Valider la série ${rang}` : mesure !== 'charge' ? 'Saisir la durée' : serie.charge ? 'Saisir les répétitions' : 'Saisir la charge'}
+                </Bouton>
+              ) : serie && choisie && suivante ? (
+                <Bouton className="min-h-[60px] w-full bg-surface-2 text-xl" onClick={() => choisir(null)}>Revenir à la série {nomType(e.series, e.series.indexOf(suivante))}</Bouton>
+              ) : exSuivant ? (
+                <Bouton variante="principal" className="min-h-[60px] w-full text-lg" onClick={() => void agir((x) => ({ ...x, exerciceActif: exSuivant.uid }))}>
+                  <span className="min-w-0 truncate">Suivant : {d.exercice(exSuivant.exerciceId)?.nomFr}</span><Icone nom="suivant" strokeWidth={2.6} />
+                </Bouton>
+              ) : (
+                <div className="grid grid-cols-2 gap-2">
+                  <Bouton className="min-h-[60px] bg-surface-2 text-lg" icone="plus" onClick={() => ouvrir('ajout')}>Exercice</Bouton>
+                  <Bouton variante="principal" className="min-h-[60px] text-lg" onClick={() => ouvrir('fin')}>Terminer</Bouton>
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+
+      {panneau === 'serie' && serie && <FeuilleSerie e={e} serie={serie} nom={rang} onFermer={() => ouvrir(null)} onAnnuler={() => { void agir((x) => annulerSerie(x, e.uid, serie.uid)); ouvrir(null) }} onChange={changer} />}
       {panneau === 'exercice' && <FeuilleExercice e={e} propre={!!info?.consignes} onFermer={() => ouvrir(null)} onFiche={() => void nav(info?.consignes ? `/exercices/${e.exerciceId}` : `/machines/${e.machineId}`)} />}
       {panneau === 'reglages' && machine && <FeuilleReglages machine={machine} onFermer={() => ouvrir(null)} />}
       {panneau === 'remplacement' && info && <FeuilleRemplacement s={s} e={e} info={info} onFermer={() => ouvrir(null)} />}

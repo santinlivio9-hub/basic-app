@@ -5,8 +5,7 @@ import { basculerMachine, majClub, supprimerClub } from '../../db/actions.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { DISQUES_DEFAUT } from '../../domaine/disques.ts'
 import { nombreFr } from '../../domaine/crans.ts'
-import { Bouton, Champ, EnTete, Feuille, PageSecondaire, Puce } from '../../ui/base.tsx'
-import { Icone } from '../../ui/icones.tsx'
+import { Bouton, Champ, Coche, EnTete, Feuille, PageSecondaire, Puce, Section } from '../../ui/base.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
 
 export default function EcranClub() {
@@ -25,38 +24,42 @@ export default function EcranClub() {
       <EnTete titre="Mon club" retour="/moi" />
       <Champ nom="Nom du club" valeur={nom} onChange={setNom} onBlur={quitter} maxLength={40} />
 
-      <h2 className="mb-2 text-xl">Disques disponibles</h2>
-      <div className="mb-6 flex flex-wrap gap-2">
+      <Section titre="Disques disponibles">
+      <div className="flex flex-wrap gap-2">
         {disques.map((x) => <Puce key={x} actif={c.disques.includes(x)} onClick={() => void majClub(c.id, { disques: c.disques.includes(x) ? c.disques.filter((y) => y !== x) : [...c.disques, x].sort((a, b) => b - a) })}>{nombreFr(x, 2)} kg</Puce>)}
       </div>
+      </Section>
 
-      <h2 className="text-xl">Machines présentes</h2>
-      <p className="mb-2 text-encre-2">{c.machines.length} cochées sur {d.machines.length}. Le plus simple : le faire une fois en marchant dans la salle.</p>
+      <Section titre="Machines présentes" droite={`${c.machines.length} sur ${d.machines.length}`}>
+      <p className="mb-2 px-1 text-encre-2">Le plus simple : le faire une fois en marchant dans la salle.</p>
+      </Section>
       {(Object.keys(NOMS_ZONES) as Zone[]).map((z) => {
         const l = d.machines.filter((m) => m.zone === z)
         const tout = l.every((m) => coche.has(m.id))
         return (
           <section key={z} className="mb-5">
-            <div className="flex items-center justify-between border-b border-trait">
+            <div className="flex items-center justify-between px-1">
               <h3 className="text-[17px]">{NOMS_ZONES[z]}</h3>
               <button type="button" className="min-h-12 pl-4 font-semibold text-accent-texte" onClick={() => void majClub(c.id, { machines: tout ? c.machines.filter((x) => !l.some((m) => m.id === x)) : [...new Set([...c.machines, ...l.map((m) => m.id)])] })}>{tout ? 'Tout décocher' : 'Tout cocher'}</button>
             </div>
+            <div className="groupe">
             {l.map((m) => (
-              <button key={m.id} type="button" role="checkbox" aria-checked={coche.has(m.id)} onClick={() => void basculerMachine(c.id, m.id)} className="flex min-h-[68px] w-full items-center gap-3 border-b border-trait py-1.5 text-left active:bg-surface">
-                <VignetteMachine machine={m} className="size-14 bg-surface" />
-                <span className="min-w-0 flex-1"><span className="block leading-snug font-semibold">{m.nomFr}</span><span className="block text-sm text-encre-2">{m.nomEn}</span></span>
-                <span className={`grid size-7 place-items-center rounded-s border-2 ${coche.has(m.id) ? 'border-accent bg-accent text-sur-accent' : 'border-encre-2'}`}>{coche.has(m.id) && <Icone nom="valide" taille={18} strokeWidth={3} />}</span>
+              <button key={m.id} type="button" role="checkbox" aria-checked={coche.has(m.id)} onClick={() => void basculerMachine(c.id, m.id)} className="flex min-h-[76px] w-full items-center gap-3 py-2 pr-4 pl-2 text-left active:bg-surface-2">
+                <VignetteMachine machine={m} className="h-[60px] w-[72px]" />
+                <span className="min-w-0 flex-1"><span className="block leading-snug font-semibold">{m.nomFr}</span><span className="block text-[15px] leading-snug text-encre-2">{m.nomEn}</span></span>
+                <Coche actif={coche.has(m.id)} />
               </button>
             ))}
+            </div>
           </section>
         )
       })}
       {d.clubs.length > 1 && <Bouton variante="danger" icone="corbeille" className="w-full" onClick={() => setSur(true)}>Supprimer ce club</Bouton>}
       {sur && (
         <Feuille ouvert titre={`Supprimer ${c.nom} ?`} onFermer={() => setSur(false)}>
-          <p className="mb-4">Les réglages et les crans notés dans ce club seront perdus. Tes séances sont gardées.</p>
+          <p className="mb-5 px-1">Les réglages et les crans notés dans ce club seront perdus. Tes séances sont gardées.</p>
           <div className="grid gap-2">
-            <Bouton variante="danger" className="bg-surface-2" onClick={async () => {
+            <Bouton variante="danger" onClick={async () => {
               await supprimerClub(c.id, d.clubs.find((x) => x.id !== c.id)!.id)
               void nav('/moi', { replace: true })
             }}>Supprimer</Bouton>

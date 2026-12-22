@@ -14,8 +14,8 @@ export default function Organiser() {
   const bougerDossier = (i: number, v: number) => void ordonnerDossiers(deplacer(dossiers, i, i + v))
   return (
     <PageSecondaire>
-      <EnTete titre="Organiser les routines" />
-      <p className="mb-4 text-encre-2">L’ordre compte : la « prochaine séance » suit celle que tu viens de faire dans le même dossier.</p>
+      <EnTete titre="Organiser" retour="/routines" />
+      <p className="mb-5 px-1 text-encre-2">L’ordre compte : la « prochaine séance » suit celle que tu viens de faire dans le même dossier.</p>
       {[...dossiers, null].map((dos, i) => {
         const l = routines.filter((r) => r.dossierId === (dos?.id ?? null))
         if (!dos && !l.length) return null
@@ -25,18 +25,18 @@ export default function Organiser() {
         }
         return (
           <section key={dos?.id ?? 'libres'} className="mb-6">
-            <div className="flex items-center border-b border-trait">
-              <h2 className="min-w-0 flex-1 truncate text-lg">{dos?.nom ?? 'Sans dossier'}</h2>
-              {dos && <><BoutonIcone icone="crayon" nom={`Modifier le dossier ${dos.nom}`} onClick={() => editer(dos)} /><BoutonIcone icone="haut" nom={`Monter le dossier ${dos.nom}`} disabled={i === 0} onClick={() => bougerDossier(i, -1)} /><BoutonIcone icone="bas" nom={`Descendre le dossier ${dos.nom}`} disabled={i === dossiers.length - 1} onClick={() => bougerDossier(i, 1)} /></>}
+            <div className="mb-1 flex min-h-12 items-center pl-1">
+              <h2 className="min-w-0 flex-1 truncate text-[20px]">{dos?.nom ?? 'Sans dossier'}</h2>
+              {dos && <><BoutonIcone nu icone="crayon" nom={`Modifier le dossier ${dos.nom}`} onClick={() => editer(dos)} /><BoutonIcone nu icone="haut" nom={`Monter le dossier ${dos.nom}`} disabled={i === 0} onClick={() => bougerDossier(i, -1)} /><BoutonIcone nu icone="bas" nom={`Descendre le dossier ${dos.nom}`} disabled={i === dossiers.length - 1} onClick={() => bougerDossier(i, 1)} /></>}
             </div>
-            {l.map((r, k) => (
-              <div key={r.id} className="flex min-h-14 items-center border-b border-trait pl-3">
+            {l.length > 0 && <div className="groupe">{l.map((r, k) => (
+              <div key={r.id} className="flex min-h-14 items-center pr-1 pl-4">
                 <span className="min-w-0 flex-1 truncate font-semibold">{r.nom}</span>
-                <BoutonIcone icone="haut" nom={`Monter ${r.nom}`} disabled={k === 0} onClick={() => bouger(k, -1)} />
-                <BoutonIcone icone="bas" nom={`Descendre ${r.nom}`} disabled={k === l.length - 1} onClick={() => bouger(k, 1)} />
+                <BoutonIcone nu icone="haut" nom={`Monter ${r.nom}`} disabled={k === 0} onClick={() => bouger(k, -1)} />
+                <BoutonIcone nu icone="bas" nom={`Descendre ${r.nom}`} disabled={k === l.length - 1} onClick={() => bouger(k, 1)} />
               </div>
-            ))}
-            {!l.length && <p className="py-3 pl-3 text-encre-2">Dossier vide</p>}
+            ))}</div>}
+            {!l.length && <p className="px-1 py-2 text-encre-2">Dossier vide</p>}
           </section>
         )
       })}
@@ -52,7 +52,7 @@ function EditerDossier({ d, onFermer }: { d: Dossier; onFermer: () => void }) {
       <Champ nom="Nom" valeur={nom} onChange={setNom} maxLength={40} />
       <div className="grid gap-2">
         <Bouton variante="principal" disabled={!nom.trim()} onClick={() => { void renommerDossier(d.id, nom); onFermer() }}>Renommer</Bouton>
-        <Bouton variante="danger" icone="corbeille" className="bg-surface-2" onClick={() => { void supprimerDossier(d.id); onFermer() }}>Supprimer le dossier, garder les routines</Bouton>
+        <Bouton variante="danger" icone="corbeille" onClick={() => { void supprimerDossier(d.id); onFermer() }}>Supprimer le dossier, garder les routines</Bouton>
       </div>
     </Feuille>
   )

@@ -8,7 +8,7 @@ import { useDonnees } from '../../db/donnees.tsx'
 import type { ExercicePerso, MachinePerso as M } from '../../db/types.ts'
 import { uid } from '../../domaine/seance.ts'
 import { FOURCHETTE_DEFAUT } from '../../domaine/types.ts'
-import { Bouton, Champ, EnTete, PageSecondaire, Puce } from '../../ui/base.tsx'
+import { Bouton, Champ, EnTete, Erreur, PageSecondaire, Puce } from '../../ui/base.tsx'
 import { usePhoto } from '../../ui/Vignette.tsx'
 
 const TYPES: { v: TypeMachine; nom: string; zone: Zone; pas: string }[] = [
@@ -81,12 +81,12 @@ export default function MachinePerso() {
       <Champ nom="Nom" valeur={nom} onChange={setNom} maxLength={60} placeholder="Pull-over à la machine" autoFocus={!existante} />
       {!existante && (
         <fieldset className="mb-4">
-          <legend className="mb-1.5 text-[15px] font-semibold">Type</legend>
+          <legend className="mb-1.5 px-1 text-[15px] font-semibold">Type</legend>
           <div className="flex flex-wrap gap-2">{TYPES.map((t) => <Puce key={t.v} actif={type === t.v} onClick={() => { setType(t.v); setPas(t.pas) }}>{t.nom}</Puce>)}</div>
         </fieldset>
       )}
       <fieldset className="mb-4">
-        <legend className="mb-1.5 text-[15px] font-semibold">Muscles principaux</legend>
+        <legend className="mb-1.5 px-1 text-[15px] font-semibold">Muscles principaux</legend>
         <div className="grid gap-2">
           {GROUPES.map((g) => (
             <div key={g.id} className="flex flex-wrap gap-2">{g.muscles.map((m) => <Puce key={m} actif={principaux.includes(m)} onClick={() => setPrincipaux(principaux.includes(m) ? principaux.filter((x) => x !== m) : [...principaux, m])}>{MUSCLES[m]}</Puce>)}</div>
@@ -95,18 +95,18 @@ export default function MachinePerso() {
       </fieldset>
       {!existante && type !== 'cardio' && <Champ nom="Pas de charge, en kg" inputMode="decimal" valeur={pas} onChange={setPas} aide="Écart entre deux crans. Tu pourras noter les crans exacts ensuite, dans la fiche." />}
       <div className="mb-5">
-        <p className="mb-1.5 text-[15px] font-semibold">Photo, facultative</p>
-        {apercu && <img src={apercu} alt="Aperçu" className="mb-2 max-h-52 rounded-m object-cover" />}
+        <p className="mb-1.5 px-1 text-[15px] font-semibold">Photo, facultative</p>
+        {apercu && <img src={apercu} alt="Aperçu" className="mb-2 max-h-52 rounded-l object-cover" />}
         <div className="flex gap-2">
-          <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-m bg-surface font-semibold focus-within:outline-3 focus-within:outline-accent-texte">
+          <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-full bg-surface font-semibold focus-within:outline-3 focus-within:outline-accent-texte active:bg-surface-2">
             {apercu ? 'Changer la photo' : 'Prendre ou choisir une photo'}
             <input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setPhoto(await reduire(f)); setErreur('') } catch { setErreur('Cette image ne peut pas être lue. Essaie une photo JPEG.') } }} />
           </label>
           {photo && <Bouton variante="danger" onClick={() => setPhoto(undefined)}>Retirer</Bouton>}
         </div>
-        {erreur && <p role="alert" className="mt-2 text-alerte">{erreur}</p>}
+        {erreur && <Erreur>{erreur}</Erreur>}
       </div>
-      <Bouton variante="principal" className="min-h-16 w-full text-lg" disabled={!pret} onClick={() => void garder()}>{existante ? 'Enregistrer' : 'Ajouter à mon club'}</Bouton>
+      <Bouton variante="principal" className="min-h-[60px] w-full text-lg" disabled={!pret} onClick={() => void garder()}>{existante ? 'Enregistrer' : 'Ajouter à mon club'}</Bouton>
     </PageSecondaire>
   )
 }

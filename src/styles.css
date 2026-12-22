@@ -1,47 +1,56 @@
 @import 'tailwindcss';
 
-/* Le sous-ensemble latin couvre tout le français : inutile de mettre les autres en cache. */
+/* Sur iPhone, `ui-rounded` donne les chiffres ronds du système. Nunito ne sert qu'aux appareils qui ne l'ont pas. */
 @font-face {
-  font-family: 'Archivo Variable';
+  font-family: 'Nunito Chiffres';
   font-display: swap;
-  font-weight: 100 900;
-  font-stretch: 62% 125%;
-  src: url('@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2') format('woff2-variations');
+  font-weight: 200 1000;
+  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2-variations');
 }
 
-@custom-variant clair (&:where([data-theme='clair'], [data-theme='clair'] *));
-
+/* Trois couleurs : noir, blanc, orange. Le rouge ne sert qu'aux erreurs et aux suppressions, le framboise qu'aux muscles. */
 :root {
-  --fond: #1b1917;
-  --surface: #282522;
-  --surface-2: #35312d;
-  --trait: #47423c;
-  --encre: #f3efe9;
-  --encre-2: #b5ada3;
-  --accent: #e6bc3c;
-  --accent-texte: #e6bc3c;
-  --sur-accent: #1b1917;
-  --alerte: #ff8f7a;
-  --muscle-1: #e6bc3c;
-  --muscle-2: #8c7434;
-  --corps: #4d4741;
+  --fond: #000000;
+  --surface: #141416;
+  --surface-2: #212124;
+  --surface-3: #323237;
+  --feuille: #141416;
+  --trait: #2a2a2e;
+  --encre: #f5f5f7;
+  --encre-2: #a2a2a9;
+  --accent: #ff7300;
+  --accent-texte: #ff7300;
+  --sur-accent: #000000;
+  --alerte: #ff5b50;
+  --muscle-1: #ff2d55;
+  --muscle-2: #8f2f48;
+  --corps: #3d3d43;
   color-scheme: dark;
 }
 :root[data-theme='clair'] {
-  --fond: #f4f1ec;
-  --surface: #e8e3db;
-  --surface-2: #dad3c8;
-  --trait: #c3bbae;
-  --encre: #1b1917;
-  --encre-2: #5a534b;
-  --accent: #e6bc3c;
-  --accent-texte: #735500;
-  --sur-accent: #1b1917;
-  --alerte: #a8291a;
-  --muscle-1: #b88700;
-  --muscle-2: #dcc27a;
-  --corps: #c9c1b5;
+  --fond: #ffffff;
+  --surface: #f2f2f5;
+  --surface-2: #e5e5ea;
+  --surface-3: #d2d2d9;
+  --feuille: #ffffff;
+  --trait: #dcdce2;
+  --encre: #0b0b0c;
+  --encre-2: #57575e;
+  --accent: #ff7300;
+  --accent-texte: #b84a00;
+  --sur-accent: #000000;
+  --alerte: #c21414;
+  --muscle-1: #ff2d55;
+  --muscle-2: #ffa9ba;
+  --corps: #c8c8d0;
   color-scheme: light;
+}
+/* Une feuille est posée au-dessus de la page : en sombre, tout y monte d'un cran. De même pour les commandes de la séance. */
+:root:not([data-theme='clair']) dialog, :root:not([data-theme='clair']) .dock {
+  --surface: #212124;
+  --surface-2: #323237;
+  --surface-3: #44444b;
+  --trait: #36363b;
 }
 
 @theme inline {
@@ -49,6 +58,8 @@
   --color-fond: var(--fond);
   --color-surface: var(--surface);
   --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-feuille: var(--feuille);
   --color-trait: var(--trait);
   --color-encre: var(--encre);
   --color-encre-2: var(--encre-2);
@@ -56,12 +67,13 @@
   --color-accent-texte: var(--accent-texte);
   --color-sur-accent: var(--sur-accent);
   --color-alerte: var(--alerte);
-  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --font-sans: -apple-system, system-ui, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
+  --font-chiffres: ui-rounded, 'SF Pro Rounded', 'Nunito Chiffres', system-ui, sans-serif;
   --radius-*: initial;
-  --radius-s: 6px;
-  --radius-m: 12px;
-  --radius-l: 20px;
-  --ease-net: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --radius-s: 12px;
+  --radius-m: 18px;
+  --radius-l: 26px;
+  --ease-net: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
@@ -71,24 +83,42 @@
     background: var(--fond);
     color: var(--encre);
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.4;
+    font-size: 17px;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
     min-height: 100%;
     overscroll-behavior-y: none;
+    -webkit-font-smoothing: antialiased;
   }
-  button, input, select, textarea { font: inherit; color: inherit; }
+  /* L'heure et la batterie de l'iPhone restent blanches en thème clair : on garde une bande noire derrière. */
+  :root[data-theme='clair'] body::before {
+    content: '';
+    position: fixed;
+    inset: 0 0 auto;
+    height: env(safe-area-inset-top);
+    background: #000;
+    z-index: 60;
+  }
+  button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
   button { cursor: pointer; touch-action: manipulation; }
-  button:disabled { cursor: default; opacity: 0.45; }
-  h1, h2, h3 { font-stretch: 88%; font-weight: 720; letter-spacing: -0.01em; line-height: 1.15; text-wrap: balance; }
+  button:disabled { cursor: default; opacity: 0.4; }
+  h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
   :focus-visible { outline: 3px solid var(--accent-texte); outline-offset: 2px; }
   ::selection { background: var(--accent); color: var(--sur-accent); }
 }
 
 @layer components {
-  /* Chiffres à chasse fixe : ils ne bougent pas quand la valeur change. */
-  .chiffres { font-variant-numeric: tabular-nums; font-stretch: 78%; font-weight: 760; letter-spacing: -0.015em; }
+  .grand-titre { font-size: 34px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.08; }
+  /* Chiffres ronds à chasse fixe : ils ne bougent pas quand la valeur change. */
+  .chiffres { font-family: var(--font-chiffres); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.02em; }
   .tab { font-variant-numeric: tabular-nums; }
-  .page { padding: calc(env(safe-area-inset-top) + 12px) 20px 24px; max-width: 640px; margin-inline: auto; }
+  .page { padding: calc(env(safe-area-inset-top) + 10px) 16px 28px; max-width: 640px; margin-inline: auto; }
+  .carte { background: var(--surface); border-radius: var(--radius-l); padding: 16px; }
+  .groupe { background: var(--surface); border-radius: var(--radius-l); overflow: hidden; }
+  .groupe > * { position: relative; }
+  .groupe > * + *::before { content: ''; position: absolute; inset: 0 0 auto 16px; height: 1px; background: var(--trait); }
+  .dock { background: var(--feuille); border-top: 1px solid var(--trait); }
+  :root:not([data-theme='clair']) .dock { background: #1b1b1e; }
   .defile { overflow-x: auto; scrollbar-width: none; }
   .defile::-webkit-scrollbar { display: none; }
 }
@@ -97,6 +127,6 @@
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-@keyframes monte { from { transform: translateY(24px); opacity: 0; } }
+@keyframes monte { from { transform: translateY(32px); opacity: 0; } }
 @keyframes apparait { from { opacity: 0; } }
-@keyframes pulse-valide { 40% { transform: scale(1.35); } }
+@keyframes pulse-valide { 40% { transform: scale(1.2); } }

@@ -34,14 +34,21 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Une machine n'est pas un exercice : l'historique est par exercice.
 
 ## Interface
-- Un seul accent, le laiton. Couleurs uniquement par les variables de `src/styles.css`.
+- Trois couleurs : noir, blanc, orange `#FF7300`. Couleurs uniquement par les variables de `src/styles.css` ; `src/ui/contrastes.test.ts` vérifie l'AA.
+- Texte noir sur les boutons orange, jamais blanc. En thème clair, texte orange en `#B84A00`. Aplats, pas de dégradé.
+- Rouge : erreurs et suppressions, toujours avec une icône. Framboise `#FF2D55` : muscles travaillés, et rien d'autre. Une donnée « à vérifier » n'est pas une erreur : composant `AVerifier`.
+- Style iOS : grands titres, cartes `.carte` et listes `.groupe` très arrondies, boutons en pilule, chiffres ronds (`.chiffres`).
+- 5 onglets : Accueil, Routines, Séance (bouton central), Machines, Progrès. Réglages par la roue dentée de l'accueil. Mini-lecteur au-dessus des onglets quand une séance est en cours.
+- Séance en plein écran : repos en haut, commandes et clavier intégré en bas, feuilles qui montent du bas.
 - Zones tactiles de 48 px minimum, action principale en bas de l'écran, contraste AA.
-- Pas d'information donnée par la couleur seule. Pas d'emoji, de dégradé ou de flou décoratif.
+- Pas d'information donnée par la couleur seule. Pas d'emoji ni de flou décoratif. Pas de mascotte.
 - Animations de 150 à 250 ms, coupées si « réduire les animations » est actif.
 - Aucun logo ni habillage de marque. Mention d'indépendance dans « À propos ».
+- Dessins et code originaux, y compris quand Livio donne une référence visuelle.
 
 ## Règles 3D
 - Mètres, Y vers le haut, utilisateur tourné vers +Z, sol à Y = 0.
+- Châssis orange, sellerie anthracite, pile noire, câbles gris, réglages blancs, mannequin gris neutre (`kit/matieres.ts`). Bouton « Réglages » : machine en gris, pièces à régler en orange.
 - Géométrie uniquement par le kit (`src/scene3d/kit/`). Une machine = des paramètres et une fonction de pose.
 - Un seul canvas actif, chargé à la demande, détruit en quittant la fiche. Jamais de 3D au démarrage ni dans la saisie.
 - Moins de 40 000 triangles et 60 appels de dessin par scène.
