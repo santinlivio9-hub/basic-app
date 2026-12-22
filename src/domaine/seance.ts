@@ -73,19 +73,19 @@ export function validerSerie(s: Seance, exUid: string, serieUid: string, mainten
 export const annulerSerie = (s: Seance, exUid: string, serieUid: string): Seance =>
   ({ ...majExercice(s, exUid, (e) => ({ ...e, series: e.series.map((x) => (x.uid === serieUid ? { ...x, valideeLe: null } : x)) })), chrono: null })
 
-/** Modifie une série. Une nouvelle charge se reporte sur les séries suivantes du même type qui avaient la même. */
+/** Modifie une série. Une nouvelle charge ou un nouveau nombre de répétitions se reporte sur les séries suivantes du même type qui avaient la même valeur. */
 export function modifierSerie(s: Seance, exUid: string, serieUid: string, patch: Partial<Serie>): Seance {
   return majExercice(s, exUid, (e) => {
     const i = e.series.findIndex((x) => x.uid === serieUid)
     const cible = e.series[i]
     if (!cible) return e
-    const reporter = patch.charge !== undefined && cible.valideeLe === null
     return {
       ...e,
       series: e.series.map((x, j) => {
         if (j === i) return { ...x, ...patch }
-        const meme = x.charge === cible.charge || memeCharge(x.charge, cible.charge)
-        return reporter && j > i && x.valideeLe === null && x.type === cible.type && meme ? { ...x, charge: patch.charge! } : x
+        if (cible.valideeLe !== null || j < i || x.valideeLe !== null || x.type !== cible.type) return x
+        const memeKg = x.charge === cible.charge || memeCharge(x.charge, cible.charge)
+        return { ...x, ...(patch.charge !== undefined && memeKg ? { charge: patch.charge } : {}), ...(patch.reps !== undefined && x.reps === cible.reps ? { reps: patch.reps } : {}) }
       }),
     }
   })
@@ -163,8 +163,8 @@ export function remplacerExercice(s: Seance, exUid: string, nouveau: ExerciceSea
   return { ...avecExercices(s, liste), exerciceActif: remplacant.uid }
 }
 
-/** Clôt la séance : seules les séries validées sont gardées. */
+/** Clôt la séance : seules les séries validées sont gardées. Une séance rouverte garde son heure de fin. */
 export function terminer(s: Seance, maintenant: number): Seance {
   const exercices = s.exercices.map((e) => ({ ...e, series: e.series.filter((x) => x.valideeLe !== null) })).filter((e) => e.series.length > 0)
-  return { ...avecExercices(s, exercices), etat: 'terminee', fin: maintenant, chrono: null, exerciceActif: null }
+  return { ...avecExercices(s, exercices), etat: 'terminee', fin: s.fin ?? maintenant, chrono: null, exerciceActif: null }
 }

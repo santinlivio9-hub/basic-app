@@ -1,0 +1,25 @@
+const JOUR = 86_400_000
+export const debutJour = (t: number): number => new Date(t).setHours(0, 0, 0, 0)
+
+/** « aujourd’hui », « hier », « il y a 5 jours », « il y a 3 semaines ». */
+export function ilYA(t: number, maintenant: number): string {
+  // round : un changement d'heure rend certains jours longs de 23 ou 25 h.
+  const j = Math.round((debutJour(maintenant) - debutJour(t)) / JOUR)
+  if (j <= 0) return 'aujourd’hui'
+  if (j === 1) return 'hier'
+  if (j < 14) return `il y a ${j} jours`
+  if (j < 60) return `il y a ${Math.floor(j / 7)} semaines`
+  return `il y a ${Math.floor(j / 30.4)} mois`
+}
+
+export const dateLongue = (t: number): string => new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) })
+export const dateCourte = (t: number): string => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: '2-digit' }) })
+
+/** Jours d'un mois en semaines commençant le lundi ; null hors du mois. */
+export function grilleMois(annee: number, mois: number): (number | null)[][] {
+  const decalage = (new Date(annee, mois, 1).getDay() + 6) % 7
+  const jours = new Date(annee, mois + 1, 0).getDate()
+  const cases = [...Array<null>(decalage).fill(null), ...Array.from({ length: jours }, (_, i) => i + 1)]
+  while (cases.length % 7) cases.push(null)
+  return Array.from({ length: cases.length / 7 }, (_, i) => cases.slice(i * 7, i * 7 + 7))
+}

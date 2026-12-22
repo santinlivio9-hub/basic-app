@@ -124,6 +124,6 @@ export function suggerer(e: EntreeProgression): Suggestion {
   return {
     action: 'repeter',
     series: plusUn(objectif.reps),
-    raison: `Même charge, vise ${vise} : à ${suivante.etiquette} kg, environ ${env} rép.`,
+    raison: env < 3 ? `Même charge, vise ${vise} : ${suivante.etiquette} kg serait encore trop lourd.` : `Même charge, vise ${vise} : à ${suivante.etiquette} kg, environ ${env} rép.`,
   }
 }

@@ -22,9 +22,13 @@ describe('déroulé d’une séance', () => {
     const s = modifierSerie(seance([exo('a', [serie('0', { type: 'echauffement' }), serie('1'), serie('2'), serie('3', { charge: charge(40) })])]), 'a', '1', { charge: charge(57) })
     expect(s.exercices[0]!.series.map((x) => x.charge!.exact)).toEqual([50, 57, 57, 40])
   })
-  it('les répétitions ne se reportent pas', () => {
-    const s = modifierSerie(seance([exo('a', [serie('1'), serie('2')])]), 'a', '1', { reps: 7 })
-    expect(s.exercices[0]!.series.map((x) => x.reps)).toEqual([7, 10])
+  it('les répétitions se reportent de même, sans toucher aux séries validées ni à celles qui diffèrent', () => {
+    const s = modifierSerie(seance([exo('a', [serie('0', { valideeLe: 1 }), serie('1'), serie('2'), serie('3', { reps: 8 })])]), 'a', '1', { reps: 7 })
+    expect(s.exercices[0]!.series.map((x) => x.reps)).toEqual([10, 7, 7, 8])
+  })
+  it('corriger une série déjà validée ne change qu’elle', () => {
+    const s = modifierSerie(seance([exo('a', [serie('1', { valideeLe: 1 }), serie('2')])]), 'a', '1', { reps: 7, charge: charge(60) })
+    expect(s.exercices[0]!.series.map((x) => [x.reps, x.charge!.exact])).toEqual([[7, 60], [10, 50]])
   })
   it('supersérie : alterne, et repos seulement en fin de tour', () => {
     let s = seance([exo('a', [serie('a1'), serie('a2')], { supersetId: 'g' }), exo('b', [serie('b1'), serie('b2')], { supersetId: 'g' })])
