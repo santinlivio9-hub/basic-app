@@ -28,7 +28,7 @@ function rendre(q: Demande): string {
   if (!s) {
     const scene = new Scene()
     eclairer(scene, rendu, !!q.sombre)
-    const a = assembler(m, MACHINES.find((x) => x.modele3d === q.id)!.muscles, TEINTES[q.teintes ?? (q.sombre ? 'sombre' : 'clair')])
+    const a = assembler(m, MACHINES.find((x) => x.id === q.id)!.muscles, TEINTES[q.teintes ?? (q.sombre ? 'sombre' : 'clair')])
     scene.add(a.groupe)
     s = { scene, poser: a.poser, points: a.points, regler: (v) => { a.uniformes.uReglage.value = v } }
     cache.set(cle, s)

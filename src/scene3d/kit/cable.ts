@@ -73,7 +73,7 @@ export class Cable {
 
   private mobile(attache: Vector3) {
     const t = tangence(attache, this.premiere)
-    const a = arc(this.premiere.centre, this.premiere.axe.clone().normalize(), t, this.fixe[0]!.p, 8)
+    const a = arc(this.premiere.centre, this.premiere.axe.clone().normalize(), t, this.fixe[0]!.p, 14)
     return { points: [attache.clone(), ...a.points], longueur: attache.distanceTo(t) + a.longueur }
   }
 
@@ -95,8 +95,9 @@ export class Cable {
 
 export function dessinerPoulie(p: Piece, { centre, rayon, axe }: Poulie): void {
   const g = rayon - 0.004
-  p.revolution(centre, axe, [[0.012, -0.011], [g + 0.012, -0.011], [g, 0], [g + 0.012, 0.011], [0.012, 0.011]], CAPOT, 22)
-  p.cylindre(centre, axe, 0.013, 0.034, CHROME, 0, 10)
+  p.revolution(centre, axe, [[0.014, -0.007], [g * 0.62, -0.007], [g * 0.7, -0.011], [g + 0.01, -0.011], [g + 0.012, -0.009], [g + 0.001, -0.003], [g, 0], [g + 0.001, 0.003], [g + 0.012, 0.009], [g + 0.01, 0.011], [g * 0.7, 0.011], [g * 0.62, 0.007], [0.014, 0.007]], CAPOT, 28)
+  p.cylindre(centre, axe, 0.015, 0.028, CHROME, 0.002, 14)
+  for (const s of [1, -1]) p.boulon(centre.clone().addScaledVector(axe.clone().normalize(), s * 0.014), axe.clone().multiplyScalar(s), 0.0075)
 }
 
 const COTES = 6

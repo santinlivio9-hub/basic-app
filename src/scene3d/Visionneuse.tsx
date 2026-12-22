@@ -32,12 +32,14 @@ function Scene({ machine, vue, lecture, reglages, onTourne, onPret, onEchec }: P
   const vol = useRef<{ p0: Vector3; c0: Vector3; p1: Vector3; c1: Vector3; x: number } | null>(null)
   const mesure = useRef({ n: 0, somme: 0, dpr: gl.getPixelRatio() })
   const azimut = useRef(0)
+  const tour = useRef<number | undefined>(undefined)
 
   // Construction, et destruction complète en quittant la fiche.
   useEffect(() => {
     const clair = document.documentElement.dataset.theme === 'clair'
     const modele = MODELES_3D[machine.modele3d!]!()
     azimut.current = modele.azimut
+    tour.current = modele.cycle
     reglerRendu(gl)
     const eteindre = eclairer(scene, gl, !clair)
     const a = assembler(modele, machine.muscles, TEINTES[clair ? 'clair' : 'sombre'])
@@ -108,7 +110,7 @@ function Scene({ machine, vue, lecture, reglages, onTourne, onPret, onEchec }: P
     }
     if (lecture) {
       temps.current += pas
-      a.poser(avancement(temps.current))
+      a.poser(avancement(temps.current, tour.current))
       // Téléphone à la peine : on baisse la définition plutôt que la fluidité.
       const m = mesure.current
       m.somme += dt
@@ -132,7 +134,7 @@ export default function Visionneuse({ machine, onEchec }: { machine: Machine; on
   const [reglages, montrer] = useState(false)
   const [visible, voir] = useState(true)
   const [pret, estPret] = useState(false)
-  const [aRegler] = useState(() => MODELES_3D[machine.modele3d!]!().reglages)
+  const [{ reglages: aRegler, charge }] = useState(() => MODELES_3D[machine.modele3d!]!())
   const cadre = useRef<HTMLDivElement>(null)
 
   // Hors de l'écran, plus rien n'est dessiné.
@@ -161,7 +163,7 @@ export default function Visionneuse({ machine, onEchec }: { machine: Machine; on
           <button type="button" className={classe(false)} onClick={() => lire(!lecture)}><Icone nom={lecture ? 'pause' : 'lecture'} taille={20} />{lecture ? 'Pause' : 'Lecture'}</button>
           {aRegler.length > 0 && <button type="button" aria-pressed={reglages} className={classe(reglages)} onClick={() => montrer(!reglages)}><Icone nom="reglage" taille={20} />Réglages</button>}
         </div>
-        {reglages && <p className="px-1 text-[15px] text-encre-2">En orange, à régler avant de commencer : {aRegler.join(', ').toLowerCase()}. La broche de la pile règle la charge.</p>}
+        {reglages && <p className="px-1 text-[15px] text-encre-2">En orange, à régler avant de commencer : {aRegler.join(', ').toLowerCase()}.{charge !== 'autre' && ' La broche de la pile règle la charge.'}</p>}
       </div>
     </div>
   )

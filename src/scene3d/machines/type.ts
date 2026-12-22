@@ -25,7 +25,14 @@ export interface Modele {
   /** Direction de la vue trois quarts, en degrés depuis la face, positif vers la gauche du corps. */
   azimut: number
   /** Points où la machine doit toucher le corps, calculés sans passer par le corps. */
-  contacts(t: number): { main: Vector3; pied: Vector3 }
+  contacts(t: number): { main: Vector3; pied: Vector3; /** Côté droit, s'il diffère. */ mainD?: Vector3; piedD?: Vector3 }
+  /** « pile » : la charge se règle à la broche. */
+  charge?: 'pile' | 'autre'
+  /** Durée d'un tour, en secondes, quand le mouvement tourne en rond au lieu de faire l'aller-retour. */
+  cycle?: number
+  /** Mains ou pieds qui ne tiennent rien : posés sur le corps, ou calés par un boudin. */
+  mainsLibres?: boolean
+  piedsLibres?: boolean
 }
 
 const S = new Matrix4().makeScale(-1, 1, 1)

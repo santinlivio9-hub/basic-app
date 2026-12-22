@@ -48,7 +48,7 @@ Carnet de musculation personnel, en français, pour iPhone, hors ligne, utilisab
 
 | 3.5 Nouvelle direction visuelle | `src/styles.css`, `src/ui/`, `src/ecrans/`, `src/scene3d/kit/matieres.ts` | Style iOS noir et orange sur tous les écrans, clair et sombre, AA testé, 3 pilotes recolorés |
 
-**ARRÊT : captures montrées, attente de l'accord avant la phase 4.**
+**Accord donné par Livio le 22 décembre 2026 : pilotes à refaire au plus détaillé, puis toutes les autres machines.**
 
 ### Phase 4 : reste des machines
 Par lots de 5, les `confirme` d'abord. Contrôle visuel de chaque lot (face, profil, trois quarts, départ et arrivée).
@@ -60,7 +60,6 @@ Courbes, records, volume par muscle, calendrier, mensurations, import Hevy (apr�
 Première ouverture, accessibilité, performances, README en français.
 
 ## En attente de Livio
-- Accord sur les 3 machines pilotes, avant la phase 4.
 - Export CSV Hevy, avant la phase 5. Il ne sera jamais mis dans le dépôt.
 
 ## Réglé sans lui

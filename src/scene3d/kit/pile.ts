@@ -1,5 +1,5 @@
 import { Matrix4 } from 'three'
-import { CAOUTCHOUC, CAPOT, CHASSIS, CHROME, FONTE, REGLAGE } from './matieres.ts'
+import { CABLE, CAOUTCHOUC, CAPOT, CHASSIS, CHROME, FONTE, REGLAGE } from './matieres.ts'
 import { type Piece, v } from './piece.ts'
 
 export interface Pile {
@@ -35,9 +35,16 @@ export function dessinerPile(fixe: Piece, mobile: Piece, p: Pile): void {
     fixe.tube([at(s * 0.205, 0.02, 0), at(s * 0.205, H - 0.03, 0)], CHASSIS, { l: 0.05, h: 0.13, haut: v(0, 0, 1) })
     fixe.cylindre(at(s * 0.105, H / 2, 0), v(0, 1, 0), 0.0095, H - 0.1, CHROME, 0.002, 14)
     fixe.bloc(M(s * 0.205, 0.012, 0), 0.075, 0.024, 0.34, 0.01, CAOUTCHOUC)
+    // Rainure noire en façade, bagues des guides et vis d'embase.
+    fixe.bloc(M(s * 0.205, H / 2, 0.0655), 0.016, H - 0.28, 0.004, 0.0018, CAPOT, undefined, 1, 1)
+    for (const y of [0.125, H - 0.085]) fixe.cylindre(at(s * 0.105, y, 0), v(0, 1, 0), 0.018, 0.03, CAPOT, 0.004, 18)
+    for (const dz of [-0.13, 0.13]) fixe.boulon(at(s * 0.205, 0.024, dz), v(0, 1, 0), 0.009)
+    // Butées de caoutchouc sous la pile.
+    fixe.boudin(at(s * 0.06, 0.112, 0), v(0, 1, 0), 0.02, 0.034, CAOUTCHOUC, 16)
   }
   fixe.tube([at(-0.2, 0.05, 0), at(0.2, 0.05, 0)], CHASSIS, { l: 0.12, h: 0.06 })
-  fixe.bloc(M(0, H - 0.03, 0), 0.47, 0.075, 0.17, 0.028, CAPOT)
+  fixe.bloc(M(0, H - 0.03, 0), 0.47, 0.075, 0.17, 0.028, CAPOT, undefined, 4, 2)
+  fixe.bloc(M(0, H - 0.03, 0.086), 0.3, 0.008, 0.004, 0.0018, CHASSIS, undefined, 1, 1)
   fixe.bloc(M(0, 0.105, 0), 0.24, 0.03, 0.08, 0.012, CAOUTCHOUC)
 
   for (let i = 0; i < p.plaques; i++) {
@@ -47,9 +54,12 @@ export function dessinerPile(fixe: Piece, mobile: Piece, p: Pile): void {
     q.plaque(M(0, y, 0), L, E, P, 0.003, FONTE)
     // Trou de broche, au centre de la face avant.
     if (i !== p.broche - 1) q.cylindre(at(0, y, P / 2), v(0, 0, 1), 0.006, 0.0014, CAOUTCHOUC, 0, 10)
+    // Étiquette de charge, et passages des guides sur la plaque du dessus.
+    q.plaque(M(-0.085, y, P / 2 + 0.0004), 0.042, 0.013, 0.0016, 0.0004, CABLE)
   }
   const top = BAS + p.plaques * PAS
-  mobile.bloc(M(0, top + 0.014, 0), L * 0.8, 0.028, P * 0.8, 0.01, CAPOT)
+  mobile.bloc(M(0, top + 0.014, 0), L * 0.8, 0.028, P * 0.8, 0.01, CAPOT, undefined, 3, 1)
+  for (const s of [-1, 1]) mobile.cylindre(at(s * 0.105, top + 0.03, 0), v(0, 1, 0), 0.017, 0.022, CAOUTCHOUC, 0.003, 18)
   mobile.cylindre(at(0, top + 0.04, 0), v(0, 1, 0), 0.012, 0.03, CHROME, 0.003, 12)
   // Broche : le seul point blanc de la tour.
   const yb = BAS + (p.plaques - p.broche + 0.5) * PAS

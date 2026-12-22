@@ -39,14 +39,14 @@ export function developpeAssis(): Modele {
 
   // Embase : deux longerons où courent les câbles, réunis à l'arrière jusqu'à la pile.
   for (const s of [-1, 1]) {
-    fixe.tube([v(s * RAIL, 0.03, -0.5), v(s * RAIL, 0.03, 0.86)], CHASSIS, { l: 0.075, h: 0.05 })
-    for (const z of [-0.46, 0.82]) fixe.bloc(new Matrix4().setPosition(s * RAIL, 0.008, z), 0.12, 0.016, 0.1, 0.006, CAOUTCHOUC, undefined, 2, 1)
+    fixe.tube([v(s * RAIL, 0.03, -0.5), v(s * RAIL, 0.03, 0.86)], CHASSIS, { l: 0.075, h: 0.05, bouts: true })
+    for (const z of [-0.46, 0.82]) fixe.patin(s * RAIL, z)
     // Support du pivot, à l'intérieur du bras.
     fixe.tube([v(s * 0.285, 0.04, PIVOT.z + 0.1), v(s * 0.285, 0.26, PIVOT.z), v(s * 0.285, PIVOT_Y + 0.02, PIVOT.z)], CHASSIS, { l: 0.045, h: 0.075, haut: v(0, 0, 1) })
-    fixe.cylindre(v(s * 0.3, PIVOT_Y, PIVOT.z), v(1, 0, 0), 0.05, 0.075, CAPOT)
+    fixe.palier(v(s * 0.3, PIVOT_Y, PIVOT.z), v(1, 0, 0), 0.05, 0.075, CAPOT)
   }
-  fixe.tube([v(-RAIL, 0.03, -0.49), v(0.97, 0.03, -0.49)], CHASSIS, { l: 0.075, h: 0.05 })
-  fixe.tube([v(-RAIL, 0.03, 0.12), v(RAIL, 0.03, 0.12)], CHASSIS, { l: 0.075, h: 0.05 })
+  fixe.tube([v(-RAIL, 0.03, -0.49), v(0.97, 0.03, -0.49)], CHASSIS, { l: 0.075, h: 0.05, bouts: true })
+  fixe.tube([v(-RAIL, 0.03, 0.12), v(RAIL, 0.03, 0.12)], CHASSIS, { l: 0.075, h: 0.05, bouts: true })
   // Colonne du dossier et montant du siège.
   fixe.tube([v(0, 0.04, -0.49), v(0, 0.42, -0.36), v(0, 1.12, -0.29)], CHASSIS, { l: 0.06, h: 0.09, conge: 0.2, haut: v(0, 0, 1) })
   fixe.tube([v(0, 0.55, -0.335), v(0, 0.36, -0.12), v(0, 0.36, 0.2)], CHASSIS, { l: 0.055, h: 0.06, conge: 0.09 })
@@ -66,20 +66,18 @@ export function developpeAssis(): Modele {
   })
 
   // Bras gauche, dans son repère : palier, tube coudé, poignée, levier du câble.
-  gauche.cylindre(v(0.025, 0, 0), v(1, 0, 0), 0.055, 0.05, CHASSIS)
+  gauche.palier(v(0.025, 0, 0), v(1, 0, 0), 0.055, 0.05, CHASSIS)
   gauche.tube([v(0.045, -0.02, 0), v(0.05, 0.2, 0), v(0.085, RAYON - 0.12, 0), v(0.085, RAYON + 0.05, 0)], CHASSIS, { l: 0.035, h: 0.06, conge: 0.25, haut: v(0, 0, 1) })
   gauche.barre([v(0.095, RAYON, 0), v(-0.075, RAYON, 0)], 0.0125, CHROME)
   gauche.cylindre(v(0.102, RAYON, 0), v(1, 0, 0), 0.017, 0.008, CAPOT, 0.002, 16)
-  gauche.boudin(v(0, RAYON, 0), v(1, 0, 0), 0.0165, 0.135, CAOUTCHOUC, 16)
+  gauche.poignee(v(0, RAYON, 0), v(1, 0, 0), 0.135)
   gauche.barre([v(0.085, RAYON + 0.052, 0), v(0.085, RAYON + 0.15, 0.02)], 0.0165, CAOUTCHOUC)
   gauche.tube([v(0.03, 0.02, 0), v(0.012, -LEVIER - 0.012, 0)], CHASSIS, { l: 0.02, h: 0.05, haut: v(0, 0, 1) })
   gauche.cylindre(v(0, -LEVIER, 0), v(1, 0, 0), 0.012, 0.05, CHROME)
   // Réglage du départ : secteur percé et broche.
   gauche.revolution(v(0.058, 0, 0), v(1, 0, 0), [[0, -0.004], [0.075, -0.004], [0.075, 0.004], [0, 0.004]], CAPOT, 28)
-  gauche.reglage(() => {
-    gauche.cylindre(v(0.075, 0.055, 0), v(1, 0, 0), 0.007, 0.05, CHROME, 0.001, 10)
-    gauche.boudin(v(0.108, 0.055, 0), v(1, 0, 0), 0.017, 0.032, REGLAGE, 16)
-  })
+  gauche.molette(v(0.062, 0.055, 0), v(1, 0, 0))
+  for (const a of [-1.1, -0.55, 0.55, 1.1]) gauche.cylindre(v(0.0625, 0.055 * Math.cos(a), 0.055 * Math.sin(a)), v(1, 0, 0), 0.0055, 0.001, CHROME, 0, 10)
 
   dessinerPile(fixe, pile, PILE)
 

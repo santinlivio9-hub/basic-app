@@ -1,6 +1,6 @@
 import { Matrix4 } from 'three'
 import { Cable, sortie, type Poulie } from '../kit/cable.ts'
-import { CAOUTCHOUC, CAPOT, CHASSIS, CHROME, MOUSSE, REGLAGE } from '../kit/matieres.ts'
+import { CAPOT, CHASSIS, CHROME, MOUSSE, REGLAGE } from '../kit/matieres.ts'
 import { dessinerPile, teteRepos, type Pile } from '../kit/pile.ts'
 import { Piece, v } from '../kit/piece.ts'
 import type { Pose } from '../mannequin/squelette.ts'
@@ -39,14 +39,14 @@ export function tirageVertical(): Modele {
   const pile = new Piece()
 
   for (const s of [-1, 1]) {
-    fixe.tube([v(s * RAIL, 0.03, 0.18), v(s * RAIL, 0.03, 1.06)], CHASSIS, { l: 0.075, h: 0.05 })
-    for (const z of [0.22, 1.02]) fixe.bloc(new Matrix4().setPosition(s * RAIL, 0.008, z), 0.12, 0.016, 0.1, 0.006, CAOUTCHOUC, undefined, 2, 1)
-    fixe.cylindre(v(s * (RAIL - 0.045), PIVOT.y, PIVOT.z), v(1, 0, 0), 0.05, 0.07, CAPOT)
+    fixe.tube([v(s * RAIL, 0.03, 0.18), v(s * RAIL, 0.03, 1.06)], CHASSIS, { l: 0.075, h: 0.05, bouts: true })
+    for (const z of [0.22, 1.02]) fixe.patin(s * RAIL, z)
+    fixe.palier(v(s * (RAIL - 0.045), PIVOT.y, PIVOT.z), v(1, 0, 0), 0.05, 0.07, CAPOT)
   }
-  fixe.tube([v(-RAIL, 0.03, 0.19), v(0.97, 0.03, 0.19)], CHASSIS, { l: 0.075, h: 0.05 })
-  fixe.tube([v(-RAIL, 0.03, 0.82), v(RAIL, 0.03, 0.82)], CHASSIS, { l: 0.075, h: 0.05 })
-  fixe.tube([v(0, 0.03, -0.26), v(0, 0.03, 0.84)], CHASSIS, { l: 0.075, h: 0.05 })
-  fixe.bloc(new Matrix4().setPosition(0, 0.008, -0.22), 0.14, 0.016, 0.1, 0.006, CAOUTCHOUC, undefined, 2, 1)
+  fixe.tube([v(-RAIL, 0.03, 0.19), v(0.97, 0.03, 0.19)], CHASSIS, { l: 0.075, h: 0.05, bouts: true })
+  fixe.tube([v(-RAIL, 0.03, 0.82), v(RAIL, 0.03, 0.82)], CHASSIS, { l: 0.075, h: 0.05, bouts: true })
+  fixe.tube([v(0, 0.03, -0.26), v(0, 0.03, 0.84)], CHASSIS, { l: 0.075, h: 0.05, bouts: true })
+  fixe.patin(0, -0.22)
   // Mât.
   fixe.tube([v(0, 0.04, 0.82), v(0, 0.8, 0.8), v(0, PIVOT.y + 0.02, PIVOT.z + 0.04)], CHASSIS, { l: 0.075, h: 0.11, conge: 0.3, haut: v(0, 0, 1) })
 
@@ -73,17 +73,15 @@ export function tirageVertical(): Modele {
   fixe.reglage(() => {
     for (const s of [-1, 1]) fixe.boudin(v(s * 0.155, B.y, B.z), v(1, 0, 0), 0.066, 0.22, MOUSSE)
   })
-  fixe.reglage(() => {
-    fixe.cylindre(v(0.075, 0.93, 0.79), v(1, 0, 0), 0.008, 0.06, CHROME, 0.001, 10)
-    fixe.boudin(v(0.115, 0.93, 0.79), v(1, 0, 0), 0.02, 0.036, REGLAGE, 16)
-  })
+  fixe.molette(v(0.05, 0.93, 0.79), v(1, 0, 0))
+  fixe.platine(new Matrix4().makeRotationX(-0.02).setPosition(0, 0.3, 0.862), 0.07, 0.11)
 
   // Bras gauche : palier, tube, poignée ramenée vers l'intérieur, levier devant le pivot.
   gauche.cylindre(v(-0.03, 0, 0), v(1, 0, 0), 0.056, 0.055, CHASSIS)
   gauche.tube([v(-0.05, -0.04, 0), v(-0.055, 0.25, -0.03), v(-0.095, RAYON - 0.16, -0.05), v(-0.095, RAYON + 0.02, 0)], CHASSIS, { l: 0.035, h: 0.065, conge: 0.25, haut: v(0, 0, 1) })
   gauche.barre([v(-0.1, RAYON, 0), v(0.08, RAYON, 0)], 0.0125, CHROME)
   gauche.cylindre(v(-0.112, RAYON, 0), v(1, 0, 0), 0.017, 0.008, CAPOT, 0.002, 16)
-  gauche.boudin(v(0, RAYON, 0), v(1, 0, 0), 0.0165, 0.14, CAOUTCHOUC, 16)
+  gauche.poignee(v(0, RAYON, 0), v(1, 0, 0), 0.14)
   gauche.tube([v(-0.02, 0.02, 0), v(-0.012, -LEVIER - 0.012, 0)], CHASSIS, { l: 0.02, h: 0.055, haut: v(0, 0, 1) })
   gauche.cylindre(v(0, -LEVIER, 0), v(1, 0, 0), 0.012, 0.05, CHROME)
 

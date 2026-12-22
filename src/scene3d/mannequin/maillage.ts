@@ -93,7 +93,7 @@ const TRONCS = new Set<string>(['bassin', 'lombaires', 'thorax', 'cou', 'tete'])
  * Peau du mannequin pour un exercice. Elle est fabriquée dans la pose `liaison`, choisie au milieu du mouvement :
  * chaque articulation ne tourne donc que de la moitié de sa course par rapport à la peau d'origine.
  */
-export function maillerCorps(liaison: Squelette, muscles: Muscles, pas = 0.0178): BufferGeometry {
+export function maillerCorps(liaison: Squelette, muscles: Muscles, pas = 0.0138): BufferGeometry {
   const corps = volumesCorps(liaison.os)
   const s = peau(corps, pas)
   const n = s.pos.length / 3
@@ -154,8 +154,10 @@ export function maillerCorps(liaison: Squelette, muscles: Muscles, pas = 0.0178)
   }
 
   // Mains et pieds : rigides, maillés plus fin, puis recopiés en miroir.
-  for (const [volumes, os, p] of [[volumesMain(liaison.os), 'main', 0.0074], [volumesPied(liaison.os), 'pied', 0.0135]] as const) {
+  for (const [volumes, os, p] of [[volumesMain(liaison.os), 'main', 0.0058], [volumesPied(liaison.os), 'pied', 0.0095]] as const) {
     const m = peau(volumes, p)
+    const coupe = volumes[0]!.coupe
+    const hauteurs = coupe ? Array.from({ length: m.pos.length / 3 }, (_, i) => coupe.d - (coupe.n.x * m.pos[i * 3]! + coupe.n.y * m.pos[i * 3 + 1]! + coupe.n.z * m.pos[i * 3 + 2]!)) : []
     for (const c of [1, -1]) {
       const base = s.pos.length / 3
       const o = OS.indexOf(`${os}${c > 0 ? 'G' : 'D'}`)
@@ -164,7 +166,8 @@ export function maillerCorps(liaison: Squelette, muscles: Muscles, pas = 0.0178)
         s.nor.push(m.nor[i]! * c, m.nor[i + 1]!, m.nor[i + 2]!)
         osIdx.push(o, 0, 0, 0)
         poids.push(1, 0, 0, 0)
-        champs.push(1, 1, os === 'pied' ? -1 : 1)
+        // Chaussures : entre -1 et -2, la hauteur au-dessus de la semelle, pour peindre la semelle et la tige.
+        champs.push(1, 1, os === 'pied' ? -1 - Math.min(0.99, Math.max(0, hauteurs[i / 3]!) * 5) : 1)
       }
       for (let i = 0; i < m.idx.length; i += 3) s.idx.push(...(c > 0 ? [m.idx[i]! + base, m.idx[i + 1]! + base, m.idx[i + 2]! + base] : [m.idx[i]! + base, m.idx[i + 2]! + base, m.idx[i + 1]! + base]))
     }

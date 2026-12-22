@@ -49,10 +49,11 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 ## Règles 3D
 - Mètres, Y vers le haut, utilisateur tourné vers +Z, sol à Y = 0.
 - Châssis orange, sellerie anthracite, pile noire, câbles gris, réglages blancs, mannequin gris neutre (`kit/matieres.ts`). Bouton « Réglages » : machine en gris, pièces à régler en orange.
-- Géométrie uniquement par le kit (`src/scene3d/kit/`). Une machine = des paramètres et une fonction de pose.
+- Géométrie uniquement par le kit (`src/scene3d/kit/`). Une machine = une pose, puis des pièces assemblées autour du corps avec `machines/montage.ts` (coussins et boudins se posent au contact, câbles et pile se calculent).
 - Un seul canvas actif, chargé à la demande, détruit en quittant la fiche. Jamais de 3D au démarrage ni dans la saisie.
-- Moins de 40 000 triangles et 60 appels de dessin par scène.
+- Moins de 95 000 triangles (corps 37 000, machine 58 000 au plus) et 60 appels de dessin par scène. La visionneuse baisse seule la définition si l'image ralentit.
 - Contacts des mains et des pieds calculés (cinématique inverse) et testés à moins de 1 cm.
 - Longueur de câble constante pendant le mouvement, testée.
+- `machines/controles.ts` vérifie chaque modèle : mains sur une poignée, pieds sur un appui, rien ne traverse le corps, rien sous le sol. Regarder aussi chaque machine au départ et à l'arrivée.
 - Budget compté sur la géométrie de la scène ; l'ombre la redessine une seconde fois.
 - Les listes n'affichent que des images WebP.

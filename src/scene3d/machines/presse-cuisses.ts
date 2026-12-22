@@ -51,18 +51,18 @@ export function presseCuisses(): Modele {
 
   // Embase.
   for (const s of [-1, 1]) {
-    fixe.tube([v(s * ECART, 0.03, -0.62), v(s * ECART, 0.03, 1.38)], CHASSIS, { l: 0.06, h: 0.05 })
+    fixe.tube([v(s * ECART, 0.03, -0.62), v(s * ECART, 0.03, 1.38)], CHASSIS, { l: 0.06, h: 0.05, bouts: true })
     // Paliers bas des biellettes.
     for (const P of [BAS1, BAS2]) {
       fixe.tube([v(s * (ECART + 0.005), 0.04, P.z), v(s * (ECART + 0.005), P.y + 0.035, P.z)], CHASSIS, { l: 0.022, h: 0.09, haut: v(0, 0, 1) })
-      fixe.cylindre(v(s * (ECART + 0.015), P.y, P.z), v(1, 0, 0), 0.026, 0.03, CAPOT, 0.003, 18)
+      fixe.palier(v(s * (ECART + 0.015), P.y, P.z), v(1, 0, 0), 0.026, 0.03, CAPOT)
     }
   }
   for (const [z, l] of [[-0.6, 0.3], [1.34, 0.26]] as const) {
-    fixe.tube([v(-l, 0.03, z), v(l, 0.03, z)], CHASSIS, { l: 0.07, h: 0.05 })
-    for (const s of [-1, 1]) fixe.bloc(new Matrix4().setPosition(s * (l - 0.05), 0.008, z), 0.09, 0.016, 0.1, 0.006, CAOUTCHOUC, undefined, 2, 1)
+    fixe.tube([v(-l, 0.03, z), v(l, 0.03, z)], CHASSIS, { l: 0.07, h: 0.05, bouts: true })
+    for (const s of [-1, 1]) fixe.patin(s * (l - 0.05), z, 0.09)
   }
-  fixe.tube([v(-ECART, 0.03, -0.32), v(0.86, 0.03, -0.32)], CHASSIS, { l: 0.07, h: 0.05 })
+  fixe.tube([v(-ECART, 0.03, -0.32), v(0.86, 0.03, -0.32)], CHASSIS, { l: 0.07, h: 0.05, bouts: true })
 
   // Siège : berceau, coque inclinée, dossier parallèle au dos.
   fixe.tube([v(0, 0.045, 0.2), v(0, 0.32, 0.14), v(0, 0.33, -0.08)], CHASSIS, { l: 0.07, h: 0.07, conge: 0.12 })
@@ -79,7 +79,7 @@ export function presseCuisses(): Modele {
     const m = v(s, 1, 1)
     const p = (k: number) => POIGNEE.clone().addScaledVector(AXE_POIGNEE, k).multiply(m)
     fixe.barre([v(0, 0.3, 0.02), v(s * 0.2, 0.3, 0.02), p(-0.13), p(0.075)], 0.0125, CHROME, 0.05)
-    fixe.boudin(p(0), AXE_POIGNEE, 0.0165, 0.14, CAOUTCHOUC, 16)
+    fixe.poignee(p(0), AXE_POIGNEE, 0.14)
   }
 
   // Plateau, dans le repère du monde à mi-course : semelle striée, cadre, supports des biellettes.
@@ -90,7 +90,7 @@ export function presseCuisses(): Modele {
   plateau.bloc(face.clone().setPosition(P(0, 0.02, 0.034)), 0.44, 0.38, 0.016, 0.006, CHASSIS, undefined, 2, 1)
   for (const s of [-1, 1]) {
     plateau.tube([P(s * 0.05, 0.12, 0.06), P(s * 0.05, -0.13, 0.075), HAUT2.clone().add(v(s * 0.05, 0, 0.02))], CHASSIS, { l: 0.03, h: 0.055, conge: 0.05, haut: U })
-    for (const Q of [HAUT1, HAUT2]) plateau.cylindre(Q.clone().add(v(s * 0.05, 0, 0)), v(1, 0, 0), 0.028, 0.045, CAPOT, 0.003, 18)
+    for (const Q of [HAUT1, HAUT2]) plateau.palier(Q.clone().add(v(s * 0.05, 0, 0)), v(1, 0, 0), 0.028, 0.045, CAPOT)
   }
   // Réglage du départ : manette sous le plateau, accessible de la main.
   plateau.reglage(() => {
@@ -101,7 +101,7 @@ export function presseCuisses(): Modele {
   // Biellettes.
   for (const [q, x, l] of [[arriere, 0.085, 0.03], [avant, 0.085, 0.026]] as const) for (const s of [-1, 1]) {
     q.tube([v(s * x, -0.03, 0), v(s * x, BIELLE + 0.03, 0)], CHASSIS, { l, h: 0.06, haut: v(0, 0, 1) })
-    for (const y of [0, BIELLE]) q.cylindre(v(s * x, y, 0), v(1, 0, 0), 0.03, 0.036, CHASSIS, 0.003, 18)
+    for (const y of [0, BIELLE]) q.palier(v(s * x, y, 0), v(1, 0, 0), 0.03, 0.036, CHASSIS)
   }
   arriere.tube([v(-0.085, 0.3, 0), v(0.085, 0.3, 0)], CHASSIS, { l: 0.04, h: 0.05 })
   arriere.cylindre(v(0, PRISE_CABLE, 0), v(1, 0, 0), 0.011, 0.19, CHROME)
@@ -114,7 +114,7 @@ export function presseCuisses(): Modele {
   const c = new Cable(poulie, [sortie(poulie, v(0, 0, -1)), v(0, 0.085, zc), v(PILE.x, 0.085, zc), v(PILE.x, 1.57, zc), v(PILE.x, 1.57, PILE.z)], teteRepos(PILE), attache(0), 0.038)
   c.dessinerPoulies(fixe)
   for (const s of [-1, 1]) fixe.tube([v(s * 0.03, 0.04, 0.36), v(s * 0.03, 0.16, 0.36)], CHASSIS, { l: 0.012, h: 0.06, haut: v(0, 0, 1) })
-  fixe.tube([v(-ECART, 0.03, 0.36), v(ECART, 0.03, 0.36)], CHASSIS, { l: 0.07, h: 0.05 })
+  fixe.tube([v(-ECART, 0.03, 0.36), v(ECART, 0.03, 0.36)], CHASSIS, { l: 0.07, h: 0.05, bouts: true })
 
   const appui = (t: number) => MILIEU.clone().add(glisse(t)).add(v(0.11, 0, 0))
   return {

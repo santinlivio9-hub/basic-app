@@ -29,6 +29,15 @@ export const PRISE = v(0, 0.077, 0.03)
 export const SEMELLE = 0.078
 export const APPUI = v(0, 0.085, -SEMELLE)
 
+/** Appuis d'un côté du corps, en coordonnées du monde. */
+export interface Cote {
+  epaule?: { haut: number; avant: number; dedans?: number }
+  main: { prise: Vector3; pouce: Vector3; dir: Vector3 }
+  coude: Vector3
+  pied: { appui: Vector3; dir: Vector3; dessus: Vector3 }
+  genou: Vector3
+}
+
 export interface Pose {
   /** Milieu des hanches, dans le plan médian. */
   bassin: Vector3
@@ -45,6 +54,10 @@ export interface Pose {
   coude: Vector3
   pied: { appui: Vector3; dir: Vector3; dessus: Vector3 }
   genou: Vector3
+  /** Rotation autour de la colonne, en radians, positive vers la gauche du corps. */
+  torsion?: { bassin?: number; lombaires?: number; thorax?: number }
+  /** Côté droit (x < 0), s'il ne fait pas la même chose que le gauche. */
+  droite?: Partial<Cote>
 }
 
 export interface Squelette {
@@ -79,16 +92,38 @@ function deuxOs(a: Vector3, c: Vector3, l1: number, l2: number, pole: Vector3, a
 
 export function resoudre(p: Pose): Squelette {
   const os = {} as Record<Os, Matrix4>
-  const bassin = new Matrix4().makeRotationX(p.penche).setPosition(p.bassin)
-  const enfant = (parent: Matrix4, y: number, z: number, angle: number) => parent.clone().multiply(new Matrix4().makeRotationX(angle).setPosition(0, y, z))
+  const tour = (angle = 0) => new Matrix4().makeRotationY(angle)
+  const bassin = new Matrix4().makeRotationX(p.penche).multiply(tour(p.torsion?.bassin)).setPosition(p.bassin)
+  const enfant = (parent: Matrix4, y: number, z: number, angle: number, torsion = 0) => parent.clone().multiply(new Matrix4().makeRotationX(angle).multiply(tour(torsion)).setPosition(0, y, z))
   os.bassin = bassin
-  os.lombaires = enfant(bassin, 0.1, -0.015, p.lombaires)
-  os.thorax = enfant(os.lombaires, 0.15, 0, p.thorax)
+  os.lombaires = enfant(bassin, 0.1, -0.015, p.lombaires, p.torsion?.lombaires)
+  os.thorax = enfant(os.lombaires, 0.15, 0, p.thorax, p.torsion?.thorax)
   os.cou = enfant(os.thorax, 0.27, -0.015, p.cou)
   os.tete = enfant(os.cou, 0.09, 0.012, p.tete)
 
+  const gauche = membres(os.thorax, bassin, p)
+  let droite = gauche
+  if (p.droite || p.torsion) {
+    // Le côté droit se résout dans le miroir, avec les mêmes règles que le gauche.
+    const m = (q: Vector3) => v(-q.x, q.y, q.z)
+    const d = p.droite ?? {}
+    const main = d.main && { prise: m(d.main.prise), pouce: m(d.main.pouce), dir: m(d.main.dir) }
+    const pied = d.pied && { appui: m(d.pied.appui), dir: m(d.pied.dir), dessus: m(d.pied.dessus) }
+    droite = membres(miroir(os.thorax), miroir(bassin), {
+      epaule: d.epaule ?? p.epaule, main: main ?? p.main, coude: d.coude ? m(d.coude) : p.coude, pied: pied ?? p.pied, genou: d.genou ? m(d.genou) : p.genou,
+    })
+  }
+  for (const o of COTE) {
+    os[`${o}G`] = gauche.os[o]
+    os[`${o}D`] = miroir(droite.os[o])
+  }
+  return { os, manque: Math.max(gauche.manque, droite.manque) }
+}
+
+/** Bras et jambe d'un côté, depuis leurs appuis. */
+function membres(thorax: Matrix4, bassin: Matrix4, p: Omit<Cote, 'epaule'> & { epaule?: Cote['epaule'] | undefined }): { os: Record<OsCote, Matrix4>; manque: number } {
   const e = p.epaule ?? { haut: 0, avant: 0 }
-  const clavicule = os.thorax.clone().multiply(new Matrix4().setPosition(0.176 - (e.dedans ?? 0), 0.222 + e.haut, -0.008 + e.avant))
+  const clavicule = thorax.clone().multiply(new Matrix4().setPosition(0.176 - (e.dedans ?? 0), 0.222 + e.haut, -0.008 + e.avant))
   // La poignée commande : l'axe du poing est exactement le sien, la main bascule autour.
   const pouce = p.main.pouce.clone().normalize()
   const dir = p.main.dir.clone().addScaledVector(pouce, -p.main.dir.dot(pouce))
@@ -103,12 +138,10 @@ export function resoudre(p: Pose): Squelette {
   const jambe = deuxOs(hanche, new Vector3().setFromMatrixPosition(pied), LONGUEURS.cuisse, LONGUEURS.tibia, p.genou, 1)
   pied.setPosition(jambe.bout)
 
-  const gauche: Record<OsCote, Matrix4> = { clavicule, bras: bras.haut, avantBras: bras.bas, main, cuisse: jambe.haut, tibia: jambe.bas, pied }
-  for (const o of COTE) {
-    os[`${o}G`] = gauche[o]
-    os[`${o}D`] = miroir(gauche[o])
+  return {
+    os: { clavicule, bras: bras.haut, avantBras: bras.bas, main, cuisse: jambe.haut, tibia: jambe.bas, pied },
+    manque: Math.max(bras.manque, jambe.manque),
   }
-  return { os, manque: Math.max(bras.manque, jambe.manque) }
 }
 
 export const angleEntre = (a: Vector3, b: Vector3, c: Vector3): number => a.clone().sub(b).angleTo(c.clone().sub(b))
