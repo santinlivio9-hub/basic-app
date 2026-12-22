@@ -29,14 +29,15 @@ function distance(a: string, b: string, max: number): number {
   return ligne[b.length]!
 }
 
-const tolerance = (n: number) => (n >= 8 ? 2 : n >= 4 ? 1 : 0)
+/** Une référence (« vs-s13 ») se tape juste : aucune faute tolérée dès qu'il y a un chiffre. */
+const tolerance = (mot: string) => (/\d/.test(mot) ? 0 : mot.length >= 8 ? 2 : mot.length >= 4 ? 1 : 0)
 
 /** Mots vides ignorés dans la requête (« presse à cuisses »). */
 const VIDES = new Set(['a', 'au', 'aux', 'de', 'des', 'du', 'la', 'le', 'les', 'l', 'd', 'et', 'en'])
 
 function scoreMot(mot: string, champ: string[]): number {
   let max = 0
-  const tol = tolerance(mot.length)
+  const tol = tolerance(mot)
   for (const m of champ) {
     if (m === mot) return 1
     if (m.startsWith(mot)) max = Math.max(max, 0.9)

@@ -67,7 +67,7 @@ export function ReglagesProgression({ f, onChange }: { f: Fourchette; onChange: 
   )
 }
 
-export function FeuilleExercice({ e, onFermer, onFiche }: { e: ExerciceSeance; onFermer: () => void; onFiche: () => void }) {
+export function FeuilleExercice({ e, propre, onFermer, onFiche }: { e: ExerciceSeance; propre: boolean; onFermer: () => void; onFiche: () => void }) {
   const [note, setNote] = useState(e.note)
   const maj = (p: Partial<ExerciceSeance>) => agir((s) => avecExercices(s, s.exercices.map((x) => (x.uid === e.uid ? { ...x, ...p } : x))))
   const fermer = () => { if (note !== e.note) void maj({ note }); onFermer() }
@@ -78,7 +78,7 @@ export function FeuilleExercice({ e, onFermer, onFiche }: { e: ExerciceSeance; o
       <Interrupteur titre="Un bras ou une jambe à la fois" detail="Répétitions notées par côté, volume compté deux fois" actif={e.parCote} onChange={(parCote) => { void maj({ parCote }); void majReglageExercice(e.exerciceId, { parCote }) }} />
       <div className="mt-4"><Zone nom="Note" valeur={note} onChange={setNote} lignes={2} placeholder="Prise neutre, épaule droite sensible…" /></div>
       <div className="grid gap-2">
-        <Bouton icone="info" className="bg-surface-2" onClick={() => { if (note !== e.note) void maj({ note }); onFiche() }}>Voir la fiche de la machine</Bouton>
+        <Bouton icone="info" className="bg-surface-2" onClick={() => { if (note !== e.note) void maj({ note }); onFiche() }}>{propre ? 'Voir les consignes' : 'Voir la fiche de la machine'}</Bouton>
         <Bouton variante="danger" icone="corbeille" className="bg-surface-2" onClick={() => { void agir((s) => avecExercices(s, s.exercices.filter((x) => x.uid !== e.uid))); onFermer() }}>Retirer de la séance</Bouton>
       </div>
     </Feuille>

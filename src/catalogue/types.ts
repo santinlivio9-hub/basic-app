@@ -28,6 +28,8 @@ export interface Machine {
   type: TypeMachine
   marque?: string
   reference?: string
+  /** Autres modèles Matrix du même type : la référence se lit sur la plaque de la machine. */
+  autresReferences?: string[]
   statut: Statut
   muscles: Muscles
   /** Noms des réglages, dans l'ordre où on les fait. */
@@ -57,6 +59,9 @@ export interface Exercice {
   parCote: boolean
   reposS: number
   fourchette: Fourchette
+  /** Propres à l'exercice, quand son matériel sert à plusieurs mouvements. */
+  consignes?: string[]
+  erreurs?: string[]
   perso?: boolean
 }
 
@@ -78,3 +83,6 @@ export const NOMS_TYPES: Record<TypeMachine, string> = {
   corps: 'Poids du corps',
   cardio: 'Cardio',
 }
+
+/** La référence retenue d'abord, puis ses équivalents. */
+export const referencesDe = (m: Machine): string[] => [...(m.reference ? [m.reference] : []), ...(m.autresReferences ?? [])]

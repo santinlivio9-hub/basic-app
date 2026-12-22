@@ -9,7 +9,7 @@ import { e1rmAffichable } from '../../domaine/force.ts'
 import { estTravail, type Serie } from '../../domaine/types.ts'
 import { EnTete, Ligne, PageSecondaire, Vide } from '../../ui/base.tsx'
 import { CarteCorps, teintesDe } from '../../ui/CarteCorps.tsx'
-import { Legende } from './Fiche.tsx'
+import { Conseils, Legende } from './Fiche.tsx'
 
 export const texteSerie = (s: Serie): string =>
   s.charge && s.reps ? `${s.charge.etiquette} × ${s.reps}` : `${s.dureeS ? minutesSecondes(s.dureeS) : ''}${s.distanceKm ? ` pour ${nombreFr(s.distanceKm, 2)} km` : ''}`
@@ -37,7 +37,8 @@ export default function FicheExercice() {
         </dl>
       )}
       <section className="mt-6 grid grid-cols-[1fr_1.1fr] gap-4"><CarteCorps teintes={teintesDe(e.muscles)} className="w-full" /><Legende {...e.muscles} /></section>
-      {m && <div className="mt-5 border-t border-trait"><Ligne vers={`/machines/${m.id}`} titre={m.nomFr} detail="Réglages, charges et consignes" /></div>}
+      {m && <div className="mt-5 border-t border-trait"><Ligne vers={`/machines/${m.id}`} titre={m.nomFr} detail="Réglages et charges" /></div>}
+      <Conseils consignes={e.consignes ?? m?.consignes ?? []} erreurs={e.erreurs ?? m?.erreurs ?? []} />
       <h2 className="mt-6 border-b border-trait pb-1.5 text-xl">Historique</h2>
       {h.map(({ seance, series: s }) => (
         <Ligne key={seance.id} vers={`/progres/${seance.id}`} titre={<span className="block first-letter:uppercase">{dateLongue(seance.debut)}</span>} detail={<span className="tab">{s.filter((x) => x.type !== 'echauffement').map(texteSerie).join(', ') || 'Échauffement seul'}</span>} />

@@ -2,7 +2,7 @@ import { useDeferredValue, useMemo, useState } from 'react'
 import { GROUPES } from '../catalogue/muscles.ts'
 import { useDonnees } from '../db/donnees.tsx'
 import { chercherExercices } from '../db/recherche.ts'
-import { Bouton, Feuille, Puce } from './base.tsx'
+import { Bouton, Feuille, Puce, Recherche } from './base.tsx'
 import { Icone } from './icones.tsx'
 import { VignetteMachine } from './Vignette.tsx'
 
@@ -23,7 +23,7 @@ export function ChoixExercice({ ouvert, onFermer, onChoisir }: { ouvert: boolean
       pied={<Bouton variante="principal" className="w-full" disabled={!choix.length} onClick={() => { onChoisir(choix); fermer() }}>{choix.length > 1 ? `Ajouter ${choix.length} exercices` : 'Ajouter'}</Bouton>}
     >
       <div className="sticky top-0 z-10 -mx-5 bg-surface px-5 pb-2">
-        <input type="search" aria-label="Rechercher un exercice" placeholder="Développé, chest press…" value={q} onChange={(e) => setQ(e.target.value)} className="min-h-12 w-full rounded-m border-2 border-trait bg-fond px-3 text-[17px] placeholder:text-encre-2 focus:border-encre focus:outline-none" />
+        <Recherche nom="Rechercher un exercice" placeholder="Développé, chest press…" valeur={q} onChange={setQ} />
         <div className="defile -mx-5 mt-2 flex gap-2 px-5">
           {GROUPES.map((g) => <Puce key={g.id} actif={groupe === g.id} onClick={() => setGroupe(groupe === g.id ? null : g.id)}>{g.nom}</Puce>)}
         </div>

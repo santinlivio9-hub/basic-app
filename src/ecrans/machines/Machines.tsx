@@ -4,7 +4,7 @@ import { GROUPES } from '../../catalogue/muscles.ts'
 import { NOMS_ZONES, type Zone } from '../../catalogue/types.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { chercherMachines } from '../../db/recherche.ts'
-import { Puce, Vide } from '../../ui/base.tsx'
+import { Puce, Recherche, Vide } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
 
@@ -28,10 +28,7 @@ export function Machines() {
         <Link to="/machines/nouvelle" className="-mr-2 flex min-h-12 items-center gap-1.5 rounded-m px-2 font-semibold active:bg-surface"><Icone nom="plus" taille={22} />Ajouter</Link>
       </header>
       <div className="sticky top-0 z-10 -mx-5 bg-fond px-5 pt-[env(safe-area-inset-top)] pb-2">
-        <div className="relative">
-          <Icone nom="recherche" className="pointer-events-none absolute top-3 left-3 text-encre-2" />
-          <input type="search" aria-label="Rechercher une machine" placeholder="Nom français ou anglais" value={q} onChange={(e) => regler('q', e.target.value)} className="min-h-12 w-full rounded-m border-2 border-trait bg-fond pr-3 pl-11 text-[17px] placeholder:text-encre-2 focus:border-encre focus:outline-none" />
-        </div>
+        <Recherche nom="Rechercher une machine" placeholder="Nom ou référence de la plaque" valeur={q} onChange={(v) => regler('q', v)} />
         <div className="defile -mx-5 mt-2 flex gap-2 px-5">
           <Puce actif={clubSeul} onClick={() => regler('c', clubSeul ? null : '1')}>Mon club</Puce>
           {GROUPES.map((g) => <Puce key={g.id} actif={groupe === g.id} onClick={() => regler('m', groupe === g.id ? null : g.id)}>{g.nom}</Puce>)}

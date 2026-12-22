@@ -12,19 +12,19 @@ const nav = await chromium.launch()
 let erreurs = 0
 
 await Promise.all(['sombre', 'clair'].map(async (theme) => {
-  const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: ECHELLE, locale: 'fr-FR', hasTouch: true, isMobile: true, serviceWorkers: 'block' })
+  const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: ECHELLE, locale: 'fr-FR', hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'reduce' })
   const p = await ctx.newPage()
   p.setDefaultTimeout(4000)
   p.on('pageerror', (e) => { erreurs++; console.log('ERREUR', theme, e.message) })
   p.on('console', (m) => { if (m.type() === 'error') { erreurs++; console.log('CONSOLE', theme, m.text()) } })
-  const aller = async (h) => { await p.goto(`${URL}#${h}`); await p.waitForTimeout(350) }
+  const aller = async (h) => { await p.goto(`${URL}#${h}`); await p.waitForLoadState('networkidle'); await p.waitForTimeout(120) }
   // Au passage, signale les zones tactiles de moins de 48 px.
   const mesurer = async (nom) => {
     const petits = await p.evaluate(() => [...document.querySelectorAll('button, a, [role=switch], [role=radio], summary, input:not(.sr-only), textarea')].filter((e) => e.checkVisibility()).map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => r.width > 0 && (r.height < 47.5 || r.width < 43.5)).map(({ e, r }) => `${(e.ariaLabel ?? e.textContent).trim().slice(0, 40)} ${Math.round(r.width)}×${Math.round(r.height)}`))
     for (const x of petits) if (!vus.has(x)) { vus.add(x); if (theme === 'sombre') console.log('PETIT', nom, x) }
   }
   const vus = new Set()
-  const photo = async (nom, entiere = false) => { await mesurer(nom); if (!filtre || nom.includes(filtre)) { await p.waitForTimeout(300); await p.screenshot({ path: `captures/${nom}-${theme}.png`, fullPage: entiere }) } }
+  const photo = async (nom, entiere = false) => { await mesurer(nom); if (!filtre || nom.includes(filtre)) { await p.locator('h1, h2').first().waitFor(); await p.waitForTimeout(60); await p.screenshot({ path: `captures/${nom}-${theme}.png`, fullPage: entiere }) } }
   const bouton = (nom, exact = false) => p.getByRole('button', { name: nom, exact })
 
   await aller('/moi')
@@ -37,6 +37,8 @@ await Promise.all(['sombre', 'clair'].map(async (theme) => {
   await photo('machines')
   await p.getByRole('searchbox').fill('developé assi')
   await photo('machines-recherche')
+  await p.getByRole('searchbox').fill('MG-PL80')
+  await photo('machines-reference')
   await p.getByRole('searchbox').fill('zzz')
   await photo('machines-rien')
   await aller('/moi/club/club-1')
@@ -51,6 +53,8 @@ await Promise.all(['sombre', 'clair'].map(async (theme) => {
   await p.getByLabel('Siège').fill('4')
   await p.getByLabel('Départ').fill('2')
   await bouton('Garder', true).click()
+  await aller('/exercices/developpe-couche')
+  await photo('fiche-exercice', true)
   await aller('/machines/developpe-assis/charges')
   await photo('charges')
   await aller('/machines/nouvelle')

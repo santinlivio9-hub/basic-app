@@ -58,4 +58,5 @@ Première ouverture, accessibilité, performances, README en français.
 ## En attente de Livio
 - OK après renommage du dépôt en `fonte` (puis : remote et base de Vite).
 - Photos des étiquettes de piles (crans réels, appoint).
+- Pages : passer Source sur « GitHub Actions » (réglé sur une branche, GitHub publie le code brut quelques secondes à chaque push).
 - Export CSV Hevy, avant la phase 5. Il ne sera jamais mis dans le dépôt.

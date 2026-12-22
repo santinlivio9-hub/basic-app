@@ -1,6 +1,7 @@
 import type { Fourchette } from '../domaine/types.ts'
 import { FOURCHETTE_DEFAUT } from '../domaine/types.ts'
 import type { Muscle } from './muscles.ts'
+import { CONSEILS } from './conseils.ts'
 import type { Exercice, Mesure } from './types.ts'
 
 interface Options {
@@ -19,6 +20,7 @@ const ex = (id: string, nomFr: string, nomEn: string, machineId: string, princip
   return {
     id, nomFr, nomEn, machineId, alias: o.alias ?? [], avec: o.avec ?? [], muscles: { principaux, secondaires },
     mesure: o.mesure ?? 'charge', facteurVolume: o.paire ? 2 : 1, parCote: o.parCote ?? false, reposS: o.repos ?? 90, fourchette,
+    ...(CONSEILS[id] && { consignes: CONSEILS[id][0], erreurs: CONSEILS[id][1] }),
   }
 }
 
@@ -54,6 +56,11 @@ export const EXERCICES: Exercice[] = [
   ex('fessiers-machine', 'Extension de hanche', 'Glute kickback machine', 'fessiers', ['fessiers'], ['ischios'], { parCote: true, repos: 60, alias: ['glute kickback'] }),
   ex('curl-machine', 'Curl à la machine', 'Machine bicep curl', 'curl-biceps', ['biceps'], ['avant_bras'], { alias: ['bicep curl machine', 'arm curl'] }),
   ex('triceps-machine', 'Triceps à la machine', 'Seated triceps press', 'triceps-assis', ['triceps'], ['pectoraux'], { alias: ['seated dip machine', 'triceps press machine'] }),
+  ex('elevation-laterale-machine', 'Élévation latérale à la machine', 'Machine lateral raise', 'elevation-laterale-machine', ['epaules_cote'], ['trapezes'], { ...LEGER, alias: ['lateral raise machine'] }),
+  ex('extension-triceps-machine', 'Extension triceps au pupitre', 'Machine triceps extension', 'extension-triceps', ['triceps'], [], { ...LEGER, alias: ['triceps extension machine'] }),
+  ex('presse-mollets', 'Mollets à la machine', 'Calf press machine', 'presse-mollets', ['mollets'], [], { ...LEGER, alias: ['calf press machine', 'calf extension machine'] }),
+  ex('rotation-buste-machine', 'Rotation du buste à la machine', 'Rotary torso', 'rotation-buste-machine', ['obliques'], ['abdominaux'], { ...LEGER, parCote: true, alias: ['torso rotation'] }),
+  ex('extension-hanche-debout', 'Extension de hanche debout', 'Standing hip extension', 'multi-hanche', ['fessiers'], ['ischios'], { ...LEGER, parCote: true, alias: ['multi hip extension'] }),
 
   // Poulies
   ex('extension-triceps-corde', 'Extension triceps, corde', 'Triceps rope pushdown', 'poulie-haute', ['triceps'], [], { alias: ['corde', 'triceps rope pushdown', 'pushdown'] }),
@@ -92,6 +99,16 @@ export const EXERCICES: Exercice[] = [
   ex('hack-squat', 'Hack squat', 'Hack squat', 'hack-squat', ['quadriceps'], ['fessiers', 'adducteurs'], { repos: 150, alias: ['hack squat machine'] }),
   ex('hip-thrust-machine', 'Hip thrust à la machine', 'Machine hip thrust', 'hip-thrust', ['fessiers'], ['ischios'], { repos: 120, alias: ['hip thrust machine'] }),
   ex('mollets-assis', 'Mollets assis', 'Seated calf raise', 'mollets-assis', ['mollets'], [], { ...LEGER, alias: ['seated calf raise'] }),
+  ex('developpe-decline-disques', 'Développé décliné à disques', 'Plate-loaded decline press', 'developpe-decline-disques', ['pectoraux'], ['triceps', 'epaules_avant'], { repos: 120, alias: ['decline chest press machine'] }),
+  ex('developpe-epaules-disques', 'Développé épaules à disques', 'Plate-loaded shoulder press', 'developpe-epaules-disques', ['epaules_avant', 'epaules_cote'], ['triceps'], { repos: 120, alias: ['seated shoulder press machine'] }),
+  ex('tirage-vertical-disques', 'Tirage vertical à disques', 'Plate-loaded lat pulldown', 'tirage-vertical-disques', ['dorsaux'], ['milieu_dos', 'biceps', 'epaules_arriere'], { repos: 120, alias: ['high row', 'iso lateral high row machine'] }),
+  ex('rowing-t', 'Rowing en T', 'T-bar row', 'rowing-t', ['milieu_dos', 'dorsaux'], ['biceps', 'epaules_arriere', 'lombaires'], { ...LOURD, alias: ['t bar row'] }),
+  ex('pendulum-squat', 'Squat pendulaire', 'Pendulum squat', 'pendulum-squat', ['quadriceps'], ['fessiers', 'adducteurs'], { repos: 150, alias: ['pendulum squat machine'] }),
+  ex('belt-squat', 'Squat à la ceinture', 'Belt squat', 'belt-squat', ['quadriceps', 'fessiers'], ['adducteurs'], { repos: 150, alias: ['belt squat machine'] }),
+  ex('squat-levier', 'Squat à levier', 'Lever squat', 'squat-levier', ['quadriceps', 'fessiers'], ['adducteurs', 'ischios'], { ...LOURD, alias: ['v squat', 'squat machine'] }),
+  ex('leg-curl-genoux', 'Leg curl à genoux', 'Kneeling leg curl', 'leg-curl-genoux', ['ischios'], ['mollets'], { parCote: true, alias: ['kneeling leg curl machine'] }),
+  ex('mollets-debout', 'Mollets debout', 'Standing calf raise', 'mollets-debout', ['mollets'], [], { ...LEGER, alias: ['standing calf raise machine'] }),
+  ex('reverse-hyper', 'Extension de hanche inversée', 'Reverse hyperextension', 'reverse-hyper', ['fessiers', 'lombaires'], ['ischios'], { ...LEGER, alias: ['reverse hyperextension'] }),
 
   // Smith, cage et bancs
   ex('squat-smith', 'Squat guidé', 'Smith machine squat', 'smith', ['quadriceps', 'fessiers'], ['adducteurs', 'ischios'], { repos: 150, alias: ['squat smith machine'] }),
@@ -108,6 +125,7 @@ export const EXERCICES: Exercice[] = [
   ex('curl-pupitre', 'Curl au pupitre', 'Preacher curl', 'pupitre', ['biceps'], ['avant_bras'], { avec: ['barre-ez'], alias: ['preacher curl barbell'] }),
   ex('extension-banc-lombaires', 'Extension au banc à lombaires', 'Back extension', 'banc-lombaires', ['lombaires', 'fessiers'], ['ischios'], { repos: 60, reps: [10, 15, 20], alias: ['back extension hyperextension'] }),
   ex('sit-up-banc', 'Relevé de buste au banc', 'Decline sit-up', 'banc-abdos', ['abdominaux'], ['obliques'], { repos: 60, reps: [10, 15, 25], alias: ['sit up', 'decline crunch'] }),
+  ex('ghr', 'Relevé de buste aux ischios', 'Glute ham raise', 'banc-ghd', ['ischios'], ['fessiers', 'mollets'], { repos: 120, reps: [5, 10, 12], alias: ['glute ham raise'] }),
 
   // Haltères
   ex('developpe-halteres', 'Développé couché, haltères', 'Dumbbell bench press', 'halteres', ['pectoraux'], ['triceps', 'epaules_avant'], { avec: ['banc-plat'], paire: true, repos: 120, alias: ['bench press dumbbell'] }),

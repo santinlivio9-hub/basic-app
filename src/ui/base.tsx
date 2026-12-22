@@ -39,7 +39,7 @@ export function EnTete({ titre, retour, action }: { titre: string; retour?: stri
       <button type="button" aria-label="Retour" className="grid size-12 place-items-center rounded-m active:bg-surface" onClick={() => (window.history.state?.idx > 0 ? nav(-1) : nav(retour ?? '/', { replace: true }))}>
         <Icone nom="retour" />
       </button>
-      <h1 className="min-w-0 flex-1 truncate text-lg">{titre}</h1>
+      {titre ? <h1 className="min-w-0 flex-1 truncate text-lg">{titre}</h1> : <span className="flex-1" />}
       {action}
     </header>
   )
@@ -148,6 +148,18 @@ export function Champ({ nom, valeur, onChange, aide, ...p }: { nom: string; vale
       <label htmlFor={id} className="mb-1.5 block text-[15px] font-semibold">{nom}</label>
       <input id={id} value={valeur} onChange={(e) => onChange(e.target.value)} className={CHAMP} autoComplete="off" {...p} />
       {aide && <p className="mt-1 text-sm text-encre-2">{aide}</p>}
+    </div>
+  )
+}
+
+/** Champ de recherche avec sa propre croix : celle du navigateur est bleue et trop petite. */
+export function Recherche({ nom, valeur, onChange, placeholder }: { nom: string; valeur: string; onChange: (v: string) => void; placeholder: string }) {
+  const champ = useRef<HTMLInputElement>(null)
+  return (
+    <div className="relative">
+      <Icone nom="recherche" className="pointer-events-none absolute top-3 left-3 text-encre-2" />
+      <input ref={champ} type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} aria-label={nom} placeholder={placeholder} value={valeur} onChange={(e) => onChange(e.target.value)} className="min-h-12 w-full rounded-m border-2 border-trait bg-fond pr-12 pl-11 text-[17px] placeholder:text-encre-2 focus:border-encre focus:outline-none [&::-webkit-search-cancel-button]:appearance-none" />
+      {valeur && <button type="button" aria-label="Effacer la recherche" onClick={() => { onChange(''); champ.current?.focus() }} className="absolute top-0 right-0 grid size-12 place-items-center text-encre-2"><Icone nom="croix" taille={20} /></button>}
     </div>
   )
 }

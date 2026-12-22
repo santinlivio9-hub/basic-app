@@ -1,5 +1,7 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { chargeAVide, cransDe } from './charges.ts'
+import { CONSEILS } from './conseils.ts'
 import { EXERCICES } from './exercices.ts'
 import { MACHINES } from './machines.ts'
 import { MUSCLES } from './muscles.ts'
@@ -7,6 +9,8 @@ import { remplacements } from './remplacements.ts'
 
 const parId = new Map(MACHINES.map((m) => [m.id, m]))
 const exo = (id: string) => EXERCICES.find((e) => e.id === id)!
+
+const sources = readFileSync('docs/machines-sources.md', 'utf8')
 
 describe('catalogue', () => {
   it('au moins 100 exercices, identifiants uniques', () => {
@@ -33,6 +37,23 @@ describe('catalogue', () => {
       expect(m.consignes.length, m.id).toBeLessThanOrEqual(5)
       expect([2, 3], m.id).toContain(m.erreurs.length)
       for (const l of [...m.consignes, ...m.erreurs]) expect(l.length, l).toBeLessThanOrEqual(75)
+    }
+  })
+  it('le matériel à plusieurs usages a des consignes par exercice', () => {
+    expect(Object.keys(CONSEILS).filter((id) => !EXERCICES.some((e) => e.id === id))).toEqual([])
+    const zones = new Set(['poulies', 'libres', 'corps'])
+    const sans = EXERCICES.filter((e) => zones.has(parId.get(e.machineId)!.zone) && EXERCICES.filter((x) => x.machineId === e.machineId).length > 1 && !e.consignes)
+    expect(sans.map((e) => e.id)).toEqual([])
+    for (const l of Object.values(CONSEILS).flat(2)) expect(l.length, l).toBeLessThanOrEqual(75)
+  })
+  it('les références Matrix ont une forme connue et ne se répètent pas dans une fiche', () => {
+    for (const m of MACHINES) {
+      const r = [m.reference, ...(m.autresReferences ?? [])].filter((x) => x !== undefined)
+      expect(new Set(r).size, m.id).toBe(r.length)
+      for (const x of r) {
+        expect(x).toMatch(/^(VS|G3|G7|MG)-[A-Z0-9]+$/)
+        expect(sources, `${x} sans source`).toContain(x)
+      }
     }
   })
   it('charges croissantes, et charge à vide inconnue signalée', () => {

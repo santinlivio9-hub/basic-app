@@ -285,7 +285,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
       {panneau === 'duree' && serie && <Clavier titre={mesure === 'cardio' ? 'Durée en minutes' : 'Durée en secondes'} unite={mesure === 'cardio' ? 'min' : 's'} initial={String(mesure === 'cardio' ? Math.round((serie.dureeS ?? 0) / 60) : (serie.dureeS ?? 0))} onFermer={() => ouvrir(null)} onValider={(v) => { changer({ dureeS: Math.round(Number(v.replace(',', '.')) * (mesure === 'cardio' ? 60 : 1)) }); ouvrir(null) }} />}
       {panneau === 'distance' && serie && <Clavier titre="Distance" unite="km" initial={nombreFr(serie.distanceKm ?? 0, 2)} onFermer={() => ouvrir(null)} onValider={(v) => { changer({ distanceKm: Number(v.replace(',', '.')) || null }); ouvrir(null) }} />}
       {panneau === 'serie' && serie && <FeuilleSerie e={e} serie={serie} nom={nomType(e.series, iSerie)} onFermer={() => ouvrir(null)} onAnnuler={() => { void agir((x) => annulerSerie(x, e.uid, serie.uid)); ouvrir(null) }} onChange={changer} />}
-      {panneau === 'exercice' && <FeuilleExercice e={e} onFermer={() => ouvrir(null)} onFiche={() => void nav(`/machines/${e.machineId}`)} />}
+      {panneau === 'exercice' && <FeuilleExercice e={e} propre={!!info?.consignes} onFermer={() => ouvrir(null)} onFiche={() => void nav(info?.consignes ? `/exercices/${e.exerciceId}` : `/machines/${e.machineId}`)} />}
       {panneau === 'reglages' && machine && <FeuilleReglages machine={machine} onFermer={() => ouvrir(null)} />}
       {panneau === 'remplacement' && info && <FeuilleRemplacement s={s} e={e} info={info} onFermer={() => ouvrir(null)} />}
       {panneau === 'disques' && machine && c && <FeuilleDisques machine={machine} cible={c.exact} onFermer={() => ouvrir(null)} />}

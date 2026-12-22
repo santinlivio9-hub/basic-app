@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { chargeAVide, chargesAVerifier } from '../../catalogue/charges.ts'
 import { MUSCLES } from '../../catalogue/muscles.ts'
-import { NOMS_TYPES, NOMS_ZONES } from '../../catalogue/types.ts'
+import { NOMS_TYPES, NOMS_ZONES, referencesDe } from '../../catalogue/types.ts'
 import { ajouterExercices, basculerMachine, seanceEnCours } from '../../db/actions.ts'
 import { db } from '../../db/base.ts'
 import { useDonnees } from '../../db/donnees.tsx'
@@ -22,6 +22,16 @@ export function Legende({ principaux, secondaires }: { principaux: (keyof typeof
       <div><dt className="flex items-center gap-2 text-sm text-encre-2"><span className="size-3.5 rounded-s bg-[var(--muscle-1)]" />Principaux</dt><dd className="font-semibold">{liste(principaux)}</dd></div>
       {secondaires.length > 0 && <div><dt className="flex items-center gap-2 text-sm text-encre-2"><span className="size-3.5 rounded-s bg-[var(--muscle-2)]" />Secondaires</dt><dd>{liste(secondaires)}</dd></div>}
     </dl>
+  )
+}
+
+/** Consignes et erreurs, pour une machine ou pour un exercice. */
+export function Conseils({ consignes, erreurs }: { consignes: string[]; erreurs: string[] }) {
+  return (
+    <>
+      {consignes.length > 0 && <section className="mt-6"><h2 className="mb-2 text-xl">Bien faire</h2><ol className="grid gap-2">{consignes.map((c, i) => <li key={c} className="flex gap-3"><span className="chiffres w-4 shrink-0 text-xl leading-6 text-accent-texte">{i + 1}</span><span>{c}</span></li>)}</ol></section>}
+      {erreurs.length > 0 && <section className="mt-6"><h2 className="mb-2 text-xl">À éviter</h2><ul className="grid gap-2">{erreurs.map((c) => <li key={c} className="flex gap-2.5"><Icone nom="croix" taille={20} className="mt-0.5 shrink-0 text-alerte" />{c}</li>)}</ul></section>}
+    </>
   )
 }
 
@@ -77,8 +87,7 @@ export default function Fiche() {
         <Legende {...m.muscles} />
       </section>
 
-      {m.consignes.length > 0 && <section className="mt-6"><h2 className="mb-2 text-xl">Bien faire</h2><ol className="grid gap-2">{m.consignes.map((c, i) => <li key={c} className="flex gap-3"><span className="chiffres w-4 shrink-0 text-xl leading-6 text-accent-texte">{i + 1}</span><span>{c}</span></li>)}</ol></section>}
-      {m.erreurs.length > 0 && <section className="mt-6"><h2 className="mb-2 text-xl">À éviter</h2><ul className="grid gap-2">{m.erreurs.map((c) => <li key={c} className="flex gap-2.5"><Icone nom="croix" taille={20} className="mt-0.5 shrink-0 text-alerte" />{c}</li>)}</ul></section>}
+      <Conseils consignes={m.consignes} erreurs={m.erreurs} />
 
       {exos.length > 0 && (
         <section className="mt-6">
@@ -92,6 +101,7 @@ export default function Fiche() {
         </section>
       )}
       <p className="mt-4 text-sm text-encre-2">{NOMS_TYPES[m.type]}</p>
+      {!m.perso && referencesDe(m).length > 0 && <p className="mt-1 text-sm text-encre-2">Références Matrix de ce type : {referencesDe(m).map((r, i) => <span key={r}>{i > 0 && ', '}<span className="whitespace-nowrap">{r}</span></span>)}. Celle de ton club est sur la plaque de la machine.</p>}
 
       {feuille === 'reglages' && <FeuilleReglages machine={m} onFermer={() => ouvrir(null)} />}
       {feuille === 'supprimer' && (
