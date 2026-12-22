@@ -20,7 +20,7 @@
         if (t === 'systeme') t = matchMedia('(prefers-color-scheme: light)').matches ? 'clair' : 'sombre'
         document.documentElement.dataset.theme = t
       } catch (e) {}
-      // Pendant une publication, les fichiers de l'appli manquent environ une minute : on le dit et on réessaie.
+      // Pendant une publication, les fichiers de l'appli manquent une à deux minutes : on le dit et on réessaie.
       addEventListener('error', function (e) {
         if (!e.target || e.target.tagName !== 'SCRIPT') return
         var prevenir = function () {

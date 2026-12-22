@@ -66,4 +66,4 @@ Première ouverture, accessibilité, performances, README en français.
 ## Réglé sans lui
 - Dépôt : il garde le nom `basic-app`. L'appli s'appelle FONTE, et changer l'adresse casserait l'icône déjà installée.
 - Piles : pas de photos. Crans par défaut avec de la marge en haut, modifiables dans l'appli.
-- Pages : reste sur « Deploy from a branch ». GitHub sert le code brut 35 à 65 s à chaque publication ; `index.html` affiche alors un message et se recharge.
+- Pages : reste sur « Deploy from a branch ». GitHub sert le code brut jusqu’à 1 min 40 à chaque publication (mesuré, cache compris) ; `index.html` affiche alors un message et se recharge.
