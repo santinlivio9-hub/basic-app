@@ -1,0 +1,61 @@
+# PLAN : FONTE
+
+Carnet de musculation personnel, en français, pour iPhone, hors ligne, utilisable d'une main.
+
+## Décisions prises (22/12/2026)
+
+| Sujet | Décision |
+|---|---|
+| Accent | Laiton `#E6BC3C` (texte en thème clair : `#7A5A00`) |
+| Gamme de référence | Matrix Versa, crans `a_verifier`, modifiables machine par machine dans l'appli |
+| Charges | Valeur exacte stockée (79,4 kg), étiquette de la pile affichée (79) |
+| Appoint | Facultatif, réglé machine par machine (2,3 kg sur les fiches Versa) |
+| Progression | On monte quand la charge suivante permet environ le bas de la fourchette. Plafond 15. Au plafond, on propose quand même de monter en prévenant |
+| 1RM | Masqué au-delà de 12 répétitions, mais utilisé pour le calcul ci-dessus |
+| Nom | FONTE |
+| Publication | Push sur `main` à chaque étape, seulement si build et tests passent |
+
+## Étapes
+
+### Phase 1 : socle
+| Étape | Fichiers | Fini quand |
+|---|---|---|
+| 1.1 Projet et thème | `vite.config.ts`, `src/styles.css`, `src/ui/` | Build strict sans erreur, thèmes sombre et clair |
+| 1.2 Navigation | `src/App.tsx`, `src/ecrans/` | 4 onglets, retour, safe-area |
+| 1.3 Base de données | `src/db/` | Schéma versionné, migrations testées, stockage persistant demandé |
+| 1.4 PWA | `vite.config.ts`, `public/`, `scripts/icones.mjs` | Installable, s'ouvre sans réseau (test Playwright) |
+| 1.5 Déploiement | `.github/workflows/deployer.yml` | Le site répond et l'appli s'ouvre |
+
+### Phase 2 : séance et routines
+| Étape | Fichiers | Fini quand |
+|---|---|---|
+| 2.1 Calculs | `src/domaine/` | 1RM, volume, crans, progression, records, chrono, disques et recherche testés |
+| 2.2 Catalogue | `src/catalogue/` | Toutes les machines du cahier des charges, 100 exercices ou plus, contrôle automatique des liens |
+| 2.3 Machines et club | `src/ecrans/machines/` | Recherche tolérante, filtres, club, réglages, crans modifiables, machine perso |
+| 2.4 Séance | `src/ecrans/seance/` | Validation en 1 appui, chrono, supersérie, remplacement, disques, reprise après fermeture |
+| 2.5 Routines | `src/ecrans/routines/` | Dossiers, duplication, ordre, modèles, partage par lien ou fichier |
+| 2.6 Historique et sauvegarde | `src/ecrans/progres/`, `src/ecrans/moi/` | Séances passées, « refaire », export et restauration JSON |
+
+### Phase 3 : 3D pilote
+| Étape | Fichiers | Fini quand |
+|---|---|---|
+| 3.1 Kit de pièces | `src/scene3d/kit/` | Pièces paramétriques, une matière par appel de dessin |
+| 3.2 Mannequin | `src/scene3d/mannequin/` | Articulé, contacts calculés, muscles colorés |
+| 3.3 Trois machines | `src/scene3d/machines/` | Développé assis, tirage vertical, presse à cuisses : contacts, axes et câbles testés |
+| 3.4 Fiche et vignettes | `src/scene3d/Visionneuse.tsx`, `scripts/vignettes.mjs` | Vues, pause, réglages surlignés, WebP au build, budget respecté |
+
+**ARRÊT : captures montrées, attente de l'accord avant la phase 4.**
+
+### Phase 4 : reste des machines
+Par lots de 5, les `confirme` d'abord. Contrôle visuel de chaque lot (face, profil, trois quarts, départ et arrivée).
+
+### Phase 5 : progression, statistiques, import
+Courbes, records, volume par muscle, calendrier, mensurations, import Hevy (après lecture des vraies colonnes), export CSV.
+
+### Phase 6 : finitions
+Première ouverture, accessibilité, performances, README en français.
+
+## En attente de Livio
+- OK après renommage du dépôt en `fonte` (puis : remote et base de Vite).
+- Photos des étiquettes de piles (crans réels, appoint).
+- Export CSV Hevy, avant la phase 5. Il ne sera jamais mis dans le dépôt.

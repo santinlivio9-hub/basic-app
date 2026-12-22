@@ -1,0 +1,11 @@
+node_modules
+dist
+captures
+test-results
+playwright-report
+*.local
+.DS_Store
+# Données personnelles : jamais dans le dépôt (public)
+*.csv
+fonte-sauvegarde*.json
+/prive
