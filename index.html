@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr" data-theme="sombre">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>FONTE</title>
+    <meta name="description" content="Carnet de musculation hors ligne : machines, séances, progression." />
+    <meta name="theme-color" content="#1B1917" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="FONTE" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="format-detection" content="telephone=no" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%icones/favicon.svg" />
+    <link rel="apple-touch-icon" href="%BASE_URL%icones/apple-touch-icon.png" />
+    <script>
+      // Applique le thème avant le premier affichage pour éviter un éclair clair ou sombre.
+      try {
+        var t = localStorage.getItem('fonte-theme') || 'sombre'
+        if (t === 'systeme') t = matchMedia('(prefers-color-scheme: light)').matches ? 'clair' : 'sombre'
+        document.documentElement.dataset.theme = t
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="racine"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

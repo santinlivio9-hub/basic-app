@@ -1,0 +1,45 @@
+import type { ReactNode, SVGProps } from 'react'
+
+const T: Record<string, ReactNode> = {
+  // Onglets
+  seance: <><path d="M3 9.5v5M6.5 7v10M17.5 7v10M21 9.5v5M6.5 12h11" /></>,
+  machines: <><path d="M5 20V4h9M5 20h4M14 4v5" /><path d="M10.5 9h7v3h-7zM10.5 14.5h7v3h-7z" /></>,
+  progres: <><path d="M4 20h16" /><path d="M5 15l4.5-4.5 3.5 3L19.5 6" /><path d="M15 6h4.5v4.5" /></>,
+  moi: <><circle cx="12" cy="8" r="3.6" /><path d="M5 20c.6-3.8 3.4-6 7-6s6.4 2.2 7 6" /></>,
+  // Actions
+  plus: <path d="M12 5v14M5 12h14" />,
+  moins: <path d="M5 12h14" />,
+  valide: <path d="M5 12.5l4.6 4.6L19.5 7" />,
+  croix: <path d="M6 6l12 12M18 6L6 18" />,
+  retour: <path d="M14.5 5.5L8 12l6.5 6.5" />,
+  suivant: <path d="M9.5 5.5L16 12l-6.5 6.5" />,
+  haut: <path d="M5.5 14.5L12 8l6.5 6.5" />,
+  bas: <path d="M5.5 9.5L12 16l6.5-6.5" />,
+  points: <><circle cx="5.5" cy="12" r="1.2" fill="currentColor" /><circle cx="12" cy="12" r="1.2" fill="currentColor" /><circle cx="18.5" cy="12" r="1.2" fill="currentColor" /></>,
+  echange: <path d="M4 8.5h14.5L15 5M20 15.5H5.5L9 19" />,
+  recherche: <><circle cx="10.8" cy="10.8" r="6" /><path d="M15.3 15.3L20 20" /></>,
+  note: <path d="M5 5h14M5 10h14M5 15h8" />,
+  liste: <><path d="M9 6h11M9 12h11M9 18h11" /><path d="M4.5 6h.01M4.5 12h.01M4.5 18h.01" strokeWidth="3" /></>,
+  corbeille: <path d="M5 7h14M10 7V4.5h4V7M7 7l.8 12.5h8.4L17 7M10.3 10.5v5.5M13.7 10.5v5.5" />,
+  partage: <path d="M12 14.5V4M8.2 7.5L12 3.8l3.8 3.7M6 11H5v9h14v-9h-1" />,
+  copie: <><path d="M9 9h10v11H9z" /><path d="M6 15H5V4h10v2" /></>,
+  dossier: <path d="M3.5 6h6l2 2.5h9V19h-17z" />,
+  lien: <path d="M9.5 14.5l5-5M8 11.5l-2.3 2.3a3.2 3.2 0 0 0 4.5 4.5l2.3-2.3M16 12.5l2.3-2.3a3.2 3.2 0 0 0-4.5-4.5L11.5 8" />,
+  disque: <><circle cx="12" cy="12" r="8.3" /><circle cx="12" cy="12" r="2.2" /></>,
+  crayon: <path d="M5 19l.8-3.8L16 5l3 3L8.8 18.2zM14 7l3 3" />,
+  horloge: <><circle cx="12" cy="12.5" r="7.7" /><path d="M12 8.2v4.5l3 1.8" /></>,
+  retablir: <path d="M5 5v5h5M5.5 9.7A7.5 7.5 0 1 1 5 14.5" />,
+  record: <path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" />,
+  info: <><circle cx="12" cy="12" r="8.3" /><path d="M12 11v5" /><path d="M12 8h.01" strokeWidth="2.6" /></>,
+  reglage: <><path d="M4 7h9M17 7h3M4 17h3M11 17h9" /><circle cx="15" cy="7" r="2" /><circle cx="9" cy="17" r="2" /></>,
+}
+
+export type NomIcone = keyof typeof T
+
+export function Icone({ nom, taille = 24, ...p }: { nom: string; taille?: number } & Omit<SVGProps<SVGSVGElement>, 'ref'>) {
+  return (
+    <svg width={taille} height={taille} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.9} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0" {...p}>
+      {T[nom]}
+    </svg>
+  )
+}

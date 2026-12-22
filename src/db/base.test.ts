@@ -1,0 +1,27 @@
+import Dexie from 'dexie'
+import { describe, expect, it } from 'vitest'
+import { BaseFonte } from './base.ts'
+
+describe('base de données', () => {
+  it('première ouverture : un club et des préférences prêts', async () => {
+    const b = new BaseFonte('neuve')
+    expect(await b.clubs.count()).toBe(1)
+    expect(await b.prefs.get('prefs')).toMatchObject({ theme: 'sombre', rirVisible: false })
+    b.close()
+  })
+  it('une base écrite en version 1 s’ouvre avec la version actuelle, sans perte', async () => {
+    // Schéma de la version 1 recopié en dur : il ne doit jamais suivre base.ts.
+    const v1 = new Dexie('ancienne')
+    v1.version(1).stores({
+      prefs: 'id', clubs: 'id', machinesPerso: 'id', exercicesPerso: 'id, machineId', reglagesMachine: '[clubId+machineId], clubId', reglagesExercice: 'exerciceId',
+      dossiers: 'id, ordre', routines: 'id, dossierId, ordre', seances: 'id, etat, debut, routineId, *exerciceIds, cleImport',
+    })
+    await v1.table('seances').add({ id: 's1', etat: 'terminee', debut: 5, exerciceIds: ['presse'], exercices: [] })
+    await v1.table('reglagesMachine').add({ clubId: 'c', machineId: 'presse-cuisses', valeurs: { Siège: '4' }, note: '' })
+    v1.close()
+    const b = new BaseFonte('ancienne')
+    expect(await b.seances.where('exerciceIds').equals('presse').count()).toBe(1)
+    expect((await b.reglagesMachine.get(['c', 'presse-cuisses']))?.valeurs).toEqual({ Siège: '4' })
+    b.close()
+  })
+})
