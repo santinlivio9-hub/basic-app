@@ -1,57 +1,78 @@
 @import 'tailwindcss';
 
-/* Sur iPhone, `ui-rounded` donne les chiffres ronds du système. Nunito ne sert qu'aux appareils qui ne l'ont pas. */
 @font-face {
-  font-family: 'Nunito Chiffres';
+  font-family: 'Figtree';
   font-display: swap;
-  font-weight: 200 1000;
-  src: url('@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2') format('woff2-variations');
+  font-weight: 300 900;
+  src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2-variations');
 }
 
-/* Trois couleurs : noir, blanc, orange. Le rouge ne sert qu'aux erreurs et aux suppressions, le framboise qu'aux muscles. */
+/* Style « Braise » : sombre et chaud, lumière venue du haut, relief. Une couleur par univers (voir `data-univers`) :
+   orange pour la muscu, vert pour la nutrition, bleu pour le suivi, or pour les records.
+   Le rouge ne sert qu'aux erreurs et aux suppressions, le framboise qu'aux muscles. */
 :root {
-  --fond: #000000;
-  --surface: #141416;
-  --surface-2: #212124;
-  --surface-3: #323237;
-  --feuille: #141416;
-  --trait: #2a2a2e;
-  --encre: #f5f5f7;
-  --encre-2: #a2a2a9;
-  --accent: #ff7300;
-  --accent-texte: #ff7300;
-  --sur-accent: #000000;
-  --alerte: #ff5b50;
+  --fond: #0e0a0d;
+  --surface: #211b1f;
+  --surface-2: #30282c;
+  --surface-3: #43383c;
+  --feuille: #1a1417;
+  --trait: #382e32;
+  --encre: #fff6ee;
+  --encre-2: #bcaca8;
+  --alerte: #ff7a6b;
+  --orange: #ffa14a;
+  --vert: #7ee6b0;
+  --bleu: #8fc3ff;
+  --or: #ffd25a;
   --muscle-1: #ff2d55;
   --muscle-2: #8f2f48;
-  --corps: #3d3d43;
+  --corps: #4a4145;
+  --clarte: #ffffff17;
+  --lumiere: #ffffff2e;
+  --creux: #08050799;
+  --ombre: #000000aa;
   color-scheme: dark;
 }
 :root[data-theme='clair'] {
-  --fond: #ffffff;
-  --surface: #f2f2f5;
-  --surface-2: #e5e5ea;
-  --surface-3: #d2d2d9;
-  --feuille: #ffffff;
-  --trait: #dcdce2;
-  --encre: #0b0b0c;
-  --encre-2: #57575e;
-  --accent: #ff7300;
-  --accent-texte: #b84a00;
-  --sur-accent: #000000;
-  --alerte: #c21414;
+  --fond: #fff8f1;
+  --surface: #ffffff;
+  --surface-2: #f8ebdf;
+  --surface-3: #ecd9c9;
+  --feuille: #fff8f1;
+  --trait: #efdfd2;
+  --encre: #22130f;
+  --encre-2: #6b554d;
+  --alerte: #b9150f;
+  --orange: #a84300;
+  --vert: #0a6843;
+  --bleu: #1b5ba6;
+  --or: #7a5400;
   --muscle-1: #ff2d55;
   --muscle-2: #ffa9ba;
-  --corps: #c8c8d0;
+  --corps: #d8c9c2;
+  --clarte: #ffffff00;
+  --lumiere: #ffffff;
+  --creux: #b9947a59;
+  --ombre: #7a3c1438;
   color-scheme: light;
 }
 /* Une feuille est posée au-dessus de la page : en sombre, tout y monte d'un cran. De même pour les commandes de la séance. */
 :root:not([data-theme='clair']) dialog, :root:not([data-theme='clair']) .dock {
-  --surface: #212124;
-  --surface-2: #323237;
-  --surface-3: #44444b;
-  --trait: #36363b;
+  --surface: #2b2327;
+  --surface-2: #3a3035;
+  --surface-3: #4d4146;
+  --trait: #43373c;
 }
+
+/* Univers. `accent` : milieu du dégradé, celui sur lequel on écrit. `tranche` : épaisseur des boutons. `lueur` : lumière en haut de page. */
+:root, [data-univers='muscu'] { --accent-clair: #ffb238; --accent: #ff7a14; --accent-fonce: #f0461c; --sur-accent: #1c0700; --tranche: #8f2c08; --accent-texte: var(--orange); --lueur-1: #7a2600; --lueur-2: #2a0f0a; }
+[data-univers='nutrition'] { --accent-clair: #7df5bf; --accent: #38d68d; --accent-fonce: #17a869; --sur-accent: #04140c; --tranche: #0b5a3d; --accent-texte: var(--vert); --lueur-1: #0b5a3d; --lueur-2: #0a231d; }
+[data-univers='suivi'] { --accent-clair: #b5d8ff; --accent: #6fb0ff; --accent-fonce: #3f82ea; --sur-accent: #04142b; --tranche: #1c4584; --accent-texte: var(--bleu); --lueur-1: #15407a; --lueur-2: #0c1a30; }
+[data-univers='records'] { --accent-clair: #fff0a8; --accent: #ffcb45; --accent-fonce: #f0a010; --sur-accent: #1f1400; --tranche: #855800; --accent-texte: var(--or); --lueur-1: #7a5200; --lueur-2: #2b1c06; }
+:root[data-theme='clair'], [data-theme='clair'] [data-univers='muscu'] { --lueur-1: #ffc794; --lueur-2: #ffeedd; }
+:root[data-theme='clair'][data-univers='nutrition'] { --lueur-1: #a5efcb; --lueur-2: #e6f9ec; }
+:root[data-theme='clair'][data-univers='suivi'] { --lueur-1: #b4d5ff; --lueur-2: #eaf2fd; }
+:root[data-theme='clair'][data-univers='records'] { --lueur-1: #ffe28f; --lueur-2: #fff5d8; }
 
 @theme inline {
   --color-*: initial;
@@ -67,25 +88,30 @@
   --color-accent-texte: var(--accent-texte);
   --color-sur-accent: var(--sur-accent);
   --color-alerte: var(--alerte);
-  --font-sans: -apple-system, system-ui, 'SF Pro Text', 'Segoe UI', Roboto, sans-serif;
-  --font-chiffres: ui-rounded, 'SF Pro Rounded', 'Nunito Chiffres', system-ui, sans-serif;
+  --color-orange: var(--orange);
+  --color-vert: var(--vert);
+  --color-bleu: var(--bleu);
+  --color-or: var(--or);
+  --font-sans: 'Figtree', -apple-system, system-ui, sans-serif;
+  --font-chiffres: 'Figtree', ui-rounded, system-ui, sans-serif;
   --radius-*: initial;
-  --radius-s: 12px;
+  --radius-s: 13px;
   --radius-m: 18px;
-  --radius-l: 26px;
+  --radius-l: 28px;
   --ease-net: cubic-bezier(0.32, 0.72, 0, 1);
 }
 
 @layer base {
   * { -webkit-tap-highlight-color: transparent; }
   html { background: var(--fond); height: 100%; -webkit-text-size-adjust: 100%; }
+  /* La lumière : une lueur de la couleur de l'univers, en haut à droite, qui reste en place quand on défile. */
+  html::before { content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(125% 46% at 88% 0, var(--lueur-1) 0, var(--lueur-2) 48%, var(--fond) 82%); }
   body {
-    background: var(--fond);
     color: var(--encre);
     font-family: var(--font-sans);
     font-size: 17px;
     line-height: 1.35;
-    letter-spacing: -0.01em;
+    letter-spacing: -0.005em;
     min-height: 100%;
     overscroll-behavior-y: none;
     -webkit-font-smoothing: antialiased;
@@ -102,24 +128,49 @@
   button, input, select, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
   button { cursor: pointer; touch-action: manipulation; }
   button:disabled { cursor: default; opacity: 0.4; }
-  h1, h2, h3 { font-weight: 700; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
+  h1, h2, h3 { font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; text-wrap: balance; }
   :focus-visible { outline: 3px solid var(--accent-texte); outline-offset: 2px; }
   ::selection { background: var(--accent); color: var(--sur-accent); }
 }
 
 @layer components {
-  .grand-titre { font-size: 34px; font-weight: 750; letter-spacing: -0.025em; line-height: 1.08; }
-  /* Chiffres ronds à chasse fixe : ils ne bougent pas quand la valeur change. */
-  .chiffres { font-family: var(--font-chiffres); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.02em; }
+  .grand-titre { font-size: 34px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.06; }
+  /* Chiffres à chasse fixe : ils ne bougent pas quand la valeur change. */
+  .chiffres { font-family: var(--font-chiffres); font-variant-numeric: tabular-nums; font-weight: 800; letter-spacing: -0.03em; }
   .tab { font-variant-numeric: tabular-nums; }
-  .page { padding: calc(env(safe-area-inset-top) + 10px) 16px 28px; max-width: 640px; margin-inline: auto; }
-  .carte { background: var(--surface); border-radius: var(--radius-l); padding: 16px; }
-  .groupe { background: var(--surface); border-radius: var(--radius-l); overflow: hidden; }
+  .page { padding: calc(env(safe-area-inset-top) + 12px) 16px 32px; max-width: 640px; margin-inline: auto; }
+
+  /* Relief : une arête éclairée en haut, une ombre portée dessous. */
+  .carte, .groupe { background: linear-gradient(165deg, var(--clarte), transparent 70%) var(--surface); border-radius: var(--radius-l); box-shadow: inset 0 1px 0 var(--lumiere), 0 14px 28px -16px var(--ombre); }
+  .carte { padding: 18px; }
+  .groupe { overflow: hidden; }
   .groupe > * { position: relative; }
   .groupe > * + *::before { content: ''; position: absolute; inset: 0 0 auto 16px; height: 1px; background: var(--trait); }
-  .dock { background: var(--feuille); border-top: 1px solid var(--trait); }
-  :root:not([data-theme='clair']) .dock { background: #1b1b1e; }
-  .defile { overflow-x: auto; scrollbar-width: none; }
+
+  /* Carte vedette : une par écran au plus. Ses boutons sont sombres. */
+  .heros { background: linear-gradient(150deg, var(--accent-clair), var(--accent) 48%, var(--accent-fonce)); color: var(--sur-accent); border-radius: var(--radius-l); padding: 18px; box-shadow: inset 0 1px 0 #ffffff88, 0 20px 40px -18px var(--accent-fonce); }
+  .heros :focus-visible { outline-color: var(--sur-accent); }
+
+  /* Touches : elles ont une épaisseur, et s'enfoncent quand on appuie. */
+  .touche { background-image: linear-gradient(var(--clarte), transparent); box-shadow: inset 0 1px 0 var(--lumiere), 0 3px 0 var(--creux); transition: transform 90ms, box-shadow 90ms, filter 150ms; }
+  .touche:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--lumiere), 0 1px 0 var(--creux); }
+  .touche-accent { background: linear-gradient(var(--accent-clair), var(--accent) 60%); color: var(--sur-accent); box-shadow: inset 0 1px 0 #ffffffa6, 0 5px 0 var(--tranche), 0 14px 22px -10px var(--ombre); transition: transform 90ms, box-shadow 90ms; }
+  .touche-accent:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 1px 0 #ffffffa6, 0 1px 0 var(--tranche); }
+  .touche-sombre { background: linear-gradient(#33190f, #150804); color: #fff6ee; box-shadow: inset 0 1px 0 #ffffff40, 0 5px 0 var(--tranche); transition: transform 90ms, box-shadow 90ms; }
+  .touche-sombre:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 1px 0 #ffffff40, 0 1px 0 var(--tranche); }
+  /* Pastille d'accent : jour fait, série validée, case cochée. */
+  .plein { background: linear-gradient(var(--accent-clair), var(--accent)); color: var(--sur-accent); box-shadow: inset 0 1px 0 #ffffff80; }
+  /* Creux : là où on écrit, et le fond des choix. */
+  .creux { box-shadow: inset 0 2px 4px var(--creux); }
+
+  /* Barres qui restent en place : la page passe dessous, estompée pour rester lisible. Le bord se fond dans la page. */
+  .barre::before, .barre-pied::before { content: ''; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--fond) 74%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask: linear-gradient(#000 calc(100% - 22px), transparent); mask: linear-gradient(#000 calc(100% - 22px), transparent); }
+  .barre-pied::before { inset: -14px 0 0; -webkit-mask: linear-gradient(transparent, #000 22px); mask: linear-gradient(transparent, #000 22px); }
+  .barre-onglets { background: color-mix(in srgb, var(--fond) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
+  /* En haut de page, rien à cacher : la barre n'apparaît qu'en défilant, là où le navigateur le permet. */
+  @supports (animation-timeline: scroll()) { .barre::before { animation: apparait linear both; animation-timeline: scroll(root); animation-range: 0 48px; } }
+  .dock { background: linear-gradient(var(--clarte), transparent 40px) var(--feuille); border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: inset 0 1px 0 var(--lumiere), 0 -14px 30px -12px var(--ombre); }
+  .defile { overflow-x: auto; scrollbar-width: none; padding-bottom: 5px; }
   .defile::-webkit-scrollbar { display: none; }
 }
 

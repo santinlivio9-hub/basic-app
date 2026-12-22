@@ -32,8 +32,8 @@ export default function FicheExercice() {
       <p className="mt-1.5 mb-4 text-encre-2">{e.nomEn}</p>
       {e.mesure === 'charge' && lourde && m?.sens !== 'assistance' && (
         <dl className="grid grid-cols-2 gap-3">
-          <div className="carte"><dt className="text-[15px] text-encre-2">Meilleure charge</dt><dd className="chiffres text-[38px] leading-tight">{lourde.charge!.etiquette}<span className="font-sans text-[17px] font-normal tracking-normal text-encre-2"> kg × {lourde.reps}</span></dd></div>
-          <div className="carte"><dt className="text-[15px] text-encre-2">1RM estimé</dt><dd className="chiffres text-[38px] leading-tight">{rm ? nombreFr(rm, 0) : '–'}<span className="font-sans text-[17px] font-normal tracking-normal text-encre-2"> kg</span></dd></div>
+          <div className="carte"><dt className="text-[15px] text-encre-2">Meilleure charge</dt><dd className="chiffres text-[38px] leading-tight">{lourde.charge!.etiquette}<span className="text-[17px] font-medium tracking-normal text-encre-2"> kg × {lourde.reps}</span></dd></div>
+          <div className="carte"><dt className="text-[15px] text-encre-2">1RM estimé</dt><dd className="chiffres text-[38px] leading-tight">{rm ? nombreFr(rm, 0) : '–'}<span className="text-[17px] font-medium tracking-normal text-encre-2"> kg</span></dd></div>
         </dl>
       )}
       <CarteMuscles {...e.muscles} />

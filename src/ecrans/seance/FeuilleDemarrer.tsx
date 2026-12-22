@@ -14,11 +14,11 @@ export function FeuilleDemarrer({ x, onFermer }: { x: Demarrage; onFermer: () =>
   return (
     <Feuille ouvert titre="Démarrer une séance" onFermer={onFermer}>
       {p && (
-        <div className="carte mb-3">
-          <p className="text-[15px] text-encre-2">Prochaine, {x.derniereFois(p)}</p>
+        <div data-univers="muscu" className="heros mb-4">
+          <p className="font-semibold">Prochaine, {x.derniereFois(p)}</p>
           <h3 className="mb-3 text-[26px]">{p.nom}</h3>
           <BandeMachines exercices={p.exercices.map((e) => e.exerciceId)} />
-          <Bouton variante="principal" icone="lecture" className="mt-4 min-h-14 w-full text-lg" onClick={() => x.lancer(p)}>Démarrer</Bouton>
+          <Bouton variante="heros" icone="lecture" className="mt-4 mb-1 min-h-14 w-full text-lg" onClick={() => x.lancer(p)}>Démarrer</Bouton>
         </div>
       )}
       <div className="groupe">

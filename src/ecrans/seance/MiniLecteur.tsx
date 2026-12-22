@@ -17,7 +17,7 @@ export function MiniLecteur({ s }: { s: Seance }) {
   const faites = s.exercices.reduce((n, x) => n + nbValidees(x), 0)
   const total = s.exercices.reduce((n, x) => n + x.series.length, 0)
   return (
-    <Link to="/seance" aria-label={`Reprendre la séance ${s.nom}`} className="relative mx-2 mb-2 flex min-h-16 animate-[monte_240ms_var(--ease-net)] items-center gap-3 overflow-hidden rounded-l bg-surface-2 py-2 pr-4 pl-2 active:bg-surface-3">
+    <Link to="/seance" data-univers="muscu" aria-label={`Reprendre la séance ${s.nom}`} className="relative mx-2 mb-2 flex min-h-16 animate-[monte_240ms_var(--ease-net)] items-center gap-3 carte rounded-[24px]! py-2! pr-4! pl-2! active:brightness-110">
       {m ? <VignetteMachine machine={m} muscles={info?.muscles} className="size-12 rounded-m bg-surface-3" /> : <span className="grid size-12 place-items-center rounded-m bg-surface-3"><Icone nom="seance" /></span>}
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block truncate font-semibold">{info?.nomFr ?? s.nom}</span>
@@ -29,7 +29,7 @@ export function MiniLecteur({ s }: { s: Seance }) {
           <span role="timer" className="chiffres text-xl text-accent-texte">{minutesSecondes(reste)}</span>
         </span>
       ) : <Icone nom="haut" className="shrink-0 text-accent-texte" strokeWidth={2.4} />}
-      {s.chrono && !fini && <span className="absolute inset-x-0 bottom-0 h-1 origin-left bg-accent transition-transform duration-250 ease-linear" style={{ transform: `scaleX(${Math.min(1, reste / s.chrono.dureeS)})` }} />}
+      {s.chrono && !fini && <span className="absolute inset-x-0 bottom-0 h-1 origin-left plein transition-transform duration-250 ease-linear" style={{ transform: `scaleX(${Math.min(1, reste / s.chrono.dureeS)})` }} />}
     </Link>
   )
 }

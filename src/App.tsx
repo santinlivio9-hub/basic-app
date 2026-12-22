@@ -45,8 +45,8 @@ function BoutonSeance({ encours }: { encours: boolean }) {
   const [ouvert, setOuvert] = useState(false)
   return (
     <>
-      <button type="button" onClick={() => (encours ? void nav('/seance') : setOuvert(true))} className="flex min-h-14 flex-col items-center justify-end gap-0.5 pb-[7px] text-[12px] font-semibold text-encre">
-        <span className={`grid place-items-center rounded-full bg-accent text-sur-accent ${encours ? 'h-[30px] w-14' : '-mt-6 size-[58px] ring-6 ring-fond'}`}><Icone nom={encours ? 'horloge' : 'seance'} taille={encours ? 22 : 30} strokeWidth={2.4} /></span>
+      <button type="button" data-univers="muscu" onClick={() => (encours ? void nav('/seance') : setOuvert(true))} className="flex min-h-14 flex-col items-center justify-end gap-0.5 pb-[7px] text-[12px] font-semibold text-encre">
+        <span className={`grid place-items-center ${encours ? 'plein h-[30px] w-14 rounded-s' : 'touche-accent -mt-7 size-[62px] rounded-[22px]'}`}><Icone nom={encours ? 'horloge' : 'seance'} taille={encours ? 22 : 30} strokeWidth={2.4} /></span>
         Séance
       </button>
       {ouvert && <Demarrer onFermer={() => setOuvert(false)} />}
@@ -66,7 +66,7 @@ function Onglets() {
       <main className="page w-full flex-1"><Outlet /></main>
       <div className="pointer-events-none sticky bottom-0 z-30 *:pointer-events-auto">
         <div className="mx-auto max-w-[640px]">{s && <MiniLecteur s={s} />}</div>
-        <nav aria-label="Principale" className="border-t border-trait bg-fond pb-[env(safe-area-inset-bottom)]">
+        <nav aria-label="Principale" className="barre-onglets shadow-[inset_0_1px_0_var(--lumiere)] pb-[env(safe-area-inset-bottom)]">
           <div className="mx-auto grid max-w-[640px] grid-cols-5">
             {GAUCHE.map((o) => <Onglet key={o.vers} {...o} />)}
             <BoutonSeance encours={!!s} />
@@ -91,10 +91,13 @@ function Theme() {
   return null
 }
 
-/** Chaque écran s'ouvre en haut. Le retour arrière reste géré par le navigateur. */
+/** La couleur de l'appli suit l'écran : voir les univers dans `styles.css`. */
+const universDe = (chemin: string) => (chemin.startsWith('/progres') ? 'suivi' : 'muscu')
+
+/** Chaque écran s'ouvre en haut et prend la couleur de son univers. Le retour arrière reste géré par le navigateur. */
 function HautDePage() {
   const { pathname } = useLocation()
-  useEffect(() => { void scrollTo(0, 0) }, [pathname])
+  useEffect(() => { void scrollTo(0, 0); document.documentElement.dataset.univers = universDe(pathname) }, [pathname])
   return null
 }
 

@@ -47,7 +47,7 @@ export default function Partage() {
         <>
           <Zone nom="Lien reçu" valeur={texte} onChange={setTexte} placeholder="Colle le lien ici" />
           <Bouton variante="principal" className="w-full" disabled={!texte.trim()} onClick={() => void lire(texte)}>Voir la routine</Bouton>
-          <label className="mt-3 flex min-h-12 cursor-pointer items-center justify-center rounded-full bg-surface font-semibold focus-within:outline-3 focus-within:outline-accent-texte active:bg-surface-2">
+          <label className="mt-3 flex min-h-12 cursor-pointer items-center justify-center rounded-m touche bg-surface-2 font-semibold focus-within:outline-3 focus-within:outline-accent-texte active:bg-surface-2">
             Ouvrir un fichier
             <input type="file" accept="application/json,.json" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (f) void lire(await f.text()) }} />
           </label>

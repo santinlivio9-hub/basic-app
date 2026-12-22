@@ -34,14 +34,15 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Une machine n'est pas un exercice : l'historique est par exercice.
 
 ## Interface
-- Trois couleurs : noir, blanc, orange `#FF7300`. Couleurs uniquement par les variables de `src/styles.css` ; `src/ui/contrastes.test.ts` vérifie l'AA.
-- Texte noir sur les boutons orange, jamais blanc. En thème clair, texte orange en `#B84A00`. Aplats, pas de dégradé.
-- Rouge : erreurs et suppressions, toujours avec une icône. Framboise `#FF2D55` : muscles travaillés, et rien d'autre. Une donnée « à vérifier » n'est pas une erreur : composant `AVerifier`.
-- Style iOS : grands titres, cartes `.carte` et listes `.groupe` très arrondies, boutons en pilule, chiffres ronds (`.chiffres`).
+- Style « Braise » : sombre et chaud, lumière venue du haut, relief. Couleurs uniquement par les variables de `src/styles.css` ; `src/ui/contrastes.test.ts` vérifie l'AA.
+- Une couleur par univers, posée par `data-univers` : orange muscu, vert nutrition, bleu suivi, or records. `accent` suit l'univers ; `orange`, `vert`, `bleu`, `or` teintent un titre ou un chiffre hors de leur univers.
+- Texte sombre (`sur-accent`) sur les aplats d'accent, jamais blanc.
+- Rouge : erreurs et suppressions, toujours avec une icône. Rouge framboisé : muscles travaillés, et rien d'autre. Une donnée « à vérifier » n'est pas une erreur : composant `AVerifier`.
+- Relief par les classes de `styles.css` : `.carte` et `.groupe`, `.heros` (une seule carte vedette par écran), `.touche`, `.touche-accent`, `.touche-sombre` (boutons, qui s'enfoncent), `.plein` (pastille d'accent), `.creux` (champs), `.barre`. Pas de bouton plat en pilule. Police Figtree, chiffres en `.chiffres`.
 - 5 onglets : Accueil, Routines, Séance (bouton central), Machines, Progrès. Réglages par la roue dentée de l'accueil. Mini-lecteur au-dessus des onglets quand une séance est en cours.
 - Séance en plein écran : repos en haut, commandes et clavier intégré en bas, feuilles qui montent du bas.
 - Zones tactiles de 48 px minimum, action principale en bas de l'écran, contraste AA.
-- Pas d'information donnée par la couleur seule. Pas d'emoji ni de flou décoratif. Pas de mascotte.
+- Pas d'information donnée par la couleur seule. Pas d'emoji. Flou réservé aux barres qui recouvrent la page. Pas de mascotte.
 - Animations de 150 à 250 ms, coupées si « réduire les animations » est actif.
 - Aucun logo ni habillage de marque. Mention d'indépendance dans « À propos ».
 - Dessins et code originaux, y compris quand Livio donne une référence visuelle.

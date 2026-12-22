@@ -63,10 +63,10 @@ function Calendrier({ seances }: { seances: Seance[] }) {
                   <td key={k} className="h-12 p-0">
                     {j && (fait ? (
                       <button type="button" aria-label={`${j}, ${fait.map((s) => s.nom).join(', ')}`} aria-pressed={jour === j} onClick={() => setJour(jour === j ? null : j)} className="grid size-full min-h-12 place-items-center">
-                        <span className={`grid size-10 place-items-center rounded-full bg-accent text-sur-accent ${jour === j ? 'outline-2 outline-offset-2 outline-encre' : ''}`}>{j}</span>
+                        <span className={`grid size-10 place-items-center rounded-s plein ${jour === j ? 'outline-2 outline-offset-2 outline-encre' : ''}`}>{j}</span>
                       </button>
                     ) : (
-                      <span className={`mx-auto grid size-10 place-items-center rounded-full ${auj ? 'outline-2 -outline-offset-2 outline-encre' : 'text-encre-2'}`}>{j}</span>
+                      <span className={`mx-auto grid size-10 place-items-center rounded-s ${auj ? 'outline-2 -outline-offset-2 outline-encre' : 'text-encre-2'}`}>{j}</span>
                     ))}
                   </td>
                 )

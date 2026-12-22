@@ -98,7 +98,7 @@ export default function MachinePerso() {
         <p className="mb-1.5 px-1 text-[15px] font-semibold">Photo, facultative</p>
         {apercu && <img src={apercu} alt="Aperçu" className="mb-2 max-h-52 rounded-l object-cover" />}
         <div className="flex gap-2">
-          <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-full bg-surface font-semibold focus-within:outline-3 focus-within:outline-accent-texte active:bg-surface-2">
+          <label className="flex min-h-12 flex-1 cursor-pointer items-center justify-center rounded-m touche bg-surface-2 font-semibold focus-within:outline-3 focus-within:outline-accent-texte active:bg-surface-2">
             {apercu ? 'Changer la photo' : 'Prendre ou choisir une photo'}
             <input type="file" accept="image/*" className="sr-only" onChange={async (e) => { const f = e.target.files?.[0]; if (!f) return; try { setPhoto(await reduire(f)); setErreur('') } catch { setErreur('Cette image ne peut pas être lue. Essaie une photo JPEG.') } }} />
           </label>

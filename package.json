@@ -19,7 +19,7 @@
     "publier": "npm run verifier && npm run build && npm run e2e && git push -u origin HEAD && git push origin HEAD:main"
   },
   "dependencies": {
-    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource-variable/figtree": "^5.3.1",
     "@react-three/fiber": "^9.8.2",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",

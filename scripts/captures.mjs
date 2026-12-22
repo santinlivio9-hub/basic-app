@@ -24,7 +24,7 @@ await Promise.all(['sombre', 'clair'].map(async (theme) => {
     for (const x of petits) if (!vus.has(x)) { vus.add(x); if (theme === 'sombre') console.log('PETIT', nom, x) }
   }
   const vus = new Set()
-  const photo = async (nom, entiere = false) => { await mesurer(nom); if (!filtre || nom.includes(filtre)) { await p.locator('h1, h2').first().waitFor(); await p.waitForTimeout(60); await p.screenshot({ path: `captures/${nom}-${theme}.png`, fullPage: entiere }) } }
+  const photo = async (nom, entiere = false) => { await p.locator('h1, h2').first().waitFor(); await p.waitForTimeout(60); await mesurer(nom); if (!filtre || nom.includes(filtre)) { await p.screenshot({ path: `captures/${nom}-${theme}.png`, fullPage: entiere }) } }
   const clavier = p.getByRole('group', { name: 'Clavier' })
   const taper = async (n) => { for (const c of n) await clavier.getByRole('button', { name: c, exact: true }).click() }
   const bouton = (nom, exact = false) => p.getByRole('button', { name: nom, exact })

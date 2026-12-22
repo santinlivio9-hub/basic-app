@@ -59,10 +59,10 @@ export default function DetailSeance() {
       <p className="mt-1.5 mb-4 text-encre-2 first-letter:uppercase">{dateLongue(s.debut)}</p>
 
       <dl className="grid grid-cols-2 gap-3">
-        <div className="carte col-span-2">
-          <dt className="text-[15px] text-encre-2">Volume</dt>
-          <dd className="chiffres text-[46px] leading-tight">{kg(b.volume)}<span className="font-sans text-xl font-normal tracking-normal text-encre-2"> kg</span></dd>
-          {ba && <dd className="tab text-[15px] text-encre-2">{ecart(Math.round(b.volume - ba.volume), 'kg')}</dd>}
+        <div className="heros col-span-2">
+          <dt className="font-semibold">Volume</dt>
+          <dd className="chiffres text-[46px] leading-tight">{kg(b.volume)}<span className="text-xl font-semibold tracking-normal"> kg</span></dd>
+          {ba && <dd className="tab text-[15px]">{ecart(Math.round(b.volume - ba.volume), 'kg')}</dd>}
         </div>
         {[
           { n: 'Durée', v: dureeLisible(b.dureeMs), c: ba && ecart(Math.round((b.dureeMs - ba.dureeMs) / 60000), 'min') },
@@ -72,7 +72,7 @@ export default function DetailSeance() {
       {avant && <p className="mt-2 px-1 text-[15px] text-encre-2">Comparé à la même séance du {dateCourte(avant.debut)}.</p>}
 
       {b.records.length > 0 && (
-        <Section titre={<span className="flex items-center gap-2"><Icone nom="record" className="text-accent-texte" />{b.records.length} {b.records.length > 1 ? 'records' : 'record'}</span>}>
+        <Section ton="or" titre={<span className="flex items-center gap-2"><Icone nom="record" className="text-or" />{b.records.length} {b.records.length > 1 ? 'records' : 'record'}</span>}>
           <ul className="groupe">{b.records.map((r, i) => <li key={i} className="px-4 py-3"><span className="block font-semibold">{d.exercice(r.exerciceId)?.nomFr}</span><span className="tab text-[15px] text-encre-2">{texteRecord(r.record)}</span></li>)}</ul>
         </Section>
       )}

@@ -10,14 +10,22 @@ const feuille = { ...sombre, ...bloc(":root:not([data-theme='clair']) .dock") }
 const lum = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i]!, 0)
 const contraste = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m) as [number, number]; return (x + 0.05) / (y + 0.05) }
 
+// La page est éclairée par le haut : le texte se lit aussi au plus fort de la lueur.
+const lignes = css.split('\n').filter((l) => l.includes('--lueur-1:'))
+test.each(lignes.map((l) => [l.split(' {')[0]!, l] as const))('univers %s', (nom, l) => {
+  const u = Object.fromEntries([...l.matchAll(/--([\w-]+): (#[\da-f]{6})/g)].map((m) => [m[1]!, m[2]!]))
+  const c = nom.includes('clair') ? clair : sombre
+  for (const f of ['lueur-1', 'lueur-2']) expect(contraste(c.encre!, u[f]!), f).toBeGreaterThanOrEqual(4.5)
+  // Le grand titre et le texte d'appoint démarrent à gauche, où la lueur est au plus à moitié.
+  expect(contraste(c['encre-2']!, u['lueur-2']!)).toBeGreaterThanOrEqual(4.5)
+  if (u.accent) for (const f of ['accent-clair', 'accent', 'accent-fonce']) expect(contraste(u['sur-accent']!, u[f]!), f).toBeGreaterThanOrEqual(4.5)
+})
+
 test.each([['sombre', sombre], ['clair', clair], ['feuille sombre', feuille]])('contrastes AA, %s', (_, c) => {
   const t = (texte: string, ...fonds: string[]) => { for (const f of fonds) expect(contraste(c[texte]!, c[f]!), `${texte} sur ${f}`).toBeGreaterThanOrEqual(4.5) }
   t('encre', 'fond', 'surface', 'surface-2', 'surface-3', 'feuille')
   t('encre-2', 'fond', 'surface', 'surface-2', 'feuille')
-  t('accent-texte', 'fond', 'surface', 'feuille')
-  t('alerte', 'fond', 'surface', 'feuille')
-  t('sur-accent', 'accent')
-  expect(contraste(c['encre-2']!, '#1b1b1e'), 'commandes de la séance').toBeGreaterThanOrEqual(_ === 'clair' ? 0 : 4.5)
+  for (const n of ['alerte', 'orange', 'vert', 'bleu', 'or']) t(n, 'fond', 'surface', 'surface-2', 'feuille')
   // Un muscle travaillé se voit sur le corps, et le principal se distingue du secondaire.
   expect(contraste(c['muscle-1']!, c.surface!)).toBeGreaterThanOrEqual(3)
   expect(contraste(c['muscle-1']!, c['muscle-2']!)).toBeGreaterThanOrEqual(1.7)

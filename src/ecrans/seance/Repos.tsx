@@ -30,7 +30,7 @@ export function Repos({ chrono, prevuS, son, onRegler }: { chrono: Chrono | null
   const { reste, fini } = useRepos(chrono, son)
   if (!chrono) {
     return (
-      <button type="button" onClick={onRegler} className="flex h-14 w-full items-center gap-2.5 rounded-full bg-surface px-5 text-encre-2 active:bg-surface-2">
+      <button type="button" onClick={onRegler} className="flex h-14 w-full items-center gap-2.5 touche rounded-[20px] bg-surface px-5 text-encre-2">
         <Icone nom="horloge" taille={22} />
         <span className="flex-1 text-left">{prevuS > 0 ? 'Repos après la série' : 'Sans repos automatique'}</span>
         {prevuS > 0 && <span className="chiffres text-xl text-encre">{minutesSecondes(prevuS)}</span>}
@@ -39,17 +39,17 @@ export function Repos({ chrono, prevuS, son, onRegler }: { chrono: Chrono | null
   }
   if (fini) {
     return (
-      <button type="button" onClick={() => void arreter()} className="flex h-14 w-full animate-[apparait_200ms] items-center gap-2.5 rounded-full bg-accent px-5 text-sur-accent">
+      <button type="button" onClick={() => void arreter()} className="flex h-14 w-full animate-[apparait_200ms] items-center gap-2.5 rounded-[20px] plein px-5">
         <Icone nom="valide" taille={22} strokeWidth={3} />
         <span className="flex-1 text-left text-lg font-bold">Repos terminé</span>
         <span className="tab">depuis {minutesSecondes(reste)}</span>
       </button>
     )
   }
-  const touche = 'relative grid h-12 min-w-14 place-items-center rounded-full bg-surface-3 px-3 text-[15px] font-semibold active:brightness-125'
+  const touche = 'relative grid h-12 min-w-14 place-items-center touche rounded-[16px] bg-surface-3 px-3 text-[15px] font-semibold'
   return (
-    <div role="group" aria-label="Repos" className="relative flex h-14 items-center gap-1 overflow-hidden rounded-full bg-surface pr-1 pl-5">
-      <span className="absolute inset-0 origin-left bg-accent/25 transition-transform duration-250 ease-linear" style={{ transform: `scaleX(${Math.min(1, reste / chrono.dureeS)})` }} />
+    <div role="group" aria-label="Repos" className="relative flex h-14 items-center gap-1 creux overflow-hidden rounded-[20px] bg-surface pr-1 pl-5">
+      <span className="absolute inset-0 origin-left bg-linear-to-r from-accent/45 to-accent/20 transition-transform duration-250 ease-linear" style={{ transform: `scaleX(${Math.min(1, reste / chrono.dureeS)})` }} />
       <span className="relative flex flex-1 items-baseline gap-2">
         <span role="timer" className="chiffres text-[28px]">{minutesSecondes(reste)}</span>
         <span className="text-[15px]">repos</span>

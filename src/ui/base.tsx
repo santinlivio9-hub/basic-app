@@ -2,17 +2,18 @@ import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } f
 import { Link, useNavigate } from 'react-router'
 import { Icone } from './icones.tsx'
 
-type Variante = 'principal' | 'second' | 'discret' | 'danger'
+type Variante = 'principal' | 'heros' | 'second' | 'discret' | 'danger'
 
 const STYLES: Record<Variante, string> = {
-  principal: 'bg-accent text-sur-accent font-bold active:brightness-85',
-  second: 'bg-surface text-encre font-semibold active:bg-surface-3',
+  principal: 'touche-accent font-bold',
+  heros: 'touche-sombre font-bold',
+  second: 'touche bg-surface-2 text-encre font-semibold',
   discret: 'text-encre font-semibold active:bg-surface',
-  danger: 'bg-surface text-alerte font-semibold active:bg-surface-3',
+  danger: 'touche bg-surface-2 text-alerte font-semibold',
 }
 
 export const classeBouton = (v: Variante = 'second', extra = '') =>
-  `inline-flex items-center justify-center gap-2 min-h-12 rounded-full px-5 text-center leading-tight transition-[background-color,filter] duration-150 ${STYLES[v]} ${extra}`
+  `inline-flex items-center justify-center gap-2 min-h-12 rounded-m px-5 text-center leading-tight ${STYLES[v]} ${extra}`
 
 export function Bouton({ variante = 'second', icone, children, className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { variante?: Variante; icone?: string }) {
   return (
@@ -26,7 +27,7 @@ export function Bouton({ variante = 'second', icone, children, className = '', .
 /** Bouton rond. `nu` : sans fond, quand il est déjà posé sur une carte. */
 export function BoutonIcone({ icone, nom, nu, className = '', ...p }: ButtonHTMLAttributes<HTMLButtonElement> & { icone: string; nom: string; nu?: boolean }) {
   return (
-    <button type="button" aria-label={nom} className={`grid size-12 shrink-0 place-items-center rounded-full transition-colors duration-150 active:bg-surface-3 ${nu ? '' : 'bg-surface'} ${className}`} {...p}>
+    <button type="button" aria-label={nom} className={`grid size-12 shrink-0 place-items-center ${nu ? 'rounded-full active:bg-surface-3' : 'touche rounded-[17px] bg-surface-2'} ${className}`} {...p}>
       <Icone nom={icone} />
     </button>
   )
@@ -50,7 +51,7 @@ export function EnTete({ titre, retour, action }: { titre: string; retour?: stri
   const nav = useNavigate()
   return (
     <>
-      <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between bg-fond px-4 pt-[calc(env(safe-area-inset-top)+6px)] pb-2">
+      <div className="sticky top-0 z-20 -mx-4 flex items-center justify-between barre px-4 pt-[calc(env(safe-area-inset-top)+6px)] pb-2">
         <BoutonIcone icone="retour" nom="Retour" onClick={() => (window.history.state?.idx > 0 ? nav(-1) : nav(retour ?? '/', { replace: true }))} />
         {action && <div className="flex gap-2">{action}</div>}
       </div>
@@ -78,7 +79,7 @@ export function Feuille({ ouvert, titre, onFermer, children, pied }: { ouvert: b
       aria-labelledby={id}
       onCancel={(e) => { e.preventDefault(); onFermer() }}
       onClick={(e) => { if (e.target === ref.current) onFermer() }}
-      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none animate-[monte_240ms_var(--ease-net)] flex-col overflow-hidden rounded-t-l bg-feuille p-0 text-encre backdrop:animate-[apparait_200ms] backdrop:bg-black/65 open:flex sm:mx-auto sm:max-w-[640px]"
+      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none animate-[monte_240ms_var(--ease-net)] flex-col overflow-hidden rounded-t-l bg-feuille p-0 shadow-[inset_0_1px_0_var(--lumiere)] text-encre backdrop:animate-[apparait_200ms] backdrop:bg-[#0a0508]/70 open:flex sm:mx-auto sm:max-w-[640px]"
     >
       <div className="flex items-center justify-between gap-2 pt-4 pr-3 pb-3 pl-5">
         <h2 id={id} className="text-[22px]">{titre}</h2>
@@ -90,11 +91,14 @@ export function Feuille({ ouvert, titre, onFermer, children, pied }: { ouvert: b
   )
 }
 
-/** Une section de page : un titre, puis une carte. */
-export function Section({ titre, droite, children, className = '' }: { titre?: ReactNode; droite?: ReactNode; children: ReactNode; className?: string }) {
+export type Ton = 'orange' | 'vert' | 'bleu' | 'or'
+export const TONS: Record<Ton, string> = { orange: 'text-orange', vert: 'text-vert', bleu: 'text-bleu', or: 'text-or' }
+
+/** Une section de page : un titre, teinté si son sujet a sa couleur, puis une carte. */
+export function Section({ titre, droite, ton, children, className = '' }: { titre?: ReactNode; ton?: Ton; droite?: ReactNode; children: ReactNode; className?: string }) {
   return (
     <section className={`mt-7 ${className}`}>
-      {titre && <div className="mb-2.5 flex items-baseline justify-between gap-3 px-1"><h2 className="text-[22px]">{titre}</h2>{droite && <span className="text-[15px] text-encre-2">{droite}</span>}</div>}
+      {titre && <div className="mb-2.5 flex items-baseline justify-between gap-3 px-1"><h2 className={`text-[22px] ${ton ? TONS[ton] : ''}`}>{titre}</h2>{droite && <span className="text-[15px] text-encre-2">{droite}</span>}</div>}
       {children}
     </section>
   )
@@ -116,7 +120,7 @@ export function Erreur({ children }: { children: ReactNode }) {
 
 /** Information à vérifier : ce n'est pas une erreur, donc pas de rouge. */
 export function AVerifier({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <span className={`flex items-start gap-1.5 ${className}`}><Icone nom="info" taille={18} className="mt-0.5 shrink-0 text-accent-texte" /><span>{children}</span></span>
+  return <span className={`flex items-start gap-1.5 ${className}`}><Icone nom="info" taille={18} className="mt-0.5 shrink-0 text-or" /><span>{children}</span></span>
 }
 
 /** Ligne de liste, à ranger dans un `groupe`. */
@@ -145,7 +149,7 @@ export function Interrupteur({ actif, onChange, titre, detail }: { actif: boolea
         <span className="block leading-snug font-semibold">{titre}</span>
         {detail && <span className="block text-[15px] leading-snug text-encre-2">{detail}</span>}
       </span>
-      <span className={`flex h-8 w-[54px] shrink-0 items-center rounded-full px-1 transition-colors duration-150 ${actif ? 'justify-end bg-accent' : 'justify-start bg-surface-3'}`}>
+      <span className={`flex h-8 w-[54px] shrink-0 items-center rounded-full px-1 transition-colors duration-150 ${actif ? 'plein justify-end' : 'creux justify-start bg-surface-3'}`}>
         <span className={`grid size-6 place-items-center rounded-full ${actif ? 'bg-sur-accent text-accent' : 'bg-encre-2'}`}>{actif && <Icone nom="valide" taille={14} strokeWidth={3.4} />}</span>
       </span>
     </button>
@@ -155,9 +159,9 @@ export function Interrupteur({ actif, onChange, titre, detail }: { actif: boolea
 /** Choix exclusif court (thème, unité, vue). */
 export function Segments<V extends string>({ valeur, options, onChange, nom }: { valeur: V; options: { v: V; nom: string }[]; onChange: (v: V) => void; nom: string }) {
   return (
-    <div role="radiogroup" aria-label={nom} className="flex gap-1 rounded-full bg-surface p-1">
+    <div role="radiogroup" aria-label={nom} className="creux flex gap-1 rounded-[20px] bg-surface p-1">
       {options.map((o) => (
-        <button key={o.v} type="button" role="radio" aria-checked={o.v === valeur} onClick={() => onChange(o.v)} className={`min-h-12 flex-1 rounded-full px-2 text-[15px] leading-tight font-semibold transition-colors duration-150 ${o.v === valeur ? 'bg-encre text-fond' : 'text-encre-2'}`}>
+        <button key={o.v} type="button" role="radio" aria-checked={o.v === valeur} onClick={() => onChange(o.v)} className={`min-h-12 flex-1 rounded-[16px] px-2 text-[15px] leading-tight font-semibold transition-colors duration-150 ${o.v === valeur ? 'plein' : 'text-encre-2'}`}>
           {o.nom}
         </button>
       ))}
@@ -167,7 +171,7 @@ export function Segments<V extends string>({ valeur, options, onChange, nom }: {
 
 export function Puce({ actif, onClick, children, icone }: { actif: boolean; onClick: () => void; children: ReactNode; icone?: string }) {
   return (
-    <button type="button" aria-pressed={actif} onClick={onClick} className={`flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap transition-colors duration-150 ${actif ? 'bg-encre text-fond' : 'bg-surface text-encre active:bg-surface-2'}`}>
+    <button type="button" aria-pressed={actif} onClick={onClick} className={`flex min-h-12 shrink-0 items-center gap-1.5 rounded-[17px] px-4 text-[15px] font-semibold whitespace-nowrap ${actif ? 'plein' : 'touche bg-surface-2 text-encre'}`}>
       {actif ? <Icone nom="valide" taille={16} strokeWidth={3} /> : icone && <Icone nom={icone} taille={18} />}
       {children}
     </button>
@@ -176,10 +180,10 @@ export function Puce({ actif, onClick, children, icone }: { actif: boolean; onCl
 
 /** Case ronde des listes à choix multiple. */
 export function Coche({ actif }: { actif: boolean }) {
-  return <span className={`grid size-7 shrink-0 place-items-center rounded-full ${actif ? 'bg-accent text-sur-accent' : 'border-2 border-encre-2'}`}>{actif && <Icone nom="valide" taille={18} strokeWidth={3} />}</span>
+  return <span className={`grid size-7 shrink-0 place-items-center rounded-[10px] ${actif ? 'plein' : 'border-2 border-encre-2'}`}>{actif && <Icone nom="valide" taille={18} strokeWidth={3} />}</span>
 }
 
-export const CHAMP = 'w-full min-h-[52px] rounded-m border-2 border-transparent bg-surface px-4 text-[17px] placeholder:text-encre-2 focus:border-accent focus:outline-none'
+export const CHAMP = 'creux w-full min-h-[52px] rounded-m border-2 border-transparent bg-surface px-4 text-[17px] placeholder:text-encre-2 focus:border-accent focus:outline-none'
 
 export function Champ({ nom, valeur, onChange, aide, ...p }: { nom: string; valeur: string; onChange: (v: string) => void; aide?: string } & Omit<React.InputHTMLAttributes<HTMLInputElement>, 'onChange' | 'value'>) {
   const id = useId()
@@ -198,7 +202,7 @@ export function Recherche({ nom, valeur, onChange, placeholder }: { nom: string;
   return (
     <div className="relative">
       <Icone nom="recherche" taille={22} className="pointer-events-none absolute top-[13px] left-4 text-encre-2" />
-      <input ref={champ} type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} aria-label={nom} placeholder={placeholder} value={valeur} onChange={(e) => onChange(e.target.value)} className="min-h-12 w-full appearance-none rounded-full border-2 border-transparent bg-surface pr-12 pl-12 text-[17px] placeholder:text-encre-2 focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:appearance-none" />
+      <input ref={champ} type="search" enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false} aria-label={nom} placeholder={placeholder} value={valeur} onChange={(e) => onChange(e.target.value)} className="creux min-h-12 w-full appearance-none rounded-m border-2 border-transparent bg-surface pr-12 pl-12 text-[17px] placeholder:text-encre-2 focus:border-accent focus:outline-none [&::-webkit-search-cancel-button]:appearance-none" />
       {valeur && <button type="button" aria-label="Effacer la recherche" onClick={() => { onChange(''); champ.current?.focus() }} className="absolute top-0 right-0 grid size-12 place-items-center text-encre-2"><Icone nom="croix" taille={20} /></button>}
     </div>
   )
@@ -216,5 +220,5 @@ export function Zone({ nom, valeur, onChange, lignes = 3, placeholder }: { nom: 
 
 /** Action principale collée en bas d'un écran secondaire. */
 export const PiedDePage = ({ children, className = '' }: { children: ReactNode; className?: string }) => (
-  <div className={`sticky bottom-0 z-10 -mx-4 mt-5 bg-fond px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] ${className}`}>{children}</div>
+  <div className={`sticky bottom-0 z-10 -mx-4 mt-5 barre-pied px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] ${className}`}>{children}</div>
 )

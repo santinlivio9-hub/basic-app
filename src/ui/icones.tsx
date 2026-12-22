@@ -34,7 +34,7 @@ const T: Record<string, ReactNode> = {
   retablir: <path d="M5 5v5h5M5.5 9.7A7.5 7.5 0 1 1 5 14.5" />,
   record: <path d="M12 3.8l2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.8l-5.1 2.7 1-5.7-4.1-4 5.7-.8z" />,
   info: <><circle cx="12" cy="12" r="8.3" /><path d="M12 11v5" /><path d="M12 8h.01" strokeWidth="2.6" /></>,
-  lecture: <path d="M8 5.5v13l10.5-6.5z" />,
+  lecture: <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" />,
   pause: <path d="M8.5 6v12M15.5 6v12" />,
   cube: <><path d="M12 3.8l7 4v8.4l-7 4-7-4V7.8z" /><path d="M5 7.8l7 4 7-4M12 11.8v8.4" /></>,
   alerte: <><path d="M12 4.2l8.6 15H3.4z" /><path d="M12 10v4.2" /><path d="M12 16.8h.01" strokeWidth="2.6" /></>,

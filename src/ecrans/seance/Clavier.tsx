@@ -36,7 +36,7 @@ export function Clavier({ champs, actif, choisir, action, onAction, onFermer }: 
         {champs.map((x) => {
           const on = x.id === actif
           return (
-            <button key={x.id} type="button" aria-pressed={on} onClick={() => { setFrappe(null); choisir(x.id) }} className={`flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center rounded-m bg-surface-2 leading-none ${on ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}>
+            <button key={x.id} type="button" aria-pressed={on} onClick={() => { setFrappe(null); choisir(x.id) }} className={`flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center creux rounded-m bg-surface-2 leading-none ${on ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}>
               <span className="text-[13px] font-semibold text-encre-2">{x.nom}</span>
               <span aria-live={on ? 'polite' : undefined} className="mt-1 max-w-full truncate"><span className="chiffres text-[28px]">{(on && frappe !== null ? frappe : x.valeur) || '–'}</span> <span className="text-[13px] text-encre-2">{x.unite}</span></span>
             </button>
@@ -49,7 +49,7 @@ export function Clavier({ champs, actif, choisir, action, onAction, onFermer }: 
           const nom = { effacer: 'Effacer', moins: `${c.nom} : moins`, plus: `${c.nom} : plus`, ',': 'virgule' }[t as string] ?? t
           const icone = { effacer: 'effacer', moins: 'moins', plus: 'plus' }[t as string]
           return (
-            <button key={t} type="button" aria-label={nom} disabled={(t === ',' && c.entier) || (t === 'moins' && !c.moins) || (t === 'plus' && !c.plus)} onClick={() => taper(t)} className={`chiffres grid h-[54px] place-items-center rounded-m text-[26px] active:bg-surface-3 ${icone ? '' : 'bg-surface-2'} ${t === ',' ? 'disabled:invisible' : ''}`}>
+            <button key={t} type="button" aria-label={nom} disabled={(t === ',' && c.entier) || (t === 'moins' && !c.moins) || (t === 'plus' && !c.plus)} onClick={() => taper(t)} className={`chiffres grid h-[54px] place-items-center rounded-m text-[26px] ${icone ? 'active:bg-surface-3' : 'touche bg-surface-2'} ${t === ',' ? 'disabled:invisible' : ''}`}>
               {icone ? <Icone nom={icone} taille={28} strokeWidth={2.2} /> : t}
             </button>
           )

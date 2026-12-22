@@ -29,7 +29,7 @@ export function Machines() {
   return (
     <>
       <Titre actions={<BoutonIcone icone="plus" nom="Ajouter une machine" onClick={() => void nav('/machines/nouvelle')} />}>Machines</Titre>
-      <div className="sticky top-0 z-10 -mx-4 bg-fond px-4 pt-[env(safe-area-inset-top)] pb-3">
+      <div className="sticky top-0 z-10 barre -mx-4 px-4 pt-[env(safe-area-inset-top)] pb-3">
         <div className="flex gap-2">
           <div className="min-w-0 flex-1"><Recherche nom="Rechercher une machine" placeholder="Nom ou référence" valeur={q} onChange={(v) => regler('q', v)} /></div>
           <BoutonIcone icone="filtre" nom="Choisir un muscle ou un type" onClick={() => ouvrir(true)} />
@@ -45,13 +45,13 @@ export function Machines() {
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {res.map((m) => (
           <li key={m.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_232px]">
-            <Link to={`/machines/${m.id}`} className="relative flex h-full flex-col overflow-hidden rounded-l bg-surface active:bg-surface-2">
+            <Link to={`/machines/${m.id}`} className="relative flex h-full flex-col carte overflow-hidden p-0! active:brightness-110">
               <VignetteMachine nue machine={m} className="aspect-[5/4] w-full" />
               <span className="block px-3.5 pt-1.5 pb-4 leading-tight">
                 <span className="block font-semibold">{m.nomFr}</span>
                 <span className="mt-1 block text-[15px] text-encre-2">{m.perso ? 'Ajoutée par moi' : m.nomEn}</span>
               </span>
-              {d.machinesClub.has(m.id) && <span className="absolute top-2.5 right-2.5 grid size-7 place-items-center rounded-full bg-accent text-sur-accent"><Icone nom="valide" taille={18} strokeWidth={3} /><span className="sr-only">Dans mon club</span></span>}
+              {d.machinesClub.has(m.id) && <span className="absolute top-2.5 right-2.5 grid size-7 place-items-center rounded-[10px] plein"><Icone nom="valide" taille={18} strokeWidth={3} /><span className="sr-only">Dans mon club</span></span>}
             </Link>
           </li>
         ))}
