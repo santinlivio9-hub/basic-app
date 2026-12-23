@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { lazy, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState, type ComponentType, type ReactNode } from 'react'
 import { HashRouter, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { seanceEnCours } from './db/actions.ts'
 import { db } from './db/base.ts'
@@ -18,31 +18,37 @@ import { annoncer, Annonces } from './ui/Annonces.tsx'
 import { reglerClics } from './ui/son.ts'
 import { appliquerTheme } from './ui/theme.ts'
 
+/** Écrans les plus ouverts : leur code se charge pendant les temps morts, une fois l'accueil affiché. Le premier appui n'attend plus. La 3D n'en fait pas partie. */
+const aVenir: (() => Promise<unknown>)[] = []
+const bientot = <T extends ComponentType,>(charger: () => Promise<{ default: T }>) => { aVenir.push(charger); return lazy(charger) }
+const auCalme = (f: () => void) => (window.requestIdleCallback ? window.requestIdleCallback(f, { timeout: 2000 }) : setTimeout(f, 200))
+const prechauffer = () => { const f = aVenir.shift(); if (f) void f().catch(() => {}).then(() => auCalme(prechauffer)) }
+
 const Bienvenue = lazy(() => import('./ecrans/compte/Bienvenue.tsx'))
 const MdpProvisoire = lazy(() => import('./ecrans/compte/Entrer.tsx'))
-const Progres = lazy(() => import('./ecrans/progres/Progres.tsx'))
-const Manger = lazy(() => import('./ecrans/manger/Manger.tsx'))
+const Progres = bientot(() => import('./ecrans/progres/Progres.tsx'))
+const Manger = bientot(() => import('./ecrans/manger/Manger.tsx'))
 const Idees = lazy(() => import('./ecrans/manger/Idees.tsx'))
 const Calcul = lazy(() => import('./ecrans/manger/Calcul.tsx'))
-const Profil = lazy(() => import('./ecrans/profil/Profil.tsx'))
+const Profil = bientot(() => import('./ecrans/profil/Profil.tsx'))
 const Mesures = lazy(() => import('./ecrans/profil/Mesures.tsx'))
-const Machines = lazy(() => import('./ecrans/machines/Machines.tsx'))
-const Moi = lazy(() => import('./ecrans/moi/Moi.tsx'))
+const Machines = bientot(() => import('./ecrans/machines/Machines.tsx'))
+const Moi = bientot(() => import('./ecrans/moi/Moi.tsx'))
 const Compte = lazy(() => import('./ecrans/moi/Compte.tsx'))
 const APropos = lazy(() => import('./ecrans/moi/APropos.tsx'))
 const Club = lazy(() => import('./ecrans/moi/Club.tsx'))
 const Sauvegarde = lazy(() => import('./ecrans/moi/Donnees.tsx'))
 const DetailSeance = lazy(() => import('./ecrans/progres/DetailSeance.tsx'))
-const Records = lazy(() => import('./ecrans/records/Records.tsx'))
-const Fiche = lazy(() => import('./ecrans/machines/Fiche.tsx'))
+const Records = bientot(() => import('./ecrans/records/Records.tsx'))
+const Fiche = bientot(() => import('./ecrans/machines/Fiche.tsx'))
 const Charges = lazy(() => import('./ecrans/machines/Charges.tsx'))
 const MachinePerso = lazy(() => import('./ecrans/machines/MachinePerso.tsx'))
-const FicheExercice = lazy(() => import('./ecrans/machines/FicheExercice.tsx'))
-const Routine = lazy(() => import('./ecrans/routines/Routine.tsx'))
+const FicheExercice = bientot(() => import('./ecrans/machines/FicheExercice.tsx'))
+const Routine = bientot(() => import('./ecrans/routines/Routine.tsx'))
 const Organiser = lazy(() => import('./ecrans/routines/Organiser.tsx'))
 const Modeles = lazy(() => import('./ecrans/routines/Modeles.tsx'))
-const GardeRobe = lazy(() => import('./ecrans/mascotte/GardeRobe.tsx'))
-const Discussion = lazy(() => import('./ecrans/mascotte/Discussion.tsx'))
+const GardeRobe = bientot(() => import('./ecrans/mascotte/GardeRobe.tsx'))
+const Discussion = bientot(() => import('./ecrans/mascotte/Discussion.tsx'))
 const Partage = lazy(() => import('./ecrans/routines/Partage.tsx'))
 
 function Demarrer({ onFermer }: { onFermer: () => void }) {
@@ -102,6 +108,7 @@ function Portes({ children }: { children: ReactNode }) {
   const { accueilVu } = useDonnees().prefs
   const [saute] = useState(sansAccueil)
   const c = useLiveQuery(async () => (await db.compte.get('compte')) ?? null)
+  useEffect(() => { const t = setTimeout(() => auCalme(prechauffer), 1500); return () => clearTimeout(t) }, [])
   if (c === undefined) return accueilVu || saute ? children : null
   if (c?.connecte && c.fiche?.provisoire) return <MdpProvisoire c={c} />
   return accueilVu || saute ? children : <Bienvenue compte={c} />
