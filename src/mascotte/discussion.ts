@@ -234,7 +234,7 @@ export function repondre(texte: string, c: Contexte, s: Suite, graine: number): 
   const sure = CIBLES.find((x) => x.avant && x.motif.test(t))
   if (sure) return cibler(sure)
   // « Combien font 12 x 8 ? »
-  const op = /^(?:combien (?:font|fait)|(?:ça|ca) fait combien|calcule)? ?:? ?(\d+(?:[.,]\d+)?) ?(\+|-|−|\/|÷|×|\*|x|plus|moins|fois|divisé par|divise par) ?(\d+(?:[.,]\d+)?) ?[=?]* ?$/i.exec(texte.trim())
+  const op = /^(?:combien (?:font|fait)|(?:ça|ca) fait combien|calcule)? ?:? ?(\d+(?:[.,]\d+)?) ?(\+|-|−|\/|÷|×|\*|x|plus|moins|fois|divisé par|divise par) ?(\d+(?:[.,]\d+)?)[ =?]*$/i.exec(texte.trim())
   if (op && (/^(combien|ça|ca|calcule)|=/i.test(texte.trim()) || (/[+\-−÷*/]|plus|moins|divis/i.test(op[2]!) && !/16 ?\/ ?8/.test(op[0])))) {
     const a = Number(op[1]!.replace(',', '.')), b = Number(op[3]!.replace(',', '.')), s1 = op[2]!.toLowerCase()
     const x = /\+|plus/.test(s1) ? a + b : /-|−|moins/.test(s1) ? a - b : /\/|÷|divis/.test(s1) ? a / b : a * b
