@@ -61,6 +61,8 @@ export interface Prefs {
   theme: Theme
   rirVisible: boolean
   son: boolean
+  /** Sons des boutons, des séries et des messages. */
+  clics: boolean
   derniereSauvegarde: number | null
 }
 

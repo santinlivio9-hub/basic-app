@@ -19,14 +19,16 @@ export async function ajouterPrises(jour: string, repas: TypeRepas, l: { aliment
   return prises.map((p) => p.id)
 }
 export const majPrise = (id: string, p: Partial<Pick<Prise, 'grammes' | 'repas'>>) => db.prises.update(id, p)
-export const supprimerPrise = (id: string) => db.prises.delete(id)
+export const supprimerPrises = (ids: string[]) => db.prises.bulkDelete(ids)
+export const remettrePrise = (p: Prise) => db.prises.put(p)
 
-/** Recopie un repas (ou toute la journée) de la veille. Renvoie le nombre d'aliments repris. */
-export async function recopierVeille(jour: string, repas?: TypeRepas): Promise<number> {
+/** Recopie un repas (ou toute la journée) de la veille. Renvoie ce qui a été ajouté. */
+export async function recopierVeille(jour: string, repas?: TypeRepas): Promise<string[]> {
   const l = (await db.prises.where('jour').equals(decaler(jour, -1)).toArray()).filter((p) => !repas || p.repas === repas)
   const t = Date.now()
-  await db.prises.bulkAdd(l.map((p, i) => ({ ...p, id: uid(), jour, ajouteLe: t + i })))
-  return l.length
+  const copies = l.map((p, i) => ({ ...p, id: uid(), jour, ajouteLe: t + i }))
+  await db.prises.bulkAdd(copies)
+  return copies.map((p) => p.id)
 }
 
 export async function garderAliment(a: Omit<AlimentPerso, 'id' | 'perso' | 'creeLe'> & { id?: string }): Promise<AlimentPerso> {

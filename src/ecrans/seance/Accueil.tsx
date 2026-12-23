@@ -49,14 +49,14 @@ function Calories({ n, seul }: { n: Nutrition; seul: boolean }) {
   const reste = b ? b.kcal - total.kcal : 0
   const bloc = seul ? 'col-span-2 flex items-center gap-5' : 'flex flex-col'
   if (!b) return (
-    <Link to="/profil" data-univers="nutrition" className={`carte p-4! active:brightness-110 ${seul ? 'col-span-2' : 'flex flex-col'}`}>
+    <Link to="/profil" data-univers="nutrition" className={`carte p-4! appuyable ${seul ? 'col-span-2' : 'flex flex-col'}`}>
       <span className="block font-bold text-vert">Calories</span>
       <span className="mt-1.5 block text-[20px] leading-tight font-bold">Calcule ton quota du jour</span>
       <span className="mt-1.5 block text-[15px] text-encre-2">Sèche, maintien ou prise de masse</span>
     </Link>
   )
   return (
-    <Link to="/manger" data-univers="nutrition" className={`carte p-4! active:brightness-110 ${bloc}`}>
+    <Link to="/manger" data-univers="nutrition" className={`carte p-4! appuyable ${bloc}`}>
       {!seul && <span className="mb-2.5 block font-bold text-vert">Calories</span>}
       <span className={seul ? '' : 'mx-auto'}>
         <Anneau part={total.kcal / b.kcal} taille={124} trait={14} nom={`${entier(total.kcal)} kilocalories sur ${entier(b.kcal)}`}>
@@ -135,7 +135,7 @@ export function Accueil() {
       <div className="mt-4 grid grid-cols-2 gap-3">
         <Calories n={n} seul={!dernier} />
         {dernier && (
-          <Link to="/records" className="carte flex flex-col p-4! active:brightness-110">
+          <Link to="/records" className="carte flex flex-col p-4! appuyable">
             <span className="font-bold text-or">Dernier record</span>
             <span className="my-auto block py-2">
               <span className="block leading-none whitespace-nowrap"><span className="chiffres text-[40px]">{dernier.record.charge.etiquette}</span> <span className="text-[15px] font-semibold text-encre-2">kg × {dernier.record.reps}</span></span>

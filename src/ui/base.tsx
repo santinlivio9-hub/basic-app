@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from 'react'
+import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { Icone } from './icones.tsx'
 
@@ -60,30 +60,54 @@ export function EnTete({ titre, retour, action }: { titre: string; retour?: stri
   )
 }
 
-export const PageSecondaire = ({ children }: { children: ReactNode }) => <main className="mx-auto max-w-[640px] px-4 pb-[calc(env(safe-area-inset-bottom)+28px)]">{children}</main>
+export const PageSecondaire = ({ children }: { children: ReactNode }) => <main className="entre mx-auto max-w-[640px] px-4 pb-[calc(env(safe-area-inset-bottom)+28px)]">{children}</main>
 
-/** Feuille qui monte du bas : tout reste à portée du pouce. */
+/** Feuille qui monte du bas : tout reste à portée du pouce. On la referme en la tirant vers le bas, d'un appui à côté ou par la croix. */
 export function Feuille({ ouvert, titre, onFermer, children, pied }: { ouvert: boolean; titre: string; onFermer: () => void; children: ReactNode; pied?: ReactNode }) {
   const ref = useRef<HTMLDialogElement>(null)
   const id = useId()
+  const [sort, sortir] = useState(false)
+  const prise = useRef<{ y: number; t: number } | null>(null)
   useEffect(() => {
     const d = ref.current
     if (!d) return
     if (ouvert && !d.open) d.showModal()
     if (!ouvert && d.open) d.close()
   }, [ouvert])
+  const fin = useRef(onFermer)
+  useEffect(() => { fin.current = onFermer })
+  useEffect(() => {
+    if (!sort) return
+    const t = setTimeout(() => { sortir(false); fin.current(); if (ref.current) ref.current.style.transform = '' }, matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 170)
+    return () => clearTimeout(t)
+  }, [sort])
   if (!ouvert) return null
+  const fermer = () => { const d = ref.current; if (d) { d.style.transition = 'transform 180ms var(--ease-net)'; d.style.transform = 'translateY(100%)' } sortir(true) }
+  const poser = (y: number, duree: number) => { const d = ref.current!; d.style.transition = duree ? `transform ${duree}ms var(--ease-net)` : 'none'; d.style.transform = y ? `translateY(${y}px)` : '' }
+  const lacher = (e: PointerEvent<HTMLElement>) => {
+    const p = prise.current
+    prise.current = null
+    if (!p) return
+    const dy = e.clientY - p.y
+    if (e.type === 'pointerup' && dy > 24 && (dy > 110 || dy / (e.timeStamp - p.t) > 0.5)) fermer(); else poser(0, 200)
+  }
   return (
     <dialog
       ref={ref}
       aria-labelledby={id}
-      onCancel={(e) => { e.preventDefault(); onFermer() }}
-      onClick={(e) => { if (e.target === ref.current) onFermer() }}
-      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none animate-[monte_240ms_var(--ease-net)] flex-col overflow-hidden rounded-t-l bg-feuille p-0 shadow-[inset_0_1px_0_var(--lumiere)] text-encre backdrop:animate-[apparait_200ms] backdrop:bg-[#0a0508]/70 open:flex sm:mx-auto sm:max-w-[640px]"
+      onCancel={(e) => { e.preventDefault(); fermer() }}
+      onClick={(e) => { if (e.target === ref.current) fermer() }}
+      className={`m-0 mt-auto max-h-[90dvh] w-full max-w-none animate-[monte_240ms_var(--ease-net)] flex-col overflow-hidden rounded-t-l bg-feuille p-0 shadow-[inset_0_1px_0_var(--lumiere)] text-encre backdrop:animate-[apparait_200ms] backdrop:bg-[#0a0508]/70 backdrop:transition-opacity backdrop:duration-150 open:flex sm:mx-auto sm:max-w-[640px] ${sort ? 'pointer-events-none backdrop:opacity-0' : ''}`}
     >
-      <div className="flex items-center justify-between gap-2 pt-4 pr-3 pb-3 pl-5">
+      <div
+        className="relative flex touch-none items-center justify-between gap-2 pt-5 pr-3 pb-3 pl-5 select-none"
+        onPointerDown={(e) => { if (!(e.target as Element).closest('button')) { prise.current = { y: e.clientY, t: e.timeStamp }; e.currentTarget.setPointerCapture(e.pointerId) } }}
+        onPointerMove={(e) => { if (prise.current) poser(Math.max(0, e.clientY - prise.current.y), 0) }}
+        onPointerUp={lacher} onPointerCancel={lacher}
+      >
+        <span aria-hidden="true" className="absolute top-2 left-1/2 h-1.5 w-10 -translate-x-1/2 rounded-full bg-surface-3" />
         <h2 id={id} className="text-[22px]">{titre}</h2>
-        <BoutonIcone icone="croix" nom="Fermer" onClick={onFermer} />
+        <BoutonIcone icone="croix" nom="Fermer" onClick={fermer} />
       </div>
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
       <div className={`px-4 pb-[calc(env(safe-area-inset-bottom)+14px)] ${pied ? 'border-t border-trait pt-3' : ''}`}>{pied}</div>
@@ -104,9 +128,11 @@ export function Section({ titre, droite, ton, children, className = '' }: { titr
   )
 }
 
-export function Vide({ titre, children }: { titre: string; children?: ReactNode }) {
+/** Écran sans données. `image` : la mascotte, sur les grands écrans vides. */
+export function Vide({ titre, children, image }: { titre: string; children?: ReactNode; image?: ReactNode }) {
   return (
     <div className="px-1 py-10">
+      {image && <div className="-mt-6 mb-3 -ml-3 w-[168px]">{image}</div>}
       <h2 className="mb-1.5 text-[22px]">{titre}</h2>
       <div className="max-w-[36ch] text-encre-2">{children}</div>
     </div>
@@ -149,8 +175,8 @@ export function Interrupteur({ actif, onChange, titre, detail }: { actif: boolea
         <span className="block leading-snug font-semibold">{titre}</span>
         {detail && <span className="block text-[15px] leading-snug text-encre-2">{detail}</span>}
       </span>
-      <span className={`flex h-8 w-[54px] shrink-0 items-center rounded-full px-1 transition-colors duration-150 ${actif ? 'plein justify-end' : 'creux justify-start bg-surface-3'}`}>
-        <span className={`grid size-6 place-items-center rounded-full ${actif ? 'bg-sur-accent text-accent' : 'bg-encre-2'}`}>{actif && <Icone nom="valide" taille={14} strokeWidth={3.4} />}</span>
+      <span className={`flex h-8 w-[54px] shrink-0 items-center rounded-full px-1 transition-colors duration-150 ${actif ? 'plein' : 'creux bg-surface-3'}`}>
+        <span className={`grid size-6 place-items-center rounded-full transition-transform duration-220 ease-ressort ${actif ? 'translate-x-[22px] bg-sur-accent text-accent' : 'bg-encre-2'}`}>{actif && <Icone nom="valide" taille={14} strokeWidth={3.4} />}</span>
       </span>
     </button>
   )
@@ -158,10 +184,12 @@ export function Interrupteur({ actif, onChange, titre, detail }: { actif: boolea
 
 /** Choix exclusif court (thème, unité, vue). */
 export function Segments<V extends string>({ valeur, options, onChange, nom }: { valeur: V; options: { v: V; nom: string }[]; onChange: (v: V) => void; nom: string }) {
+  const n = options.length, i = options.findIndex((o) => o.v === valeur)
   return (
-    <div role="radiogroup" aria-label={nom} className="creux flex gap-1 rounded-[20px] bg-surface p-1">
+    <div role="radiogroup" aria-label={nom} className="creux relative flex gap-1 rounded-[20px] bg-surface p-1">
+      {i >= 0 && <span aria-hidden="true" className="plein absolute inset-y-1 left-1 rounded-[16px] transition-transform duration-220 ease-net" style={{ width: `calc((100% - ${4 + 4 * n}px) / ${n})`, transform: `translateX(calc(${i} * (100% + 4px)))` }} />}
       {options.map((o) => (
-        <button key={o.v} type="button" role="radio" aria-checked={o.v === valeur} onClick={() => onChange(o.v)} className={`min-h-12 flex-1 rounded-[16px] px-2 text-[15px] leading-tight font-semibold transition-colors duration-150 ${o.v === valeur ? 'plein' : 'text-encre-2'}`}>
+        <button key={o.v} type="button" role="radio" aria-checked={o.v === valeur} onClick={() => onChange(o.v)} className={`relative min-h-12 min-w-0 flex-1 basis-0 rounded-[16px] px-2 text-[15px] leading-tight font-semibold transition-colors duration-150 ${o.v === valeur ? 'text-sur-accent' : 'text-encre-2 active:text-encre'}`}>
           {o.nom}
         </button>
       ))}

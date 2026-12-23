@@ -107,3 +107,45 @@ export const PENDANT = {
       Bon. T'as bien mangé. J'ai rien à dire. Circule.`,
   },
 } satisfies Record<string, Banque>
+
+/** Sur le bilan, juste après avoir terminé. */
+export const FIN = {
+  finie: {
+    gentil: `{seriesd}, et chacune compte. Bravo, vraiment !
+      Séance terminée ! Bois un coup d'eau, tu l'as mérité.
+      C'est fait, et bien fait. Pense à manger dans les deux heures.
+      Tu as commencé, tu as tenu. Je suis fier de toi.
+      Beau travail. Ce soir, on dort bien.`,
+    muscle: `{seriesd} dans la poche ! Protéines, eau, sommeil.
+      Séance validée. Voilà comment on progresse !
+      Solide. On récupère, et on remet ça.
+      Travail terminé, travail bien fait.
+      Une brique de plus sur le mur !`,
+    mechant: `{seriesd}. J'attendais que tu craques. Tant pis pour moi.
+      Terminé ? Et t'es encore debout ? Alors t'en avais sous le pied.
+      Pas mal. Je le dirai à personne.
+      Fini. Range tes poids, essuie ton banc, et va MANGER.
+      Tu l'as fait. Je suis presque déçu, j'avais préparé un discours.
+      L: Mission remplie. Rompez.
+      R: J'ai compté chaque répétition. Certaines étaient même vraies.`,
+  },
+  record: {
+    gentil: `{nbrecords} aujourd'hui ! Tu te rends compte ?
+      {nbrecords} ! Je saute partout, regarde !
+      Tu viens de battre celui que tu étais hier. Bravo !`,
+    muscle: `{nbrecords} ! C'est EXACTEMENT pour ça qu'on vient !
+      {nbrecords} dans la même séance. Énorme !
+      Plus fort qu'avant. C'est écrit, c'est prouvé !`,
+    mechant: `{nbrecords}. Bon. RESPECT. T'as dix secondes, savoure.
+      {nbrecords}. J'ai rien de méchant à dire. Ça m'énerve.
+      Tiens, {nbrecords}. Alors c'était ça que tu cachais depuis des semaines.`,
+  },
+  vide: {
+    gentil: `Pas de série aujourd'hui, et ce n'est pas grave. On retente bientôt ?
+      Tu as ouvert la page, c'est déjà un pas.`,
+    muscle: `Rien de validé cette fois. La prochaine, on remplit la page !
+      Page blanche. On la remplit à la prochaine.`,
+    mechant: `Zéro série. ZÉRO. C'était pour la clim ?
+      T'as terminé une séance vide. Il fallait oser.`,
+  },
+} satisfies Record<string, Banque>

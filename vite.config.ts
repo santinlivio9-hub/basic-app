@@ -43,5 +43,6 @@ export default defineConfig({
   ],
   // Three.js pèse 1 Mo (265 ko compressé) : il n'est chargé qu'à l'ouverture d'une vue 3D.
   build: { target: 'es2022', chunkSizeWarningLimit: 1100 },
-  test: { include: ['src/**/*.test.ts'], environment: 'node', setupFiles: ['src/test-config.ts'] },
+  // Les machines de GitHub sont deux à trois fois plus lentes : un test long ne doit pas bloquer la publication.
+  test: { include: ['src/**/*.test.ts'], environment: 'node', setupFiles: ['src/test-config.ts'], testTimeout: 30_000 },
 })

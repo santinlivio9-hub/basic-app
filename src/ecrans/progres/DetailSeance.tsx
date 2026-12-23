@@ -8,6 +8,9 @@ import { bilan, precedenteIdentique, type InfoExercice } from '../../domaine/bil
 import { dureeLisible } from '../../domaine/chrono.ts'
 import { dateCourte, dateLongue } from '../../domaine/dates.ts'
 import { texteRecord } from '../../domaine/records.ts'
+import { graineDe, tirer } from '../../domaine/repliques.ts'
+import { Portrait } from '../../mascotte/Portrait.tsx'
+import { FIN } from '../../mascotte/repliques/seance.ts'
 import { Bouton, EnTete, Feuille, PageSecondaire, Section } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { texteSerie } from '../machines/FicheExercice.tsx'
@@ -50,6 +53,13 @@ export default function DetailSeance() {
       {fin && <p className="mb-1 flex items-center gap-2 text-[17px] font-semibold text-accent-texte"><Icone nom="valide" taille={22} strokeWidth={3} />Séance terminée</p>}
       <h1 className="grand-titre mt-1">{s.nom}</h1>
       <p className="mt-1.5 mb-4 text-encre-2 first-letter:uppercase">{dateLongue(s.debut)}</p>
+
+      {fin && d.mascotte.visible && (
+        <div className="-mt-2 mb-1 flex items-end gap-1">
+          <Portrait humeur={b.records.length ? 'fete' : d.mascotte.ton === 'gentil' ? 'content' : d.mascotte.ton === 'muscle' ? 'fort' : 'surpris'} className="-ml-3 w-[140px] shrink-0" />
+          <p className="bulle bulle-gauche mb-5 min-w-0 flex-1 p-4 text-[17px] leading-snug font-semibold text-pretty">{tirer(FIN[b.records.length ? 'record' : b.series ? 'finie' : 'vide'], d.mascotte.ton, d.mascotte.perso, { seriesd: b.series > 1 ? `${b.series} séries` : 'Une série', nbrecords: b.records.length > 1 ? `${b.records.length} records` : 'Un record' }, graineDe(s.id))}</p>
+        </div>
+      )}
 
       <dl className="grid grid-cols-2 gap-3">
         <div className="heros col-span-2">

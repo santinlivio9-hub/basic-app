@@ -47,7 +47,7 @@ export default function Machines() {
       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {res.map((m) => (
           <li key={m.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_232px]">
-            <Link to={`/machines/${m.id}`} className="relative flex h-full flex-col carte overflow-hidden p-0! active:brightness-110">
+            <Link to={`/machines/${m.id}`} className="relative flex h-full flex-col carte overflow-hidden p-0! appuyable">
               <VignetteMachine nue machine={m} className="aspect-[5/4] w-full" />
               <span className="block px-3.5 pt-1.5 pb-4 leading-tight">
                 <span className="block font-semibold">{m.nomFr}</span>

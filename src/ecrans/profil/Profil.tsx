@@ -44,7 +44,7 @@ export default function Profil() {
     <PageSecondaire>
       <EnTete titre="" retour="/" action={<BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} />} />
       <div className="-mt-3 mb-4 flex items-end gap-2">
-        <button type="button" aria-label="Habiller ma mascotte" onClick={() => void nav('/mascotte/tenue')} className="-ml-2 w-[136px] shrink-0 active:brightness-110"><Portrait humeur={HUMEUR_DU_TON[m.ton]} className="w-full" /></button>
+        <button type="button" aria-label="Habiller ma mascotte" onClick={() => void nav('/mascotte/tenue')} className="-ml-2 w-[136px] shrink-0 appuyable"><Portrait humeur={HUMEUR_DU_TON[m.ton]} className="w-full" /></button>
         <div className="mb-3 min-w-0 flex-1">
           <h1 className="grand-titre">Mon profil</h1>
           <Bouton icone="cintre" className="mt-3 w-full px-3!" onClick={() => void nav('/mascotte/tenue')}>Habiller {m.perso === 'livio' ? 'Livio' : 'Rato'}</Bouton>

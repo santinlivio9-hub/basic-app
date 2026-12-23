@@ -17,7 +17,7 @@ export function MiniLecteur({ s }: { s: Seance }) {
   const faites = s.exercices.reduce((n, x) => n + nbValidees(x), 0)
   const total = s.exercices.reduce((n, x) => n + x.series.length, 0)
   return (
-    <Link to="/seance" data-univers="muscu" aria-label={`Reprendre la séance ${s.nom}`} className="relative overflow-hidden mx-2 mb-2 flex min-h-16 animate-[monte_240ms_var(--ease-net)] items-center gap-3 carte rounded-[24px]! py-2! pr-4! pl-2! active:brightness-110">
+    <Link to="/seance" data-univers="muscu" aria-label={`Reprendre la séance ${s.nom}`} className="relative overflow-hidden mx-2 mb-2 flex min-h-16 animate-[monte_240ms_var(--ease-net)] items-center gap-3 carte rounded-[24px]! py-2! pr-4! pl-2! appuyable">
       {m ? <VignetteMachine machine={m} muscles={info?.muscles} className="size-12 rounded-m bg-surface-3" /> : <span className="grid size-12 place-items-center rounded-m bg-surface-3"><Icone nom="seance" /></span>}
       <span className="min-w-0 flex-1 leading-tight">
         <span className="block truncate font-semibold">{info?.nomFr ?? s.nom}</span>

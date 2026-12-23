@@ -1,10 +1,10 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { App } from './App.tsx'
-import { preparerSon } from './ui/son.ts'
+import { ecouterAppuis } from './ui/son.ts'
 import './styles.css'
 
-addEventListener('pointerdown', preparerSon)
+ecouterAppuis()
 
 createRoot(document.getElementById('racine')!).render(
   <StrictMode>

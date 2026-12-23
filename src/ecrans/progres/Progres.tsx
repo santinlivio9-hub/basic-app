@@ -6,6 +6,7 @@ import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
 import { dateLongue, grilleMois } from '../../domaine/dates.ts'
 import { decaler } from '../../domaine/nutrition.ts'
+import { Portrait } from '../../mascotte/Portrait.tsx'
 import { Avatar } from '../../mascotte/Avatar.tsx'
 import { BoutonIcone, Ligne, Section, Titre, Vide } from '../../ui/base.tsx'
 import { Courbe } from '../../ui/Courbe.tsx'
@@ -34,7 +35,7 @@ export default function Progres() {
           </div></Section>
         </>
       ) : (
-        <Vide titre="Rien à montrer encore">Ta première séance terminée apparaîtra ici, avec ses charges et ses records.</Vide>
+        <Vide titre="Rien à montrer encore" image={d.mascotte.visible && <Portrait humeur="explique" className="w-full" />}>Ta première séance terminée apparaîtra ici, avec ses charges et ses records.</Vide>
       )}
     </>
   )

@@ -13,11 +13,13 @@ import { e1rmAffichable } from '../../domaine/force.ts'
 import { recordsSerie, type RecordBattu } from '../../domaine/records.ts'
 import { estTravail, type ExerciceSeance, type Seance, type Serie } from '../../domaine/types.ts'
 import { MascotteSeance } from '../../mascotte/PetiteBulle.tsx'
+import { Portrait } from '../../mascotte/Portrait.tsx'
 import { Bouton, BoutonIcone, Vide } from '../../ui/base.tsx'
 import { ChoixExercice } from '../../ui/ChoixExercice.tsx'
 import { useEcranAllume, useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
+import { jouer } from '../../ui/son.ts'
 import { Clavier, type ChampClavier } from './Clavier.tsx'
 import { FeuilleDisques, FeuilleExercice, FeuilleFin, FeuillePlan, FeuilleReglages, FeuilleRemplacement, FeuilleSerie } from './Feuilles.tsx'
 import { AnnonceRecord, FeuilleRM } from './Record.tsx'
@@ -98,6 +100,7 @@ const resume = (x: Serie | null, mesure: string): string => {
 
 function Deroule({ s, avantFin }: { s: Seance; avantFin: () => void }) {
   useEcranAllume()
+  const d = useDonnees()
   const [panneau, ouvrir] = useState<Panneau>(null)
   const e = s.exercices.find((x) => x.uid === s.exerciceActif) ?? s.exercices[0]
   const fermer = () => ouvrir(null)
@@ -108,7 +111,7 @@ function Deroule({ s, avantFin }: { s: Seance; avantFin: () => void }) {
         <Exercice key={e.uid} s={s} e={e} panneau={panneau} ouvrir={ouvrir} />
       ) : (
         <div className="flex flex-1 flex-col justify-between px-4 pb-[calc(env(safe-area-inset-bottom)+16px)]">
-          <Vide titre="Séance libre">Ajoute ta première machine : les charges de la dernière fois seront déjà remplies.</Vide>
+          <Vide titre="Séance libre" image={d.mascotte.visible && <Portrait humeur="fort" className="w-full" />}>Ajoute ta première machine : les charges de la dernière fois seront déjà remplies.</Vide>
           <Bouton variante="principal" icone="plus" className="min-h-[60px] w-full text-xl" onClick={() => ouvrir('ajout')}>Ajouter un exercice</Bouton>
         </div>
       )}
@@ -178,6 +181,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
     void agir((y) => validerSerie(y, e.uid, x.uid, maintenant))
     const r = mesure === 'charge' ? recordsSerie({ ...x, valideeLe: maintenant }, e.series, passees, sens) : []
     annoncer(r.length ? r : null)
+    jouer(r.length ? 'record' : 'valide')
     choisir(null)
     ouvrir(null)
   }
@@ -283,7 +287,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
                       </>
                     )}
                     <td className="p-0">
-                      <button type="button" data-univers={record ? 'records' : 'muscu'} aria-pressed={fait} aria-label={fait ? `Série ${nom}, validée${record ? ', record' : ''}` : `Série ${nom} : valider`} onClick={() => { if (fait) { choisir(x.uid); void agir((y) => annulerSerie(y, e.uid, x.uid)) } else valider(x) }} className={`grid size-12 place-items-center rounded-[15px] ${fait ? 'plein' : 'border-2 border-surface-3 text-encre-2'} ${fait && Date.now() - x.valideeLe! < 600 ? 'animate-[pulse-valide_240ms_var(--ease-net)]' : ''}`}>{record ? <Icone nom="record" fill="currentColor" /> : <Icone nom="valide" strokeWidth={fait ? 3.2 : 2.2} />}</button>
+                      <button type="button" data-son={fait || manque(x) ? undefined : 'autre'} data-univers={record ? 'records' : 'muscu'} aria-pressed={fait} aria-label={fait ? `Série ${nom}, validée${record ? ', record' : ''}` : `Série ${nom} : valider`} onClick={() => { if (fait) { choisir(x.uid); void agir((y) => annulerSerie(y, e.uid, x.uid)) } else valider(x) }} className={`grid size-12 place-items-center rounded-[15px] ${fait ? 'plein' : 'border-2 border-surface-3 text-encre-2'} ${fait && Date.now() - x.valideeLe! < 600 ? 'animate-[pulse-valide_240ms_var(--ease-net)]' : ''}`}>{record ? <Icone nom="record" fill="currentColor" /> : <Icone nom="valide" strokeWidth={fait ? 3.2 : 2.2} />}</button>
                     </td>
                   </tr>
                 )
@@ -341,7 +345,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
 
             <div className="mt-3">
               {serie && serie.valideeLe === null ? (
-                <Bouton variante="principal" className="min-h-[60px] w-full text-xl" onClick={() => valider(serie)}>
+                <Bouton variante="principal" className="min-h-[60px] w-full text-xl" data-son={manque(serie) ? undefined : 'autre'} onClick={() => valider(serie)}>
                   {!manque(serie) ? `Valider la série ${rang}` : mesure !== 'charge' ? 'Saisir la durée' : serie.charge ? 'Saisir les répétitions' : 'Saisir la charge'}
                 </Bouton>
               ) : serie && choisie && suivante ? (

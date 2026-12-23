@@ -52,7 +52,9 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Séance en plein écran : repos en haut, commandes et clavier intégré en bas, feuilles qui montent du bas.
 - Zones tactiles de 48 px minimum, action principale en bas de l'écran, contraste AA.
 - Pas d'information donnée par la couleur seule. Pas d'emoji. Flou réservé aux barres qui recouvrent la page.
-- Animations de 150 à 250 ms, coupées si « réduire les animations » est actif.
+- Animations de 150 à 250 ms, coupées si « réduire les animations » est actif. Un bouton s'enfonce tout de suite (30 ms) et remonte en souplesse ; une carte ou une image cliquable prend `.appuyable`.
+- Sons dans `ui/son.ts`, coupables dans les réglages. Un clic général est posé sur tous les boutons ; `data-son="autre"` quand le bouton a le sien.
+- Une suppression sans confirmation se rattrape : `annoncer(texte, defaire)` (`ui/Annonces.tsx`). Les feuilles se ferment en les tirant vers le bas.
 - Aucun logo ni habillage de marque. Mention d'indépendance dans « À propos ».
 - Dessins et code originaux, y compris quand Livio donne une référence visuelle.
 

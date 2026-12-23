@@ -1,12 +1,13 @@
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import type { Prise } from '../../db/types.ts'
-import { majPrise, recopierVeille, supprimerPrise } from '../../db/nutrition.ts'
+import { majPrise, recopierVeille, remettrePrise, supprimerPrises } from '../../db/nutrition.ts'
 import { dateLongue } from '../../domaine/dates.ts'
 import { additionner, decaler, ecartJours, pour, repasDeLHeure, REPAS, tempsDe, type Macros, type TypeRepas } from '../../domaine/nutrition.ts'
 import { Avatar } from '../../mascotte/Avatar.tsx'
 import { PetiteBulle } from '../../mascotte/PetiteBulle.tsx'
 import { Anneau } from '../../ui/Anneau.tsx'
+import { annoncer } from '../../ui/Annonces.tsx'
 import { Bouton, BoutonIcone, Feuille, Ligne, Segments, Section, Titre } from '../../ui/base.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
@@ -55,7 +56,7 @@ export default function Manger() {
       {recul === 0 && <PetiteBulle quoi={x.besoins && total.kcal >= x.besoins.kcal * 0.95 ? 'mangercomplet' : 'manger'} cle={`${jour}${l.length}`} variables={{ pmanque: x.besoins && x.besoins.p - total.p > 5 ? entier(x.besoins.p - total.p) : null, reste: x.besoins && x.besoins.kcal > total.kcal ? entier(x.besoins.kcal - total.kcal) : null }} className="mt-5" />}
 
       <div className="mt-4 grid gap-3">
-        {TYPES.map((r) => <Repas key={r} r={r} l={l.filter((p) => p.repas === r)} hier={hier.some((p) => p.repas === r)} onAjouter={() => ajouter(r)} onPrise={modifier} onHier={() => void recopierVeille(jour, r)} onGarder={() => garder(r)} />)}
+        {TYPES.map((r) => <Repas key={r} r={r} l={l.filter((p) => p.repas === r)} hier={hier.some((p) => p.repas === r)} onAjouter={() => ajouter(r)} onPrise={modifier} onHier={() => void recopierVeille(jour, r).then((ids) => annoncer(ids.length > 1 ? `${ids.length} aliments repris d’hier` : 'Un aliment repris d’hier', () => void supprimerPrises(ids)))} onGarder={() => garder(r)} />)}
       </div>
 
       <Section titre="Pour t’aider">
@@ -129,7 +130,7 @@ function ModifierPrise({ prise, x, onFermer }: { prise: Prise; x: Nutrition; onF
   return (
     <Feuille ouvert titre={prise.nom} onFermer={onFermer} pied={
       <div className="flex gap-2.5">
-        <BoutonIcone icone="corbeille" nom="Supprimer" className="size-[56px]! text-alerte" onClick={() => { void supprimerPrise(prise.id); onFermer() }} />
+        <BoutonIcone icone="corbeille" nom="Supprimer" className="size-[56px]! text-alerte" onClick={() => { void supprimerPrises([prise.id]); annoncer(`Supprimé : ${prise.nom}`, () => void remettrePrise(prise)); onFermer() }} />
         <Bouton variante="principal" className="min-h-14 flex-1" onClick={() => { void majPrise(prise.id, { grammes, repas }); onFermer() }}>Enregistrer</Bouton>
       </div>
     }>

@@ -37,6 +37,7 @@ export default function Moi() {
       <Section titre="Pendant la séance">
         <div className="groupe">
           <Interrupteur titre="Son à la fin du repos" detail="Joue par-dessus ta musique, si le mode silencieux est coupé" actif={prefs.son} onChange={(son) => void majPrefs({ son })} />
+          <Interrupteur titre="Sons des boutons" detail="Un petit clic à chaque appui, et un son par série validée" actif={prefs.clics} onChange={(clics) => void majPrefs({ clics })} />
           <Interrupteur titre="Noter le RIR" detail="Répétitions qu’il te restait en réserve" actif={prefs.rirVisible} onChange={(rirVisible) => void majPrefs({ rirVisible })} />
         </div>
       </Section>

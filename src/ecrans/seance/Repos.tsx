@@ -4,7 +4,7 @@ import { ajusterChrono, minutesSecondes, restantS } from '../../domaine/chrono.t
 import type { Chrono } from '../../domaine/types.ts'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
-import { sonnerFinRepos } from '../../ui/son.ts'
+import { jouer } from '../../ui/son.ts'
 
 const ajuster = (delta: number) => agir((s) => (s.chrono ? { ...s, chrono: ajusterChrono(s.chrono, delta, Date.now()) } : s))
 const arreter = () => agir((s) => ({ ...s, chrono: null }))
@@ -20,7 +20,7 @@ export function useRepos(chrono: Chrono | null, son: boolean): { reste: number; 
     if (!chrono || !fini || dejaSonne === chrono.debut) return
     dejaSonne = chrono.debut
     // Pas de sonnerie au retour d'une longue veille : seulement si la fin arrive sous nos yeux.
-    if (son && reste > -2) sonnerFinRepos()
+    if (son && reste > -2) jouer('repos')
   }, [chrono, fini, reste, son])
   return { reste, fini }
 }

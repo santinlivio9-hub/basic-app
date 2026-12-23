@@ -17,7 +17,7 @@ export function PetiteBulle({ quoi, variables = {}, cle, className = '' }: { quo
   if (!m.visible) return null
   const texte = tirer(PENDANT[quoi], m.ton, m.perso, variables, graineDe(cle + quoi + m.ton + m.perso))
   return (
-    <button type="button" aria-label={`${m.perso === 'livio' ? 'Livio' : 'Rato'} : ${texte} Répondre`} onClick={() => void nav('/mascotte', { state: { texte, humeur: 'content' } })} className={`flex w-full items-end gap-2.5 text-left active:brightness-110 ${className}`}>
+    <button type="button" aria-label={`${m.perso === 'livio' ? 'Livio' : 'Rato'} : ${texte} Répondre`} onClick={() => void nav('/mascotte', { state: { texte, humeur: 'content' } })} className={`flex w-full items-end gap-2.5 text-left appuyable ${className}`}>
       <Tete className="size-14 shrink-0 rounded-[20px] bg-surface-2" />
       <span className="bulle bulle-gauche flex min-h-14 min-w-0 flex-1 items-center gap-2 py-2 pr-3 pl-4">
         <span key={texte} className="flex-1 animate-[apparait_200ms] text-[15px] leading-snug font-semibold text-pretty">{texte}</span>

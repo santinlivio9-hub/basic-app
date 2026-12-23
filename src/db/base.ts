@@ -63,7 +63,7 @@ export class BaseFonte extends Dexie {
   }
 }
 
-export const PREFS_DEFAUT: Prefs = { id: 'prefs', clubActifId: 'club-1', theme: 'sombre', rirVisible: false, son: true, derniereSauvegarde: null }
+export const PREFS_DEFAUT: Prefs = { id: 'prefs', clubActifId: 'club-1', theme: 'sombre', rirVisible: false, son: true, clics: true, derniereSauvegarde: null }
 
 export const MASCOTTE_DEFAUT: ReglageMascotte = { id: 'mascotte', perso: 'livio', habits: { livio: LOOK_DEFAUT.livio.habits, rato: LOOK_DEFAUT.rato.habits }, fond: 'braise', ton: 'gentil', visible: true }
 

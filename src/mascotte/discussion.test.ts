@@ -14,7 +14,7 @@ import { CONSEILS_DITS } from './repliques/conseils.ts'
 import { CONVERSATION } from './repliques/conversation.ts'
 import { HUMEURS_DITES } from './repliques/humeurs.ts'
 import { JEUX, MOTIVE } from './repliques/jeux.ts'
-import { PENDANT } from './repliques/seance.ts'
+import { FIN, PENDANT } from './repliques/seance.ts'
 
 const VIDE: Matiere = {
   maintenant: new Date(2026, 11, 23, 12, 30).getTime(), encours: false, prochaine: null, depuis: null, total: 0, records: 0, meilleurs: [], poids: null, annulable: false,
@@ -110,17 +110,17 @@ describe('agir et suivre le fil', () => {
 })
 
 describe('répliques', () => {
-  const toutes = { ...ACCUEIL, ...CHIFFRES, ...CONSEILS_DITS, ...CONVERSATION, ...HUMEURS_DITES, ...JEUX, ...PENDANT, motive: MOTIVE } as Record<string, Banque>
-  it('chaque sujet a une réponse complète, dans chaque ton, pour les deux personnages, carnet vide ou plein', () => {
-    for (const m of [VIDE, PLEIN]) for (const { v: ton } of TONS_MASCOTTE) for (const perso of ['livio', 'rato'] as const) {
-      const x = contexte(m, ton, perso)
-      for (const phrase of [...NOMS_SUJETS, ...SUGGESTIONS_TOUTES, 'je pèse 80', '60 x 8', 'mon max au rowing', 'mon max au developpe assis', 'comment faire la presse', 'exercice pour les fessiers', 'la presse est prise', 'combien de calories dans une banane', 'j\'ai fini ma séance', 'j\'ai mangé du riz', 'combien il me reste', 'je mange quoi', 'mes records', 'ma derniere seance', 'ma semaine', 'pile ou face', 'on y va', 'quelle heure est il', 'quel jour on est'])
-        for (let g = 0; g < 6; g++) {
-          const r = repondre(phrase, x, RIEN, g * 977)
-          expect(r.textes.length, `${phrase}, ${ton}, ${perso}`).toBeGreaterThan(0)
-          for (const t of r.textes) expect(t, `${phrase}, ${ton}`).not.toMatch(/[{}]|undefined|null|NaN|^[LR]:/)
-        }
-    }
+  const toutes = { ...ACCUEIL, ...CHIFFRES, ...CONSEILS_DITS, ...CONVERSATION, ...HUMEURS_DITES, ...JEUX, ...PENDANT, ...Object.fromEntries(Object.entries(FIN).map(([k, b]) => [`fin-${k}`, b])), motive: MOTIVE } as Record<string, Banque>
+  const cas = [['vide', VIDE], ['plein', PLEIN]] as const
+  it.each(cas.flatMap(([carnet, m]) => TONS_MASCOTTE.flatMap(({ v: ton }) => (['livio', 'rato'] as const).map((perso) => ({ carnet, m, ton, perso })))))('chaque sujet a une réponse complète : $perso, $ton, carnet $carnet', ({ m, ton, perso }) => {
+    const x = contexte(m, ton, perso), fautes: string[] = []
+    for (const phrase of [...NOMS_SUJETS, ...SUGGESTIONS_TOUTES, 'je pèse 80', '60 x 8', 'mon max au rowing', 'mon max au developpe assis', 'comment faire la presse', 'exercice pour les fessiers', 'la presse est prise', 'combien de calories dans une banane', 'j\'ai fini ma séance', 'j\'ai mangé du riz', 'combien il me reste', 'je mange quoi', 'mes records', 'ma derniere seance', 'ma semaine', 'pile ou face', 'on y va', 'quelle heure est il', 'quel jour on est'])
+      for (let g = 0; g < 6; g++) {
+        const { textes } = repondre(phrase, x, RIEN, g * 977)
+        if (!textes.length) fautes.push(`${phrase} : rien`)
+        for (const t of textes) if (/[{}]|undefined|null|NaN|^[LR]:/.test(t)) fautes.push(`${phrase} : ${t}`)
+      }
+    expect(fautes).toEqual([])
   })
   it('chaque sujet connu mène à une vraie réponse', () => { for (const s of NOMS_SUJETS) expect(s in toutes || s in GRAVES_DITES || ['annuler', 'definition', 'poids', 'mesure', 'valeuraliment', 'chargeconseil', 'lancer', 'jeu', 'encore', 'tongentil', 'tonmechant', 'tonmuscle', 'persorato', 'persolivio'].includes(s), s).toBe(true) })
   it('une grande base, sans doublon dans une même liste', () => {

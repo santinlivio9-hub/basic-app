@@ -16,6 +16,7 @@ import { ACCUEIL } from '../../mascotte/repliques/accueil.ts'
 import { Scene } from '../../mascotte/Scene.tsx'
 import { Bouton, BoutonIcone, Coche, Feuille, Segments } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
+import { jouer } from '../../ui/son.ts'
 import { useContexte } from './useContexte.ts'
 
 /** Au-delà, c'est une nouvelle conversation : la mascotte reprend la parole. */
@@ -95,6 +96,7 @@ export default function Discussion() {
       const l = versMessages(r, r.faire?.type === 'perso' ? r.faire.perso : m.perso)
       if (fait) l[0]!.fait = fait
       await ajouterMessages(l)
+      jouer('message')
     } finally { occupe.current = false; reflechir(false) }
   }
   const toucher = (b: BoutonDit) => { if ('vers' in b) void nav(b.vers); else if ('action' in b) void agir(b.action) }
@@ -135,7 +137,7 @@ export default function Discussion() {
         <form onSubmit={(e) => { e.preventDefault(); void envoyer(texte) }} className={`flex shrink-0 items-center gap-2 px-4 pt-1 ${zone.clavier ? 'pb-2.5' : 'pb-[calc(env(safe-area-inset-bottom)+12px)]'}`}>
           <input ref={champ} aria-label={`Écrire à ${nom}`} value={texte} onChange={(e) => ecrire(e.target.value)} maxLength={300} enterKeyHint="send" autoComplete="off" placeholder="J’ai mangé 200 g de riz…" className="creux min-h-[52px] min-w-0 flex-1 rounded-[20px] border-2 border-transparent bg-surface-2 px-4 text-[17px] placeholder:text-encre-2 focus:border-accent focus:outline-none" />
           {/* Le champ garde la main : le clavier reste ouvert d'un message à l'autre. */}
-          <button type="submit" aria-label="Envoyer" disabled={!texte.trim()} onPointerDown={(e) => e.preventDefault()} className="touche-accent grid size-[52px] shrink-0 place-items-center rounded-[19px]"><Icone nom="envoyer" strokeWidth={2.8} /></button>
+          <button type="submit" data-son="autre" aria-label="Envoyer" disabled={!texte.trim()} onPointerDown={(e) => e.preventDefault()} className="touche-accent grid size-[52px] shrink-0 place-items-center rounded-[19px]"><Icone nom="envoyer" strokeWidth={2.8} /></button>
         </form>
       </section>
 

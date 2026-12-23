@@ -5,6 +5,7 @@ import { useDonnees } from '../../db/donnees.tsx'
 import { nombreFr } from '../../domaine/crans.ts'
 import { dateCourte, dateLongue } from '../../domaine/dates.ts'
 import { palmares, texteRecord } from '../../domaine/records.ts'
+import { Portrait } from '../../mascotte/Portrait.tsx'
 import { EnTete, Ligne, PageSecondaire, Segments, Vide } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
@@ -29,7 +30,7 @@ export default function Records() {
   return (
     <PageSecondaire>
       <EnTete titre="Records" retour="/progres" />
-      {!p.meilleurs.length ? <Vide titre="Aucun record encore">Une première séance pose tes repères. Dès la suivante, plus lourd ou plus de répétitions à la même charge compte comme un record.</Vide> : (
+      {!p.meilleurs.length ? <Vide titre="Aucun record encore" image={d.mascotte.visible && <Portrait humeur="pense" className="w-full" />}>Une première séance pose tes repères. Dès la suivante, plus lourd ou plus de répétitions à la même charge compte comme un record.</Vide> : (
         <>
           <section className="heros mb-4">
             <p className="flex items-center gap-1.5 font-semibold"><Icone nom="record" taille={20} fill="currentColor" />{dernier ? `Dernier record, ${dateCourte(dernier.date)}` : 'Tes repères sont posés'}</p>

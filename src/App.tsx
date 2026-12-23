@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { HashRouter, NavLink, Outlet, Route, Routes, useLocation, useNavigate } from 'react-router'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
+import { HashRouter, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { seanceEnCours } from './db/actions.ts'
 import { FournisseurDonnees, useDonnees } from './db/donnees.tsx'
 import { Routines } from './ecrans/routines/Routines.tsx'
@@ -13,6 +13,8 @@ import { EntretienPortraits } from './mascotte/Portrait.tsx'
 import { useMaintenant } from './ui/hooks.ts'
 import { MiseAJour } from './ui/MiseAJour.tsx'
 import { Icone } from './ui/icones.tsx'
+import { Annonces } from './ui/Annonces.tsx'
+import { reglerClics } from './ui/son.ts'
 import { appliquerTheme } from './ui/theme.ts'
 
 const Progres = lazy(() => import('./ecrans/progres/Progres.tsx'))
@@ -44,7 +46,7 @@ const DROITE = [{ vers: '/manger', nom: 'Manger', icone: 'manger' }, { vers: '/p
 
 const Onglet = ({ vers, nom, icone }: (typeof GAUCHE)[number]) => (
   <NavLink to={vers} end className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold ${isActive ? 'text-accent-texte' : 'text-encre-2'}`}>
-    {({ isActive }) => <><Icone nom={icone} taille={26} strokeWidth={isActive ? 2.4 : 1.9} />{nom}</>}
+    {({ isActive }) => <><span key={String(isActive)} className={isActive ? 'animate-[rebond_250ms_var(--ease-ressort)]' : ''}><Icone nom={icone} taille={26} strokeWidth={isActive ? 2.4 : 1.9} /></span>{nom}</>}
   </NavLink>
 )
 
@@ -88,7 +90,8 @@ function Onglets() {
 }
 
 function Theme() {
-  const { theme } = useDonnees().prefs
+  const { theme, clics } = useDonnees().prefs
+  useEffect(() => reglerClics(clics), [clics])
   useEffect(() => {
     appliquerTheme(theme)
     if (theme !== 'systeme') return
@@ -107,6 +110,9 @@ const universDe = (chemin: string) => UNIVERS.find(([d]) => chemin.startsWith(d)
 /** Chaque écran s'ouvre en haut et prend la couleur de son univers. Le retour arrière reste géré par le navigateur. */
 function HautDePage() {
   const { pathname } = useLocation()
+  const sens = useNavigationType()
+  // Un écran neuf glisse depuis la droite. Au retour, rien : le geste de l'iPhone anime déjà.
+  useLayoutEffect(() => { document.documentElement.dataset.sens = sens }, [sens, pathname])
   useEffect(() => { void scrollTo(0, 0); document.documentElement.dataset.univers = universDe(pathname) }, [pathname])
   return null
 }
@@ -152,6 +158,7 @@ export function App() {
             <Route path="moi/a-propos" element={<APropos />} />
           </Routes>
         </Suspense>
+        <Annonces />
         <MiseAJour />
       </HashRouter>
     </FournisseurDonnees>
