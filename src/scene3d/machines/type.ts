@@ -24,6 +24,8 @@ export interface Modele {
   reglages: string[]
   /** Direction de la vue trois quarts, en degrés depuis la face, positif vers la gauche du corps. */
   azimut: number
+  /** Autre angle quand une mascotte est dessus et qu'un disque cacherait son visage. */
+  azimutVisage?: number
   /** Points où la machine doit toucher le corps, calculés sans passer par le corps. */
   contacts(t: number): { main: Vector3; pied: Vector3; /** Côté droit, s'il diffère. */ mainD?: Vector3; piedD?: Vector3 }
   /** « pile » : la charge se règle à la broche. */

@@ -76,9 +76,12 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | L. Réponses précises et crues | Fait. Reprend les mots du message, comprend abréviations et fautes, suit la conversation, compare aux vrais records ; mode méchant avec gros mots |
 | M. Habits cohérents et mises à jour | Fait. Aucune pièce ne traverse l'autre (testé sur toutes les formes de hauts) ; nouvelle version cherchée en continu, annoncée dès le téléchargement, version visible dans les réglages |
 | O. Nom, logo et répartie | Fait. Rato Track, tête de Rato pour l'appli et de Livio pour l'administration ; 47 situations de répartie (clash, insultes, provocations), relances, message répété relevé, plus de lignes crues partout |
-| P. Mascottes sur les machines | Livio ou Rato, avec leur tenue, sur les 66 machines 3D ; choix gardé ; mains, pieds et tête vérifiés par test ; tenues contrôlées assises, couchées et bras levés |
+| P. Mascottes sur les machines | Livio ou Rato, avec leur tenue, sur toutes les machines 3D ; choix gardé ; mains, pieds et tête vérifiés par test ; tenues contrôlées assises, couchées et bras levés |
 | Q. Verre et repères | Barre d'onglets flottante en verre avec une loupe qui suit le doigt, boutons en verre, icônes de couleur sur les listes, les repas et les 15 familles d'aliments |
 | R. Sauvegarde automatique | Copies datées dans le téléphone (7 jours, puis une par semaine), restauration avec retour en arrière, état de la copie en ligne sur le même écran |
+| S. Retouches, vitesse et effort | Habits qui ne se déforment plus (bassin, manches, aisselles, cape), un seul moteur 3D gardé d'un écran à l'autre, réponses avec trois petits points, sueur et visages qui s'épuisent, 10 fonds et 15 qamis de foot de plus |
+| T. Machines ajoutées | 6 machines à disques, dont le développé couché guidé allongé : 72 en tout. Présence en club à vérifier |
+| U. Skills | 9 méthodes dans `.claude/skills/` |
 | N. Réponses ciblées | Fait. 166 situations précises en plus (santé, études, travail, repas, technique, réactions courtes), aide de l'appli, calculs, muscles négligés, repas du jour, avis chiffré sur un aliment |
 
 ### Phase 5 : progression, statistiques, import

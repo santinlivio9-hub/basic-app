@@ -1,4 +1,5 @@
 import { PerspectiveCamera, Scene, WebGLRenderer } from 'three'
+import { reglerRendu } from '../scene3d/moteur.ts'
 import { sommet, type Look } from './garderobe.ts'
 import { Mascotte } from './mascotte.ts'
 import type { NomPose, NomVisage } from './poses.ts'
@@ -12,7 +13,7 @@ export class Studio {
   private scene = new Scene()
   private m = new Mascotte()
   private eteindre: () => void
-  constructor() { this.eteindre = allumer(this.scene, this.r); this.scene.add(this.m.groupe) }
+  constructor() { reglerRendu(this.r); this.eteindre = allumer(this.scene, this.r); this.scene.add(this.m.groupe) }
 
   async prendre(q: Prise): Promise<HTMLCanvasElement> {
     const { r, m } = this

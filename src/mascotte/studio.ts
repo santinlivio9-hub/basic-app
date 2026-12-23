@@ -1,22 +1,20 @@
-import { BackSide, BoxGeometry, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, PerspectiveCamera, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, SRGBColorSpace, Vector3, WebGLRenderer } from 'three'
+import { BackSide, BoxGeometry, Color, DirectionalLight, HemisphereLight, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, Vector3, type WebGLRenderer } from 'three'
+import { reflets } from '../scene3d/moteur.ts'
 
-/** Lumière de la mascotte : grand panneau chaud devant, contre-jour froid derrière. */
-export function allumer(scene: Scene, r: WebGLRenderer): () => void {
-  r.shadowMap.enabled = true
-  r.shadowMap.type = PCFShadowMap
-  r.outputColorSpace = SRGBColorSpace
-  r.toneMapping = NeutralToneMapping
-  r.toneMappingExposure = 1.02
+function studio(): Scene {
   const st = new Scene()
   const pan = (l: number, h: number, p: number, x: number, y: number, z: number, c: [number, number, number], dedans = false) => { const m = new Mesh(new BoxGeometry(l, h, p), new MeshBasicMaterial({ color: new Color(...c), side: dedans ? BackSide : 0 })); m.position.set(x, y, z); st.add(m) }
   pan(20, 14, 20, 0, 4, 0, [0.42, 0.4, 0.42], true)
   pan(7, 5, 0.2, -4, 6, 8, [5, 4.8, 4.5])
   pan(0.2, 6, 6, 9, 4, 2, [2.2, 2.3, 2.6])
   pan(10, 0.2, 10, 0, 10.5, 0, [2.6, 2.6, 2.7])
-  const g = new PMREMGenerator(r), env = g.fromScene(st, 0.04)
-  g.dispose()
-  st.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose() } })
-  scene.environment = env.texture
+  return st
+}
+
+/** Lumière de la mascotte : grand panneau chaud devant, contre-jour froid derrière. */
+export function allumer(scene: Scene, r: WebGLRenderer): () => void {
+  const env = reflets(r, 'mascotte', studio, 0.04)
+  scene.environment = env.image
   scene.environmentIntensity = 0.62
   const ciel = new HemisphereLight(0xffffff, 0x8a7468, 0.7)
   const cle = new DirectionalLight(0xfff2e4, 2.1)
@@ -35,7 +33,7 @@ export function allumer(scene: Scene, r: WebGLRenderer): () => void {
   sol.receiveShadow = true
   sol.name = 'sol'
   scene.add(ciel, cle, cle.target, contre, sol)
-  return () => { scene.remove(ciel, cle, cle.target, contre, sol); sol.geometry.dispose(); sol.material.dispose(); cle.dispose(); env.dispose(); scene.environment = null }
+  return () => { scene.remove(ciel, cle, cle.target, contre, sol); sol.geometry.dispose(); sol.material.dispose(); cle.dispose(); env.liberer(); scene.environment = null }
 }
 
 export type Plan = 'pied' | 'buste' | 'tete' | 'jambes' | 'chaussures' | 'haut'

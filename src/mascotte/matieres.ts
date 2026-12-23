@@ -1,8 +1,8 @@
 import { CanvasTexture, Color, DoubleSide, FrontSide, MeshStandardMaterial, SRGBColorSpace, Vector3, Vector4, type Texture } from 'three'
 
-export const MOTIFS = ['uni', 'denim', 'camouflage', 'rayures', 'marin', 'cotes', 'cuir', 'fleurs', 'pois', 'poil', 'cheveux', 'peau', 'metal', 'spirale', 'raye-fin', 'vague', 'carreaux', 'tricot', 'leopard', 'flammes', 'etoiles', 'suede'] as const
+export const MOTIFS = ['uni', 'denim', 'camouflage', 'rayures', 'marin', 'cotes', 'cuir', 'fleurs', 'pois', 'poil', 'cheveux', 'peau', 'metal', 'spirale', 'raye-fin', 'vague', 'carreaux', 'tricot', 'leopard', 'flammes', 'etoiles', 'suede', 'bandes', 'centrale', 'manches'] as const
 export type Motif = (typeof MOTIFS)[number]
-export const DETAILS = ['rien', 'zip', 'boutons', 'bande', 'cotes-jambe', 'costume', 'croise', 'lacets', 'treillis', 'lin', 'jean', 'teddy', 'panneaux', 'biker', 'poche', 'dechire'] as const
+export const DETAILS = ['rien', 'zip', 'boutons', 'bande', 'cotes-jambe', 'costume', 'croise', 'lacets', 'treillis', 'lin', 'jean', 'teddy', 'panneaux', 'biker', 'poche', 'dechire', 'maillot'] as const
 export type Detail = (typeof DETAILS)[number]
 
 export interface Tissu {
@@ -12,14 +12,16 @@ export interface Tissu {
   d?: Detail
   /** Texte imprimé sur la poitrine. */
   imprime?: string
+  /** Numéro : grand dans le dos, petit devant. Il prend la dernière couleur, bordé de la première. */
+  numero?: string
   rug?: number
 }
 /** Coutures d'un vêtement : hauteur de l'ourlet, longueur des manches (0 sans manche). Pour un bas, `jambe`. */
 export interface Coutures { bas: number; manche: number; jambe?: boolean }
 
 const GLSL = /* glsl */ `
-varying vec3 vRepos;
-varying float vCreux; uniform float uRug; uniform vec3 uCout; uniform vec3 uC[4]; uniform vec4 uCoupe; uniform sampler2D uImprime; uniform vec3 uPieds;
+varying vec3 vRepos; varying float vBras;
+varying float vCreux; uniform float uRug; uniform vec3 uCout; uniform vec3 uC[4]; uniform vec4 uCoupe; uniform sampler2D uImprime; uniform sampler2D uNumero; uniform vec3 uPieds; uniform float uEffort;
 float h3(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 float br(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
@@ -27,10 +29,10 @@ float fb(vec3 p){ return br(p)*.6+br(p*2.1+7.)*.28+br(p*4.3+3.)*.12; }
 float trait(float d, float e){ float w=fwidth(d)+1e-5; return 1.-smoothstep(e-w,e+w,abs(d)); }
 float net(float d, float w){ return 1.-smoothstep(-w,w,d); }
 float dedans(float d){ float w=fwidth(d)+1e-5; return 1.-smoothstep(-w,w,d); }
-vec3 teinte; float haut; float rugo; float metal;
+vec3 teinte; float haut; float rugo; float metal; float tendu;
 // Couture creusée, et point de fil le long d'une ligne.
-void couture(float d, float ou){ float t=trait(d,.0011)*ou; haut-=2.4*t; teinte*=1.-.34*t; float b=exp(-abs(d)*420.)*ou; haut+=.35*b; }
-void fil(float d, float a, vec3 c, float ou){ float w=fwidth(a/.0068); float t=trait(d,.00085)*ou*mix(smoothstep(.17,.26,abs(fract(a/.0068)-.5)),.6,smoothstep(.35,.9,w)); teinte=mix(teinte,c,t*.85); haut+=1.3*t; }
+void couture(float d, float ou){ ou*=tendu; float t=trait(d,.0011)*ou; haut-=2.4*t; teinte*=1.-.34*t; float b=exp(-abs(d)*420.)*ou; haut+=.35*b; }
+void fil(float d, float a, vec3 c, float ou){ ou*=tendu; float w=fwidth(a/.0068); float t=trait(d,.00085)*ou*mix(smoothstep(.17,.26,abs(fract(a/.0068)-.5)),.6,smoothstep(.35,.9,w)); teinte=mix(teinte,c,t*.85); haut+=1.3*t; }
 // Le motif suit la forme : autour du buste, de chaque manche, de chaque jambe, et depuis le sommet du crâne.
 vec2 plat(vec3 p){ float s=abs(p.x), c=sign(p.x);
   if(p.y>1.2){
@@ -41,12 +43,15 @@ vec2 plat(vec3 p){ float s=abs(p.x), c=sign(p.x);
 #endif
   }
   vec2 d=vec2(s-.178,p.y-.925); float tr=dot(d,vec2(.766,.6428));
-  if(s>.172 && p.y>.56 && abs(tr)<.1) return vec2(c*(atan(tr,p.z)*.062+.31),-dot(d,vec2(.6428,-.766)));
+  if(vBras>.5) return vec2(c*(atan(tr,p.z)*.062+.31),-dot(d,vec2(.6428,-.766)));
   if(p.y<.5) return vec2(c*(atan(s-.107,p.z)*.09+.4),p.y);
   return vec2(atan(p.x,p.z)*.165,p.y); }
 float pas(vec3 p){ return (fwidth(p.x)+fwidth(p.y)+fwidth(p.z))*.8; }
 void habiller(vec3 p, vec3 base){
   teinte = base; haut = 0.; rugo = .86; metal = 0.;
+  // Bras levés, le tissu s'étire sous l'aisselle : fils et relief s'y effacent au lieu de baver.
+  vec3 rx=dFdx(p), ry=dFdy(p), ex=dFdx(vViewPosition), ey=dFdy(vViewPosition);
+  tendu = 1.-smoothstep(3.,10.,max(dot(ex,ex)/(dot(rx,rx)+1e-12),dot(ey,ey)/(dot(ry,ry)+1e-12)));
   float loinP = smoothstep(.0012,.0004,fwidth(p.x)+fwidth(p.y)+fwidth(p.z));
   float grain = br(p*430.)-.5;
 #if MOTIF == 0
@@ -121,6 +126,17 @@ void habiller(vec3 p, vec3 base){
 #if MOTIF == 21
   { haut=br(p*300.)*.7*loinP+fb(p*60.)*.5; teinte*=.88+.2*fb(p*22.); rugo=.97; }
 #endif
+  // Maillots, sur une robe longue : bras vaut 1 sur les manches, loinE est la distance depuis l'épaule.
+  vec2 ep=vec2(abs(p.x)-.178,p.y-.925); float loinE=dot(ep,vec2(.6428,-.766)), trav=dot(ep,vec2(.766,.6428)); float bras=smoothstep(-.7,.7,(vBras-.5)/(fwidth(vBras)+1e-5));
+#if MOTIF == 22
+  { float a=mix(atan(p.x,p.z)*9.,atan(trav,p.z)*3.,bras); float k=cos(a); teinte=mix(teinte,uC[1],dedans(k*.02)); haut=grain*.3*loinP; }
+#endif
+#if MOTIF == 23
+  { float x=abs(p.x), ici=1.-bras; teinte=mix(teinte,uC[2],dedans(x-.066)*ici); teinte=mix(teinte,uC[1],dedans(x-.052)*ici); haut=grain*.3*loinP; }
+#endif
+#if MOTIF == 24
+  { teinte=mix(teinte,uC[1],bras); haut+=grain*.3*loinP; }
+#endif
   float av=step(0.,p.z);
 #if DETAIL == 1
   { teinte=mix(teinte,uC[1],trait(p.x,.0085)*av); float d=trait(p.x,.0032)*av; teinte=mix(teinte,vec3(.72),d*(.6+.4*step(.5,fract(p.y*150.)))); haut+=d*2.; }
@@ -181,6 +197,17 @@ void habiller(vec3 p, vec3 base){
   { fil(abs(p.z+.002)-.0042,p.y,uC[1],step(.105,abs(p.x))*step(p.y,.6)); couture(p.z+.002,step(p.y,.615)); fil(p.y-.6285,atan(p.x,p.z)*.15,uC[1],1.); fil(p.y-.6505,atan(p.x,p.z)*.15,uC[1],1.);
     vec2 a=vec2((p.x-.1)/.036,(p.y-.325)/.02), b=vec2((p.x+.1)/.034,(p.y-.43)/.015), c=vec2((p.x+.104)/.026,(p.y-.29)/.011); float n=.35*fb(p*70.); float r=min(min(length(a),length(b)),length(c))+n; float t=dedans((r-1.)*.02)*av; vec3 fr=vec3(.86,.89,.93)*(.8+.25*step(.45,fract(p.y*210.+br(p*60.)))); teinte=mix(teinte,fr,t); haut+=t*2.*sin(p.y*1300.)-2.*trait((r-1.)*.02,.0014)*av; teinte=mix(teinte,vec3(.8,.85,.9),.5*exp(-max(0.,r-1.)*5.)*av*(1.-t)); }
 #endif
+#if DETAIL == 16
+  { // Maillot : col et patte de boutonnage, poignets, ourlet double, liseré sur les flancs.
+    float buste=1.-bras; float col=dedans(length(vec2(p.x,p.z-.015))-.098)*step(.95,p.y); teinte=mix(teinte,uC[2],col);
+    float pat=dedans(abs(p.x)-.013)*av*step(.8,p.y)*step(p.y,.99); teinte=mix(teinte,uC[2],pat); couture(abs(p.x)-.0135,av*step(.8,p.y)*step(p.y,.985)); vec2 q=vec2(p.x,(fract(p.y/.05)-.5)*.05); float b=dedans(length(q)-.0052)*av*step(.81,p.y)*step(p.y,.97); teinte=mix(teinte,uC[0],b); haut+=3.*b;
+    teinte=mix(teinte,uC[2],bras*dedans(uCout.y-.03-loinE)); couture(loinE-uCout.y+.031,bras);
+    float h=p.y-uCout.x; teinte=mix(teinte,uC[2],buste*max(dedans(h-.016),dedans(abs(h-.03)-.004)));
+    haut+=.5*step(.5,fract(p.y*170.))*step(.5,fract(p.x*170.+.5*floor(p.y*170.)))*loinP; rugo=.72; }
+#endif
+#if NUMERO
+  { vec2 u=p.z<0.?vec2(-p.x,p.y-.80)/vec2(.24,.24)+.5:vec2(p.x-.104,p.y-.875)/vec2(.066,.066)+.5; if(bras<.5&&abs(p.x)<.16&&u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.){ vec4 t=texture2D(uNumero,u); teinte=mix(teinte,t.rgb,t.a); } }
+#endif
 #if IMPRIME
   if (p.z>0.) { vec2 u=(p.xy-vec2(-.105,.765))/vec2(.21,.105); if (u.x>0.&&u.x<1.&&u.y>0.&&u.y<1.) { vec4 t=texture2D(uImprime,u); teinte=mix(teinte,t.rgb,t.a); } }
 #endif
@@ -198,19 +225,19 @@ void habiller(vec3 p, vec3 base){
 const BLANC = new Vector4(0, 1, 0, 99)
 
 /** Matière d'un vêtement, d'une peau ou d'un pelage, peinte d'après la position au repos : aucun pli de texture. Chaque matière ne compile que son motif. */
-export function matiere(t: Tissu, o: { coupe?: Vector4; deuxFaces?: boolean; couleurs?: boolean; pieds?: string; coutures?: Coutures } = {}): MeshStandardMaterial {
+export function matiere(t: Tissu, o: { coupe?: Vector4; deuxFaces?: boolean; couleurs?: boolean; pieds?: string; coutures?: Coutures; effort?: { value: number } } = {}): MeshStandardMaterial {
   const m = new MeshStandardMaterial({ side: o.deuxFaces ? DoubleSide : FrontSide, vertexColors: !!o.couleurs })
   const c = [0, 1, 2, 3].map((i) => new Color(t.c[i] ?? t.c[t.c.length - 1]!))
   const motif = MOTIFS.indexOf(t.m ?? 'uni'), detail = DETAILS.indexOf(t.d ?? 'rien'), k = o.coutures
   const peau = t.m === 'peau' || t.m === 'poil'
-  const cles = `#define MOTIF ${motif}\n#define DETAIL ${detail}\n#define IMPRIME ${t.imprime ? 1 : 0}\n#define COUTURE ${!k ? 0 : k.jambe ? (t.d === 'jean' || t.d === 'dechire' ? 0 : 2) : 1}\n#define PIEDS ${o.pieds ? 1 : 0}\n#define COUPE ${o.coupe ? 1 : 0}\n#define CHAIR ${peau ? 1 : 0}\n`
+  const cles = `#define MOTIF ${motif}\n#define DETAIL ${detail}\n#define IMPRIME ${t.imprime ? 1 : 0}\n#define NUMERO ${t.numero ? 1 : 0}\n#define COUTURE ${!k ? 0 : k.jambe ? (t.d === 'jean' || t.d === 'dechire' ? 0 : 2) : 1}\n#define PIEDS ${o.pieds ? 1 : 0}\n#define COUPE ${o.coupe ? 1 : 0}\n#define CHAIR ${peau ? 1 : 0}\n`
   const u = {
     uC: { value: c }, uCoupe: { value: o.coupe ?? BLANC }, uRug: { value: t.rug ?? -1 }, uCout: { value: new Vector3(k?.bas ?? 0, k?.manche ?? 0, 0) },
-    uImprime: { value: t.imprime ? imprimer(t.imprime, t.c[t.c.length - 1]!) : null }, uPieds: { value: new Color(o.pieds ?? t.c[0]!) },
+    uNumero: { value: t.numero ? numeroter(t.numero, t.c[t.c.length - 1]!, t.c[0]!) : null }, uImprime: { value: t.imprime ? imprimer(t.imprime, t.c[t.c.length - 1]!) : null }, uPieds: { value: new Color(o.pieds ?? t.c[0]!) }, uEffort: o.effort ?? { value: 0 },
   }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u)
-    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float creux; varying vec3 vRepos; varying float vCreux;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRepos = position; vCreux = creux;')
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float creux; varying vec3 vRepos; varying float vCreux; varying float vBras;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRepos = position; vCreux = creux; vBras = 0.;\n#ifdef USE_SKINNING\nvBras = dot(skinWeight, step(vec4(3.5), skinIndex) * step(skinIndex, vec4(9.5)));\n#endif')
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>\n${cles}${GLSL}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
@@ -229,19 +256,40 @@ export function matiere(t: Tissu, o: { coupe?: Vector4; deuxFaces?: boolean; cou
         float ombreC = smoothstep(0.,1.,vCreux);
         #if CHAIR
           teinte *= mix(vec3(.6,.36,.3), vec3(1.), ombreC);
+          if (uEffort > 0.) {
+            // L'effort : joues et nez rouges, visage plus chaud, peau qui luit par plaques.
+            float joue = smoothstep(.115,.02,length(vec3(abs(vRepos.x)-.16,vRepos.y-1.245,(vRepos.z-.13)*.6)));
+            float face = smoothstep(1.08,1.16,vRepos.y);
+            teinte = mix(teinte, teinte*vec3(1.02,.56,.5), uEffort*(.16+.12*face+.62*joue));
+            rugo = mix(rugo, .27, uEffort*.75*smoothstep(.35,.7,br(vRepos*34.)));
+          }
         #else
           teinte *= mix(.34, 1., ombreC);
         #endif
         diffuseColor.rgb = teinte;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = uRug < 0. ? rugo : mix(uRug, rugo, metal);')
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
-      .replace('#include <normal_fragment_maps>', `{ vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition); float hx=dFdx(haut)*.0011, hy=dFdy(haut)*.0011; vec3 r1=cross(dy,normal), r2=cross(normal,dx); float det=dot(dx,r1); vec3 g=sign(det)*(clamp(hx,-abs(det),abs(det))*r1+clamp(hy,-abs(det),abs(det))*r2)*.9; normal=normalize(abs(det)*normal-g); }`)
+      .replace('#include <normal_fragment_maps>', `{ vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition); float hx=dFdx(haut)*.0011*tendu, hy=dFdy(haut)*.0011*tendu; vec3 r1=cross(dy,normal), r2=cross(normal,dx); float det=dot(dx,r1); vec3 g=sign(det)*(clamp(hx,-abs(det),abs(det))*r1+clamp(hy,-abs(det),abs(det))*r2)*.9; normal=normalize(abs(det)*normal-g); }`)
       // Liseré doux à contre-jour : la peau et le tissu prennent la lumière sur les bords.
       .replace('#include <opaque_fragment>', `{ float b=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.2); outgoingLight += diffuseColor.rgb*b*.42*(1.-metal)*ombreC; }\n#include <opaque_fragment>`)
   }
   m.customProgramCacheKey = () => cles
-  m.userData.liberer = () => { (u.uImprime.value as Texture | null)?.dispose(); m.dispose() }
+  m.userData.liberer = () => { (u.uImprime.value as Texture | null)?.dispose(); (u.uNumero.value as Texture | null)?.dispose() }
   return m
+}
+
+function numeroter(texte: string, couleur: string, bord: string): CanvasTexture {
+  const k = document.createElement('canvas')
+  k.width = k.height = 256
+  const x = k.getContext('2d')!
+  x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round'
+  x.font = `900 ${texte.length > 1 ? 190 : 230}px Figtree, -apple-system, system-ui, sans-serif`
+  x.strokeStyle = bord; x.lineWidth = 26; x.strokeText(texte, 128, 138, 226)
+  x.fillStyle = couleur; x.fillText(texte, 128, 138, 226)
+  const r = new CanvasTexture(k)
+  r.colorSpace = SRGBColorSpace
+  r.anisotropy = 4
+  return r
 }
 
 function imprimer(texte: string, couleur: string): CanvasTexture {

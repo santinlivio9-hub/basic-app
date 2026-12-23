@@ -223,21 +223,24 @@ function chausser(os: Record<Os, Matrix4>, cote: 1 | -1): Volume[] {
 export const volumesPied = (os: Record<Os, Matrix4>) => chausser(os, 1)
 export const volumesPieds = (os: Record<Os, Matrix4>) => [...chausser(os, 1), ...chausser(os, -1)]
 
+/** `Math.hypot` est cinq fois plus lent, et cette fonction tourne des centaines de milliers de fois par machine. */
+const norme = (x: number, y: number, z: number) => Math.sqrt(x * x + y * y + z * z)
+
 /** Distance signée d'un point à un volume : négative dedans. */
 export function distance(w: Volume, x: number, y: number, z: number): number {
   const px = x - w.a.x, py = y - w.a.y, pz = z - w.a.z
   if (w.type === 'capsule') {
     const bx = w.b.x - w.a.x, by = w.b.y - w.a.y, bz = w.b.z - w.a.z
     const h = Math.min(1, Math.max(0, (px * bx + py * by + pz * bz) / (bx * bx + by * by + bz * bz)))
-    return Math.hypot(px - bx * h, py - by * h, pz - bz * h) - (w.r[0]! + (w.r[1]! - w.r[0]!) * h)
+    return norme(px - bx * h, py - by * h, pz - bz * h) - (w.r[0]! + (w.r[1]! - w.r[0]!) * h)
   }
   const e = w.axes, r = w.r
   const u = (px * e[0]! + py * e[1]! + pz * e[2]!) / r[0]!
   const s = (px * e[3]! + py * e[4]! + pz * e[5]!) / r[1]!
   const t = (px * e[6]! + py * e[7]! + pz * e[8]!) / r[2]!
-  const k0 = Math.hypot(u, s, t)
+  const k0 = norme(u, s, t)
   if (k0 < 1e-6) return -Math.min(r[0]!, r[1]!, r[2]!)
-  return (k0 * (k0 - 1)) / Math.hypot(u / r[0]!, s / r[1]!, t / r[2]!)
+  return (k0 * (k0 - 1)) / norme(u / r[0]!, s / r[1]!, t / r[2]!)
 }
 
 /** Union douce de deux distances. */

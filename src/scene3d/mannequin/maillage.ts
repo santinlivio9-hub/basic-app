@@ -62,7 +62,7 @@ function peau(volumes: Volume[], pas: number): Surface {
       gy += p * (champ[q + dy]! - champ[q - dy]!)
       gz += p * (champ[q + dz]! - champ[q - dz]!)
     }
-    const L = Math.hypot(gx, gy, gz) || 1
+    const L = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1
     s.nor.push(gx / L, gy / L, gz / L)
   }
   // Une face par arête de grille traversée.

@@ -33,8 +33,8 @@ const SEG: [Os, V3, V3, number][] = [
 const LIENS: Record<string, string[]> = { bassin: ['torse', 'cuisseG'], torse: ['bassin', 'cou', 'brasG'], cou: ['torse', 'tete'], tete: ['cou'], brasG: ['torse', 'avantG'], avantG: ['brasG', 'mainG'], mainG: ['avantG'], cuisseG: ['bassin', 'tibiaG'], tibiaG: ['cuisseG', 'piedG'], piedG: ['tibiaG'] }
 const RAIDEUR: Record<string, number> = { torse: 0.03, bassin: 0.03, cou: 0.018, tete: 0.012 }
 
-/** Quatre os au plus par sommet, avec leur part. */
-export function poids(x: number, y: number, z: number): { o: number; p: number }[] {
+/** Quatre os au plus par sommet, avec leur part. `robe` : le tissu tendu entre les jambes se partage sur toute sa largeur. */
+export function poids(x: number, y: number, z: number, robe = false): { o: number; p: number }[] {
   const X = Math.abs(x)
   const d = SEG.map(([, a, b, r]) => {
     const u = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], q = [X - a[0], y - a[1], z - a[2]]
@@ -43,13 +43,18 @@ export function poids(x: number, y: number, z: number): { o: number; p: number }
   })
   // Le crâne est large : sans cette retenue, il attire les cols et les épaules, qui se cassent quand la tête penche.
   d[SEG.findIndex((e) => e[0] === 'tete')]! += 4 * Math.max(0, 1.09 - y)
+  // Un habit ample à la taille passe près de l'avant-bras qui pend : il ne le suit pas pour autant.
+  const loin = 6 * Math.max(0, (EPAULE[0] - X) * -AXE_BRAS[1] + (EPAULE[1] - y) * AXE_BRAS[0] - 0.088)
+  if (loin) SEG.forEach((e, i) => { if (/^(bras|avant|main)/.test(e[0])) d[i]! += loin })
+  // Les fesses restent au bassin : si elles suivaient la cuisse, elles feraient une pointe sous le corps en squat ou assis.
+  if (z < 0 && y > 0.44) d[SEG.findIndex((e) => e[0] === 'cuisseG')]! += 1.2 * Math.min(0.1, y - 0.44) * Math.min(1, -z / 0.06)
   let j = 0
   d.forEach((v, i) => { if (v < d[j]!) j = i })
   const nom = SEG[j]![0]
   const k = RAIDEUR[nom] ?? 0.016
   const l = d.map((v, i) => ({ o: SEG[i]![0], p: i === j || LIENS[nom]!.includes(SEG[i]![0]) ? Math.exp(-(v - d[j]!) / k) : 0 }))
   // Près de l'axe, les deux côtés se partagent la peau : pas de couture entre les jambes.
-  const autre = Math.max(0, 0.5 - X / 0.05)
+  const autre = Math.max(0, 0.5 - X / (robe && y < 0.6 ? 0.17 : 0.05))
   const r: { o: Os; p: number }[] = []
   for (const { o, p } of l) {
     if (!p) continue

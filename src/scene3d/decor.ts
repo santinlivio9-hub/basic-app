@@ -1,4 +1,5 @@
-import { BackSide, BoxGeometry, Color, DirectionalLight, FrontSide, HemisphereLight, Mesh, MeshBasicMaterial, PCFShadowMap, PlaneGeometry, PMREMGenerator, Scene, ShadowMaterial, SRGBColorSpace, NeutralToneMapping, type Texture, Vector3, type WebGLRenderer } from 'three'
+import { BackSide, BoxGeometry, Color, DirectionalLight, FrontSide, HemisphereLight, Mesh, MeshBasicMaterial, PlaneGeometry, Scene, ShadowMaterial, Vector3, type WebGLRenderer } from 'three'
+import { reflets } from './moteur.ts'
 
 /** Petit studio : murs sombres et trois panneaux lumineux, pour les reflets des tubes. */
 function studio(): Scene {
@@ -15,47 +16,45 @@ function studio(): Scene {
   return s
 }
 
-export function reglerRendu(r: WebGLRenderer): void {
-  r.shadowMap.enabled = true
-  r.shadowMap.type = PCFShadowMap
-  r.outputColorSpace = SRGBColorSpace
-  r.toneMapping = NeutralToneMapping
-  r.toneMappingExposure = 1
-}
-
 /** Lumières, reflets et ombre au sol. Rend de quoi tout libérer. */
 export function eclairer(scene: Scene, r: WebGLRenderer, sombre: boolean): () => void {
-  const g = new PMREMGenerator(r)
-  const st = studio()
-  const cible = g.fromScene(st, 0.03)
-  g.dispose()
-  st.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose() } })
-  const env: Texture = cible.texture
-  scene.environment = env
+  const env = reflets(r, 'machine', studio, 0.03)
+  scene.environment = env.image
   scene.environmentIntensity = 0.76
   const ciel = new HemisphereLight(0xffffff, 0x606066, 0.55)
   const soleil = new DirectionalLight(0xfffaf4, 2.3)
-  soleil.position.set(-2.2, 4.2, 3)
+  soleil.position.set(-1.9, 4.6, 2.6)
   soleil.target.position.set(0.1, 0.6, 0.2)
   soleil.castShadow = true
-  soleil.shadow.mapSize.set(1024, 1024)
-  Object.assign(soleil.shadow.camera, { left: -1.7, right: 1.7, top: 1.7, bottom: -1.7, near: 1.5, far: 9 })
+  soleil.shadow.mapSize.set(1280, 1280)
+  Object.assign(soleil.shadow.camera, { left: -2.15, right: 2.15, top: 2.15, bottom: -2.15, near: 1.5, far: 9 })
   soleil.shadow.bias = -0.0006
   soleil.shadow.normalBias = 0.012
   soleil.shadow.radius = 5
+  // Contre-jour discret. Autant de lumières que pour la mascotte seule : elles partagent leurs programmes graphiques.
+  const contre = new DirectionalLight(0xdfe9ff, 0.4)
+  contre.position.set(2.4, 2.6, -2.6)
   const sol = new Mesh(new PlaneGeometry(9, 9), new ShadowMaterial({ opacity: sombre ? 0.42 : 0.2 }))
+  // L'ombre s'efface avec la distance : sinon elle s'arrête net au bord de la zone calculée.
+  sol.material.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec2 vSol;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvSol = position.xy;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec2 vSol;').replace('( 1.0 - getShadowMask() )', '( 1.0 - getShadowMask() ) * smoothstep( 2.05, 1.05, length( vSol ) )')
+  }
   sol.rotation.x = -Math.PI / 2
   sol.receiveShadow = true
-  scene.add(ciel, soleil, soleil.target, sol)
+  scene.add(ciel, soleil, soleil.target, contre, sol)
   return () => {
-    scene.remove(ciel, soleil, soleil.target, sol)
+    scene.remove(ciel, soleil, soleil.target, contre, sol)
     sol.geometry.dispose()
     sol.material.dispose()
     soleil.dispose()
-    cible.dispose()
+    env.liberer()
     scene.environment = null
   }
 }
+
+/** Les machines montrées de dos se tournent côté visage quand c'est une mascotte : sinon ni grimace ni goutte à voir. */
+export const versVisage = (m: { azimut: number; azimutVisage?: number }): number => m.azimutVisage ?? (Math.abs(m.azimut) > 90 ? Math.sign(m.azimut) * 68 : m.azimut)
 
 export type Vue = 'trois-quarts' | 'face' | 'profil' | 'dessus'
 

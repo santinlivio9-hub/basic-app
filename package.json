@@ -20,11 +20,13 @@
     "mascottes:images": "node scripts/images-mascottes.mjs",
     "tetes": "node scripts/tetes.mts",
     "vignettes": "node scripts/vignettes.mjs",
-    "publier": "node scripts/publier.mjs"
+    "planche": "node scripts/planche.mjs",
+    "chrono": "node scripts/chrono.mjs",
+    "publier": "node scripts/publier.mjs",
+    "mettre-en-ligne": "node scripts/mettre-en-ligne.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
-    "@react-three/fiber": "^9.8.2",
     "dexie": "^4.4.7",
     "dexie-react-hooks": "^4.4.0",
     "react": "^19.3.1",

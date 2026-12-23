@@ -8,6 +8,10 @@ import { POSES, VISAGES, type Bras, type NomPose, type NomVisage, type Visage } 
 
 const OEIL: V3 = [0.1, 1.335, 0.168]
 interface Traits { peau: string; pieds?: string; oeil: number; iris: string; sourcil: string; ouverture: number; bouche: { trait: string; dents: boolean } }
+/** Queue rangée, autour de son attache : aplatie contre le bas du dos, puis tournée vers l'extérieur. Assis contre un dossier ou sous une cape, elle les traverserait. */
+const RACINE = new Vector3(0, 0.565, -0.1)
+export const QUEUE = new Matrix4().makeTranslation(RACINE.x, RACINE.y, RACINE.z).multiply(new Matrix4().makeRotationZ(0.42)).multiply(new Matrix4().makeScale(0.8, 0.8, 0.16)).multiply(new Matrix4().makeTranslation(-RACINE.x, -RACINE.y, -RACINE.z))
+
 const TRAITS: Record<Perso, Traits> = {
   livio: { peau: '#eeb48c', oeil: 0.0675, iris: '#5b3520', sourcil: '#2a2220', ouverture: 0.8, bouche: { trait: '#8c3f33', dents: true } },
   rato: { peau: '#efe9df', pieds: '#eba3a6', oeil: 0.076, iris: '#4a2a1a', sourcil: '#4b2a1c', ouverture: 1, bouche: { trait: '#3a1714', dents: false } },
@@ -46,6 +50,9 @@ export class Mascotte {
   private toile = document.createElement('canvas')
   private bouche: CanvasTexture
   private traits = TRAITS.livio
+  /** Chaleur de l'effort, de 0 à 1 : joues rouges et peau luisante. */
+  readonly uEffort = { value: 0 }
+  /** Images imprimées sur les habits, à jeter avec eux. */
   private bebe: Material[] = []
   private visage: Visage = { ...VISAGES.neutre }
   private but: Visage = VISAGES.neutre
@@ -62,8 +69,6 @@ export class Mascotte {
   private gants = false
   private tient = 0
   private porte = ''
-  private vieilles: Material[] = []
-  private age = 0
   /** Objet à garder droit : l'avant-bras se lève. */
   private leve = false
 
@@ -87,6 +92,8 @@ export class Mascotte {
     this.prendre('repos', true)
   }
 
+  /** Nom de la tenue portée. */
+  get tenue(): string { return this.porte }
   /** Os dans l'ordre de `OS`, pour la poser sur une machine (`surMachine.ts`). */
   get articulations(): Bone[] { return this.squelette.bones }
   /** Pièces portées, rangées par os ; `null` pour celles qui suivent la peau. */
@@ -120,9 +127,9 @@ export class Mascotte {
     const aj = ajuster(corps!.g, souples)
     const place = new Map(souples.map((q, i) => [q.forme, aj.pieces[i]!]))
     const nu = arts.flatMap(({ a }) => a.l).find((m) => m.f === 'debardeur' || m.f === 'stringer')
-    this.poserPeau(this.filtrer(aj.peau, cache, nu ? (nu.f === 'stringer' ? 0.022 : 0) : null), garde(matiere({ m: rato ? 'poil' : 'peau', c: [t.peau] }, { pieds: t.pieds })))
-    const peauTete = garde(matiere({ m: rato ? 'poil' : 'peau', c: [t.peau] }, { couleurs: true }))
-    this.fixer(tete!, peauTete)
+    this.poserPeau(this.filtrer(aj.peau, cache, nu ? (nu.f === 'stringer' ? 0.022 : 0) : null), garde(matiere({ m: rato ? 'poil' : 'peau', c: [t.peau] }, { pieds: t.pieds, effort: this.uEffort })))
+    const peauTete = garde(matiere({ m: rato ? 'poil' : 'peau', c: [t.peau] }, { couleurs: true, effort: this.uEffort }))
+    this.fixer(tete!, peauTete).name = 'visage'
     const mB = garde(new MeshStandardMaterial({ map: this.bouche, transparent: true, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }))
     const gB = calque!.g
     if (!gB.getAttribute('uv')) {
@@ -136,7 +143,9 @@ export class Mascotte {
       this.fixer(reste[0]!, garde(new MeshPhysicalMaterial({ color: '#ee8d97', roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25 })))
       this.fixer(reste[1]!, garde(new MeshPhysicalMaterial({ color: '#fbf8f0', roughness: 0.3, clearcoat: 0.5 })))
       this.fixer(reste[2]!, garde(new MeshStandardMaterial({ color: '#fffaf2', roughness: 0.6 })))
-      this.fixer(reste[3]!, garde(matiere({ m: 'peau', c: ['#eba3a6'] }))).name = 'queue'
+      const queue = this.fixer(reste[3]!, garde(matiere({ m: 'peau', c: ['#eba3a6'] })))
+      queue.name = 'queue'
+      if (look.habits.accessoires === 'cape') queue.matrix.compose(queue.position, queue.quaternion, queue.scale).multiply(QUEUE).decompose(queue.position, queue.quaternion, queue.scale)
     }
     const mMain = garde(matiere({ m: 'peau', c: [rato ? '#eba3a6' : t.peau] }))
     noms.forEach((nom, i) => { this.mains[nom] = this.paire(mains[i]!, mMain) })
@@ -316,17 +325,12 @@ export class Mascotte {
     this.tete.traverse((o) => { if (o instanceof Mesh && o.geometry.userData.propre) o.geometry.dispose() })
     this.tete.clear()
     this.yeux = []; this.sourcils = []; this.habits = []; this.mains = {}
-    // Jetées seulement après la première image de la nouvelle tenue : les programmes graphiques communs n'ont pas à être recompilés.
-    this.jeter()
-    this.vieilles = this.bebe; this.age = 0
+    // Les matières ne sont pas jetées, seulement leurs images : leurs programmes graphiques resservent, et partent avec le moteur.
+    for (const m of this.bebe) (m.userData.liberer as (() => void) | undefined)?.()
     this.bebe = []
     this.porte = ''
   }
-  private jeter() {
-    for (const m of this.vieilles) (m.userData.liberer as (() => void) | undefined ?? (() => m.dispose()))()
-    this.vieilles = []
-  }
-  liberer() { this.jeton++; this.vider(); this.jeter(); this.bouche.dispose() }
+  liberer() { this.jeton++; this.vider(); this.bouche.dispose() }
 
   private montrerMains() {
     for (const [nom, [g, d]] of Object.entries(this.mains)) { g.visible = !this.gants && nom === (this.tient === 2 ? 'poing' : this.mainsVues[0]); d.visible = !this.gants && nom === (this.tient ? 'poing' : this.mainsVues[1]) }
@@ -368,6 +372,8 @@ export class Mascotte {
   }
 
   humeur(v: NomVisage) { this.but = VISAGES[v] }
+  /** Un visage entre deux autres. */
+  exprimer(v: Visage) { this.but = v }
   /** Où elle regarde, de -1 à 1. */
   regarder(x: number, y: number) { this.regard.bx = Math.max(-1, Math.min(1, x)); this.regard.by = Math.max(-1, Math.min(1, y)) }
   parler(secondes: number) { this.parle = secondes }
@@ -376,7 +382,6 @@ export class Mascotte {
 
   /** Une image d'animation. `fixe` : va droit à la pose, sans mouvement. */
   maj(t: number, dt: number, fixe = false) {
-    if (this.vieilles.length && ++this.age > 2) this.jeter()
     const f = fixe ? 1 : 1 - Math.exp(-dt * 9), fv = fixe ? 1 : 1 - Math.exp(-dt * 14)
     for (const o of OS) this.os[o].quaternion.slerp(this.cible[o], f)
     this.allonger(f)
@@ -421,7 +426,7 @@ export class Mascotte {
   }
 
   private peindreBouche(o: number, v: Visage) {
-    const cle = [o, v.large, v.sourit, v.biais].map((n) => n.toFixed(2)).join()
+    const cle = [o, v.large, v.sourit, v.biais, v.serre].map((n) => n.toFixed(2)).join()
     if (cle === this.dessinee) return
     this.dessinee = cle
     const x = this.toile.getContext('2d')!, { trait, dents } = this.traits.bouche, rato = this.perso === 'rato'
@@ -437,10 +442,19 @@ export class Mascotte {
       x.fillStyle = '#4a1016'; x.fill()
       x.save(); x.clip()
       x.fillStyle = '#d9636b'; x.beginPath(); x.ellipse(cx + 4, yc + h * 1.02, l * 0.5, h * 0.42, 0, 0, 7); x.fill()
-      if (dents) { x.strokeStyle = '#fffaf2'; x.lineWidth = Math.min(30, h * 0.62); x.beginPath(); levre(); x.stroke() }
+      if (v.serre > 0.35) {
+        // Grimace d'effort : deux rangées de dents serrées.
+        x.globalAlpha = Math.min(1, (v.serre - 0.35) * 3)
+        x.fillStyle = '#fffaf2'; x.fillRect(cx - l * 1.1, yc - 60, l * 2.2, h + 90)
+        x.strokeStyle = '#b9a99f'; x.lineWidth = 3
+        x.beginPath(); x.moveTo(cx - l, yd + h * 0.42); x.quadraticCurveTo(cx, yc + h * 0.62, cx + l, yg + h * 0.42)
+        for (let k = -2.5; k <= 2.5; k++) { x.moveTo(cx + k * l * 0.31, yc - 50); x.lineTo(cx + k * l * 0.3, yc + h + 20) }
+        x.stroke(); x.globalAlpha = 1
+      } else if (dents) { x.strokeStyle = '#fffaf2'; x.lineWidth = Math.min(30, h * 0.62); x.beginPath(); levre(); x.stroke() }
       x.restore()
     }
     x.strokeStyle = trait; x.lineWidth = rato ? 5.5 : 6; x.beginPath(); levre(); x.stroke()
+    if (v.serre > 0.35 && o > 0.04) { const h = o * (rato ? 74 : 66); x.beginPath(); x.moveTo(cx - l, yd); x.quadraticCurveTo(cx - l * 0.7, yc + h * 1.05, cx, yc + h); x.quadraticCurveTo(cx + l * 0.7, yc + h * 1.05, cx + l, yg); x.stroke() }
     if (v.sourit > 0.3) { x.lineWidth = 4.5; for (const [px, py, d] of [[cx - l, yd, -1], [cx + l, yg, 1]] as const) { x.beginPath(); x.moveTo(px - 2 * d, py - 7); x.quadraticCurveTo(px + 5 * d, py - 1, px + 1 * d, py + 7); x.stroke() } }
     if (!rato && o < 0.05) { x.strokeStyle = '#c4705f'; x.globalAlpha = 0.6; x.lineWidth = 5; x.beginPath(); x.moveTo(cx - 17, yc + 21); x.quadraticCurveTo(cx, yc + 26, cx + 17, yc + 21); x.stroke(); x.globalAlpha = 1 }
     this.bouche.needsUpdate = true

@@ -130,28 +130,32 @@ Point de départ : la liste de machines d'un prototype fourni par l'auteur du pr
 | VS-S74 | Adducteurs / abducteurs | [vs-s74-hip-abductor-adductor](https://us.matrixfitness.com/eng/strength/single-station/us-vs-s74-hip-abductor-adductor) |
 | VS-S78 | Fessiers | [vs-s78-glute](https://us.matrixfitness.com/eng/strength/single-station/us-vs-s78-glute) |
 | MG-PL12 | Développé iso-latéral | [mg-pl12-vertical-bench-press](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl12-vertical-bench-press) |
-| MG-PL13 | Développé iso-latéral | [mg-pl13-supine-bench-press](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl13-supine-bench-press) |
+| MG-PL13 | Développé couché guidé | [mg-pl13-supine-bench-press](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl13-supine-bench-press) |
 | MG-PL14 | Développé incliné à disques | [mg-pl14-incline-bench-press](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl14-incline-bench-press) |
 | MG-PL15 | Développé décliné à disques | [mg-pl15-vertical-decline-bench-press](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl15-vertical-decline-bench-press) |
 | MG-PL21 | Élévation latérale assise | [mg-pl21-seated-lateral-raise](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl21-seated-lateral-raise) |
+| MG-PL22 | Écarté assis | [mg-pl22-decline-pec-fly](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl22-decline-pec-fly) |
 | MG-PL23 | Développé épaules à disques | [mg-pl23-shoulder-press](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl23-shoulder-press) |
 | MG-PL33 | Tirage vertical à disques | [mg-pl33-lat-pulldown](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl33-lat-pulldown) |
 | MG-PL34 | Rowing iso-latéral | [mg-pl34-seated-row](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl34-seated-row) |
 | MG-PL35 | Rowing en T | [mg-pl35-tbar-row](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl35-tbar-row) |
 | MG-PL36 | Rowing iso-latéral | [mg-pl36-lever-row](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl36-lever-row) |
-| MG-PL37 | Tirage vertical à disques | [mg-pl37-high-row](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl37-high-row) |
-| MG-PL38 | Rowing iso-latéral | [mg-pl38-low-row](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl38-low-row) |
+| MG-PL37 | Tirage haut à disques (high row) | [mg-pl37-high-row](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl37-high-row) |
+| MG-PL38 | Rowing bas à disques (low row) | [mg-pl38-low-row](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl38-low-row) |
+| MG-PL41 | Curl biceps surélevé à disques | [mg-pl41-elevated-biceps-curl](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl41-elevated-biceps-curl) |
 | MG-PL62 | Smith machine | [mg-pl62-smith-machine](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl62-smith-machine) |
 | MG-PL70 | Presse inclinée à disques | [mg-pl70-45-degree-leg-press](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl70-45-degree-leg-press) |
 | MG-PL71 | Hack squat | [mg-pl71-hack-squat](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl71-hack-squat) |
 | MG-PL72 | Leg curl à genoux | [mg-pl72-kneeling-leg-curl](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl72-kneeling-leg-curl) |
+| MG-PL73 | Extension de jambes inclinée | [mg-pl73-reclining-leg-extension](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl73-reclining-leg-extension) |
+| MG-PL75 | Multi-hanche | [mg-pl75-standing-hip-abductor](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl75-standing-hip-abductor) |
 | MG-PL76 | Mollets debout | [mg-pl76-standing-calf](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl76-standing-calf) |
 | MG-PL77 | Mollets assis | [mg-pl77-seated-calf](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl77-seated-calf) |
 | MG-PL78 | Hip thrust | [mg-pl78-glute-trainer](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl78-glute-trainer) |
 | MG-PL79 | Squat à levier | [mg-pl79-squat-lunge](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl79-squat-lunge) |
 | MG-PL80 | Squat pendulaire | [mg-pl80-pendulum-squat](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl80-pendulum-squat) |
 | MG-PL81 | Squat à la ceinture | [mg-pl81-belt-squat](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl81-belt-squat) |
-| MG-PL82 | Hip thrust | [mg-pl82-standing-hip-thrust](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl82-standing-hip-thrust) |
+| MG-PL82 | Hip thrust debout | [mg-pl82-standing-hip-thrust](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-pl82-standing-hip-thrust) |
 | MG-405 | Extension de hanche inversée | [mg-405-reverse-back-extension](https://us.matrixfitness.com/eng/strength/plate-loaded/us-mg-405-reverse-back-extension) |
 | G3-MS20 | Poulie réglable (vis-à-vis) | [g3-ms20-adjustable-cable-crossover](https://us.matrixfitness.com/eng/strength/multi-station/us-g3-ms20-adjustable-cable-crossover) |
 | G3-MSFT3 | Poulie réglable (vis-à-vis) | [g3-msft3-functional-trainer](https://us.matrixfitness.com/eng/strength/multi-station/us-g3-msft3-functional-trainer) |

@@ -2,6 +2,8 @@ import { BufferAttribute, BufferGeometry } from 'three'
 import { OS, poids, type Os } from './os.ts'
 
 export interface Forme { g: BufferGeometry; os: Os | null }
+/** Robes : le tissu va d'une jambe à l'autre. */
+const ROBES: ReadonlySet<string> = new Set(['tunique', 'kimono', 'kilt'])
 const cache = new Map<string, Promise<Forme>>()
 
 /** Charge une pièce de public/mascottes (géométrie compressée par scripts/mascottes.mts). */
@@ -18,10 +20,10 @@ export function lireForme(id: string): Promise<Forme> {
 async function ouvrir(id: string): Promise<Forme> {
   const r = await fetch(`${import.meta.env.BASE_URL}mascottes/${id}.bin`)
   if (!r.ok || !r.body) throw new Error(`Pièce introuvable : ${id}`)
-  return decoder(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
+  return decoder(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer(), ROBES.has(id))
 }
 
-export function decoder(b: ArrayBuffer): Forme {
+export function decoder(b: ArrayBuffer, robe = false): Forme {
   const o = new Uint8Array(b), l = new DataView(b).getUint32(0, true)
   const { n, ni, lo, hi, os, couleur } = JSON.parse(new TextDecoder().decode(o.subarray(4, 4 + l))) as { n: number; ni: number; lo: number[]; hi: number[]; os: number; couleur: boolean }
   let q = 4 + l
@@ -44,7 +46,7 @@ export function decoder(b: ArrayBuffer): Forme {
   g.setIndex(new BufferAttribute(idx, 1))
   if (os < 0) {
     const si = new Uint8Array(n * 4), sp = new Float32Array(n * 4)
-    for (let i = 0; i < n; i++) poids(pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!).forEach((e, k) => { si[i * 4 + k] = e.o; sp[i * 4 + k] = e.p })
+    for (let i = 0; i < n; i++) poids(pos[i * 3]!, pos[i * 3 + 1]!, pos[i * 3 + 2]!, robe).forEach((e, k) => { si[i * 4 + k] = e.o; sp[i * 4 + k] = e.p })
     g.setAttribute('skinIndex', new BufferAttribute(si, 4))
     g.setAttribute('skinWeight', new BufferAttribute(sp, 4))
   }

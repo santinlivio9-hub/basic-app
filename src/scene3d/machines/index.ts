@@ -2,6 +2,7 @@ import { developpeAssis } from './developpe-assis.ts'
 import { bancAbdos, bancDecline, bancDeveloppe, bancGhd, bancIncline, bancLombaires, bancPlat, cageSquat, pupitreCurl, smith } from './bancs.ts'
 import { elliptique, escalier, rameur, tapisCourse, veloDroit, veloSemiAllonge } from './cardio.ts'
 import { beltSquat, developpeDecline, developpeEpaulesDisques, developpeIncline, developpeIso, hackSquat, hipThrust, legCurlGenoux, molletsAssis, molletsDebout, pendulumSquat, presseInclinee, reverseHyper, rowingIso, rowingT, squatLevier, tirageVerticalDisques } from './disques.ts'
+import { curlSureleve, developpeCouche, extensionInclinee, hipThrustDebout, rowingBas, tirageHaut } from './disques-plus.ts'
 import { curlBiceps, developpeEpaules, ecarte, elevationLaterale, extensionTriceps, tirageHorizontal, tricepsAssis } from './haut-assis.ts'
 import { adducteurs, extensionJambes, legCurlAllonge, legCurlAssis, presseMollets } from './jambes.ts'
 import { barreEz, barreOlympique, barresDips, barreTraction, chaiseRomaine, disquesLibres, halteres, kettlebells, tapisSol } from './libres.ts'
@@ -54,6 +55,12 @@ export const MODELES_3D: Record<string, () => Modele> = {
   'mollets-debout': molletsDebout,
   'leg-curl-genoux': legCurlGenoux,
   'reverse-hyper': reverseHyper,
+  'developpe-couche-machine': developpeCouche,
+  'tirage-haut-disques': tirageHaut,
+  'rowing-bas-disques': rowingBas,
+  'curl-biceps-disques': curlSureleve,
+  'extension-jambes-inclinee': extensionInclinee,
+  'hip-thrust-debout': hipThrustDebout,
   smith,
   'cage-squat': cageSquat,
   'banc-developpe': bancDeveloppe,

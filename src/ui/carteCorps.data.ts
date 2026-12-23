@@ -1,7 +1,7 @@
 // Fichier produit par `npm run carte` depuis le mannequin 3D. Ne pas modifier à la main.
 import type { Chef } from '../catalogue/chefs.ts'
 
-export const EMPREINTE = 'c1d9654e8f01fa9c'
+export const EMPREINTE = 'b4c069f67db1c380'
 export type Vue = { silhouette: string; traces: Partial<Record<Chef, string[]>> }
 export const VUES: Record<'face' | 'dos', Vue> = {
  face: {

@@ -33,6 +33,8 @@ export const COUTURES: Record<string, Coutures> = {
 const TRONC = 0, HB = 1, BB = 2, AB = 3, HC = 4, BC = 5, MO = 6, PI = 7, CH = 8, VE = 10
 const TS = [TRONC, VE, HB], ML = [TRONC, VE, HB, BB, AB], DB = [VE]
 const haut = (id: string, nom: string, f: string, t: Tissu, cache: number[]): Article => ({ id, nom, l: [{ f, t }], cache })
+/** Qamis aux couleurs d'un club, nommé par sa ville : ni blason, ni marque. Couleurs : fond, motif, liserés, numéro. */
+const qamis = (id: string, nom: string, numero: string, c: [string, string, string, string], m: Tissu['m'] = 'uni'): Article => haut(`qamis-${id}`, `Qamis ${nom}`, 'tunique', { m, c, d: 'maillot', numero }, [...ML, HC, BC])
 const BME = ['#b39e74', '#59663a', '#7a4f2e', '#3f4526']
 
 const LACETS = (chaussure: string, couleur: string) => ({ f: `${chaussure}-lacets`, t: { c: [couleur], rug: 0.8 } })
@@ -108,6 +110,21 @@ export const RAYONS: Record<Rayon, Article[]> = {
     haut('kimono-bleu', 'Kimono à vagues', 'kimono', { m: 'vague', c: ['#223a78', '#c0202e', '#f3efe4', '#f3efe4'], d: 'croise' }, ML),
     haut('qamis-blanc', 'Qamis blanc', 'tunique', { c: ['#f3f1ec', '#d8d3c8'], d: 'lin' }, [...ML, HC, BC]),
     haut('djellaba', 'Djellaba', 'tunique', { m: 'raye-fin', c: ['#cdbf9f', '#8f7c57'], d: 'lin' }, [...ML, HC, BC]),
+    qamis('barcelone', 'Barcelone', '10', ['#1c3f94', '#a3123f', '#f4c21b', '#f4c21b'], 'bandes'),
+    qamis('madrid', 'Madrid blanc', '7', ['#f6f5f1', '#f6f5f1', '#c9a037', '#1b2550']),
+    qamis('madrid-rouge', 'Madrid rouge et blanc', '9', ['#cb2030', '#f4f2ee', '#22387f', '#22387f'], 'bandes'),
+    qamis('paris', 'Paris', '10', ['#152a55', '#d3202f', '#f4f2ee', '#f4f2ee'], 'centrale'),
+    qamis('marseille', 'Marseille', '9', ['#f6f5f1', '#f6f5f1', '#2fa4dc', '#2fa4dc']),
+    qamis('munich', 'Munich', '9', ['#d0112b', '#d0112b', '#f6f5f1', '#f6f5f1']),
+    qamis('dortmund', 'Dortmund', '11', ['#fbd913', '#17171a', '#17171a', '#17171a'], 'manches'),
+    qamis('turin', 'Turin', '10', ['#f4f2ee', '#17171a', '#17171a', '#d9a520'], 'bandes'),
+    qamis('milan-rouge', 'Milan rouge et noir', '3', ['#17171a', '#c51b2c', '#17171a', '#f6f5f1'], 'bandes'),
+    qamis('milan-bleu', 'Milan bleu et noir', '8', ['#17171a', '#1b57b0', '#17171a', '#f6f5f1'], 'bandes'),
+    qamis('manchester-rouge', 'Manchester rouge', '7', ['#c9141f', '#c9141f', '#17171a', '#f6f5f1']),
+    qamis('manchester-ciel', 'Manchester ciel', '9', ['#7fbce6', '#7fbce6', '#f6f5f1', '#1b2550']),
+    qamis('liverpool', 'Liverpool', '11', ['#b50f26', '#b50f26', '#f1d9a6', '#f1d9a6']),
+    qamis('londres-rouge', 'Londres rouge et blanc', '14', ['#d5121e', '#f6f5f1', '#1b2550', '#f6f5f1'], 'manches'),
+    qamis('londres-bleu', 'Londres bleu', '8', ['#153c9c', '#153c9c', '#f6f5f1', '#f6f5f1']),
   ],
   bas: [
     bas('jean-large', 'Jean large', 'jean', { m: 'denim', c: ['#41699f', FIL], d: 'jean' }),
@@ -300,6 +317,17 @@ export const TENUES: Tenue[] = [
   { id: 'dimanche', nom: 'Dimanche', famille: 'Ville', habits: h('capuche-rose', 'pyjama', 'claquettes-chaussettes', { mains: 'pizza' }) },
   { id: 'plage', nom: 'Plage', famille: 'Ville', habits: h('chemise-fleurs', 'short-plage', 'claquettes', { lunettes: 'aviateur', chapeaux: 'bob' }) },
   { id: 'qamis', nom: 'Qamis', famille: 'Du monde', habits: h('qamis-blanc', 'pantalon-blanc', 'claquettes') },
+  { id: 'qamis-barcelone', nom: 'Qamis Barcelone', famille: 'Foot', habits: h('qamis-barcelone', 'pantalon-blanc', 'baskets-blanches') },
+  { id: 'qamis-madrid', nom: 'Qamis Madrid', famille: 'Foot', habits: h('qamis-madrid', 'pantalon-blanc', 'claquettes') },
+  { id: 'qamis-paris', nom: 'Qamis Paris', famille: 'Foot', habits: h('qamis-paris', 'pantalon-noir', 'baskets-blanches') },
+  { id: 'qamis-munich', nom: 'Qamis Munich', famille: 'Foot', habits: h('qamis-munich', 'pantalon-blanc', 'claquettes') },
+  { id: 'qamis-marseille', nom: 'Qamis Marseille', famille: 'Foot', habits: h('qamis-marseille', 'pantalon-blanc', 'baskets-blanches') },
+  { id: 'qamis-dortmund', nom: 'Qamis Dortmund', famille: 'Foot', habits: h('qamis-dortmund', 'pantalon-noir', 'claquettes') },
+  { id: 'qamis-turin', nom: 'Qamis Turin', famille: 'Foot', habits: h('qamis-turin', 'pantalon-blanc', 'baskets-blanches') },
+  { id: 'qamis-milan-rouge', nom: 'Qamis Milan', famille: 'Foot', habits: h('qamis-milan-rouge', 'pantalon-noir', 'claquettes') },
+  { id: 'qamis-manchester-rouge', nom: 'Qamis Manchester', famille: 'Foot', habits: h('qamis-manchester-rouge', 'pantalon-noir', 'baskets-blanches') },
+  { id: 'qamis-liverpool', nom: 'Qamis Liverpool', famille: 'Foot', habits: h('qamis-liverpool', 'pantalon-blanc', 'claquettes') },
+  { id: 'qamis-londres-rouge', nom: 'Qamis Londres', famille: 'Foot', habits: h('qamis-londres-rouge', 'pantalon-blanc', 'baskets-blanches') },
   { id: 'djellaba', nom: 'Djellaba', famille: 'Du monde', habits: h('djellaba', 'pantalon-blanc', 'claquettes') },
   { id: 'kimono', nom: 'Kimono à vagues', famille: 'Du monde', habits: h('kimono-bleu', 'pantalon-noir', 'claquettes') },
   { id: 'ecossais', nom: 'Écossais', famille: 'Du monde', habits: h('chemise-blanche', 'kilt', 'rangers-noires', { accessoires: 'papillon' }) },

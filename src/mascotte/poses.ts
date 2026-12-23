@@ -41,8 +41,8 @@ export const POSES = {
 export type NomPose = keyof typeof POSES
 
 /** Visage. Paupières en degrés (haut : ouverture au-dessus de l'œil ; bas : en dessous), sourcils en mètres et degrés. */
-export interface Visage { haut: number; bas: number; incl: number; sy: number; sr: number; ouvre: number; large: number; sourit: number; biais: number }
-const V = (haut: number, bas: number, incl: number, sy: number, sr: number, ouvre: number, large: number, sourit: number, biais = 0): Visage => ({ haut, bas, incl, sy, sr, ouvre, large, sourit, biais })
+export interface Visage { haut: number; bas: number; incl: number; sy: number; sr: number; ouvre: number; large: number; sourit: number; biais: number; /** Dents serrées, de 0 à 1. */ serre: number }
+const V = (haut: number, bas: number, incl: number, sy: number, sr: number, ouvre: number, large: number, sourit: number, biais = 0, serre = 0): Visage => ({ haut, bas, incl, sy, sr, ouvre, large, sourit, biais, serre })
 export const VISAGES = {
   neutre: V(40, 46, 0, 0, 0, 0, 0.72, 0.42, 0.25),
   content: V(38, 30, 0, 0.01, -3, 0.34, 0.9, 0.95),
@@ -56,8 +56,13 @@ export const VISAGES = {
   reflechit: V(32, 40, 0, 0.012, 3, 0, 0.45, 0, 0.7),
   blase: V(8, 42, 0, 0.004, 0, 0, 0.72, 0, -0.2),
   effort: V(37, 40, 4, -0.012, 13, 0.24, 0.85, 0.1, 0),
+  dur: V(10, 7, 15, -0.03, 31, 0.5, 1.08, -0.3, 0.06, 1),
+  epuise: V(9, 34, -9, 0.016, -20, 0.62, 0.66, -0.5, 0.1),
+  souffle: V(20, 40, -5, 0.012, -12, 0.42, 0.34, -0.1),
   dort: V(-34, 30, 0, 0.004, -3, 0.16, 0.34, 0.1),
 } satisfies Record<string, Visage>
+/** Mélange de deux visages. */
+export const entre = (a: Visage, b: Visage, x: number): Visage => Object.fromEntries((Object.keys(a) as (keyof Visage)[]).map((k) => [k, a[k] + (b[k] - a[k]) * x])) as unknown as Visage
 export type NomVisage = keyof typeof VISAGES
 
 /** Humeurs montrées dans l'appli : une pose, un visage. Chacune a son image toute prête. */

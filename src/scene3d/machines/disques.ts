@@ -68,7 +68,7 @@ export function rowingIso(): Modele {
   b.poignee(G, Y, 0.14)
   b.barre([v(0.385, 1.3, 0.5), v(0.44, 1.3, 0.42)], 0.026, CHASSIS, 0, 18)
   b.porteDisques(v(0.44, 1.3, 0.42), X, GROS, 0.24)
-  return k.modele({ reglages: ['Siège', 'Appui poitrine'], azimut: -128 })
+  return k.modele({ reglages: ['Siège', 'Appui poitrine'], azimut: -128, azimutVisage: -35 })
 }
 
 /** Tirage vertical à disques : deux leviers basculent au-dessus de la tête. */
@@ -279,7 +279,7 @@ export function squatLevier(): Modele {
     b.porteDisques(v(c * 0.365, 1.28, 0.72), v(c, 0, 0), [0.225, 0.225], 0.26)
     k.reserve(v(c * 0.446, 0.42, 1.38), v(c, 0, 0), [0.225])
   }
-  return k.modele({ reglages: ['Épaulières'], azimut: -48 })
+  return k.modele({ reglages: ['Épaulières'], azimut: -48, azimutVisage: -30 })
 }
 
 /** Squat à la ceinture : la charge tire sur les hanches, entre les pieds. */

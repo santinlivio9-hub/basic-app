@@ -260,7 +260,7 @@ export class Montage {
     for (const k of [-0.16, 0.16]) this.fixe.bloc(d.M.clone().setPosition(d.dos.clone().addScaledVector(u, k).addScaledVector(n, -0.004)), 0.17, 0.06, 0.014, 0.004, CAPOT)
   }
 
-  modele(o: { liaison?: number; reglages?: string[]; azimut: number; mainsLibres?: boolean; piedsLibres?: boolean; cycle?: number }): Modele {
+  modele(o: { liaison?: number; reglages?: string[]; azimut: number; azimutVisage?: number; mainsLibres?: boolean; piedsLibres?: boolean; cycle?: number }): Modele {
     const mob = this.mobiles.flatMap(({ p, m, paire }) => (paire ? [{ p, m }, { p: p.miroir(), m: (t: number) => enMiroir(m(t)) }] : [{ p, m }]))
     const P = this.laPile
     const { pose, cables } = this
@@ -270,6 +270,7 @@ export class Montage {
       liaison: o.liaison ?? 0.5,
       reglages: o.reglages ?? [],
       azimut: o.azimut,
+      ...(o.azimutVisage === undefined ? {} : { azimutVisage: o.azimutVisage }),
       charge: P ? 'pile' : 'autre',
       ...(o.cycle ? { cycle: o.cycle } : {}),
       mainsLibres: o.mainsLibres ?? false,

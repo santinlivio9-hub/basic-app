@@ -1,15 +1,18 @@
-import { Component, lazy, Suspense, useState, type ReactNode } from 'react'
+import { Component, lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import type { Machine } from '../catalogue/types.ts'
 import { Icone } from './icones.tsx'
 import { imageMachine } from './Vignette.tsx'
 
-const Visionneuse = lazy(() => import('../scene3d/Visionneuse.tsx'))
+const charger = () => import('../scene3d/Visionneuse.tsx')
+const Visionneuse = lazy(charger)
 
+let ok3D = false
 function webglDisponible(): boolean {
+  if (ok3D) return true
   try {
     const g = document.createElement('canvas').getContext('webgl2')
     g?.getExtension('WEBGL_lose_context')?.loseContext()
-    return !!g
+    return (ok3D = !!g)
   } catch {
     return false
   }
@@ -25,6 +28,11 @@ class Filet extends Component<{ onErreur: () => void; children: ReactNode }, { t
 /** Haut de la fiche : une image, et la 3D seulement si on la demande. */
 export function Apercu3D({ machine }: { machine: Machine }) {
   const [etat, passer] = useState<'image' | '3d' | 'echec'>('image')
+  // Le code et le maillage de la machine se préparent pendant qu'on lit la fiche ; rien n'est dessiné avant l'appui.
+  useEffect(() => {
+    let la = true, t = setTimeout(() => void charger().then(() => import('../scene3d/assemblage.ts')).then((m) => { if (la) t = setTimeout(() => m.preparer(machine.modele3d!), 400) }).catch(() => undefined), 400)
+    return () => { la = false; clearTimeout(t) }
+  }, [machine])
   const image = (
     <div className="relative aspect-[1/1.02] w-full overflow-hidden carte p-0!">
       <img src={imageMachine(machine)!} alt={`${machine.nomFr}, position de départ`} width={640} height={512} className="absolute inset-x-0 top-1 w-full" />

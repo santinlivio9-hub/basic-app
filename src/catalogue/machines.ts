@@ -20,7 +20,7 @@ export const MACHINES: Machine[] = [
     erreurs: ['Siège trop bas : les épaules montent et prennent la charge.', 'Dos décollé du dossier pour finir la série.', 'Retour trop rapide.'], modele3d: 'developpe-assis',
   },
   {
-    ...VERSA, id: 'ecarte', autresReferences: ['G3-S12', 'G3-S22', 'G7-S22'], nomFr: 'Écarté pectoraux / deltoïde postérieur', nomEn: 'Pec fly / rear delt', reference: 'VS-S22', statut: 'confirme',
+    ...VERSA, id: 'ecarte', autresReferences: ['G3-S12', 'G3-S22', 'G7-S22', 'MG-PL22'], nomFr: 'Écarté pectoraux / deltoïde postérieur', nomEn: 'Pec fly / rear delt', reference: 'VS-S22', statut: 'confirme',
     alias: ['pec deck', 'butterfly', 'papillon', 'pec fly', 'oiseau machine', 'rear delt', 'écarté machine'],
     muscles: m(['pectoraux'], ['epaules_avant']), reglages: ['Siège', 'Bras'],
     consignes: ['Règle le siège : mains à hauteur des épaules.', 'Garde un léger angle fixe aux coudes.', 'Rapproche les mains en serrant les pectoraux.', 'Ouvre jusqu’à sentir l’étirement, pas plus loin.'],
@@ -154,7 +154,7 @@ export const MACHINES: Machine[] = [
     erreurs: ['Prendre de l’élan.', 'Départ réglé trop loin.'], modele3d: 'rotation-buste-machine',
   },
   {
-    id: 'multi-hanche', nomFr: 'Multi-hanche debout', nomEn: 'Rotary hip', autresReferences: ['G3-S76'], marque: 'Matrix', zone: 'guidees', type: 'pile', statut: 'a_verifier', charges: PILE,
+    id: 'multi-hanche', nomFr: 'Multi-hanche debout', nomEn: 'Rotary hip', autresReferences: ['G3-S76', 'MG-PL75'], marque: 'Matrix', zone: 'guidees', type: 'pile', statut: 'a_verifier', charges: PILE,
     alias: ['multi hip', 'rotary hip', 'hanche debout'],
     muscles: m(['fessiers'], ['ischios', 'abducteurs']), reglages: ['Plateforme', 'Bras'],
     consignes: ['Règle la plateforme : hanche en face de l’axe.', 'Coussin contre la cuisse, juste au-dessus du genou.', 'Bouge la jambe, pas le buste.', 'Même charge des deux côtés.'],
@@ -186,14 +186,14 @@ export const MACHINES: Machine[] = [
 
   // ——— Charges à disques ———
   {
-    id: 'rowing-iso', autresReferences: ['MG-PL34', 'MG-PL36', 'MG-PL38'], nomFr: 'Rowing iso-latéral', nomEn: 'Iso-lateral row', zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null),
+    id: 'rowing-iso', autresReferences: ['MG-PL34', 'MG-PL36'], nomFr: 'Rowing iso-latéral', nomEn: 'Iso-lateral row', zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null),
     alias: ['iso lateral row', 'rowing à disques', 'plate loaded row', 'tirage à disques'],
     muscles: m(['milieu_dos', 'dorsaux'], ['biceps', 'epaules_arriere']), reglages: ['Siège', 'Appui poitrine'],
     consignes: ['Charge le même poids de chaque côté.', 'Poitrine contre l’appui.', 'Tire les coudes vers l’arrière.', 'Contrôle le retour.'],
     erreurs: ['Décoller la poitrine.', 'Charges différentes à gauche et à droite.'], modele3d: 'rowing-iso',
   },
   {
-    id: 'developpe-iso', autresReferences: ['MG-PL12', 'MG-PL13'], nomFr: 'Développé iso-latéral', nomEn: 'Iso-lateral chest press', zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null),
+    id: 'developpe-iso', autresReferences: ['MG-PL12'], nomFr: 'Développé iso-latéral', nomEn: 'Iso-lateral chest press', zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null),
     alias: ['iso lateral press', 'plate loaded chest press', 'développé à disques', 'hammer press'],
     muscles: m(['pectoraux'], ['triceps', 'epaules_avant']), reglages: ['Siège'],
     consignes: ['Poignées à mi-hauteur des pectoraux.', 'Omoplates serrées.', 'Pousse les deux bras ensemble.', 'Freine la descente.'],
@@ -221,7 +221,7 @@ export const MACHINES: Machine[] = [
     erreurs: ['Talons qui se lèvent.', 'Genoux qui rentrent.'], modele3d: 'hack-squat',
   },
   {
-    id: 'hip-thrust', autresReferences: ['MG-PL78', 'MG-PL82', 'G7-S79'], nomFr: 'Hip thrust', nomEn: 'Hip thrust machine', zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null, 5, 400),
+    id: 'hip-thrust', autresReferences: ['MG-PL78', 'G7-S79'], nomFr: 'Hip thrust', nomEn: 'Hip thrust machine', zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null, 5, 400),
     alias: ['glute bridge machine', 'poussée de hanches', 'glute drive'],
     muscles: m(['fessiers'], ['ischios', 'quadriceps']), reglages: ['Plateforme', 'Ceinture'],
     consignes: ['Haut du dos sur l’appui, ceinture sur le bassin.', 'Tibias verticaux en haut du mouvement.', 'Monte le bassin et serre les fessiers 1 s.', 'Garde le menton rentré.'],
@@ -250,8 +250,8 @@ export const MACHINES: Machine[] = [
     erreurs: ['Cambrer le bas du dos.', 'Charges différentes à gauche et à droite.'], modele3d: 'developpe-epaules-disques',
   },
   {
-    id: 'tirage-vertical-disques', nomFr: 'Tirage vertical à disques', nomEn: 'Plate-loaded lat pulldown', autresReferences: ['MG-PL33', 'MG-PL37'], zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null, 2.5, 300),
-    alias: ['plate loaded pulldown', 'high row', 'tirage haut à disques'],
+    id: 'tirage-vertical-disques', nomFr: 'Tirage vertical à disques', nomEn: 'Plate-loaded lat pulldown', autresReferences: ['MG-PL33'], zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null, 2.5, 300),
+    alias: ['plate loaded pulldown', 'tirage poitrine à disques'],
     muscles: m(['dorsaux'], ['milieu_dos', 'biceps', 'epaules_arriere']), reglages: ['Siège', 'Boudins'],
     consignes: ['Cale les cuisses sous les boudins.', 'Tire les coudes vers les hanches.', 'Garde la poitrine sortie.', 'Laisse remonter jusqu’à l’étirement.'],
     erreurs: ['Arrondir le dos.', 'Se pencher en arrière pour tricher.'], modele3d: 'tirage-vertical-disques',
@@ -304,6 +304,48 @@ export const MACHINES: Machine[] = [
     muscles: m(['fessiers', 'lombaires'], ['ischios']), reglages: ['Boudin'],
     consignes: ['Bassin au bord du coussin, mains sur les poignées.', 'Monte les jambes avec les fessiers.', 'Arrête-toi à l’horizontale.', 'Freine la descente.'],
     erreurs: ['Balancer les jambes.', 'Monter trop haut et cambrer.'], modele3d: 'reverse-hyper',
+  },
+  {
+    id: 'developpe-couche-machine', nomFr: 'Développé couché guidé', nomEn: 'Supine bench press', autresReferences: ['MG-PL13'], zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null),
+    alias: ['supine press', 'supine bench press', 'supine allongé', 'développé couché machine', 'développé allongé guidé'],
+    muscles: m(['pectoraux'], ['triceps', 'epaules_avant']), reglages: [],
+    consignes: ['Allonge-toi, poignées à hauteur du milieu des pectoraux.', 'Omoplates serrées, pieds à plat.', 'Pousse les deux bras vers le haut et l’intérieur.', 'Freine la descente jusqu’à la butée.'],
+    erreurs: ['Charges différentes à gauche et à droite.', 'Fesses qui décollent du banc.'], modele3d: 'developpe-couche-machine',
+  },
+  {
+    id: 'tirage-haut-disques', nomFr: 'Tirage haut à disques (high row)', nomEn: 'High row', autresReferences: ['MG-PL37'], zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null, 2.5, 300),
+    alias: ['high row', 'tirage haut', 'iso lateral high row'],
+    muscles: m(['dorsaux', 'milieu_dos'], ['biceps', 'epaules_arriere']), reglages: ['Siège', 'Boudins'],
+    consignes: ['Cale les cuisses sous les boudins.', 'Attrape les poignées bras tendus.', 'Tire vers le haut des pectoraux, coudes vers l’arrière.', 'Laisse remonter en contrôlant.'],
+    erreurs: ['Se balancer en arrière.', 'Hausser les épaules.'], modele3d: 'tirage-haut-disques',
+  },
+  {
+    id: 'rowing-bas-disques', nomFr: 'Rowing bas à disques (low row)', nomEn: 'Low row', autresReferences: ['MG-PL38'], zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null, 2.5, 300),
+    alias: ['low row', 'rowing bas', 'iso lateral low row'],
+    muscles: m(['dorsaux', 'milieu_dos'], ['biceps', 'epaules_arriere']), reglages: ['Siège', 'Appui poitrine'],
+    consignes: ['Poitrine contre l’appui.', 'Tire les poignées vers les hanches.', 'Garde les coudes près du corps.', 'Reviens bras tendus sans décoller la poitrine.'],
+    erreurs: ['Décoller la poitrine.', 'Tirer avec les biceps seulement.'], modele3d: 'rowing-bas-disques',
+  },
+  {
+    id: 'curl-biceps-disques', nomFr: 'Curl biceps surélevé à disques', nomEn: 'Elevated biceps curl', autresReferences: ['MG-PL41'], zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null, 1.25, 120),
+    alias: ['elevated biceps curl', 'curl à disques', 'curl machine à disques'],
+    muscles: m(['biceps'], ['avant_bras']), reglages: ['Siège'],
+    consignes: ['Bras posés à plat sur l’appui, à hauteur d’épaule.', 'Coudes en face de l’axe de la machine.', 'Monte sans décoller les bras.', 'Descends presque bras tendus.'],
+    erreurs: ['Coudes qui décollent.', 'Lâcher la descente.'], modele3d: 'curl-biceps-disques',
+  },
+  {
+    id: 'extension-jambes-inclinee', nomFr: 'Extension de jambes inclinée', nomEn: 'Reclining leg extension', autresReferences: ['MG-PL73'], zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null, 1.25, 200),
+    alias: ['reclining leg extension', 'leg extension à disques', 'leg extension inclinée'],
+    muscles: m(['quadriceps']), reglages: ['Dossier', 'Boudin'],
+    consignes: ['Choisis l’inclinaison du dossier.', 'Genoux en face de l’axe.', 'Tends les jambes, 1 s en haut.', 'Descends en contrôlant.'],
+    erreurs: ['Fesses qui décollent.', 'Donner un à-coup en bas.'], modele3d: 'extension-jambes-inclinee',
+  },
+  {
+    id: 'hip-thrust-debout', nomFr: 'Hip thrust debout', nomEn: 'Standing hip thrust', autresReferences: ['MG-PL82'], zone: 'disques', type: 'disques', statut: 'a_verifier', charges: disques(null, 2.5, 300),
+    alias: ['standing hip thrust', 'poussée de hanches debout'],
+    muscles: m(['fessiers'], ['ischios']), reglages: ['Amplitude', 'Rouleau'],
+    consignes: ['Rouleau dans le pli des hanches, mains sur les poignées.', 'Recule les fesses, dos plat.', 'Pousse les hanches vers l’avant.', 'Serre les fessiers 1 s, puis freine le retour.'],
+    erreurs: ['Cambrer en fin de poussée.', 'Tirer avec les bras.'], modele3d: 'hip-thrust-debout',
   },
 
   // ——— Barres et bancs ———
