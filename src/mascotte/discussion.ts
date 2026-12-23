@@ -3,6 +3,7 @@ import { deplier, sujetDe, GRAVES, plat, poidsDit, serieDite, type Sujet } from 
 import { nombreFr } from '../domaine/crans.ts'
 import { detailsDe } from '../domaine/details.ts'
 import { chargePour, e1rmAffichable } from '../domaine/force.ts'
+import { estLong, type Carte } from '../domaine/ia.ts'
 import type { TypeRepas } from '../domaine/nutrition.ts'
 import { A_MANGE, lireRepas } from '../domaine/repasParle.ts'
 import { hasard, possibles, tirer, typographie, type Banque, type Ton, type Variables } from '../domaine/repliques.ts'
@@ -56,7 +57,7 @@ export type Action =
   | { type: 'perso'; perso: Perso }
   | { type: 'annuler' }
   | { type: 'lancer' }
-export type Bouton = { nom: string; icone?: string } & ({ vers: string } | { tel: string } | { action: Action })
+export type Bouton = { nom: string; icone?: string } & ({ vers: string } | { tel: string } | { action: Action } | { claude: { texte: string; repas: boolean } })
 export interface Reponse {
   sujet: string
   textes: string[]
@@ -67,6 +68,8 @@ export interface Reponse {
   faire?: Action
   /** Ce qui se passe si la réponse est « oui ». */
   propose?: Action
+  /** Un repas à vérifier avant de le noter. */
+  carte?: Carte
 }
 /** `avant` : le message d'avant de la personne, pour voir si elle se répète. */
 export interface Suite { sujet: string | null; propose: Action | null; dites: ReadonlySet<string>; avant?: string | null }
@@ -148,9 +151,45 @@ const RELANCABLES: ReadonlySet<string> = new Set([...PIQUES, 'cava', 'bonjour', 
 /** Sujets où redire la même chose se remarque. Une commande (« encore », « pierre ») se répète sans commentaire. */
 const REMARQUABLES: ReadonlySet<string> = new Set([...RELANCABLES, 'flemme', 'insiste', 'excuse', 'ennui', 'saispas', 'meteo', 'inconnu', 'question'])
 
+/** Jamais l'IA : urgences, santé et réponses fixes, dont chaque mot est pesé et sourcé. */
+const SANS_IA: ReadonlySet<string> = new Set([...GRAVES, 'dopage', 'maigrirvite', 'douleur', 'malade'])
+const RATES: ReadonlySet<string> = new Set(['inconnu', 'question', 'inconnualiment', 'quelexo', 'pourquoi'])
+export function sansIA(r: Reponse): boolean {
+  const c = CIBLE_PAR_ID.get(r.sujet)
+  return SANS_IA.has(r.sujet) || (!!c && ('fixe' in c || !!c.calme)) || !!r.boutons?.some((b) => 'tel' in b)
+}
+/** La base a-t-elle mal ou trop peu compris ? Repas à vérifier, message inconnu, ou long message qui n'est pas une demande chiffrée. */
+export function vautIA(texte: string, r: Reponse): 'repas' | 'message' | null {
+  if (sansIA(r)) return null
+  if (r.carte || r.sujet === 'inconnualiment') return 'repas'
+  if (r.faire) return null
+  return RATES.has(r.sujet) || (estLong(texte) && !FERMES.has(r.sujet)) ? 'message' : null
+}
+
+/** Ce qu'elle dit une fois la carte validée. */
+export function direNote(carte: Carte, c: Contexte, graine: number, dites: ReadonlySet<string>): Reponse {
+  const total = (k: 'kcal' | 'p') => carte.plats.reduce((a, x) => a + (x[k] * x.grammes) / 100, 0), kcal = total('kcal'), p = total('p'), j = c.jour
+  const sujet = carte.hier ? 'repashier' : !j.quota ? 'repassansquota' : j.mange + kcal >= j.quota ? 'repasatteint' : 'repasnote'
+  const v = { ...c.variables, liste: carte.plats.length === 1 ? `${minuscule(carte.plats[0]!.nom)} (${n0(carte.plats[0]!.grammes)} g)` : `${carte.plats.length} aliments`, ajout: n0(kcal), pajout: n0(p), mange: n0(j.mange + kcal), reste: j.quota ? n0(Math.max(0, j.quota - j.mange - kcal)) : null, pmanque: j.pquota ? n0(Math.max(0, j.pquota - j.p - p)) : null }
+  return { sujet, textes: [majuscule(tirer(CHIFFRES[sujet], c.ton, c.perso, v, graine, dites))], humeur: humeurDe('repasnote', c.ton), suggestions: SUGGESTIONS[sujet] ?? [] }
+}
+
+/** Ce que l'IA a le droit de savoir : les chiffres du jour et des séances. Ni nom, ni poids, ni mensurations. */
+export function contexteIA(c: Contexte): string {
+  const j = c.jour, v = c.variables
+  return [
+    `Nous sommes ${v.datelongue ?? 'aujourd’hui'}, il est ${v.heurenette ?? ''}.`,
+    j.quota ? `Aujourd’hui : ${n0(j.mange)} kcal mangées sur ${n0(j.quota)}, ${n0(j.p)} g de protéines sur ${n0(j.pquota ?? 0)}.` : `Aujourd’hui : ${n0(j.mange)} kcal notées, pas de quota calculé.`,
+    c.plats.length ? `Déjà noté : ${lister(c.plats.slice(0, 15))}.` : 'Rien de noté à manger aujourd’hui.',
+    c.total ? `${c.total} séances en tout, ${v.semaine ?? '0 séance'} cette semaine. Dernière : ${v.derniere ?? 'inconnue'}, ${v.quand ?? ''}.` : 'Aucune séance notée.',
+    c.encours ? 'Une séance est en cours.' : c.prochaine ? `Prochaine séance prévue : ${c.prochaine}.` : '',
+    v.nbrecords ? `${v.nbrecords}. Le dernier : ${v.exorecord}, ${v.texterecord}.` : '',
+  ].filter(Boolean).join('\n')
+}
+
 export function repondre(texte: string, c: Contexte, s: Suite, graine: number): Reponse {
   const r = chercher(texte, c, s, graine)
-  if (r.textes.length !== 1 || r.faire || r.humeur === 'calme') return r
+  if (r.textes.length !== 1 || r.faire || r.carte || r.humeur === 'calme') return r
   const dire = (b: Banque, k: number) => majuscule(tirer(b, c.ton, c.perso, c.variables, graine + k, s.dites))
   if (s.avant && REMARQUABLES.has(r.sujet) && sujetDe(texte) !== 'encore' && deplier(s.avant) === deplier(texte)) return { ...r, textes: [dire(REPETE, 101), ...r.textes] }
   if (c.ton === 'mechant' && RELANCABLES.has(r.sujet) && !r.propose && hasard(graine * 53 + 11) < 0.3) {
@@ -234,6 +273,9 @@ function chercher(texte: string, c: Contexte, s: Suite, graine: number): Reponse
   const repas = (exige: boolean): Reponse | null => {
     const r = lireRepas(texte, c.maintenant, c.aliment)
     if (!r.items.length) return exige && r.inconnus.length ? faire('inconnualiment', [dire(CHIFFRES.inconnualiment, { inconnus: lister(r.inconnus) })], { boutons: [{ nom: 'Ouvrir Manger', vers: '/manger' }] }) : null
+    if (r.aValider) return faire('repascarte', [dire(CHIFFRES.repascarte), r.inconnus.length ? dire(CHIFFRES.carteinconnus, { inconnus: lister(r.inconnus) }) : ''], {
+      humeur: 'explique', suggestions: ['Oui, note-le'], carte: { repas: r.repas, hier: r.hier, plats: r.items.map(({ aliment: a, g }) => ({ id: a.id, nom: a.nom, grammes: g, kcal: a.kcal, p: a.p, g: a.g, l: a.l })) },
+    })
     const total = (k: 'kcal' | 'p') => r.items.reduce((a, x) => a + (x.aliment[k] * x.g) / 100, 0)
     return noter({ elements: r.items.map((x) => ({ id: x.aliment.id, g: x.g })), repas: r.repas, hier: r.hier }, lister(r.items.map((x) => `${minuscule(x.aliment.nom)} (${n0(x.g)} g)`)), total('kcal'), total('p'), r.inconnus)
   }

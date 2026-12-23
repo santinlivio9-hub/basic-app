@@ -82,6 +82,7 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | S. Retouches, vitesse et effort | Habits qui ne se déforment plus (bassin, manches, aisselles, cape), un seul moteur 3D gardé d'un écran à l'autre, réponses avec trois petits points, sueur et visages qui s'épuisent, 10 fonds et 15 qamis de foot de plus |
 | T. Machines ajoutées | 6 machines à disques, dont le développé couché guidé allongé : 72 en tout. Présence en club à vérifier |
 | U. Skills | 9 méthodes dans `.claude/skills/` |
+| V. Repas compris et IA | Plats de fast-food et restaurant, poids total, carte à vérifier avant de noter, photo, « Demander à mon Claude » sans clé, IA en ligne prête (attend la clé de Livio) |
 | N. Réponses ciblées | Fait. 166 situations précises en plus (santé, études, travail, repas, technique, réactions courtes), aide de l'appli, calculs, muscles négligés, repas du jour, avis chiffré sur un aliment |
 
 ### Phase 5 : progression, statistiques, import

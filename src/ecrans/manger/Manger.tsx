@@ -71,7 +71,7 @@ export default function Manger() {
       {x.apports.size > 1 && <Semaine x={x} jour={jour} choisir={(j) => setParams(j === x.jour ? {} : { j }, { replace: true })} />}
 
       {ajout && <AjoutAliment x={x} jour={jour} repas={ajout} onRepas={ajouter} onFermer={() => ajouter(null)} />}
-      {aGarder && <GarderRepas nom={REPAS[aGarder].nom} elements={l.filter((p) => p.repas === aGarder).map((p) => ({ alimentId: p.alimentId, g: p.grammes }))} onFermer={() => garder(null)} />}
+      {aGarder && <GarderRepas nom={REPAS[aGarder].nom} prises={l.filter((p) => p.repas === aGarder)} onFermer={() => garder(null)} />}
       {prise && <ModifierPrise prise={prise} x={x} onFermer={() => modifier(null)} />}
     </>
   )

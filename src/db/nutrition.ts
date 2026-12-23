@@ -37,7 +37,12 @@ export async function garderAliment(a: Omit<AlimentPerso, 'id' | 'perso' | 'cree
   return x
 }
 export const supprimerAliment = (id: string) => db.alimentsPerso.delete(id)
-export const garderRepas = (nom: string, elements: { alimentId: string; g: number }[]) => db.repasPerso.add({ id: uid(), nom: nom.trim(), elements, creeLe: Date.now() })
+/** Une valeur estimée par la discussion n'est dans aucun catalogue : elle devient un aliment à soi, pour pouvoir resservir. */
+export async function garderRepas(nom: string, prises: Prise[]): Promise<void> {
+  const elements: { alimentId: string; g: number }[] = []
+  for (const p of prises) elements.push({ alimentId: p.alimentId === 'estime' ? (await garderAliment({ nom: p.nom, categorie: 'plats', kcal: p.kcal, p: p.p, g: p.g, l: p.l, portion: { nom: '1 portion', g: p.grammes } })).id : p.alimentId, g: p.grammes })
+  await db.repasPerso.add({ id: uid(), nom: nom.trim(), elements, creeLe: Date.now() })
+}
 export const supprimerRepas = (id: string) => db.repasPerso.delete(id)
 
 /** Recherche tolérante. Sans texte : les aliments déjà mangés, les plus fréquents d'abord. */

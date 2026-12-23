@@ -18,6 +18,29 @@ export const CHIFFRES = epicer('chiffres', {
       {liste}. {ajout} kcal au compteur. Maintenant va t'en servir.
       R: {liste}. Et t'as pas pensé à me garder un morceau. Noté aussi.`,
   },
+  repascarte: {
+    gentil: `Voilà ce que j'ai compris. Corrige si besoin, puis valide.
+      J'ai détaillé ton repas. Vérifie les quantités, et je le note.`,
+    muscle: `Repas décortiqué. Vérifie les quantités et valide.
+      Voilà le détail. Ajuste, valide, on avance.`,
+    mechant: `Voilà le détail. Vérifie, j'ai pas mis le nez dans ton assiette.
+      J'ai tout compté. Corrige si je me plante, et valide, j'ai pas que ça à foutre.`,
+  },
+  carteinconnus: {
+    gentil: `Je n'ai pas su compter : {inconnus}.`,
+    muscle: `Pas compté : {inconnus}.`,
+    mechant: `Par contre, « {inconnus} », je sais pas ce que c'est. Pas compté.`,
+  },
+  photorecue: {
+    gentil: `Jolie assiette. Je ne sais pas encore lire une photo tout seul, mais ton appli Claude, oui.`,
+    muscle: `Photo reçue. Pour la lire, il faut passer par ton appli Claude.`,
+    mechant: `Belle photo. J'y vois rien. Demande à ton Claude, lui il a des yeux.`,
+  },
+  photoratee: {
+    gentil: `Je n'arrive pas à lire la photo pour l'instant. Réessaie dans un moment, ou écris-moi ce que tu as mangé.`,
+    muscle: `Lecture de la photo impossible pour l'instant. Écris-moi le repas, je le compte.`,
+    mechant: `La photo passe pas. Écris-moi ce que t'as mangé, ça te fera bosser les doigts.`,
+  },
   repassansquota: {
     gentil: `C'est noté : {liste}, soit {ajout} kcal. Remplis ton profil et je te dirai ce qu'il te reste.
       Ajouté : {liste}. {ajout} kcal et {pajout} g de protéines.`,

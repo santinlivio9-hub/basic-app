@@ -17,14 +17,14 @@ export class ErreurServeur extends Error {
   constructor(code: string, attente = 0) { super(code); this.code = code; this.attente = attente }
 }
 
-export async function demander<T>(chemin: string, corps?: unknown, acces?: string): Promise<T> {
+export async function demander<T>(chemin: string, corps?: unknown, acces?: string, delai = 20_000): Promise<T> {
   let r: Response
   try {
     r = await fetch(ADRESSE + chemin, {
       method: corps === undefined ? 'GET' : 'POST',
       headers: { apikey: CLE, 'Content-Type': 'application/json', ...(acces && { Authorization: `Bearer ${acces}` }) },
       ...(corps !== undefined && { body: JSON.stringify(corps) }),
-      signal: AbortSignal.timeout(20_000),
+      signal: AbortSignal.timeout(delai),
     })
   } catch { throw new ErreurServeur('reseau') }
   const texte = await r.text()
@@ -63,6 +63,13 @@ export async function lireFiche(acces: string): Promise<Fiche> {
 
 export const lireDocuments = (acces: string, apres: number, limite: number) => demander<Document[]>(`/rest/v1/documents?select=nom_table,id,data,modifie_le,appareil,version&version=gt.${apres}&order=version&limit=${limite}`, undefined, acces)
 export const envoyerDocuments = (acces: string, docs: Envoi[], appareil: string) => demander<number>('/rest/v1/rpc/pousser', { docs, appareil }, acces)
+
+/** `sans-cle` : l'administrateur n'a pas encore branché l'IA. `age` : moins de 18 ans. */
+export type EtatIA = 'pret' | 'sans-cle' | 'age'
+export interface DemandeIA { texte: string; image?: string; ton: string; perso: string; contexte: string; aliments: string; avant: { moi: boolean; texte: string }[] }
+export const etatIA = async (acces: string) => (await demander<{ etat: EtatIA }>('/functions/v1/ia', { action: 'etat' }, acces)).etat
+/** Une réponse avec photo prend plusieurs secondes : on attend plus longtemps que d'habitude. */
+export const demanderIA = async (acces: string, d: DemandeIA) => (await demander<{ reponse: unknown }>('/functions/v1/ia', { action: 'repondre', ...d }, acces, 45_000)).reponse
 
 const MESSAGES: Record<string, string> = {
   reseau: 'Pas de réponse du serveur. Vérifie ta connexion et réessaie.',

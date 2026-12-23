@@ -163,7 +163,7 @@ export default function Compte() {
         </>
       )}</div>
       <Section titre="Ce qui est copié en ligne">
-        <p className="px-1 text-[15px] leading-relaxed text-encre-2">Séances, routines, repas, poids, mensurations, profil, réglages et photos de machines, sur un serveur Supabase à Paris. Les autres utilisateurs n’y ont pas accès. La personne qui gère l’appli voit ton nom, ton âge, ton e-mail, ton objectif et tes séances, et peut t’envoyer des routines. Sa page n’affiche ni ton poids ni tes repas, mais ils sont sur le serveur qu’elle gère. La discussion avec la mascotte reste sur ton téléphone.</p>
+        <p className="px-1 text-[15px] leading-relaxed text-encre-2">Séances, routines, repas, poids, mensurations, profil, réglages et photos de machines, sur un serveur Supabase à Paris. Les autres utilisateurs n’y ont pas accès. La personne qui gère l’appli voit ton nom, ton âge, ton e-mail, ton objectif et tes séances, et peut t’envoyer des routines. Sa page n’affiche ni ton poids ni tes repas, mais ils sont sur le serveur qu’elle gère. La discussion avec la mascotte reste sur ton téléphone. Si tu actives les réponses de l’IA, les messages et photos qu’elle lit passent par ce serveur puis chez Anthropic : le serveur n’en garde que le nombre.</p>
       </Section>
     </PageSecondaire>
   )

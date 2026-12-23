@@ -1,3 +1,4 @@
+import type { Carte } from '../domaine/ia.ts'
 import type { ReglageMachine } from '../catalogue/charges.ts'
 import type { Exercice, Machine } from '../catalogue/types.ts'
 import type { Aliment } from '../catalogue/aliments.ts'
@@ -71,6 +72,8 @@ export interface Prefs {
   accueilVu: boolean
   /** Qui montre le mouvement sur les machines 3D. */
   corps3d: 'ecorche' | Perso
+  /** Réponses de l'IA : nul tant que la question n'a pas été posée. */
+  ia: boolean | null
 }
 
 export const MESURES = {
@@ -131,6 +134,12 @@ export interface Message {
   propose?: Action
   /** Ce que la réponse a écrit ailleurs, pour pouvoir l'annuler. */
   fait?: Ecrit
+  /** Un repas à vérifier. Une fois noté, `fait` est rempli. */
+  carte?: Carte
+  /** Réponse écrite par l'IA. */
+  ia?: true
+  /** Photo envoyée, réduite et sans localisation. Ne quitte le téléphone que pour être lue. */
+  photo?: string
 }
 export type Ecrit = { prises: string[] } | { mesure: string; avant: Mesure | null }
 /** Ligne modifiée ici et pas encore envoyée. */

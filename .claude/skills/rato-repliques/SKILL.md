@@ -5,7 +5,7 @@ description: À utiliser pour enrichir ou corriger la discussion de Livio et Rat
 
 # Répliques des mascottes
 
-Tout est écrit d'avance, hors ligne, sans IA. Une bonne réponse **redit un détail du message** (le muscle, le jour, le chiffre) avant de répondre.
+Tout est écrit d'avance, hors ligne ; l'IA ne prend que ce que la base rate (`vautIA`), jamais les sujets graves (`sansIA`). Une nouvelle réponse sérieuse se déclare `fixe` ou `calme`, sinon un long message pourrait partir à l'IA. Une bonne réponse **redit un détail du message** (le muscle, le jour, le chiffre) avant de répondre.
 
 ## Où écrire
 

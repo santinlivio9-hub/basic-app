@@ -4,7 +4,8 @@ Consultées le 22/12/2026.
 
 ## Aliments
 
-- **257 aliments : table Ciqual 2020**, Anses, Licence Ouverte. Fichier officiel en anglais déposé sur [Zenodo](https://zenodo.org/records/4770202), présenté sur [data.gouv.fr](https://www.data.gouv.fr/datasets/). L'identifiant d'un aliment est son code Ciqual ; les noms français sont courts et rédigés pour l'appli.
+- **336 aliments : table Ciqual 2020**, Anses, Licence Ouverte. Fichier officiel en anglais déposé sur [Zenodo](https://zenodo.org/records/4770202), présenté sur [data.gouv.fr](https://www.data.gouv.fr/datasets/). L'identifiant d'un aliment est son code Ciqual ; les noms français sont courts et rédigés pour l'appli. Quand la table ne donne pas l'énergie, elle est calculée avec les facteurs du règlement UE 1169/2011 (4, 4 et 9 kcal/g, fibres 2, alcool 7).
+- **Estimations de la discussion** : un aliment absent du catalogue, estimé par l'IA ou par l'appli Claude de la personne, porte « ≈ » et doit être validé avant d'être noté. Il n'entre jamais dans le catalogue.
 - Énergie : valeur « règlement UE 1169/2011 ». Quand la table ne la donne pas, elle est recalculée avec les facteurs du même règlement : protéines et glucides 4, lipides 9, fibres 2, alcool 7, polyols 2,4, acides organiques 3 kcal/g.
 - **Whey, skyr nature, galette de riz complet** ne sont pas dans Ciqual : médiane des étiquettes de produits vendus en France sur [Open Food Facts](https://fr.openfoodfacts.org) (licence ODbL). Marqués `aVerifier` et signalés dans l'appli.
 - Portions (« 1 bol », « 1 pavé ») : ordres de grandeur ménagers choisis pour l'appli, modifiables à chaque saisie.

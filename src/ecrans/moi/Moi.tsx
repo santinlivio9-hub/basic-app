@@ -7,6 +7,8 @@ import { useDonnees } from '../../db/donnees.tsx'
 import type { Theme } from '../../db/types.ts'
 import { quand } from '../../domaine/dates.ts'
 import { Coche, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments, Repere } from '../../ui/base.tsx'
+import { useIA } from '../mascotte/ia.ts'
+import { ReglageIA } from '../mascotte/ReglageIA.tsx'
 import { CarteVersion } from '../../ui/MiseAJour.tsx'
 
 const THEMES: { v: Theme; nom: string }[] = [{ v: 'sombre', nom: 'Sombre' }, { v: 'clair', nom: 'Clair' }, { v: 'systeme', nom: 'Système' }]
@@ -16,6 +18,7 @@ export default function Moi() {
   const compte = useLiveQuery(() => db.compte.get('compte'))
   const copie = useLiveQuery(async () => (await listeCopies()).find((c) => c.cause === 'auto'))
   const nav = useNavigate()
+  const ia = useIA()
   const ajouter = async () => {
     const id = await creerClub(`Club ${clubs.length + 1}`)
     void nav(`/moi/club/${id}`)
@@ -49,6 +52,8 @@ export default function Moi() {
           <Interrupteur debut={<Repere icone="jauge" ton="bleu" />} titre="Noter le RIR" detail="Répétitions qu’il te restait en réserve" actif={prefs.rirVisible} onChange={(rirVisible) => void majPrefs({ rirVisible })} />
         </div>
       </Section>
+
+      {ia.pret && <Section titre="Discussion"><div className="groupe"><ReglageIA /></div></Section>}
 
       <Section titre="Mes données">
         <div className="groupe">

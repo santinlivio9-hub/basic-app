@@ -1,3 +1,4 @@
+import { reduirePhoto } from '../../ui/photo.ts'
 import { useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { GROUPES, MUSCLES, type Muscle } from '../../catalogue/muscles.ts'
@@ -29,12 +30,7 @@ function regles(type: TypeMachine, pas: number): ReglesCharge {
 
 /** Réduit la photo avant de l'enregistrer : 900 px suffisent et la base reste légère. */
 async function reduire(f: File): Promise<Blob> {
-  const img = await createImageBitmap(f, { imageOrientation: 'from-image' })
-  const k = Math.min(1, 900 / Math.max(img.width, img.height))
-  const c = document.createElement('canvas')
-  c.width = Math.round(img.width * k)
-  c.height = Math.round(img.height * k)
-  c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height)
+  const c = await reduirePhoto(f, 900)
   return new Promise((ok, ko) => c.toBlob((b) => (b ? ok(b) : ko(new Error('photo'))), 'image/jpeg', 0.82))
 }
 

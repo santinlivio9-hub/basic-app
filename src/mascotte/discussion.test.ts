@@ -7,7 +7,7 @@ import { detailsDe } from '../domaine/details.ts'
 import { RACCOURCIS } from '../domaine/repasParle.ts'
 import { compterRepliques, possibles, TONS_MASCOTTE, type Banque, type Ton } from '../domaine/repliques.ts'
 import { chercheurAliments, construireContexte, type Matiere } from './contexte.ts'
-import { repondre, SUGGESTIONS_TOUTES, type Suite } from './discussion.ts'
+import { contexteIA, direNote, repondre, SUGGESTIONS_TOUTES, vautIA, type Suite } from './discussion.ts'
 import { PHRASES } from './phrases.ts'
 import { banqueDe, CIBLES } from './repliques/cibles.ts'
 import { AIDES } from './repliques/cibles/perso.ts'
@@ -103,14 +103,48 @@ describe('noter un repas par message', () => {
     for (const t of ['j\'ai rien mangé', 'j\'ai trop mangé', 'j\'ai pris du poids', 'j\'ai mangé quoi hier ?', 'j\'ai eu un rencard', 'j\'ai pris une photo', 'j\'ai pas mangé de riz', '60 kg x 8', 'j\'ai pris 3 kilos', 'je mange quoi']) expect([t, dire(t).faire?.type]).not.toEqual([t, 'prises'])
   })
   it('n’invente pas un aliment proche, et redit toujours ce qui est noté', () => {
-    expect(lire('j\'ai mangé une salade césar')).toBe('inconnualiment')
+    expect(lire('j\'ai mangé une salade de zblorg')).toBe('inconnualiment')
     expect(lire('j\'ai mangé 3 oeufs brouillés')).toEqual([['Œufs brouillés', 180]])
     expect(lire('j\'ai mangé des pâtes au saumon')).toMatchObject([['Pâtes cuites', expect.any(Number)], ['Saumon cuit vapeur', expect.any(Number)]])
     expect(lire('j\'ai pris un shaker de whey')).toMatchObject([['Whey en poudre', 30]])
     for (const { v } of TONS_MASCOTTE) for (let g = 0; g < 30; g++) expect(repondre('j\'ai mangé une banane', contexte(PLEIN, v, 'rato'), RIEN, g).textes[0]!.toLowerCase()).toContain('banane')
   })
-  it('dit ce qu’il n’a pas trouvé', () => { const r = dire('j\'ai mangé du riz et du zblorg'); expect(r.faire).toMatchObject({ type: 'prises' }); expect(r.textes.join(' ')).toContain('zblorg') })
+  it('un repas à moitié compris se vérifie avant d’être noté', () => {
+    const r = dire('j\'ai mangé 200 g de riz et du zblorg')
+    expect(r).toMatchObject({ sujet: 'repascarte', carte: { hier: false, plats: [{ grammes: 200 }] } })
+    expect(r.faire).toBeUndefined()
+    expect(r.textes.join(' ')).toContain('zblorg')
+    expect(vautIA('j\'ai mangé 200 g de riz et du zblorg', r)).toBe('repas')
+  })
+  it('après la carte, elle annonce ce qui a été noté', () => {
+    const carte = dire('j\'ai mangé 200 g de riz et du zblorg').carte!
+    for (const { v } of TONS_MASCOTTE) for (const hier of [false, true]) for (const m of [PLEIN, VIDE]) {
+      const t = direNote({ ...carte, hier }, contexte(m, v), 3, new Set()).textes
+      expect(t.join('')).toMatch(/riz/i)
+      expect(t.join('')).not.toMatch(/[{}]/)
+    }
+  })
   it('tous les raccourcis visent un aliment qui existe', () => { const f = chercheurAliments(ALIMENTS); for (const [k, n] of Object.entries(RACCOURCIS)) expect([k, f(n, true)?.nom]).toEqual([k, n]) })
+})
+
+describe('quand demander à l’IA', () => {
+  const vaut = (t: string) => vautIA(t, dire(t))
+  const LONG = ' et franchement je me demande si je devrais changer quelque chose dans ma façon de faire en ce moment'
+  it('ce que la base ne comprend pas, et les longs messages', () => {
+    expect(vaut('zblorg frouch')).toBe('message')
+    expect(vaut('salut')).toBeNull()
+    expect(vaut(`salut${LONG}`)).toBe('message')
+    expect(vaut('j’ai mangé du zblorg')).toBe('repas')
+    expect(vaut('j’ai mangé 200 g de riz')).toBeNull()
+  })
+  it('jamais les réponses sérieuses, écrites et sourcées', () => {
+    for (const t of ['j’ai envie de mourir', 'j’ai mal à la poitrine', 'je me fais vomir après manger', 'je veux prendre des stéroïdes', 'j’ai mal au genou', 'comment perdre 10 kg en une semaine']) for (const suite of ['', LONG]) expect(vaut(t + suite), t + suite).toBeNull()
+  })
+  it('le contexte envoyé ne dit ni prénom ni poids', () => {
+    const t = contexteIA(c)
+    expect(t).toContain('900 kcal')
+    expect(t).not.toMatch(/Alex|74|\{|undefined|null/)
+  })
 })
 
 describe('agir et suivre le fil', () => {

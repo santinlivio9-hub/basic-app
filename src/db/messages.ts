@@ -1,6 +1,7 @@
 import type { Action } from '../mascotte/discussion.ts'
 import type { Aliment } from '../catalogue/aliments.ts'
 import { decaler } from '../domaine/nutrition.ts'
+import type { Carte } from '../domaine/ia.ts'
 import { uid } from '../domaine/seance.ts'
 import { db } from './base.ts'
 import { majMascotte } from './mascotte.ts'
@@ -16,7 +17,31 @@ export async function ajouterMessages(l: Omit<Message, 'id' | 't'>[]): Promise<v
     const t = Math.max(Date.now(), ((await db.messages.orderBy('t').last())?.t ?? 0) + 1)
     await db.messages.bulkAdd(l.map((m, i) => ({ ...m, id: uid(), t: t + i })))
     const trop = (await db.messages.count()) - GARDES
+    // Les photos pèsent : on n'en garde que quelques-unes.
+    if (l.some((m) => m.photo)) for (const m of (await db.messages.orderBy('t').reverse().filter((x) => !!x.photo).toArray()).slice(12)) await db.messages.update(m.id, { photo: undefined })
     if (trop > 0) await db.messages.bulkDelete(await db.messages.orderBy('t').limit(trop).primaryKeys())
+  })
+}
+/** Écrit le repas de la carte au carnet. Deux appuis ne le notent qu'une fois. */
+export async function noterCarte(id: string, jour: string): Promise<Carte | null> {
+  return db.transaction('rw', [db.messages, db.prises, db.attente], async () => {
+    const m = await db.messages.get(id)
+    if (!m?.carte?.plats.length || m.fait) return null
+    const { plats, repas, hier } = m.carte, t = Date.now()
+    const prises = plats.map(({ id: a, ...x }, i) => ({ ...x, id: uid(), jour: hier ? decaler(jour, -1) : jour, repas, alimentId: a ?? 'estime', ajouteLe: t + i }))
+    await db.prises.bulkAdd(prises)
+    await db.messages.update(id, { fait: { prises: prises.map((p) => p.id) } })
+    return m.carte
+  })
+}
+export const majCarte = (id: string, carte: Carte) => db.messages.update(id, { carte })
+/** Défait ce qu'un message a noté. */
+export async function denoter(id: string): Promise<void> {
+  await db.transaction('rw', [db.messages, db.prises, db.attente], async () => {
+    const m = await db.messages.get(id)
+    if (!m?.fait || !('prises' in m.fait)) return
+    await db.prises.bulkDelete(m.fait.prises)
+    await db.messages.update(id, { fait: undefined })
   })
 }
 export const effacerMessages = () => db.messages.clear()

@@ -79,6 +79,7 @@ const T: Record<string, ReactNode> = {
   oeil: <><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><circle cx="12" cy="12" r="3" /></>,
   courrier: <><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3.8 7.200L12 13l8.2-5.8" /></>,
   cle: <><circle cx="8" cy="15.5" r="4.5" /><path d="M11.3 12.300L20 3.600M16 7.600l3 3" /></>,
+  photo: <><path d="M4 8.500h3.600L9.200 6h5.600l1.600 2.500H20a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.500a1 1 0 0 1 1-1z" /><circle cx="12" cy="13.500" r="3.400" /></>,
   envoyer: <path d="M12 19.500V5M5.8 11L12 4.800l6.2 6.2" />,
   filtre: <path d="M4 7h16M7 12h10M10 17h4" />,
   roue: <><circle cx="12" cy="12" r="5.9" /><circle cx="12" cy="12" r="2.1" /><path strokeWidth="3" strokeLinecap="butt" d="M12 6.2V3.4M12 17.8v2.8M6.2 12H3.4M17.8 12h2.8M7.9 7.9l-2-2M16.1 16.1l2 2M7.9 16.1l-2 2M16.1 7.9l2-2" /></>,
