@@ -13,6 +13,8 @@ const lire = (f: string) => {
   return g
 }
 const tronc = (x: number, y: number, z: number) => !bras(x, y, z)
+/** Sans le dessus des épaules : la surface y est à plat, l'écart mesuré vers l'extérieur n'y veut rien dire. */
+const face = (x: number, y: number, z: number) => y < 0.93 && tronc(x, y, z)
 type Rayon = 'hauts' | 'bas' | 'accessoires'
 const porter = (h: Partial<Record<Rayon, string>>) => {
   const p: Morceau3[] = Object.entries(h).flatMap(([r, id]) => article(r as Rayon, id).l.map((m) => ({ rayon: r, f: m.f, g: lire(m.f) })))
@@ -33,8 +35,8 @@ describe('habits superposés', () => {
     const tous = ['banane', 'plaques', 'medaille', 'serviette', 'echarpe']
     for (const h of formes('hauts')) for (const a of ['gilet', 'ceinture', 'cravate', ...(['doudoune-orange', 'costume-bleu'].includes(h) ? tous : [])]) {
       const p = porter({ hauts: h, bas: 'jogging-gris', accessoires: a })
-      const part = cachees(relief(p.de('accessoires')), relief(p.de('hauts')))
-      expect(part, `${a} sur ${h}`).toBeLessThan(0.14)
+      const part = cachees(relief(p.de('accessoires'), face), relief(p.de('hauts'), face))
+      expect(part, `${a} sur ${h}`).toBeLessThan(0.12)
     }
   })
   it('le pantalon ne ressort pas par le haut du vêtement', () => {
