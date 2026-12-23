@@ -41,6 +41,10 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Garde-fous à garder : pas de déficit avant 18 ans ni sous un IMC de 18,5, jamais sous le métabolisme de base. Pas de rouge ni de reproche quand le quota est dépassé.
 - Une prise copie les valeurs de l'aliment : le passé ne change pas. Rien ne sort du téléphone sans compte.
 
+## Mise à jour de l'appli
+- `src/ui/nouveaute.ts` enregistre le service worker et cherche une version : à l'ouverture, au retour dans l'appli, au changement d'écran, au retour du réseau, toutes les 3 min. Le bandeau s'affiche dès le téléchargement, jamais pendant la séance ; rien ne s'installe sans appui.
+- La version (date de construction et commit) est dans les réglages : la donner avec le lien à chaque publication.
+
 ## Compte et synchronisation
 - Seul `src/compte/serveur.ts` parle au réseau. `src/db/suivi.ts` note chaque écriture dans `attente`, dans la même transaction ; `src/db/synchro.ts` reçoit puis envoie. La ligne la plus récente gagne.
 - Nouvelle table à copier en ligne : l'ajouter à `SUIVIES`. Jamais `messages`, `portraits`, `compte` ni `attente`, ni en ligne ni dans la sauvegarde.
@@ -84,6 +88,7 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - 3D seulement dans la garde-robe et la discussion ; partout ailleurs, des images (`Portrait`, `Tete`), refaites après un changement de tenue (`images.ts`). Si la 3D échoue, l'image la remplace. Elle s'affiche d'abord en image au même cadrage (`Attente`), et le moteur 3D reste en vie 25 s après la fermeture : ne pas en recréer un par écran.
 - Tenue = un article par rayon (`RAYONS` : dont `couleurs`, `barbe`, `mains`). Un nouveau rayon passe par `completer`, qui répare les tenues déjà gardées : ne jamais retirer un identifiant sans l'y traduire. Un grand chapeau donne son `sommet`, pour rester dans le cadre.
 - Ne jamais rendre d'image pendant que `npm run mascottes` tourne. Regarder col, ourlets et cheveux sous les chapeaux après tout nouvel habit, tête penchée comprise (pose `dort`).
+- Superpositions : `ajuster.ts` écarte ou rentre les pièces à l'habillage (peau, collant, chaussures, pantalon, haut, salopette, accessoire, puis cheveux sous couronne et casque audio). Tout nouvel habit passe par lui, avec `ajuster.test.ts` ; regarder aussi le dos.
 - Un repas noté, une séance : la mascotte lit les données, elle ne les invente pas.
 
 ## Règles 3D

@@ -149,7 +149,7 @@ function haut({ e = 0.017, bas, manche, r = [0.074, 0.068], col = [0.088, 1.035,
   const m = manche > 0 ? inter(0.006, miroir(baton(surBras(-0.02), surBras(manche), r[0], r[1])), (x, y) => auBras(x, y) - manche) : null
   const plat = pliage(plis)
   // Doudoune : boudins cousus tous les 5,5 cm, sur le buste comme sur les manches.
-  const pl: F = matelas ? (x, y, z) => { const k = lisse(0.15, 0.2, Math.abs(x)), h = y * (1 - k) + auBras(x, y) * k; return plat(x, y, z) + matelas * (0.9 - 1.7 * Math.abs(Math.sin((Math.PI * h) / 0.055)) ** 0.6) * (1 - 3.6 * k * (1 - k)) } : plat
+  const pl: F = matelas ? (x, y, z) => { const k = manche > 0 ? lisse(-0.012, 0.026, auBras(x, y)) * lisse(0.12, 0.165, Math.abs(x)) : 0, b = (h: number) => 0.9 - 1.7 * Math.abs(Math.sin((Math.PI * h) / 0.055)) ** 0.6; return plat(x, y, z) + matelas * (b(y) * lisse(0.45, 0, k) + b(auBras(x, y)) * lisse(0.55, 1, k)) } : plat
   const tout: F = (x, y, z) => (m ? union(0.03, corps, m) : corps)(x, y, z) + pl(x, y, z)
   const trou = [oeuf([0, col[1], col[2]], [col[0], 0.085, col[0]])]
   if (m) trou.push(miroir(baton(surBras(manche - 0.018), surBras(manche + 0.08), r[1] - 0.014)))

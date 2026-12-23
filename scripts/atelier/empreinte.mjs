@@ -15,4 +15,4 @@ const melanger = (fichiers) => { const h = createHash('sha256'); for (const f of
 /** Sources des géométries des mascottes : tout ce qui sert à `npm run mascottes`. */
 export const empreinteForge = () => melanger(['src/mascotte/os.ts', ...readdirSync('src/mascotte/forge').sort().map((f) => `src/mascotte/forge/${f}`)])
 /** Sources de leurs images : tout ce qui sert à `npm run mascottes:images`. */
-export const empreinteMascottes = () => empreinteForge() + melanger(['garderobe', 'mascotte', 'matieres', 'photo', 'poses', 'studio'].map((f) => `src/mascotte/${f}.ts`))
+export const empreinteMascottes = () => empreinteForge() + melanger(['ajuster', 'garderobe', 'mascotte', 'matieres', 'photo', 'poses', 'studio'].map((f) => `src/mascotte/${f}.ts`))

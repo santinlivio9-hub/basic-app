@@ -1,3 +1,4 @@
+import { execSync } from 'node:child_process'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -7,14 +8,20 @@ import { VitePWA } from 'vite-plugin-pwa'
 // Renommer le dépôt ne demande donc aucune modification ici.
 const base = process.env.BASE_PATH ?? '/'
 
+/** Version lisible, la même que celle annoncée à la publication : date de construction et commit. */
+const commit = () => { try { return (process.env.GITHUB_SHA ?? execSync('git rev-parse HEAD', { encoding: 'utf8' })).slice(0, 7) } catch { return 'local' } }
+const version = `${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date()).replace(' à ', ', ')} · ${commit()}`
+
 export default defineConfig({
   base,
-  define: { __VERSION__: JSON.stringify(process.env.npm_package_version ?? '0') },
+  define: { __VERSION__: JSON.stringify(version) },
   plugins: [
     react(),
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',
+      // L'appli l'enregistre elle-même : src/ui/nouveaute.ts.
+      injectRegister: false,
       includeAssets: ['icones/apple-touch-icon.png', 'icones/favicon.svg'],
       manifest: {
         id: base,

@@ -1,5 +1,6 @@
 import { Bone, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, Group, MathUtils, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, Skeleton, SkinnedMesh, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, Vector4, type Material, type Object3D } from 'three'
-import { article, COUTURES, type Look, type Perso, type Rayon } from './garderobe.ts'
+import { ajuster, tasser } from './ajuster.ts'
+import { article, COUTURES, type Look, type Morceau, type Perso, type Rayon } from './garderobe.ts'
 import { lireForme, refleter, type Forme } from './lecture.ts'
 import { matiere } from './matieres.ts'
 import { AXE_BRAS, CRANE_C, CRANE_R, L_AVANT, L_BRAS, OS, PARENT, REPOS, type Os, type V3 } from './os.ts'
@@ -107,9 +108,12 @@ export class Mascotte {
     const garde = <M extends Material>(m: M): M => { this.bebe.push(m); return m }
 
     // Corps, moins ce que les habits recouvrent.
-    const cache = new Set(arts.flatMap(({ a }) => a.cache ?? []))
+    const cache = new Set(arts.flatMap(({ r, a }) => (r === 'chaussures' ? [] : a.cache ?? [])))
+    const souples = pieces.flatMap(({ r, l }) => l.flatMap(({ m, f }) => (f.os && !(r === 'accessoires' && (f.os === 'torse' || f.os === 'bassin')) ? [] : [{ rayon: r, f: m.f, g: f.g, forme: f }])))
+    const aj = ajuster(corps!.g, souples)
+    const place = new Map(souples.map((q, i) => [q.forme, aj.pieces[i]!]))
     const nu = arts.flatMap(({ a }) => a.l).find((m) => m.f === 'debardeur' || m.f === 'stringer')
-    this.poserPeau(this.filtrer(corps!.g, cache, nu ? (nu.f === 'stringer' ? 0.022 : 0) : null), garde(matiere({ m: rato ? 'poil' : 'peau', c: [t.peau] }, { pieds: t.pieds })))
+    this.poserPeau(this.filtrer(aj.peau, cache, nu ? (nu.f === 'stringer' ? 0.022 : 0) : null), garde(matiere({ m: rato ? 'poil' : 'peau', c: [t.peau] }, { pieds: t.pieds })))
     const peauTete = garde(matiere({ m: rato ? 'poil' : 'peau', c: [t.peau] }, { couleurs: true }))
     this.fixer(tete!, peauTete)
     const mB = garde(new MeshStandardMaterial({ map: this.bouche, transparent: true, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }))
@@ -143,15 +147,19 @@ export class Mascotte {
     const chapeau = article('chapeaux', look.habits.chapeaux)
     this.couvert = !!chapeau.bord
     const coupe = chapeau.bord ? new Vector4(0, 1, -chapeau.bord[1], chapeau.bord[0] + 0.012) : undefined
+    // Le costume a déjà sa cravate : elle prend la couleur choisie, ou laisse la place au nœud papillon.
+    const cou = pieces.find(({ r }) => r === 'accessoires')?.l[0]?.m, enCostume = pieces.some(({ l }) => l.some(({ m }) => m.f === 'costume'))
+    const tissu = (m: Morceau): Morceau['t'] => (m.f !== 'costume' || (cou?.f !== 'cravate' && cou?.f !== 'papillon') ? m.t : { ...m.t, c: [m.t.c[0]!, m.t.c[1]!, cou.f === 'cravate' ? cou.t.c[0]! : m.t.c[1]!] })
     for (const { r, l } of pieces) for (const { m, f } of l) {
+      if (enCostume && m.f === 'cravate') continue
       const fond = article('barbe', look.habits.barbe).fond
       const poil = fond ? `#${new Color(teinte ?? t.sourcil).lerp(new Color(t.peau), fond).getHexString()}` : teinte ?? t.sourcil
-      const mat = garde(m.verre !== undefined ? this.verre(m.verre) : matiere(r === 'barbe' ? { ...m.t, c: [poil] } : teinte && r === 'cheveux' ? { ...m.t, c: [teinte] } : m.t, { coutures: COUTURES[m.f], coupe: r === 'cheveux' ? coupe : undefined, deuxFaces: r === 'cheveux' && !!coupe }))
+      const mat = garde(m.verre !== undefined ? this.verre(m.verre) : matiere(r === 'barbe' ? { ...m.t, c: [poil] } : teinte && r === 'cheveux' ? { ...m.t, c: [teinte] } : tissu(m), { coutures: COUTURES[m.f], coupe: r === 'cheveux' ? coupe : undefined, deuxFaces: r === 'cheveux' && !!coupe }))
       if (m.double) this.paire(f, mat)
       else if (m.main === 'D') this.paire(f, mat)[0].visible = false
       else if (r === 'cheveux' && coupe) this.fixer({ ...f, g: this.aplatir(f.g, chapeau.bord!) }, mat).castShadow = false
-      else if (f.os) this.fixer(f, mat)
-      else this.poserPeau(m.f.endsWith('-lacets') && ourlet < 0.3 ? this.sousOurlet(f.g, ourlet) : f.g, mat)
+      else if (f.os) this.fixer({ ...f, g: r === 'cheveux' ? tasser(f.g, chapeau.l[0]?.f ?? '') : place.get(f) ?? f.g }, mat)
+      else this.poserPeau(m.f.endsWith('-lacets') && ourlet < 0.3 ? this.sousOurlet(place.get(f) ?? f.g, ourlet) : place.get(f) ?? f.g, mat)
     }
     this.porte = cle
     this.montrerMains()

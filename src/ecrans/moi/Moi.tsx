@@ -6,6 +6,7 @@ import { useDonnees } from '../../db/donnees.tsx'
 import type { Theme } from '../../db/types.ts'
 import { Coche, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
+import { CarteVersion } from '../../ui/MiseAJour.tsx'
 
 const THEMES: { v: Theme; nom: string }[] = [{ v: 'sombre', nom: 'Sombre' }, { v: 'clair', nom: 'Clair' }, { v: 'systeme', nom: 'Système' }]
 
@@ -52,6 +53,10 @@ export default function Moi() {
           <Ligne vers="/moi/donnees" titre="Sauvegarde et restauration" detail={prefs.derniereSauvegarde ? `Dernière le ${new Date(prefs.derniereSauvegarde).toLocaleDateString('fr-FR')}` : 'Aucune sauvegarde pour l’instant'} />
           <Ligne vers="/moi/a-propos" titre="À propos" />
         </div>
+      </Section>
+
+      <Section titre="Mise à jour">
+        <CarteVersion />
       </Section>
     </PageSecondaire>
   )
