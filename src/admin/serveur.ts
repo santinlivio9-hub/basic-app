@@ -1,4 +1,5 @@
 import { demander, ErreurServeur, messageErreur, ouvrirSession, prolonger, type Session } from '../compte/serveur.ts'
+import type { LigneMascotte } from './mascottes.ts'
 import type { Doc } from './routines.ts'
 
 /** Une personne inscrite, telle que le serveur la montre à l'administrateur : ni poids, ni repas, ni mensurations. */
@@ -25,6 +26,8 @@ async function agir<T>(action: string, corps: Record<string, unknown> = {}): Pro
 }
 export const listerMembres = () => agir<Membre[]>('liste')
 export const lireSeances = (id: string) => agir<SeanceFaite[]>('seances', { id })
+/** Sans `id` : tout le monde. */
+export const lireMascottes = (id?: string) => agir<LigneMascotte[]>('mascottes', id ? { id } : {})
 export const modifierMembre = (id: string, m: Pick<Membre, 'email' | 'prenom' | 'nom' | 'naissance'>) => agir<unknown>('modifier', { id, ...m })
 export const donnerMotDePasse = (id: string) => agir<{ motdepasse: string }>('provisoire', { id })
 export const supprimerMembre = (id: string) => agir<unknown>('supprimer', { id })

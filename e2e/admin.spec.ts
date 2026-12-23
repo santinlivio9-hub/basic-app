@@ -1,6 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
+import { LOOK_DEFAUT, TENUES } from '../src/mascotte/garderobe.ts'
 
 const MOI = '11111111-1111-4111-8111-111111111111', SAM = '22222222-2222-4222-8222-222222222222'
+const porter = (p: 'livio' | 'rato', t: string) => ({ ...LOOK_DEFAUT[p].habits, ...TENUES.find((x) => x.id === t)!.habits })
 /** Faux serveur : une liste inventée, et la trace de ce que la page demande. */
 async function brancher(page: Page, admin = true) {
   const appels: Record<string, unknown>[] = []
@@ -18,6 +20,11 @@ async function brancher(page: Page, admin = true) {
     if (!admin) return rendre({ erreur: 'interdit' }, 403)
     if (b.action === 'admin:liste') return rendre(membres)
     if (b.action === 'admin:seances') return rendre([{ nom: 'Haut 1', debut: Date.now() - 86_400_000, fin: Date.now() - 82_800_000, exercices: 6 }])
+    if (b.action === 'admin:mascottes') return rendre([
+      { user_id: MOI, nom_table: 'mascotte', perso: 'livio', habits: { livio: LOOK_DEFAUT.livio.habits, rato: LOOK_DEFAUT.rato.habits }, nom: null },
+      { user_id: SAM, nom_table: 'mascotte', perso: 'rato', habits: { livio: porter('livio', 'cowboy'), rato: porter('rato', 'heros') }, nom: null },
+      { user_id: SAM, nom_table: 'tenues', perso: 'rato', habits: porter('rato', 'chef'), nom: 'Dimanche midi' },
+    ].filter((x) => !b.id || x.user_id === b.id))
     if (b.action === 'admin:routines') return rendre([{ nom_table: 'routines', id: 'r1', data: { id: 'r1', nom: 'Ma séance bras', dossierId: null, ordre: 1, creeLe: 1, modifieLe: 1, exercices: [{ uid: 'x', exerciceId: 'curl-barre-ez', series: ['normale'], supersetId: null, note: '' }] } }])
     if (b.action === 'admin:provisoire') { membres[1]!.demande_mdp = null; return rendre({ motdepasse: 'ABCD-EFGH-JKMN' }) }
     if (b.action === 'admin:modifier') { Object.assign(membres[1]!, { prenom: b.prenom, nom: b.nom, email: b.email }); return rendre({ fait: true }) }
@@ -80,4 +87,23 @@ test('administration : un compte ordinaire est renvoyé, et l’appli n’y mèn
     await expect(page.locator('main').first()).toBeVisible()
     expect(await page.locator('a[href*="admin"]').count()).toBe(0)
   }
+})
+
+test('administration : voir comment chacun habille Livio et Rato', async ({ page }) => {
+  test.setTimeout(90_000)
+  await brancher(page)
+  await page.getByRole('button', { name: 'Voir les mascottes de chacun' }).click()
+  const sam = page.getByRole('region', { name: 'Sam Essai' })
+  for (const nom of ['Livio : Cow-boy', 'Rato : Super-héros', 'Dimanche midi : Chef']) {
+    await sam.getByRole('figure').filter({ hasText: nom.split(' : ')[1] }).scrollIntoViewIfNeeded()
+    await expect(sam.getByRole('img', { name: nom, exact: true })).toHaveAttribute('src', /^blob:/, { timeout: 40_000 })
+  }
+  await expect(sam.getByText('Son compagnon')).toHaveCount(1)
+  await expect(page.getByText('Encore en tenue d’origine : Alex Exemple.')).toBeVisible()
+  await page.keyboard.press('Escape')
+
+  await page.getByRole('button', { name: /^Sam Essai/ }).click()
+  // Déjà photographiée : elle revient sans 3D, dès qu'on descend jusqu'à elle.
+  await page.getByRole('figure').filter({ hasText: 'Super-héros' }).scrollIntoViewIfNeeded()
+  await expect(page.getByRole('img', { name: 'Rato : Super-héros', exact: true })).toBeVisible()
 })

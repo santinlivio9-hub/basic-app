@@ -7,6 +7,7 @@ import { annoncer } from '../ui/Annonces.tsx'
 import { AVerifier, Bouton, BoutonIcone, Champ, Coche, Erreur, Feuille, Recherche, Section, Segments } from '../ui/base.tsx'
 import { Icone } from '../ui/icones.tsx'
 import { Logo } from '../ui/Logo.tsx'
+import { Galerie, SesMascottes } from './Mascottes.tsx'
 import { copierRoutines, deposerProgramme, lireRoutines, type Doc } from './routines.ts'
 import { dire, donnerMotDePasse, entrer, envoyer, finie, lireMesRoutines, lireSeances, listerMembres, modifierMembre, moi, sortir, supprimerMembre, type Membre, type SeanceFaite } from './serveur.ts'
 
@@ -63,6 +64,7 @@ function Tableau({ onSortir }: { onSortir: (motif: string) => void }) {
   const [choisi, choisir] = useState<string | null>(null)
   const [envoi, setEnvoi] = useState<string[] | null>(null)
   const [courrier, ouvrirCourrier] = useState(false)
+  const [galerie, ouvrirGalerie] = useState(false)
   const rate = useCallback((x: unknown, premier = false) => {
     if (finie(x)) onSortir(premier ? 'Accès refusé : ce compte n’est pas administrateur, ou il faut te reconnecter.' : 'Reconnecte-toi pour continuer.')
     else setErreur(dire(x))
@@ -98,6 +100,7 @@ function Tableau({ onSortir }: { onSortir: (motif: string) => void }) {
           <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
             <Bouton variante="principal" icone="routines" onClick={() => setEnvoi([])}>Envoyer une séance type</Bouton>
             <Bouton icone="courrier" onClick={() => ouvrirCourrier(true)}>Écrire un e-mail</Bouton>
+            <Bouton icone="cintre" className="sm:col-span-2" onClick={() => ouvrirGalerie(true)}>Voir les mascottes de chacun</Bouton>
           </div>
           <Section titre="Inscrits">
             <Recherche nom="Chercher" placeholder="Nom ou e-mail" valeur={q} onChange={chercher} />
@@ -122,6 +125,7 @@ function Tableau({ onSortir }: { onSortir: (motif: string) => void }) {
           </Section>
         </>
       )}
+      {membres && galerie && <Galerie personnes={membres.map((x) => ({ id: x.id, nom: nomDe(x) }))} rate={rate} onFermer={() => ouvrirGalerie(false)} />}
       {m && !envoi && <Fiche key={m.id} m={m} rate={rate} onFermer={() => choisir(null)} onChange={charger} onEnvoyer={() => setEnvoi([m.id])} />}
       {membres && envoi && <Envoi membres={membres} depart={envoi} rate={rate} onFermer={() => setEnvoi(null)} />}
       {membres && courrier && <Courrier membres={membres} onFermer={() => ouvrirCourrier(false)} />}
@@ -192,6 +196,7 @@ function Fiche({ m, rate, onFermer, onChange, onEnvoyer }: { m: Membre; rate: (x
         )}
         {erreur && <Erreur>{erreur}</Erreur>}
       </Section>
+      <SesMascottes id={m.id} rate={rate} />
       <Section titre="Dernières séances">
         {!seances ? <p className="px-1 text-encre-2">Lecture…</p> : seances.length ? <ul className="groupe">{seances.map((s) => <li key={s.debut} className="px-4 py-2.5"><span className="block font-semibold">{s.nom}</span><span className="block text-[15px] text-encre-2">{date(s.debut)}, {nombre(s.exercices, 'exercice')}{s.fin ? `, ${Math.max(1, Math.round((s.fin - s.debut) / 60_000))} min` : ''}</span></li>)}</ul> : <p className="px-1 text-encre-2">Pas encore de séance terminée.</p>}
       </Section>

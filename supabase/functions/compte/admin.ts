@@ -23,6 +23,14 @@ export async function administrer(req: Request, action: string, b: Record<string
       if (error) throw error
       return rendre(data)
     }
+    // Les tenues de Livio et de Rato, et celles qui sont gardées. Seulement les habits : ni les images, ni le reste du réglage.
+    case 'mascottes': {
+      if (b.id !== undefined && !UUID.test(id)) return non('action')
+      const q = admin.from('documents').select('user_id, nom_table, perso:data->perso, habits:data->habits, nom:data->nom').in('nom_table', ['mascotte', 'tenues']).not('data', 'is', null).order('nom_table').order('id')
+      const { data, error } = await (b.id === undefined ? q : q.eq('user_id', id))
+      if (error) throw error
+      return rendre(data)
+    }
     case 'modifier': {
       const email = String(b.email ?? '').trim().toLowerCase(), prenom = court(b.prenom, 40), nom = court(b.nom, 60)
       const naissance = b.naissance ? naissanceValable(b.naissance) : null
