@@ -7,6 +7,7 @@ import { majMascotte } from '../../db/mascotte.ts'
 import { ajouterMessages, effacerMessages, executer } from '../../db/messages.ts'
 import type { Message } from '../../db/types.ts'
 import { dateLongue, joursEntre } from '../../domaine/dates.ts'
+import { tempo } from '../../domaine/rythme.ts'
 import { graineDe, tirer, TONS_MASCOTTE } from '../../domaine/repliques.ts'
 import { humeurDe, situations } from '../../domaine/situation.ts'
 import { ouvrir, repondre, type Action, type Bouton as BoutonDit, type Reponse } from '../../mascotte/discussion.ts'
@@ -21,7 +22,6 @@ import { useContexte } from './useContexte.ts'
 
 /** Au-delà, c'est une nouvelle conversation : la mascotte reprend la parole. */
 const PAUSE = 4 * 3_600_000
-const attendre = (ms: number) => new Promise((ok) => setTimeout(ok, ms))
 const versMessages = (r: Reponse, perso: Message['perso']): Omit<Message, 'id' | 't'>[] => r.textes.map((texte, i, l) => ({
   de: 'mascotte', texte, ...(perso && { perso }), humeur: r.humeur, sujet: r.sujet,
   ...(i === l.length - 1 && { suggestions: r.suggestions, ...(r.boutons?.length && { boutons: r.boutons }), ...(r.propose && { propose: r.propose }) }),
@@ -50,55 +50,96 @@ export default function Discussion() {
   const x = useContexte(!!messages?.some((q) => q.fait))
   const zone = useZoneVisible()
   const [texte, ecrire] = useState('')
-  const [reflechit, reflechir] = useState(false)
+  const [etat, passer] = useState<'lit' | 'ecrit' | null>(null)
+  const reflechit = etat !== null
   const [reaction, reagir] = useState<Humeur | null>(null)
   const [feuille, montrer] = useState<'ton' | 'effacer' | null>(null)
   const liste = useRef<HTMLDivElement>(null)
   const champ = useRef<HTMLInputElement>(null)
   const ouvert = useRef(false)
-  const occupe = useRef(false)
+  /** La réponse en train de s'écrire. `presser` affiche le reste tout de suite. */
+  const enCours = useRef<{ fin: Promise<void>; presser: () => void } | null>(null)
+  const present = useRef({ x, m })
+  useEffect(() => { present.current = { x, m } })
   const dernier = messages?.at(-1)
   const parlant = dernier?.de === 'mascotte' ? dernier : null
+
+  const agir = (a: Action) => (a.type === 'lancer' ? Promise.resolve(void x?.lancer()) : x ? executer(a, x.jour, x.aliment) : Promise.resolve(undefined))
+  /** Lit, écrit, puis affiche un message à la fois. Quitter l'écran ou répondre par-dessus affiche la suite aussitôt : rien ne se perd. */
+  const dire = (recu: string, l: Omit<Message, 'id' | 't'>[], urgent = false): Promise<void> => {
+    let vite = false, reveiller = () => {}
+    const attendre = (ms: number) => (vite || !ms ? Promise.resolve() : new Promise<void>((ok) => { const n = setTimeout(ok, ms); reveiller = () => { clearTimeout(n); ok() } }))
+    const t = tempo(recu, l.map((q) => q.texte), urgent)
+    const jouee = (async () => {
+      if (recu) { passer('lit'); await attendre(t.lire) }
+      for (const [i, q] of l.entries()) {
+        if (vite) { await ajouterMessages(l.slice(i)); break }
+        passer('ecrit')
+        await attendre(t.ecrire[i]!)
+        await ajouterMessages([q])
+        jouer('message')
+        if (i < l.length - 1) { passer('lit'); await attendre(urgent ? 0 : 380) }
+      }
+    })().finally(() => { enCours.current = null; passer(null) })
+    enCours.current = { fin: jouee, presser: () => { vite = true; reveiller() } }
+    return jouee
+  }
+  useEffect(() => {
+    const presser = () => enCours.current?.presser()
+    window.addEventListener('pagehide', presser)
+    return () => { window.removeEventListener('pagehide', presser); presser() }
+  }, [])
+
+  const file = useRef<Promise<void>>(Promise.resolve())
+  const envoyer = (t: string) => {
+    if (!t.trim() || !x || !messages) return
+    ecrire('')
+    passer('lit')
+    enCours.current?.presser()
+    file.current = file.current.then(() => traiter(t.trim())).catch(() => passer(null))
+  }
+  const traiter = async (t: string) => {
+    enCours.current?.presser()
+    await enCours.current?.fin
+    const { x, m } = present.current
+    if (!x) return passer(null)
+    passer('lit')
+    // Relus dans la base : la réponse précédente vient peut-être d'être affichée d'un coup.
+    const avant = await db.messages.orderBy('t').toArray(), d = avant.at(-1), parlant = d?.de === 'mascotte' ? d : null
+    const dites = new Set(avant.slice(-60).flatMap((q) => (q.de === 'mascotte' ? [q.texte] : [])))
+    const r = repondre(t, x.contexte, { sujet: parlant?.sujet ?? null, propose: parlant?.propose ?? null, dites, avant: avant.findLast((q) => q.de === 'moi')?.texte ?? null }, graineDe(`${t}${Date.now()}`))
+    await ajouterMessages([{ de: 'moi', texte: t }])
+    const fait = r.faire ? await agir(r.faire) : undefined
+    const l = versMessages(r, r.faire?.type === 'perso' ? r.faire.perso : m.perso)
+    if (fait) l[0]!.fait = fait
+    // Le message suivant n'attend pas la fin de celui-ci : il le presse.
+    void dire(t, l, r.boutons?.some((b) => 'tel' in b))
+  }
 
   // Elle ouvre la conversation, avec la phrase lue sur l'accueil quand on vient de là.
   useEffect(() => {
     if (!messages || !x) return
     if (ouvert.current && messages.length) return
-    if (ouvert.current && !messages.length && occupe.current) return
+    if (enCours.current) return
     ouvert.current = true
     const s = situations(x.moment.moment)[0]!
     const deja = messages.some((q) => q.texte === state?.texte)
     if (state?.texte ? deja : dernier && Date.now() - dernier.t < PAUSE) return
     const venu = state?.texte && !deja ? state.texte : null
     const g = graineDe(`${x.jour}${s}`) + messages.length
-    void ajouterMessages(versMessages(ouvrir(venu ?? tirer(ACCUEIL[s], m.ton, m.perso, x.moment.variables, g), (venu && state?.humeur) || humeurDe(s, m.ton), g), m.perso))
+    const l = versMessages(ouvrir(venu ?? tirer(ACCUEIL[s], m.ton, m.perso, x.moment.variables, g), (venu && state?.humeur) || humeurDe(s, m.ton), g), m.perso)
+    // La phrase déjà lue sur l'accueil est là d'office ; une nouvelle s'écrit.
+    if (venu) void ajouterMessages(l); else void dire('', l)
   }, [messages, x, state, dernier, m.ton, m.perso])
 
   // Le dernier message reste visible, clavier ouvert ou non.
-  useLayoutEffect(() => { liste.current?.scrollTo({ top: liste.current.scrollHeight }) }, [messages?.length, reflechit, zone.h])
+  useLayoutEffect(() => { liste.current?.scrollTo({ top: liste.current.scrollHeight }) }, [messages?.length, etat, zone.h])
   useEffect(() => {
     if (!reaction) return
     const t = setTimeout(() => reagir(null), 2200)
     return () => clearTimeout(t)
   }, [reaction])
 
-  const agir = (a: Action) => (a.type === 'lancer' ? Promise.resolve(void x?.lancer()) : x ? executer(a, x.jour, x.aliment) : Promise.resolve(undefined))
-  const envoyer = async (t: string) => {
-    if (!t.trim() || !x || !messages || occupe.current) return
-    occupe.current = true
-    reflechir(true)
-    ecrire('')
-    try {
-      const dites = new Set(messages.slice(-60).flatMap((q) => (q.de === 'mascotte' ? [q.texte] : [])))
-      const r = repondre(t.trim(), x.contexte, { sujet: parlant?.sujet ?? null, propose: parlant?.propose ?? null, dites, avant: messages.findLast((q) => q.de === 'moi')?.texte ?? null }, graineDe(`${t}${Date.now()}`))
-      await ajouterMessages([{ de: 'moi', texte: t.trim() }])
-      const [fait] = await Promise.all([r.faire ? agir(r.faire) : undefined, attendre(350 + Math.min(550, r.textes.join('').length * 5))])
-      const l = versMessages(r, r.faire?.type === 'perso' ? r.faire.perso : m.perso)
-      if (fait) l[0]!.fait = fait
-      await ajouterMessages(l)
-      jouer('message')
-    } finally { occupe.current = false; reflechir(false) }
-  }
   const toucher = (b: BoutonDit) => { if ('vers' in b) void nav(b.vers); else if ('action' in b) void agir(b.action) }
 
   const habits = m.habits[m.perso]
@@ -125,16 +166,16 @@ export default function Discussion() {
       </Scene>
 
       <section aria-label="Messages" className="dock relative -mt-5 flex min-h-0 flex-1 flex-col">
-        <div ref={liste} role="log" className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-5 pb-3 [mask-image:linear-gradient(transparent,#000_26px)]">
+        <div ref={liste} role="log" aria-busy={reflechit} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-5 pb-3 [mask-image:linear-gradient(transparent,#000_26px)]">
           {messages?.map((q, i) => <Bulle key={q.id} q={q} avant={messages[i - 1]} fin={i === messages.length - 1} onBouton={toucher} />)}
-          {reflechit && <p aria-label={`${nom} écrit`} className="bulle flex h-11 w-[74px] items-center justify-center gap-1.5 bg-surface-2">{[0, 1, 2].map((i) => <span key={i} className="point size-2 rounded-full bg-encre-2" style={{ animationDelay: `${i * 130}ms` }} />)}</p>}
+          {etat === 'ecrit' && <p aria-label={`${nom} écrit`} className="bulle flex h-11 w-[74px] items-center justify-center gap-1.5 bg-surface-2">{[0, 1, 2].map((i) => <span key={i} className="point size-2 rounded-full bg-encre-2" style={{ animationDelay: `${i * 130}ms` }} />)}</p>}
         </div>
         {!!parlant?.suggestions?.length && !reflechit && (
           <div role="group" aria-label="Réponses rapides" className="defile flex shrink-0 gap-2 px-4 pt-1 pb-2">
-            {parlant.suggestions.map((s) => <button key={s} type="button" onClick={() => void envoyer(s)} className="touche min-h-12 shrink-0 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap">{s}</button>)}
+            {parlant.suggestions.map((s) => <button key={s} type="button" onClick={() => envoyer(s)} className="touche min-h-12 shrink-0 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap">{s}</button>)}
           </div>
         )}
-        <form onSubmit={(e) => { e.preventDefault(); void envoyer(texte) }} className={`flex shrink-0 items-center gap-2 px-4 pt-1 ${zone.clavier ? 'pb-2.5' : 'pb-[calc(env(safe-area-inset-bottom)+12px)]'}`}>
+        <form onSubmit={(e) => { e.preventDefault(); envoyer(texte) }} className={`flex shrink-0 items-center gap-2 px-4 pt-1 ${zone.clavier ? 'pb-2.5' : 'pb-[calc(env(safe-area-inset-bottom)+12px)]'}`}>
           <input ref={champ} aria-label={`Écrire à ${nom}`} value={texte} onChange={(e) => ecrire(e.target.value)} maxLength={300} enterKeyHint="send" autoComplete="off" placeholder="J’ai mangé 200 g de riz…" className="creux min-h-[52px] min-w-0 flex-1 rounded-[20px] border-2 border-transparent bg-surface-2 px-4 text-[17px] placeholder:text-encre-2 focus:border-accent focus:outline-none" />
           {/* Le champ garde la main : le clavier reste ouvert d'un message à l'autre. */}
           <button type="submit" data-son="autre" aria-label="Envoyer" disabled={!texte.trim()} onPointerDown={(e) => e.preventDefault()} className="touche-accent grid size-[52px] shrink-0 place-items-center rounded-full"><Icone nom="envoyer" strokeWidth={2.8} /></button>
@@ -151,7 +192,7 @@ export default function Discussion() {
           ))}
         </div>
       </Feuille>
-      <Feuille ouvert={feuille === 'effacer'} titre="Effacer la discussion ?" onFermer={() => montrer(null)} pied={<Bouton variante="danger" icone="corbeille" className="min-h-14 w-full" onClick={() => { void effacerMessages(); montrer(null) }}>Effacer</Bouton>}>
+      <Feuille ouvert={feuille === 'effacer'} titre="Effacer la discussion ?" onFermer={() => montrer(null)} pied={<Bouton variante="danger" icone="corbeille" className="min-h-14 w-full" onClick={() => { const c = enCours.current; c?.presser(); void Promise.resolve(c?.fin).then(effacerMessages); montrer(null) }}>Effacer</Bouton>}>
         Les repas et le poids déjà notés restent dans ton carnet.
       </Feuille>
     </main>

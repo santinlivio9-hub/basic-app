@@ -3,7 +3,8 @@ import { expect, test, type Page } from '@playwright/test'
 const ecrire = async (page: Page, t: string) => {
   await page.getByRole('textbox', { name: /^Écrire à/ }).fill(t)
   await page.getByRole('button', { name: 'Envoyer' }).click()
-  await expect(page.getByLabel(/écrit$/)).toHaveCount(0)
+  await expect(page.getByRole('log')).toContainText(t)
+  await expect(page.getByRole('log')).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 })
 }
 
 // Sans WebGL : l'image remplace la 3D, et la discussion marche pareil. La 3D elle-même est testée dans la garde-robe.
@@ -28,7 +29,7 @@ test('discussion : un repas noté par message, annulé, puis tout effacé', asyn
   await expect(page.getByText('Riz blanc cuit')).toBeVisible()
   await page.goto('./#/mascotte')
   await page.getByRole('button', { name: 'Annule', exact: true }).click()
-  await expect(page.getByLabel(/écrit$/)).toHaveCount(0)
+  await expect(page.getByRole('log')).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 })
   await page.goto('./#/manger')
   await expect(page.getByText('Petit déjeuner')).toBeVisible()
   await expect(page.getByText('Riz blanc cuit')).toHaveCount(0)
@@ -68,4 +69,28 @@ test('la mascotte lance la séance et la commente', async ({ page }) => {
   await expect(page.getByRole('log')).toBeVisible()
   await page.getByRole('button', { name: 'Retour' }).click()
   await expect(page.getByRole('button', { name: 'Terminer' })).toBeVisible()
+})
+
+test('trois points avant la réponse, et rien ne se perd si on répond ou si on part avant la fin', async ({ page }) => {
+  await page.goto('./#/mascotte')
+  const fil = page.getByRole('log'), champ = page.getByRole('textbox', { name: /^Écrire à/ })
+  await expect(fil.locator('p')).not.toHaveCount(0)
+  await expect(fil).toHaveAttribute('aria-busy', 'false', { timeout: 10_000 })
+  const messages = () => page.evaluate(() => new Promise<string[]>((ok) => {
+    const o = indexedDB.open('fonte')
+    o.onsuccess = () => { const q = o.result.transaction('messages').objectStore('messages').index('t').getAll(); q.onsuccess = () => { o.result.close(); ok(q.result.map((m: { de: string }) => m.de)) } }
+  }))
+  await champ.fill('salut')
+  await champ.press('Enter')
+  await expect(page.getByLabel(/écrit$/)).toBeVisible()
+  expect((await messages()).at(-1)).toBe('moi')
+  // Deuxième message par-dessus : la première réponse s'affiche d'abord, dans l'ordre.
+  await champ.fill('je mange quoi ce soir')
+  await champ.press('Enter')
+  await expect(fil).toContainText('je mange quoi ce soir')
+  await expect(page.getByLabel(/écrit$/)).toBeVisible()
+  expect((await messages()).slice(-3)).toEqual(['moi', 'mascotte', 'moi'].slice(-3))
+  // On part pendant qu'elle écrit : sa réponse est là au retour.
+  await page.getByRole('button', { name: 'Retour' }).click()
+  await expect.poll(async () => (await messages()).at(-1)).toBe('mascotte')
 })
