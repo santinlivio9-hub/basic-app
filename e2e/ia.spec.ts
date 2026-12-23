@@ -75,6 +75,8 @@ test('avec l’IA : l’accord d’abord, puis un repas et une photo, et la base
   await expect(page.getByRole('heading', { name: 'Livio peut demander à Claude' })).toBeVisible()
   expect(recus).toHaveLength(0)
   await page.getByRole('button', { name: 'Activer' }).click()
+  // Tant que la feuille est là, le reste de l'écran est inerte : rien ne s'y tape.
+  await expect(page.getByRole('dialog')).toHaveCount(0)
 
   await ecrire(page, 'salut')
   expect(recus).toHaveLength(0)
