@@ -46,6 +46,9 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Nouvelle table à copier en ligne : l'ajouter à `SUIVIES`. Jamais `messages`, `portraits`, `compte` ni `attente`, ni en ligne ni dans la sauvegarde.
 - Ne jamais afficher « À jour » sans échange réussi. Une panne ne déconnecte pas et ne perd rien ; la séance en cours part une fois terminée.
 - Inscription sur invitation par la fonction `supabase/functions/compte` ; l'accès au carnet exige une fiche dans `membres`. Codes gardés en empreinte. Aucun e-mail envoyé : le code de secours remplace « mot de passe oublié ».
+- Connexion, inscription et code de secours passent par la fonction, jamais par l'authentification directe : 5 essais par minute et par adresse puis 5 minutes d'attente, 10 par compte puis 15 minutes. Le mot de passe y est mélangé à un secret de la table `coffre` : ne jamais effacer ni changer ce secret, plus personne ne pourrait se connecter.
+- Toute nouvelle table en ligne a sa RLS et ses droits retirés à `anon`. Une nouvelle table de `SUIVIES` s'ajoute aussi à `verifier_document`, sinon l'envoi est refusé.
+- Images : JPEG, PNG ou WebP, 2 Mo au plus, vrai contenu contrôlé par la base (`image_valable`) et par l'appli (`domaine/images.ts`) : mêmes règles des deux côtés.
 - Base : `supabase/migrations/`, jamais modifiée en place. Dans le code, seulement la clé publique ; la clé secrète ne quitte pas Supabase.
 - Les tests utilisent un faux serveur, jamais la vraie base.
 

@@ -1,4 +1,5 @@
 import type { Table } from 'dexie'
+import { imageValable } from '../domaine/images.ts'
 import { db } from './base.ts'
 
 export interface Sauvegarde {
@@ -31,11 +32,18 @@ const champImage = (table: string) => IMAGES.find(([t]) => t === table)?.[1]
 /** Ligne prête à devenir du JSON. */
 export async function imagesEnTexte(table: string, ligne: Record<string, unknown>): Promise<Record<string, unknown>> {
   const c = champImage(table)
-  return c && ligne[c] instanceof Blob ? { ...ligne, [c]: await versTexte(ligne[c]) } : ligne
+  if (!c || !(ligne[c] instanceof Blob)) return ligne
+  // Une image que la base refuserait bloquerait tout l'envoi : la ligne part sans elle.
+  const { [c]: image, ...reste } = ligne
+  const texte = await versTexte(image as Blob)
+  return imageValable(texte) ? { ...reste, [c]: texte } : reste
 }
 export function texteEnImages(table: string, ligne: Record<string, unknown>): Record<string, unknown> {
   const c = champImage(table)
-  return c && typeof ligne[c] === 'string' ? { ...ligne, [c]: versBlob(ligne[c]) } : ligne
+  if (!c || ligne[c] === undefined) return ligne
+  // Une fausse image, venue d'un fichier trafiqué, est laissée de côté ; le reste de la ligne est gardé.
+  const { [c]: image, ...reste } = ligne
+  return imageValable(image) ? { ...reste, [c]: versBlob(image) } : reste
 }
 
 export async function creerSauvegarde(): Promise<Sauvegarde> {

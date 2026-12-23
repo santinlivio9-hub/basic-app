@@ -150,9 +150,18 @@ describe('synchronisation', () => {
     expect(s.lignes.has('seances/s1')).toBe(true)
   })
 
+  const WEBP = [0x52, 0x49, 0x46, 0x46, 9, 0, 0, 0, 0x57, 0x45, 0x42, 0x50, 1, 2, 250]
+  it('une fausse image ne part pas, et ne bloque pas le reste', async () => {
+    await relier(session())
+    await db.tenues.put({ id: 't', nom: 'Sport', habits: {} as never, perso: 'rato', image: new Blob(['<html><script></script>'], { type: 'image/webp' }), creeLe: 1 })
+    expect(await synchroniser()).toBe('ok')
+    expect(s.lignes.get('tenues/t')!.data).toMatchObject({ nom: 'Sport' })
+    expect(s.lignes.get('tenues/t')!.data).not.toHaveProperty('image')
+  })
+
   it('les photos font l’aller-retour', async () => {
     await relier(session())
-    await db.tenues.put({ id: 't', nom: 'Sport', habits: {} as never, perso: 'rato', image: new Blob([new Uint8Array([1, 2, 250])], { type: 'image/webp' }), creeLe: 1 })
+    await db.tenues.put({ id: 't', nom: 'Sport', habits: {} as never, perso: 'rato', image: new Blob([new Uint8Array(WEBP)], { type: 'image/webp' }), creeLe: 1 })
     await synchroniser()
     const d = s.lignes.get('tenues/t')!
     expect(d.data?.image).toMatch(/^data:image\/webp;base64,/)
@@ -161,7 +170,7 @@ describe('synchronisation', () => {
     ailleurs('tenues', 't', d.data)
     await synchroniser()
     const b = (await db.tenues.get('t'))!.image!
-    expect([b.type, ...new Uint8Array(await b.arrayBuffer())]).toEqual(['image/webp', 1, 2, 250])
+    expect([b.type, ...new Uint8Array(await b.arrayBuffer())]).toEqual(['image/webp', ...WEBP])
   })
 
   it('plus de 200 lignes passent en plusieurs fois', async () => {

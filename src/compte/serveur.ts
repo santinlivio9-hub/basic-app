@@ -10,7 +10,9 @@ export type Envoi = Pick<Document, 'nom_table' | 'id' | 'data' | 'modifie_le'>
 /** `reseau` : pas de réponse. `session` : la session n'est plus valable. Le reste vient du serveur. */
 export class ErreurServeur extends Error {
   code: string
-  constructor(code: string) { super(code); this.code = code }
+  /** Secondes à attendre avant de réessayer. */
+  attente: number
+  constructor(code: string, attente = 0) { super(code); this.code = code; this.attente = attente }
 }
 
 async function demander<T>(chemin: string, corps?: unknown, acces?: string): Promise<T> {
@@ -27,8 +29,8 @@ async function demander<T>(chemin: string, corps?: unknown, acces?: string): Pro
   let x: unknown = null
   try { x = texte ? JSON.parse(texte) : null } catch { /* une page d'erreur, pas une réponse */ }
   if (r.ok) return x as T
-  const e = x as { erreur?: string; error_code?: string } | null
-  if (e?.erreur && e.erreur !== 'interdit') throw new ErreurServeur(e.erreur)
+  const e = x as { erreur?: string; attente?: number; error_code?: string } | null
+  if (e?.erreur && e.erreur !== 'interdit') throw new ErreurServeur(e.erreur, e.attente)
   if (e?.error_code) throw new ErreurServeur(e.error_code)
   throw new ErreurServeur(r.status === 401 || r.status === 403 ? 'session' : r.status === 429 ? 'over_request_rate_limit' : 'serveur')
 }
@@ -36,7 +38,8 @@ async function demander<T>(chemin: string, corps?: unknown, acces?: string): Pro
 interface Jetons { access_token: string; refresh_token: string; expires_in: number; user: { id: string; email?: string } }
 const session = (j: Jetons): Session => ({ userId: j.user.id, email: j.user.email ?? '', acces: j.access_token, refresh: j.refresh_token, expire: Date.now() + j.expires_in * 1000 })
 
-export const ouvrirSession = async (email: string, password: string) => session(await demander<Jetons>('/auth/v1/token?grant_type=password', { email, password }))
+/** Par la fonction, jamais directement : c'est elle qui compte les essais. */
+export const ouvrirSession = async (email: string, motdepasse: string) => session(await demander<Jetons>('/functions/v1/compte', { action: 'connexion', email, motdepasse }))
 export const prolonger = async (refresh_token: string) => session(await demander<Jetons>('/auth/v1/token?grant_type=refresh_token', { refresh_token }))
 export const fermerSession = (acces: string) => demander<unknown>('/auth/v1/logout?scope=local', {}, acces)
 
@@ -61,10 +64,13 @@ const MESSAGES: Record<string, string> = {
   invitation: 'Ce code d’invitation n’existe pas, a déjà servi ou a expiré.',
   recuperation: 'E-mail ou code de secours incorrect.',
   email: 'Cette adresse e-mail n’est pas valable.',
-  motdepasse: 'Mot de passe refusé : 8 à 72 caractères, et pas un mot de passe trop courant.',
+  motdepasse: 'Mot de passe refusé : 8 à 72 caractères, et pas trop facile à deviner.',
   existe: 'Un compte existe déjà avec cet e-mail. Connecte-toi.',
-  invalid_credentials: 'E-mail ou mot de passe incorrect.',
+  identifiants: 'E-mail ou mot de passe incorrect.',
   over_request_rate_limit: 'Trop d’essais. Attends quelques minutes.',
   trop: 'Tu as déjà 20 invitations en attente.',
 }
-export const messageErreur = (e: unknown): string => (e instanceof ErreurServeur && MESSAGES[e.code]) || 'Le serveur a eu un problème. Réessaie dans un moment.'
+export function messageErreur(e: unknown): string {
+  if (e instanceof ErreurServeur && e.code === 'patience') { const min = Math.max(1, Math.ceil(e.attente / 60)); return `Trop d’essais. Réessaie dans ${min} ${min > 1 ? 'minutes' : 'minute'}.` }
+  return (e instanceof ErreurServeur && MESSAGES[e.code]) || 'Le serveur a eu un problème. Réessaie dans un moment.'
+}

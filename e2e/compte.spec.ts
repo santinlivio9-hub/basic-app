@@ -3,7 +3,7 @@ import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 /** Faux serveur partagé entre deux téléphones : aucun test ne touche la vraie base. */
 function fauxServeur() {
   const docs = new Map<string, Record<string, unknown> & { modifie_le: number; version: number }>()
-  const etat = { version: 0, panne: false, comptes: new Map<string, string>(), invitations: new Set(['ABCD-EFGH-JKMN']) }
+  const etat = { version: 0, panne: false, essais: 0, maxi: 99, comptes: new Map<string, string>(), invitations: new Set(['ABCD-EFGH-JKMN']) }
   const brancher = (c: BrowserContext) => c.route('https://*.supabase.co/**', async (r) => {
     const q = r.request(), u = new URL(q.url())
     const entetes = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' }
@@ -17,11 +17,16 @@ function fauxServeur() {
         etat.comptes.set(String(b!.email), String(b!.motdepasse))
         return rendre({ recuperation: 'AAAA-BBBB-CCCC-DDDD-EEEE' })
       }
+      if (b!.action === 'connexion') {
+        if (++etat.essais > etat.maxi) return rendre({ erreur: 'patience', attente: 300 }, 429)
+        if (etat.comptes.get(String(b!.email)) !== b!.motdepasse) return rendre({ erreur: 'identifiants' }, 400)
+        return rendre({ access_token: 'a', refresh_token: 'r', expires_in: 3600, user: { id: 'u1', email: 'alex@exemple.fr' } })
+      }
       if (b!.action === 'inviter') return rendre({ code: 'QRST-UVWX-YZ23' })
       return rendre({ fait: true })
     }
     if (u.pathname === '/auth/v1/token') {
-      if (u.searchParams.get('grant_type') === 'password' && etat.comptes.get(String(b!.email)) !== b!.password) return rendre({ error_code: 'invalid_credentials' }, 400)
+      if (u.searchParams.get('grant_type') === 'password') return rendre({ error_code: 'invalid_credentials' }, 400)
       return rendre({ access_token: 'a', refresh_token: 'r', expires_in: 3600, user: { id: 'u1', email: 'alex@exemple.fr' } })
     }
     if (u.pathname === '/rest/v1/membres') return rendre([{ hote: true }])
@@ -109,4 +114,18 @@ test('inviter, se déconnecter sans rien perdre, et mauvais code refusé', async
   await expect(page.getByLabel('E-mail')).toHaveValue('alex@exemple.fr')
   await page.goto('./#/profil')
   await expect(page.getByLabel('Poids du jour')).toHaveValue('80')
+})
+
+test('trop d’essais : l’appli dit combien de temps attendre', async ({ page }) => {
+  const s = fauxServeur()
+  s.etat.maxi = 1
+  await s.brancher(page.context())
+  await page.goto('./#/moi/compte')
+  await page.getByLabel('E-mail').fill('alex@exemple.fr')
+  await page.getByLabel('Mot de passe').fill('pas-le-bon')
+  const entrer = page.locator('form').getByRole('button', { name: 'Se connecter' })
+  await entrer.click()
+  await expect(page.getByRole('alert')).toContainText('incorrect')
+  await entrer.click()
+  await expect(page.getByRole('alert')).toContainText('Réessaie dans 5 minutes')
 })

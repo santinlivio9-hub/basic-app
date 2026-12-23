@@ -101,10 +101,11 @@ describe('routines', () => {
 })
 
 describe('sauvegarde', () => {
+  const PHOTO = [0xff, 0xd8, 0xff, 0xe0, ...Array<number>(12).fill(7), 250]
   it('exporte puis restaure tout à l’identique, photo comprise', async () => {
     await demarrerRoutine(nouvelleRoutine('R', [{ uid: '1', ...plan('presse') }]))
     await faire(100, 10)
-    await db.machinesPerso.add({ id: 'm', nomFr: 'M', perso: true, creeLe: 1, photo: new Blob([new Uint8Array([1, 2, 255])], { type: 'image/jpeg' }) } as MachinePerso)
+    await db.machinesPerso.add({ id: 'm', nomFr: 'M', perso: true, creeLe: 1, photo: new Blob([new Uint8Array(PHOTO)], { type: 'image/jpeg' }) } as MachinePerso)
     const avant = await db.seances.toArray()
     const texte = JSON.stringify(await creerSauvegarde())
     await db.seances.clear()
@@ -115,7 +116,7 @@ describe('sauvegarde', () => {
     expect(await db.seances.toArray()).toEqual(avant)
     const photo = (await db.machinesPerso.get('m'))!.photo!
     expect(photo.type).toBe('image/jpeg')
-    expect([...new Uint8Array(await photo.arrayBuffer())]).toEqual([1, 2, 255])
+    expect([...new Uint8Array(await photo.arrayBuffer())]).toEqual(PHOTO)
   })
   it('refuse un fichier étranger ou trop récent', () => {
     expect(lireSauvegarde('{').ok).toBe(false)
