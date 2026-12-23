@@ -2,6 +2,7 @@ import { liveQuery, type Table } from 'dexie'
 import { ErreurServeur, envoyerDocuments, lireFiche, fermerSession, lireDocuments, prolonger, type Document, type Envoi, type Session } from '../compte/serveur.ts'
 import { DISQUES_DEFAUT } from '../domaine/disques.ts'
 import { db, PREFS_DEFAUT } from './base.ts'
+import { viderCopies } from './copies.ts'
 import { imagesEnTexte, texteEnImages } from './sauvegarde.ts'
 import { estSuivie, SUIVIES, versCle, versId, type Suivie } from './suivi.ts'
 import type { Attente, Compte } from './types.ts'
@@ -134,6 +135,7 @@ export async function carnetDUnAutre(userId: string): Promise<boolean> {
  */
 export async function relier(s: Session, repartirDeZero = false): Promise<void> {
   const fiche = await lireFiche(s.acces)
+  if (repartirDeZero) await viderCopies()
   await db.transaction('rw', [...TOUTES, 'messages', 'portraits'], async () => {
     const avant = await db.compte.get('compte')
     if (avant?.userId === s.userId) {

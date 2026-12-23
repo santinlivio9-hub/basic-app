@@ -161,7 +161,7 @@ export const PERSO: Cible[] = [
 /** « Où je change mon mot de passe ? » : la réponse courte et le bon écran. Le premier motif reconnu gagne. */
 export const AIDES: [RegExp, string, string, string][] = [
   [/mot de passe|\b(mon|un|le) compte\b|connect(e|er)|deconnect|synchro/, `Tout ce qui touche au compte est dans Réglages, « Mon compte » : te connecter, changer ton mot de passe, créer un code de secours, voir ce qui est copié en ligne. Sans compte, l'appli marche aussi.`, 'Ouvrir mon compte', '/moi/compte'],
-  [/sauvegard|restaur|export|import|hevy|changer de telephone|nouveau telephone/, `Réglages, puis « Sauvegarde et restauration ». Fais un fichier avant de changer de téléphone, puis restaure-le sur le nouveau.`, 'Ouvrir la sauvegarde', '/moi/donnees'],
+  [/sauvegard|restaur|export|import|hevy|changer de telephone|nouveau telephone/, `Réglages, puis « Sauvegarde et restauration ». L'appli garde une copie toute seule chaque jour. Fais aussi un fichier avant de changer de téléphone, puis restaure-le sur le nouveau.`, 'Ouvrir la sauvegarde', '/moi/donnees'],
   [/mise a jour|version de l appli|derniere version/, `Réglages, tout en bas : « Vérifier les mises à jour ». Un bandeau s'affiche aussi tout seul dès qu'une version est prête.`, 'Ouvrir les réglages', '/moi'],
   [/(change|modifi|choisi|autre)\w* .{0,14}(mascotte|personnage|perso)\b/, `Profil, « Ma mascotte » : tu choisis Livio ou Rato, son ton, et si elle s'affiche. Ou écris-moi « mets Rato ».`, 'Ouvrir mon profil', '/profil'],
   [/(note|enregistr|demarr|lanc)\w* .{0,14}(seance|series?|charges?)/, `Bouton Séance, au milieu en bas : choisis une routine ou une séance libre, puis valide chaque série. Tout s'enregistre au fur et à mesure.`, 'Voir mes routines', '/routines'],

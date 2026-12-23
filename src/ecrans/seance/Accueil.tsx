@@ -1,4 +1,6 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate } from 'react-router'
+import { db } from '../../db/base.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
@@ -76,13 +78,15 @@ export function Accueil() {
   const x = useDemarrage(t)
   const dernier = usePalmares()?.records[0]
   const n = useNutrition(t)
+  const compte = useLiveQuery(async () => !!(await db.compte.get('compte'))?.connecte)
   if (!x || !n) return null
   const { encours, prochaine: p } = x
   const derniere = x.faites[0]
   const nom = (id: string) => d.exercice(id)?.nomFr ?? 'Exercice supprimé'
   const machine = p?.exercices.map((e) => d.machine(d.exercice(e.exerciceId)?.machineId ?? '')).find((m) => m?.modele3d)
   const premiere = machine ? imageMachine(machine) : null
-  const rappel = x.faites.length >= 5 && (!d.prefs.derniereSauvegarde || t - d.prefs.derniereSauvegarde > 30 * 86_400_000)
+  // Avec un compte, la copie en ligne suffit : inutile de réclamer un fichier.
+  const rappel = x.faites.length >= 5 && compte === false && (!d.prefs.derniereSauvegarde || t - d.prefs.derniereSauvegarde > 30 * 86_400_000)
 
   return (
     <>
@@ -128,7 +132,7 @@ export function Accueil() {
 
       {rappel && (
         <div className="groupe mt-3">
-          <Ligne vers="/moi/donnees" debut={<Repere icone="bouclier" ton="vert" />} titre="Sauvegarder mes séances" detail={d.prefs.derniereSauvegarde ? `Dernière sauvegarde ${ilYA(d.prefs.derniereSauvegarde, t)}` : 'Elles n’existent que sur cet appareil'} />
+          <Ligne vers="/moi/donnees" debut={<Repere icone="bouclier" ton="vert" />} titre="Mettre mes séances à l’abri" detail={d.prefs.derniereSauvegarde ? `Dernière sauvegarde ${ilYA(d.prefs.derniereSauvegarde, t)}` : 'Elles n’existent que sur cet appareil'} />
         </div>
       )}
 

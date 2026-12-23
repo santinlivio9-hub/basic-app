@@ -10,6 +10,10 @@ export const estSuivie = (t: string): t is Suivie => LISTE.has(t)
 export const versId = (cle: unknown): string => (typeof cle === 'string' ? cle : JSON.stringify(cle))
 export const versCle = (id: string): string | [string, string] => (id.startsWith('[') ? JSON.parse(id) as [string, string] : id)
 
+let ecrit = 0
+/** Heure de la dernière écriture du carnet depuis l'ouverture ; 0 s'il n'y en a pas eu. */
+export const dernierEcrit = () => ecrit
+
 /**
  * Note chaque ligne écrite ou supprimée dans `attente`, dans la même transaction que l'écriture :
  * si l'appli se ferme, on a soit les deux, soit aucune des deux.
@@ -25,7 +29,7 @@ export const suivi: Middleware<DBCore> = {
       if (!LISTE.has(nom)) return t
       const { primaryKey } = t.schema
       const noter = (trans: DBCoreMutateRequest['trans'], cles: readonly unknown[]) => {
-        const quand = Date.now()
+        const quand = (ecrit = Date.now())
         return coeur.table('attente').mutate({ type: 'put', trans, values: cles.map((c) => ({ table: nom, id: versId(c), t: quand })) })
       }
       return {

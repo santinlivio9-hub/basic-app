@@ -1,20 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
-
-const bouton = (p: Page, name: string | RegExp) => p.getByRole('button', { name, exact: typeof name === 'string' })
-
-async function nouvelleRoutine(p: Page, nom: string, recherches: [string, RegExp][]) {
-  await p.goto('./#/routines/nouvelle')
-  await p.getByLabel('Nom de la routine').fill(nom)
-  await bouton(p, 'Ajouter des exercices').click()
-  const feuille = p.getByRole('dialog')
-  for (const [q, choix] of recherches) {
-    await feuille.getByRole('searchbox').fill(q)
-    await feuille.getByRole('button', { name: choix }).first().click()
-  }
-  await feuille.getByRole('button', { name: /^Ajouter/ }).click()
-  await expect(p.getByLabel('Nom de la routine')).toHaveValue(nom)
-}
+import { bouton, nouvelleRoutine } from './outils.ts'
 
 const clavier = (p: Page) => p.getByRole('group', { name: 'Clavier' })
 const taper = async (p: Page, nombre: string) => { for (const c of nombre) await clavier(p).getByRole('button', { name: c === ',' ? 'virgule' : c, exact: true }).click() }
@@ -185,7 +171,7 @@ test('exporter, tout perdre, restaurer', async ({ page, browser }, info) => {
   await expect(p2.getByText('Rien à montrer encore')).toBeVisible()
   await p2.goto('./#/moi/donnees')
   await p2.locator('input[type=file]').setInputFiles(chemin)
-  await expect(p2.getByText(/1 séances? et 1 routines?/)).toBeVisible()
+  await expect(p2.getByText(/1 séance, 1 routine/)).toBeVisible()
   await bouton(p2, 'Tout remplacer').click()
   await expect(p2.getByText('Données restaurées.')).toBeVisible()
   await p2.goto('./#/progres')

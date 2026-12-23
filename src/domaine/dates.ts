@@ -32,3 +32,8 @@ export function grilleMois(annee: number, mois: number): (number | null)[][] {
   while (cases.length % 7) cases.push(null)
   return Array.from({ length: cases.length / 7 }, (_, i) => cases.slice(i * 7, i * 7 + 7))
 }
+/** « aujourd'hui à 18:02 », « hier à 9:15 », « le 12 déc. à 20:40 ». */
+export function quand(t: number, maintenant = Date.now()): string {
+  const j = joursEntre(t, maintenant)
+  return `${j === 0 ? 'aujourd’hui' : j === 1 ? 'hier' : `le ${dateCourte(t)}`} à ${new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}`
+}

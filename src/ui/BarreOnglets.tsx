@@ -73,6 +73,7 @@ export function BarreOnglets({ onglets, actif, dessus }: { onglets: Onglet[]; ac
   const poser = (e: PointerEvent) => {
     if (!e.isPrimary || e.button) return
     const m = r.current
+    m.ignorer = 0
     m.doigt = { id: e.pointerId, x0: e.clientX, glisse: false }
     viser(Math.floor(place(e) / m.large) * m.large)
   }

@@ -84,6 +84,16 @@ function SuiviCompte() {
   return null
 }
 
+/** Copies automatiques du carnet, gardées dans le téléphone. */
+function CopiesAuto() {
+  useEffect(() => {
+    let arreter: (() => void) | undefined, parti = false
+    void import('./db/copies.ts').then((m) => { if (!parti) arreter = m.suivreCopies() }).catch(() => {})
+    return () => { parti = true; arreter?.() }
+  }, [])
+  return null
+}
+
 /** Les tests et les captures passent l'accueil avec cette marque ; personne d'autre ne la pose. */
 const sansAccueil = () => { try { return localStorage.getItem('fonte-accueil') === 'vu' } catch { return false } }
 
@@ -169,6 +179,7 @@ export function App() {
         </Suspense>
         <Annonces />
         <SuiviCompte />
+        <CopiesAuto />
         <MiseAJour />
       </HashRouter>
     </FournisseurDonnees>

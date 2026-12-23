@@ -2,8 +2,10 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate } from 'react-router'
 import { db } from '../../db/base.ts'
 import { creerClub, majPrefs } from '../../db/actions.ts'
+import { listeCopies } from '../../db/copies.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import type { Theme } from '../../db/types.ts'
+import { quand } from '../../domaine/dates.ts'
 import { Coche, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments, Repere } from '../../ui/base.tsx'
 import { CarteVersion } from '../../ui/MiseAJour.tsx'
 
@@ -12,6 +14,7 @@ const THEMES: { v: Theme; nom: string }[] = [{ v: 'sombre', nom: 'Sombre' }, { v
 export default function Moi() {
   const { prefs, clubs, club } = useDonnees()
   const compte = useLiveQuery(() => db.compte.get('compte'))
+  const copie = useLiveQuery(async () => (await listeCopies()).find((c) => c.cause === 'auto'))
   const nav = useNavigate()
   const ajouter = async () => {
     const id = await creerClub(`Club ${clubs.length + 1}`)
@@ -49,7 +52,7 @@ export default function Moi() {
 
       <Section titre="Mes données">
         <div className="groupe">
-          <Ligne vers="/moi/donnees" debut={<Repere icone="bouclier" ton="vert" />} titre="Sauvegarde et restauration" detail={prefs.derniereSauvegarde ? `Dernière le ${new Date(prefs.derniereSauvegarde).toLocaleDateString('fr-FR')}` : 'Aucune sauvegarde pour l’instant'} />
+          <Ligne vers="/moi/donnees" debut={<Repere icone="bouclier" ton="vert" />} titre="Sauvegarde et restauration" detail={copie ? `Automatique, dernière ${quand(copie.t)}` : 'Automatique, dès que tu notes quelque chose'} />
           <Ligne vers="/moi/a-propos" debut={<Repere icone="info" ton="gris" />} titre="À propos" />
         </div>
       </Section>
