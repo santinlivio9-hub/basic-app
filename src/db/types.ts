@@ -69,6 +69,8 @@ export interface Prefs {
   derniereSauvegarde: number | null
   /** Faux seulement sur un carnet tout neuf : l'écran de bienvenue s'affiche une fois. */
   accueilVu: boolean
+  /** Qui montre le mouvement sur les machines 3D. */
+  corps3d: 'ecorche' | Perso
 }
 
 export const MESURES = {

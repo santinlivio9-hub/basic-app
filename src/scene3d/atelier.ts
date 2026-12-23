@@ -4,17 +4,19 @@
  */
 import { PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
 import { effortsMachine } from '../catalogue/efforts.ts'
+import { LOOK_DEFAUT, type Habits, type Perso } from '../mascotte/garderobe.ts'
+import { MascotteSurMachine } from '../mascotte/surMachine.ts'
 import { assembler } from './assemblage.ts'
 import { cadrer, CHAMP, eclairer, reglerRendu, type Vue } from './decor.ts'
 import { MODELES_3D } from './machines/index.ts'
 import { TEINTES } from './materiaux.ts'
 
-interface Demande { id: string; vue: Vue; t: number; l: number; h: number; sombre?: boolean; teintes?: keyof typeof TEINTES; fond?: string; reglages?: boolean; zoom?: number; echelle?: number; qualite?: number; azimut?: number; marge?: number; cible?: [number, number, number] }
+interface Demande { id: string; vue: Vue; t: number; l: number; h: number; sombre?: boolean; teintes?: keyof typeof TEINTES; fond?: string; reglages?: boolean; zoom?: number; echelle?: number; qualite?: number; azimut?: number; marge?: number; cible?: [number, number, number]; /** Une mascotte à la place du mannequin. */ perso?: Perso; habits?: Partial<Habits> }
 
 let rendu: WebGLRenderer | null = null
 const cache = new Map<string, { scene: Scene; poser: (t: number) => void; points: Vector3[]; regler: (v: number) => void }>()
 
-function rendre(q: Demande): string {
+async function rendre(q: Demande): Promise<string> {
   if (!rendu) {
     rendu = new WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true })
     reglerRendu(rendu)
@@ -23,12 +25,13 @@ function rendre(q: Demande): string {
   rendu.setPixelRatio(q.echelle ?? 1)
   rendu.setSize(q.l, q.h)
   const m = MODELES_3D[q.id]!()
-  const cle = `${q.id}-${q.sombre}-${q.teintes}`
+  const cle = `${q.id}-${q.sombre}-${q.teintes}-${q.perso}-${JSON.stringify(q.habits)}`
   let s = cache.get(cle)
   if (!s) {
     const scene = new Scene()
     eclairer(scene, rendu, !!q.sombre)
-    const a = assembler(m, effortsMachine(q.id), TEINTES[q.teintes ?? (q.sombre ? 'sombre' : 'clair')])
+    const passager = q.perso && await MascotteSurMachine.creer(q.id, { perso: q.perso, fond: '', habits: { ...LOOK_DEFAUT[q.perso].habits, ...q.habits } })
+    const a = assembler(m, effortsMachine(q.id), TEINTES[q.teintes ?? (q.sombre ? 'sombre' : 'clair')], passager || undefined)
     scene.add(a.groupe)
     s = { scene, poser: a.poser, points: a.points, regler: (v) => { a.uniformes.uReglage.value = v } }
     cache.set(cle, s)

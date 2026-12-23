@@ -18,6 +18,7 @@
     "carte": "node scripts/carte.mjs",
     "mascottes": "node scripts/mascottes.mts",
     "mascottes:images": "node scripts/images-mascottes.mjs",
+    "tetes": "node scripts/tetes.mts",
     "vignettes": "node scripts/vignettes.mjs",
     "publier": "node scripts/publier.mjs"
   },

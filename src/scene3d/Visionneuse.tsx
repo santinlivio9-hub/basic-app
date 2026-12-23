@@ -4,15 +4,21 @@ import { NoToneMapping, PerspectiveCamera, Vector3 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { effortsMachine } from '../catalogue/efforts.ts'
 import type { Machine } from '../catalogue/types.ts'
+import { majPrefs } from '../db/actions.ts'
+import { useDonnees } from '../db/donnees.tsx'
+import type { Prefs } from '../db/types.ts'
+import type { Look } from '../mascotte/garderobe.ts'
+import { pourMachine } from '../mascotte/vestiaire.ts'
 import { Segments } from '../ui/base.tsx'
 import { Icone } from '../ui/icones.tsx'
-import { assembler, type Scene3D } from './assemblage.ts'
+import { assembler, type Occupant, type Scene3D } from './assemblage.ts'
 import { avancement } from './cycle.ts'
 import { cadrer, CHAMP, eclairer, reglerRendu, type Vue } from './decor.ts'
 import { MODELES_3D } from './machines/index.ts'
 import { TEINTES } from './materiaux.ts'
 
 const VUES: { v: Vue; nom: string }[] = [{ v: 'trois-quarts', nom: '3/4' }, { v: 'face', nom: 'Face' }, { v: 'profil', nom: 'Profil' }, { v: 'dessus', nom: 'Dessus' }]
+const QUI: { v: Prefs['corps3d']; nom: string }[] = [{ v: 'ecorche', nom: 'Écorché' }, { v: 'livio', nom: 'Livio' }, { v: 'rato', nom: 'Rato' }]
 const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface Props {
@@ -20,12 +26,15 @@ interface Props {
   vue: { v: Vue; n: number }
   lecture: boolean
   reglages: boolean
+  /** La mascotte habillée à la place du mannequin. */
+  look: Look | null
+  onInstalle: (e: 'pret' | 'attente' | 'echec') => void
   onTourne: () => void
-  onPret: () => void
+  onPret: (qui: string) => void
   onEchec: () => void
 }
 
-function Scene({ machine, vue, lecture, reglages, onTourne, onPret, onEchec }: Props) {
+function Scene({ machine, vue, lecture, reglages, look, onInstalle, onTourne, onPret, onEchec }: Props) {
   const { gl, scene, camera, size, invalidate, setDpr } = useThree()
   const s = useRef<Scene3D | null>(null)
   const c = useRef<OrbitControls | null>(null)
@@ -35,17 +44,14 @@ function Scene({ machine, vue, lecture, reglages, onTourne, onPret, onEchec }: P
   const azimut = useRef(0)
   const tour = useRef<number | undefined>(undefined)
 
-  // Construction, et destruction complète en quittant la fiche.
+  const vie = useRef<((t: number, dt: number) => void) | null>(null)
+  const [montage, compter] = useState(0)
+
+  // Lumières et commandes, détruites en quittant la fiche.
   useEffect(() => {
     const clair = document.documentElement.dataset.theme === 'clair'
-    const modele = MODELES_3D[machine.modele3d!]!()
-    azimut.current = modele.azimut
-    tour.current = modele.cycle
     reglerRendu(gl)
     const eteindre = eclairer(scene, gl, !clair)
-    const a = assembler(modele, effortsMachine(machine.id), TEINTES[clair ? 'clair' : 'sombre'])
-    scene.add(a.groupe)
-    s.current = a
     const o = new OrbitControls(camera, gl.domElement)
     o.enablePan = false
     o.enableDamping = false
@@ -58,20 +64,49 @@ function Scene({ machine, vue, lecture, reglages, onTourne, onPret, onEchec }: P
     c.current = o
     const perdu = (e: Event) => { e.preventDefault(); onEchec() }
     gl.domElement.addEventListener('webglcontextlost', perdu)
-    onPret()
     return () => {
       gl.domElement.removeEventListener('webglcontextlost', perdu)
       o.dispose()
-      scene.remove(a.groupe)
-      a.liberer()
+      if (s.current) { scene.remove(s.current.groupe); s.current.liberer() }
       eteindre()
       gl.toneMapping = NoToneMapping
       s.current = null
+      vie.current = null
       c.current = null
     }
-    // La scène dépend seulement de la machine : les rappels du parent ne la reconstruisent pas.
+    // Les rappels du parent ne reconstruisent pas la scène.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [machine, gl, scene, camera])
+  }, [gl, scene, camera])
+
+  // La machine et son occupant. L'ancien reste à l'écran jusqu'à ce que le nouveau soit prêt.
+  const tenue = look && JSON.stringify(look)
+  useEffect(() => {
+    let voulu = true
+    const poser = (passager?: Occupant, vivre?: (t: number, dt: number) => void) => {
+      const modele = MODELES_3D[machine.modele3d!]!()
+      azimut.current = modele.azimut
+      tour.current = modele.cycle
+      const a = assembler(modele, effortsMachine(machine.id), TEINTES[document.documentElement.dataset.theme === 'clair' ? 'clair' : 'sombre'], passager)
+      const avant = s.current
+      if (avant) { a.uniformes.uReglage.value = avant.uniformes.uReglage.value; scene.remove(avant.groupe); avant.liberer() }
+      a.poser(avancement(temps.current, tour.current))
+      scene.add(a.groupe)
+      s.current = a
+      vie.current = vivre ?? null
+      compter((n) => n + 1)
+      invalidate()
+      onPret(passager && tenue ? (JSON.parse(tenue) as Look).perso : 'ecorche')
+    }
+    if (!tenue) { poser(); onInstalle('pret'); return }
+    onInstalle('attente')
+    if (!s.current) poser()
+    import('../mascotte/surMachine.ts')
+      .then((m) => m.MascotteSurMachine.creer(machine.modele3d!, JSON.parse(tenue) as Look))
+      .then((m) => { if (!voulu) { m.liberer(); return } poser(m, (t, dt) => m.vivre(t, dt)); onInstalle('pret') })
+      .catch(() => { if (!voulu) return; poser(); onInstalle('echec') })
+    return () => { voulu = false }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [machine, scene, tenue])
 
   // Changement de vue : la caméra glisse en 250 ms, ou saute si les animations sont réduites.
   useEffect(() => {
@@ -84,7 +119,7 @@ function Scene({ machine, vue, lecture, reglages, onTourne, onPret, onEchec }: P
     if (vue.n === 0 || calme()) { camera.position.copy(k.position); o.target.copy(k.cible); o.update() }
     else vol.current = { p0: camera.position.clone(), c0: o.target.clone(), p1: k.position, c1: k.cible, x: 0 }
     invalidate()
-  }, [vue, machine, camera, size.width, size.height, invalidate])
+  }, [vue, montage, camera, size.width, size.height, invalidate])
 
   useEffect(() => { invalidate() }, [reglages, lecture, invalidate])
 
@@ -112,6 +147,7 @@ function Scene({ machine, vue, lecture, reglages, onTourne, onPret, onEchec }: P
     if (lecture) {
       temps.current += pas
       a.poser(avancement(temps.current, tour.current))
+      vie.current?.(temps.current, pas)
       // Téléphone à la peine : on baisse la définition plutôt que la fluidité.
       const m = mesure.current
       m.somme += dt
@@ -134,8 +170,13 @@ export default function Visionneuse({ machine, onEchec }: { machine: Machine; on
   const [lecture, lire] = useState(() => !calme())
   const [reglages, montrer] = useState(false)
   const [visible, voir] = useState(true)
-  const [pret, estPret] = useState(false)
+  const [present, estPresent] = useState('')
   const [{ reglages: aRegler, charge }] = useState(() => MODELES_3D[machine.modele3d!]!())
+  const [installe, installer] = useState<'pret' | 'attente' | 'echec'>('pret')
+  const { prefs, mascotte } = useDonnees()
+  const qui = prefs.corps3d, perso = qui === 'ecorche' ? null : qui
+  const look = perso && { perso, fond: mascotte.fond, habits: mascotte.habits[perso] }
+  const pose = look ? pourMachine(look, machine.modele3d!).pose : []
   const cadre = useRef<HTMLDivElement>(null)
 
   // Hors de l'écran, plus rien n'est dessiné.
@@ -146,7 +187,7 @@ export default function Visionneuse({ machine, onEchec }: { machine: Machine; on
   }, [])
 
   return (
-    <div data-pret={pret}>
+    <div data-pret={!!present} data-occupant={present}>
       <div ref={cadre} role="img" aria-label={`${machine.nomFr} en 3D, mouvement en boucle`} className="relative aspect-[1/1.02] w-full overflow-hidden carte p-0!">
         <Canvas
           dpr={[1, 2]}
@@ -155,10 +196,14 @@ export default function Visionneuse({ machine, onEchec }: { machine: Machine; on
           camera={{ fov: CHAMP, near: 0.1, far: 30 }}
           gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
         >
-          <Scene machine={machine} vue={vue} lecture={lecture} reglages={reglages} onTourne={() => liberer(true)} onPret={() => estPret(true)} onEchec={onEchec} />
+          <Scene machine={machine} vue={vue} lecture={lecture} reglages={reglages} look={look} onInstalle={installer} onTourne={() => liberer(true)} onPret={estPresent} onEchec={onEchec} />
         </Canvas>
+        {installe === 'attente' && <p role="status" className="absolute inset-x-0 bottom-4 text-center text-[15px] font-semibold text-encre-2">{perso === 'livio' ? 'Livio' : 'Rato'} s’installe</p>}
       </div>
       <div className="mt-2 grid gap-2">
+        <Segments nom="Sur la machine" valeur={qui} options={QUI} onChange={(corps3d) => void majPrefs({ corps3d })} />
+        {installe === 'echec' && <p role="status" className="px-1 text-[15px] text-encre-2">Sa tenue ne s’est pas chargée. Vérifie le réseau et touche de nouveau son nom.</p>}
+        {pose.length > 0 && installe === 'pret' && <p className="px-1 text-[15px] text-encre-2">Posé à côté pour l’exercice : {pose.join(', ').toLowerCase()}.</p>}
         <Segments nom="Vue" valeur={libre ? ('' as Vue) : vue.v} options={VUES} onChange={(v) => { liberer(false); changerVue((x) => ({ v, n: x.n + 1 })) }} />
         <div className="flex gap-2">
           <button type="button" className={classe(false)} onClick={() => lire(!lecture)}><Icone nom={lecture ? 'pause' : 'lecture'} taille={20} />{lecture ? 'Pause' : 'Lecture'}</button>

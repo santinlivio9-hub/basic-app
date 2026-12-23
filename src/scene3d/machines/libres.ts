@@ -98,25 +98,27 @@ export function disquesLibres(): Modele {
 
 /** Traction complète, bras tendus au départ. */
 export function barreTraction(): Modele {
-  const D = 0.46, G = v(0.33, 2.2, 0.04)
+  const D = 0.46, G = v(0.33, 2.2, 0.04), F = -0.52
+  // Le corps recule dès le départ : le visage passe derrière la barre, pas à travers.
+  const recul = (t: number) => Math.sin(Math.min(1, t / 0.45) * Math.PI / 2)
   const k = new Montage((t): Pose => ({
-    bassin: v(0, 1.155 + D * t, melange(0, -0.04, t)), penche: melange(0.02, -0.14, t), lombaires: 0, thorax: -0.05, cou: -0.05, tete: -0.05, epaule: { haut: melange(0.05, -0.02, t), avant: 0 },
+    bassin: v(0, 1.155 + D * t, melange(0, -0.1, recul(t))), penche: melange(0.02, -0.17, recul(t)), lombaires: 0, thorax: -0.05, cou: -0.05, tete: -0.05, epaule: { haut: melange(0.05, -0.02, t), avant: 0 },
     main: { prise: G.clone(), pouce: v(-1, 0, 0), dir: v(0, 1, 0.1) }, coude: v(1, -0.6, melange(0.5, 0.05, t)),
     pied: { appui: v(0.06, 0.49 + D * t, -0.36), dir: v(0.05, -0.75, 0.3), dessus: v(0, 0.3, 0.75) }, genou: v(0.02, -0.1, 1),
   }))
   for (const s of [-1, 1]) {
-    k.longeron([s * 0.62, -0.55], [s * 0.62, 0.55])
-    montant(k.fixe, s * 0.62, -0.32, 2.3, 0.08)
-    k.fixe.tube([v(s * 0.62, 2.26, -0.34), v(s * 0.62, 2.26, 0.1)], CHASSIS, { l: 0.06, h: 0.07, bouts: true })
-    k.fixe.tube([v(s * 0.62, 1.95, -0.31), v(s * 0.62, 2.23, -0.04)], CHASSIS, { l: 0.04, h: 0.05 })
-    k.fixe.tube([v(s * 0.62, 0.05, 0.3), v(s * 0.62, 0.6, -0.29)], CHASSIS, { l: 0.05, h: 0.06, haut: Z })
+    k.longeron([s * 0.62, -0.7], [s * 0.62, 0.55])
+    montant(k.fixe, s * 0.62, F, 2.3, 0.08)
+    k.fixe.tube([v(s * 0.62, 2.26, F - 0.02), v(s * 0.62, 2.26, 0.1)], CHASSIS, { l: 0.06, h: 0.07, bouts: true })
+    k.fixe.tube([v(s * 0.62, 1.95, F + 0.01), v(s * 0.62, 2.23, F + 0.28)], CHASSIS, { l: 0.04, h: 0.05 })
+    k.fixe.tube([v(s * 0.62, 0.05, 0.3), v(s * 0.62, 0.6, F + 0.03)], CHASSIS, { l: 0.05, h: 0.06, haut: Z })
     k.fixe.poignee(v(s * G.x, G.y, G.z), X, 0.15)
     k.fixe.barre([v(s * 0.45, 2.2, 0.04), v(s * 0.52, 2.14, 0.12)], 0.0155, CHROME, 0, 14)
-    k.fixe.barre([v(s * 0.1, 2.24, -0.3), v(s * 0.1, 2.2, 0.2)], 0.0155, CHROME, 0, 14); k.fixe.poignee(v(s * 0.1, 2.208, 0.13), v(0, -0.04, 0.5), 0.12)
+    k.fixe.barre([v(s * 0.1, 2.2, 0.04), v(s * 0.1, 2.2, 0.27)], 0.0155, CHROME, 0, 14); k.fixe.poignee(v(s * 0.1, 2.2, 0.19), v(0, 0, 1), 0.12)
   }
   k.fixe.barre([v(-0.6, 2.225, 0.04), v(-0.5, 2.2, 0.04), v(0.5, 2.2, 0.04), v(0.6, 2.225, 0.04)], 0.0155, CHROME, 0.05, 18)
-  k.fixe.tube([v(-0.62, 2.24, -0.32), v(0.62, 2.24, -0.32)], CHASSIS, { l: 0.06, h: 0.07 })
-  k.longeron([-0.62, -0.32], [0.62, -0.32], false)
+  k.fixe.tube([v(-0.62, 2.24, F), v(0.62, 2.24, F)], CHASSIS, { l: 0.06, h: 0.07 })
+  k.longeron([-0.62, F], [0.62, F], false)
   return k.modele({ azimut: 148, piedsLibres: true })
 }
 

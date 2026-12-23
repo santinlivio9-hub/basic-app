@@ -11,6 +11,7 @@ Appli de suivi de musculation, PWA iPhone, en français, hors ligne, avec un com
 - `npm run vignettes` : régénère les vignettes WebP depuis les modèles 3D. À relancer après toute modification de `src/scene3d/` (un test le vérifie)
 - `npm run carte` : retrace la carte 2D des muscles depuis le mannequin 3D
 - `npm run mascottes` : resculpte les pièces 3D des mascottes (`public/mascottes/*.bin`), puis `npm run mascottes:images` refait portraits et planches. À relancer après toute modification de `src/mascotte/forge`, `garderobe.ts`, `matieres.ts`, `poses.ts` (un test le vérifie)
+- `npm run tetes` : replace la tête des mascottes sur chaque machine 3D (`src/mascotte/tetes.ts`). À relancer après toute modification d'une machine (un test le vérifie)
 - `npm run icones` : refait les icônes (tête de Rato pour l'appli, tête de Livio et bandeau « ADMIN » pour l'administration). À relancer si leurs têtes changent
 - `npm run captures3d` : face, profil et trois quarts de chaque machine 3D, départ et arrivée, dans `captures/3d/`
 
@@ -91,10 +92,11 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - La table `messages` est privée : ni dans la sauvegarde, ni synchronisée.
 - Ton « méchant » : dur avec la flemme et les excuses, jamais avec le physique ou le poids, et ne pousse jamais à moins manger. Gros mots permis, dans `repliques/trash.ts` (tirés trois fois sur quatre) ; ni insulte qui vise un groupe, ni « crève ». Mal, malade, triste ou nuit trop courte : on ne pousse pas à s'entraîner. Pas d'accord au féminin ou au masculin en s'adressant à la personne.
 - Uniforme sans nom, grade ni insigne. Aucune marque sur les habits.
-- 3D seulement dans la garde-robe et la discussion ; partout ailleurs, des images (`Portrait`, `Tete`), refaites après un changement de tenue (`images.ts`). Si la 3D échoue, l'image la remplace. Elle s'affiche d'abord en image au même cadrage (`Attente`), et le moteur 3D reste en vie 25 s après la fermeture : ne pas en recréer un par écran.
+- 3D seulement dans la garde-robe, la discussion et sur les machines ; partout ailleurs, des images (`Portrait`, `Tete`), refaites après un changement de tenue (`images.ts`). Si la 3D échoue, l'image la remplace. Elle s'affiche d'abord en image au même cadrage (`Attente`), et le moteur 3D reste en vie 25 s après la fermeture : ne pas en recréer un par écran.
 - Tenue = un article par rayon (`RAYONS` : dont `couleurs`, `barbe`, `mains`). Un nouveau rayon passe par `completer`, qui répare les tenues déjà gardées : ne jamais retirer un identifiant sans l'y traduire. Un grand chapeau donne son `sommet`, pour rester dans le cadre.
 - Ne jamais rendre d'image pendant que `npm run mascottes` tourne. Regarder col, ourlets et cheveux sous les chapeaux après tout nouvel habit, tête penchée comprise (pose `dort`).
 - Superpositions : `ajuster.ts` écarte ou rentre les pièces à l'habillage (peau, collant, chaussures, pantalon, haut, salopette, accessoire, puis cheveux sous couronne et casque audio). Tout nouvel habit passe par lui, avec `ajuster.test.ts` ; regarder aussi le dos.
+- Sur les machines : choix Écorché, Livio ou Rato dans la visionneuse (`prefs.corps3d`). `machine.ts` pose chaque os sur les articulations du mannequin (contacts testés à moins de 1 cm), `surMachine.ts` habille et range la queue, `vestiaire.ts` dit ce qui reste à côté (haltère, sac et ailes contre un dossier, cape), et l'écran l'annonce. Tout nouvel habit se regarde aussi assis, couché et bras levés.
 - Un repas noté, une séance : la mascotte lit les données, elle ne les invente pas.
 
 ## Règles 3D
@@ -103,7 +105,7 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Géométrie uniquement par le kit (`src/scene3d/kit/`). Une machine = une pose, puis des pièces assemblées autour du corps avec `machines/montage.ts` (coussins et boudins se posent au contact, câbles et pile se calculent).
 - Mannequin « écorché » : gris, seuls les muscles travaillés sont colorés, sur trois niveaux. Parties de muscles et niveaux dans `src/catalogue/chefs.ts`, volumes dans `mannequin/formes.ts`, fibres et sillons calculés au pixel dans `mannequin/ecorche.ts`. Après modification de `src/scene3d/mannequin/` : `npm run carte`, puis `npm run vignettes`.
 - Un seul canvas actif, chargé à la demande, détruit en quittant la fiche. Jamais de 3D au démarrage ni dans la saisie.
-- Moins de 95 000 triangles (corps 37 000, machine 58 000 au plus) et 60 appels de dessin par scène. La visionneuse baisse seule la définition si l'image ralentit.
+- Moins de 95 000 triangles (corps 37 000, machine 58 000 au plus) et 60 appels de dessin par scène ; avec une mascotte, 150 000 triangles au plus. La visionneuse baisse seule la définition si l'image ralentit.
 - Contacts des mains et des pieds calculés (cinématique inverse) et testés à moins de 1 cm.
 - Longueur de câble constante pendant le mouvement, testée.
 - `machines/controles.ts` vérifie chaque modèle : mains sur une poignée, pieds sur un appui, rien ne traverse le corps, rien sous le sol. Regarder aussi chaque machine au départ et à l'arrivée.

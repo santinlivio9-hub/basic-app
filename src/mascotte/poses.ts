@@ -55,6 +55,7 @@ export const VISAGES = {
   triste: V(24, 44, -8, 0.012, -20, 0, 0.6, -0.8),
   reflechit: V(32, 40, 0, 0.012, 3, 0, 0.45, 0, 0.7),
   blase: V(8, 42, 0, 0.004, 0, 0, 0.72, 0, -0.2),
+  effort: V(37, 40, 4, -0.012, 13, 0.24, 0.85, 0.1, 0),
   dort: V(-34, 30, 0, 0.004, -3, 0.16, 0.34, 0.1),
 } satisfies Record<string, Visage>
 export type NomVisage = keyof typeof VISAGES

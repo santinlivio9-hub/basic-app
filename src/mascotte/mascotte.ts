@@ -87,6 +87,13 @@ export class Mascotte {
     this.prendre('repos', true)
   }
 
+  /** Os dans l'ordre de `OS`, pour la poser sur une machine (`surMachine.ts`). */
+  get articulations(): Bone[] { return this.squelette.bones }
+  /** Pièces portées, rangées par os ; `null` pour celles qui suivent la peau. */
+  *portees(): Generator<{ os: Os | null; m: Mesh }> {
+    for (const h of this.habits) if (h instanceof Mesh && h.visible) yield { os: h instanceof SkinnedMesh ? null : OS.find((o) => this.os[o] === h.parent) ?? null, m: h }
+  }
+
   /** Habille la mascotte. Rend faux si une autre tenue a été demandée entre-temps. */
   async vetir(look: Look): Promise<boolean> {
     const n = ++this.jeton
@@ -129,7 +136,7 @@ export class Mascotte {
       this.fixer(reste[0]!, garde(new MeshPhysicalMaterial({ color: '#ee8d97', roughness: 0.32, clearcoat: 0.6, clearcoatRoughness: 0.25 })))
       this.fixer(reste[1]!, garde(new MeshPhysicalMaterial({ color: '#fbf8f0', roughness: 0.3, clearcoat: 0.5 })))
       this.fixer(reste[2]!, garde(new MeshStandardMaterial({ color: '#fffaf2', roughness: 0.6 })))
-      this.fixer(reste[3]!, garde(matiere({ m: 'peau', c: ['#eba3a6'] })))
+      this.fixer(reste[3]!, garde(matiere({ m: 'peau', c: ['#eba3a6'] }))).name = 'queue'
     }
     const mMain = garde(matiere({ m: 'peau', c: [rato ? '#eba3a6' : t.peau] }))
     noms.forEach((nom, i) => { this.mains[nom] = this.paire(mains[i]!, mMain) })
@@ -159,7 +166,7 @@ export class Mascotte {
       else if (m.main === 'D') this.paire(f, mat)[0].visible = false
       else if (r === 'cheveux' && coupe) this.fixer({ ...f, g: this.aplatir(f.g, chapeau.bord!) }, mat).castShadow = false
       else if (f.os) this.fixer({ ...f, g: r === 'cheveux' ? tasser(f.g, chapeau.l[0]?.f ?? '') : place.get(f) ?? f.g }, mat)
-      else this.poserPeau(m.f.endsWith('-lacets') && ourlet < 0.3 ? this.sousOurlet(place.get(f) ?? f.g, ourlet) : place.get(f) ?? f.g, mat)
+      else this.poserPeau(m.f.endsWith('-lacets') && ourlet < 0.3 ? this.sousOurlet(place.get(f) ?? f.g, ourlet) : place.get(f) ?? f.g, mat, r)
     }
     this.porte = cle
     this.montrerMains()
@@ -172,8 +179,9 @@ export class Mascotte {
     return new MeshPhysicalMaterial(c ? { color: c, roughness: 0.24, clearcoat: 1, transparent: true, opacity: 0.9 } : { color: '#dcecff', roughness: 0.05, transparent: true, opacity: 0.16, depthWrite: false })
   }
 
-  private poserPeau(g: BufferGeometry, m: Material) {
+  private poserPeau(g: BufferGeometry, m: Material, rayon = '') {
     const s = new SkinnedMesh(g, m)
+    s.name = rayon
     s.bind(this.squelette, new Matrix4())
     s.frustumCulled = false
     s.castShadow = s.receiveShadow = true
