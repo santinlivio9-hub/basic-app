@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Exemple Liquid Glass</title>
+<link rel="stylesheet" href="verre.css">
+<style>
+  body { margin: 0; min-height: 100vh; font-family: system-ui; color: var(--encre); background: radial-gradient(90% 40% at 50% 0, color-mix(in srgb, var(--accent) 30%, transparent), transparent) var(--fond); }
+  main { display: grid; gap: 14px; max-width: 420px; margin: auto; padding: calc(env(safe-area-inset-top) + 24px) 16px 120px; }
+  h1 { margin: 0; font-size: 34px; letter-spacing: -0.03em; }
+  .ligne { display: flex; gap: 12px; align-items: center; }
+  .ligne small { color: var(--encre-2); }
+  nav { position: fixed; inset: auto 16px calc(env(safe-area-inset-bottom) + 12px); display: flex; max-width: 388px; margin: auto; padding: 5px; }
+  nav a { flex: 1; min-height: 52px; display: grid; place-items: center; border-radius: 999px; color: inherit; font-weight: 600; text-decoration: none; }
+  nav a[aria-current] { background: var(--verre); box-shadow: inset 1px 1.5px 1px -0.5px var(--arete), inset 0 0 0 1px var(--contour); }
+</style>
+<main>
+  <h1>Bonjour</h1>
+  <section class="carte ligne">
+    <span class="repere" style="color: var(--accent)"><svg width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M3 11h16M6 6v10M16 6v10" /></svg></span>
+    <span><b>Séance du jour</b><br><small>5 exercices, 50 min</small></span>
+  </section>
+  <button class="touche-accent">Commencer</button>
+  <button class="touche">Changer de séance</button>
+</main>
+<nav class="verre" aria-label="Navigation"><a href="#accueil" aria-current="page">Accueil</a><a href="#seance">Séance</a><a href="#progres">Progrès</a></nav>
+<script>if (location.search === '?clair') document.documentElement.dataset.theme = 'clair'</script>
+</html>

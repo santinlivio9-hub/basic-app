@@ -1,0 +1,25 @@
+/* Liquid Glass, à copier dans une appli. Changer --accent, --accent-clair et --accent-fonce par univers. */
+:root {
+  --fond: #0e0a0d; --surface: #211b1f; --surface-2: #30282c; --encre: #fff6ee; --encre-2: #bcaca8;
+  --accent: #ff8a2b; --accent-clair: #ffb067; --accent-fonce: #c65a08; --sur-accent: #22100a;
+  --clarte: #ffffff17; --verre: #ffffff1c; --fond-verre: #352d31;
+  --arete: #ffffff7a; --arete-2: #ffffff30; --contour: #ffffff1f; --ombre: #000000aa;
+  --ressort: cubic-bezier(0.3, 1.7, 0.5, 1);
+}
+[data-theme='clair'] {
+  --fond: #fff8f1; --surface: #ffffff; --surface-2: #f8ebdf; --encre: #22130f; --encre-2: #6b554d;
+  --clarte: #ffffff00; --verre: #ffffffb0; --fond-verre: #fffaf5;
+  --arete: #ffffff; --arete-2: #ffffffcc; --contour: #a9694040; --ombre: #7a3c1438;
+}
+.carte { padding: 18px; border-radius: 28px; color: var(--encre); background: linear-gradient(165deg, var(--clarte), transparent 70%) var(--surface); box-shadow: inset 0 0 0 1px var(--contour), 0 10px 26px -16px var(--ombre); }
+.touche, .touche-accent, .verre { --reflets: inset 0 0 0 1px var(--contour), inset 1px 1.5px 1px -0.5px var(--arete), inset -1px -1.5px 1px -0.5px var(--arete-2); }
+.touche, .touche-accent { min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; font: 700 17px system-ui; cursor: pointer; transition: transform 240ms var(--ressort), filter 200ms; }
+.touche { color: var(--encre); background: linear-gradient(170deg, var(--verre), transparent 62%) color-mix(in srgb, var(--surface-2) 72%, transparent); box-shadow: var(--reflets), 0 6px 16px -8px var(--ombre); }
+.touche-accent { --contour: #ffffff33; --arete: #ffffffe0; --arete-2: #ffffff80; color: var(--sur-accent); background: linear-gradient(var(--accent-clair), var(--accent) 52%); box-shadow: var(--reflets), 0 10px 24px -10px var(--accent-fonce); }
+.touche:active, .touche-accent:active { transform: scale(1.035); filter: brightness(1.14); transition-duration: 60ms; }
+.touche:focus-visible, .touche-accent:focus-visible { outline: 3px solid var(--encre); outline-offset: 2px; }
+/* Seulement pour ce qui flotte au-dessus de la page. */
+.verre { border-radius: 999px; color: var(--encre); background: linear-gradient(170deg, var(--verre), transparent 60%) color-mix(in srgb, var(--fond-verre) 58%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); box-shadow: var(--reflets), 0 12px 30px -10px var(--ombre); }
+/* Pastille d'icône : mettre la couleur du sujet dans `color`. */
+.repere { display: grid; place-items: center; flex-shrink: 0; width: 40px; height: 40px; border-radius: 14px; background: linear-gradient(160deg, color-mix(in srgb, currentColor 26%, transparent), color-mix(in srgb, currentColor 12%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent), inset 1px 1.5px 1px -0.5px color-mix(in srgb, currentColor 60%, transparent); }
+@media (prefers-reduced-motion: reduce) { .touche, .touche-accent { transition: none; } .touche:active, .touche-accent:active { transform: none; } }
