@@ -19,10 +19,14 @@ const versBlob = (t: string): Blob => {
   return new Blob([Uint8Array.from(atob(corps), (c) => c.charCodeAt(0))], { type: /data:([^;]*)/.exec(tete)?.[1] ?? '' })
 }
 
+/** Champs qui portent une image : gardés en texte dans le fichier. */
+const IMAGES = [['machinesPerso', 'photo'], ['tenues', 'image']] as const
+
 export async function creerSauvegarde(): Promise<Sauvegarde> {
   const tables: Sauvegarde['tables'] = {}
-  for (const t of db.tables) tables[t.name] = await t.toArray()
-  tables.machinesPerso = await Promise.all((tables.machinesPerso as { photo?: Blob }[]).map(async (m) => (m.photo ? { ...m, photo: await versTexte(m.photo) } : m)))
+  // Les portraits de la mascotte se refont tout seuls : inutile de les emporter.
+  for (const t of db.tables) if (t.name !== 'portraits') tables[t.name] = await t.toArray()
+  for (const [table, champ] of IMAGES) tables[table] = await Promise.all((tables[table] as Record<string, unknown>[]).map(async (m) => (m[champ] ? { ...m, [champ]: await versTexte(m[champ] as Blob) } : m)))
   return { format: 'fonte', version: db.verno, date: new Date().toISOString(), tables }
 }
 
@@ -38,11 +42,11 @@ export function lireSauvegarde(texte: string): Lecture {
 
 /** Remplace tout le contenu, en une seule transaction : en cas d'erreur, rien n'est modifié. */
 export async function restaurer(s: Sauvegarde): Promise<void> {
-  const machines = (s.tables.machinesPerso ?? []).map((m) => { const p = (m as { photo?: unknown }).photo; return typeof p === 'string' ? { ...(m as object), photo: versBlob(p) } : m })
+  const avecImages = new Map(IMAGES.map(([table, champ]) => [table as string, (s.tables[table] ?? []).map((m) => { const p = (m as Record<string, unknown>)[champ]; return typeof p === 'string' ? { ...(m as object), [champ]: versBlob(p) } : m })]))
   await db.transaction('rw', db.tables, async () => {
     for (const t of db.tables as Table<unknown>[]) {
       await t.clear()
-      const lignes = t.name === 'machinesPerso' ? machines : s.tables[t.name]
+      const lignes = avecImages.get(t.name) ?? s.tables[t.name]
       if (lignes?.length) await t.bulkAdd(lignes)
     }
   })

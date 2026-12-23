@@ -2,8 +2,10 @@ import { Link, useNavigate } from 'react-router'
 import { useDonnees } from '../../db/donnees.tsx'
 import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
-import { dateLongue, debutJour, ilYA, jourDeSemaine } from '../../domaine/dates.ts'
+import { dateLongue, debutJour, ilYA, jourDeSemaine, joursEntre, lundiDe } from '../../domaine/dates.ts'
 import { nbValidees } from '../../domaine/seance.ts'
+import { Avatar } from '../../mascotte/Avatar.tsx'
+import { Compagnon } from '../../mascotte/Compagnon.tsx'
 import { Bouton, BoutonIcone, Ligne, Section, Titre } from '../../ui/base.tsx'
 import { imageMachine } from '../../ui/Vignette.tsx'
 import { Anneau } from '../../ui/Anneau.tsx'
@@ -19,8 +21,7 @@ const NOMS_JOURS = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi',
 /** Les sept jours en cours : pleins avec une coche s'il y a eu une séance, cerclé pour aujourd'hui. */
 function Semaine({ faites, t }: { faites: Seance[]; t: number }) {
   const auj = jourDeSemaine(t)
-  const lundi = new Date(debutJour(t))
-  lundi.setDate(lundi.getDate() - auj)
+  const lundi = new Date(lundiDe(t))
   const dates = JOURS.map((_, i) => { const x = new Date(lundi); x.setDate(lundi.getDate() + i); return x })
   const parJour = dates.map((x) => faites.filter((s) => debutJour(s.debut) === x.getTime()).length)
   const n = parJour.reduce((a, b) => a + b, 0)
@@ -77,6 +78,7 @@ export function Accueil() {
   if (!x || !n) return null
   const { encours, prochaine: p } = x
   const derniere = x.faites[0]
+  const manges = n.duJour(n.jour)
   const nom = (id: string) => d.exercice(id)?.nomFr ?? 'Exercice supprimé'
   const machine = p?.exercices.map((e) => d.machine(d.exercice(e.exerciceId)?.machineId ?? '')).find((m) => m?.modele3d)
   const premiere = machine ? imageMachine(machine) : null
@@ -84,7 +86,15 @@ export function Accueil() {
 
   return (
     <>
-      <Titre surtitre={<span className="inline-block first-letter:uppercase">{dateLongue(t)}</span>} actions={<><BoutonIcone icone="moi" nom="Mon profil" onClick={() => void nav('/profil')} /><BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} /></>}>{n.profil.prenom ? `Salut ${n.profil.prenom}` : 'Aujourd’hui'}</Titre>
+      <Titre surtitre={<span className="inline-block first-letter:uppercase">{dateLongue(t)}</span>} actions={<><BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} /><Avatar /></>}>{n.profil.prenom ? `Salut ${n.profil.prenom}` : 'Aujourd’hui'}</Titre>
+
+      {d.mascotte.visible && (
+        <Compagnon
+          jour={n.jour}
+          moment={{ heure: new Date(t).getHours(), encours: !!encours, depuis: derniere ? joursEntre(derniere.debut, t) : null, semaine: x.faites.filter((s) => debutJour(s.debut) >= lundiDe(t)).length, record: dernier ? joursEntre(dernier.date, t) : null, quota: !!n.besoins, repasNotes: manges.l.length, proteinesManquantes: n.besoins ? n.besoins.p - manges.total.p : 0 }}
+          variables={{ prenom: n.profil.prenom, seance: encours?.nom, faites: encours && compter(encours.exercices.reduce((a, e) => a + nbValidees(e), 0), 'série faite', 'séries faites'), prochaine: p?.nom, jours: derniere && joursEntre(derniere.debut, t), semaine: x.faites.filter((s) => debutJour(s.debut) >= lundiDe(t)).length, exercice: dernier && nom(dernier.exerciceId), record: dernier && `${dernier.record.charge.etiquette} kg × ${dernier.record.reps}`, prot: n.besoins && entier(n.besoins.p - manges.total.p) }}
+        />
+      )}
 
       {encours ? (
         <section className="heros">

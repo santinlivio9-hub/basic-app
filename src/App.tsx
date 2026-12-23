@@ -9,6 +9,7 @@ import { useDemarrage } from './ecrans/seance/demarrage.ts'
 import { FeuilleDemarrer } from './ecrans/seance/FeuilleDemarrer.tsx'
 import { MiniLecteur } from './ecrans/seance/MiniLecteur.tsx'
 import { SeanceActive } from './ecrans/seance/SeanceActive.tsx'
+import { EntretienPortraits } from './mascotte/Portrait.tsx'
 import { useMaintenant } from './ui/hooks.ts'
 import { MiseAJour } from './ui/MiseAJour.tsx'
 import { Icone } from './ui/icones.tsx'
@@ -34,6 +35,7 @@ const FicheExercice = lazy(() => import('./ecrans/machines/FicheExercice.tsx'))
 const Routine = lazy(() => import('./ecrans/routines/Routine.tsx'))
 const Organiser = lazy(() => import('./ecrans/routines/Organiser.tsx'))
 const Modeles = lazy(() => import('./ecrans/routines/Modeles.tsx'))
+const GardeRobe = lazy(() => import('./ecrans/mascotte/GardeRobe.tsx'))
 const Partage = lazy(() => import('./ecrans/routines/Partage.tsx'))
 
 const GAUCHE = [{ vers: '/', nom: 'Accueil', icone: 'accueil' }, { vers: '/routines', nom: 'Routines', icone: 'routines' }]
@@ -114,6 +116,7 @@ export function App() {
       <Theme />
       <HashRouter>
         <HautDePage />
+        <EntretienPortraits />
         <Suspense fallback={null}>
           <Routes>
             <Route element={<Onglets />}>
@@ -139,6 +142,7 @@ export function App() {
             <Route path="machines/:id/charges" element={<Charges />} />
             <Route path="exercices/:id" element={<FicheExercice />} />
             <Route path="progres/:id" element={<DetailSeance />} />
+            <Route path="mascotte/tenue" element={<GardeRobe />} />
             <Route path="records" element={<Records />} />
             <Route path="moi" element={<Moi />} />
             <Route path="moi/club/:id" element={<Club />} />

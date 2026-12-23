@@ -2,6 +2,9 @@ import type { ReglageMachine } from '../catalogue/charges.ts'
 import type { Exercice, Machine } from '../catalogue/types.ts'
 import type { Aliment } from '../catalogue/aliments.ts'
 import type { Macros, Profil, TypeRepas } from '../domaine/nutrition.ts'
+import type { Habits, Perso } from '../mascotte/garderobe.ts'
+import type { Humeur } from '../mascotte/poses.ts'
+import type { Ton } from '../domaine/repliques.ts'
 import type { Fourchette, Seance, TypeSerie } from '../domaine/types.ts'
 
 export type { Profil, ReglageMachine, Seance }
@@ -93,6 +96,21 @@ export interface Prise extends Macros {
   grammes: number
   ajouteLe: number
 }
+
+/** Le compagnon : qui il est, comment il s'habille, comment il parle. Chaque personnage garde sa tenue. */
+export interface ReglageMascotte {
+  id: 'mascotte'
+  perso: Perso
+  habits: Record<Perso, Habits>
+  fond: string
+  ton: Ton
+  /** Présent sur l'accueil, dans Manger et pendant la séance. */
+  visible: boolean
+}
+/** Tenue composée et gardée par l'utilisateur. */
+export interface TenuePerso { id: string; nom: string; habits: Habits; perso: Perso; image?: Blob; creeLe: number }
+/** Image de la mascotte dans sa tenue du moment, refaite à chaque changement. `cle` dit de quelle tenue il s'agit. */
+export interface Portrait { id: string; perso: Perso; cle: string; humeur: Humeur | 'tete'; image: Blob }
 
 export type AlimentPerso = Aliment & { perso: true; creeLe: number }
 

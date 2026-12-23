@@ -6,11 +6,12 @@ import { MACHINES } from '../catalogue/machines.ts'
 import { materiel } from '../catalogue/remplacements.ts'
 import type { Exercice, Machine } from '../catalogue/types.ts'
 import type { Charge } from '../domaine/types.ts'
-import { db, PREFS_DEFAUT } from './base.ts'
-import type { Club, MachinePerso, Prefs, ReglageExercice, ReglageMachine } from './types.ts'
+import { db, MASCOTTE_DEFAUT, PREFS_DEFAUT } from './base.ts'
+import type { Club, MachinePerso, Prefs, ReglageExercice, ReglageMachine, ReglageMascotte } from './types.ts'
 
 export interface Donnees {
   prefs: Prefs
+  mascotte: ReglageMascotte
   clubs: Club[]
   club: Club
   machines: (Machine | MachinePerso)[]
@@ -25,16 +26,16 @@ export interface Donnees {
   faisable: (e: Exercice) => boolean
 }
 
-type Brut = Pick<Donnees, 'prefs' | 'clubs'> & { mp: MachinePerso[]; ep: Exercice[]; rm: ReglageMachine[]; re: ReglageExercice[] }
+type Brut = Pick<Donnees, 'prefs' | 'clubs' | 'mascotte'> & { mp: MachinePerso[]; ep: Exercice[]; rm: ReglageMachine[]; re: ReglageExercice[] }
 
 export async function lireBrut(): Promise<Brut> {
-  const [prefs, clubs, mp, ep, rm, re] = await Promise.all([
-    db.prefs.get('prefs'), db.clubs.toArray(), db.machinesPerso.toArray(), db.exercicesPerso.toArray(), db.reglagesMachine.toArray(), db.reglagesExercice.toArray(),
+  const [prefs, clubs, mp, ep, rm, re, mascotte] = await Promise.all([
+    db.prefs.get('prefs'), db.clubs.toArray(), db.machinesPerso.toArray(), db.exercicesPerso.toArray(), db.reglagesMachine.toArray(), db.reglagesExercice.toArray(), db.mascotte.get('mascotte'),
   ])
-  return { prefs: { ...PREFS_DEFAUT, ...prefs }, clubs, mp, ep, rm, re }
+  return { prefs: { ...PREFS_DEFAUT, ...prefs }, clubs, mp, ep, rm, re, mascotte: { ...MASCOTTE_DEFAUT, ...mascotte } }
 }
 
-export function assembler({ prefs, clubs, mp, ep, rm, re }: Brut): Donnees {
+export function assembler({ prefs, clubs, mp, ep, rm, re, mascotte }: Brut): Donnees {
   const club = clubs.find((c) => c.id === prefs.clubActifId) ?? clubs[0] ?? { id: 'club-1', nom: 'Mon club', machines: [], disques: [] }
   const machines = [...mp, ...MACHINES]
   const exercices = [...ep, ...EXERCICES]
@@ -45,7 +46,7 @@ export function assembler({ prefs, clubs, mp, ep, rm, re }: Brut): Donnees {
   const machinesClub = new Set(club.machines)
   const cache = new Map<string, Charge[]>()
   return {
-    prefs, clubs, club, machines, exercices, machinesClub,
+    prefs, mascotte, clubs, club, machines, exercices, machinesClub,
     machine: (id) => mm.get(id),
     exercice: (id) => me.get(id),
     reglage: (id) => mr.get(id),

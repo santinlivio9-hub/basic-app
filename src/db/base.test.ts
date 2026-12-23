@@ -1,6 +1,6 @@
 import Dexie from 'dexie'
 import { describe, expect, it } from 'vitest'
-import { BaseFonte } from './base.ts'
+import { BaseFonte, MASCOTTE_DEFAUT } from './base.ts'
 
 describe('base de données', () => {
   it('première ouverture : un club et des préférences prêts', async () => {
@@ -23,10 +23,14 @@ describe('base de données', () => {
     expect(await b.seances.where('exerciceIds').equals('presse').count()).toBe(1)
     expect((await b.reglagesMachine.get(['c', 'presse-cuisses']))?.valeurs).toEqual({ Siège: '4' })
     // Version 2 : tables nouvelles, vides et utilisables.
-    expect(b.verno).toBe(2)
+    expect(b.verno).toBe(3)
     await b.mesures.put({ id: 'poids:2026-01-01', type: 'poids', jour: '2026-01-01', valeur: 80 })
     expect(await b.mesures.where('type').equals('poids').count()).toBe(1)
     expect(await b.prises.count()).toBe(0)
+    // Version 3 : le compagnon.
+    await b.mascotte.put({ ...MASCOTTE_DEFAUT, perso: 'rato' })
+    expect((await b.mascotte.get('mascotte'))?.perso).toBe('rato')
+    expect(await b.tenues.count()).toBe(0)
     b.close()
   })
 })

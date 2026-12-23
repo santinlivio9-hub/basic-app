@@ -10,3 +10,9 @@ export function empreinte(racine = 'src/scene3d') {
   if (racine === 'src/scene3d') h.update(readFileSync('src/catalogue/chefs.ts'))
   return h.digest('hex').slice(0, 16)
 }
+
+const melanger = (fichiers) => { const h = createHash('sha256'); for (const f of fichiers) h.update(f).update(readFileSync(f)); return h.digest('hex').slice(0, 16) }
+/** Sources des géométries des mascottes : tout ce qui sert à `npm run mascottes`. */
+export const empreinteForge = () => melanger(['src/mascotte/os.ts', ...readdirSync('src/mascotte/forge').sort().map((f) => `src/mascotte/forge/${f}`)])
+/** Sources de leurs images : tout ce qui sert à `npm run mascottes:images`. */
+export const empreinteMascottes = () => empreinteForge() + melanger(['garderobe', 'mascotte', 'matieres', 'photo', 'poses', 'studio'].map((f) => `src/mascotte/${f}.ts`))

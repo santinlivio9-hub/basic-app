@@ -1,10 +1,15 @@
 import { useId, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { majProfil, noterMesure, supprimerMesure } from '../../db/nutrition.ts'
+import { majMascotte } from '../../db/mascotte.ts'
+import { useDonnees } from '../../db/donnees.tsx'
 import { MESURES } from '../../db/types.ts'
 import { nombreFr } from '../../domaine/crans.ts'
+import { TONS_MASCOTTE, type Ton } from '../../domaine/repliques.ts'
 import { ageDe, FACTEURS, imc, jourDe, type Activite, type Alerte, type Objectif, type Rythme, type Sexe } from '../../domaine/nutrition.ts'
-import { AVerifier, Bouton, Champ, CHAMP, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments } from '../../ui/base.tsx'
+import { Portrait } from '../../mascotte/Portrait.tsx'
+import { PERSOS } from '../../mascotte/garderobe.ts'
+import { AVerifier, Bouton, BoutonIcone, Champ, CHAMP, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments } from '../../ui/base.tsx'
 import { ChampNombre } from '../../ui/ChampNombre.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
@@ -20,12 +25,17 @@ const RYTHMES: Record<Exclude<Objectif, 'maintien'>, { v: Rythme; nom: string }[
   masse: [{ v: 'doux', nom: 'Propre, +7 %' }, { v: 'soutenu', nom: 'Rapide, +14 %' }],
 }
 
+const TON_DETAIL: Record<Ton, string> = { gentil: 'Encourage et rassure, toujours de bonne humeur.', muscle: 'Coach énergique : direct, motivant, sans chichi.', mechant: 'Hardcore. Se moque de ta flemme et de tes excuses, jamais de ton physique.' }
+const HUMEUR_DU_TON = { gentil: 'coucou', muscle: 'fort', mechant: 'mechant' } as const
+
 export default function Profil() {
   const t = useMaintenant(true, 60_000)
   const x = useNutrition(t)
   const nav = useNavigate()
   const idDate = useId()
+  const d = useDonnees()
   if (!x) return null
+  const { mascotte: m } = d
   const { profil: p, besoins: b, poids, jour } = x
   const age = p.naissance ? ageDe(p.naissance, jour) : null
   const manque = [!p.sexe && 'ton sexe', !p.naissance && 'ta date de naissance', !p.tailleCm && 'ta taille', !poids && 'ton poids'].filter(Boolean).join(', ')
@@ -33,7 +43,14 @@ export default function Profil() {
 
   return (
     <PageSecondaire>
-      <EnTete titre="Mon profil" retour="/" />
+      <EnTete titre="" retour="/" action={<BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} />} />
+      <div className="-mt-3 mb-4 flex items-end gap-2">
+        <button type="button" aria-label="Habiller ma mascotte" onClick={() => void nav('/mascotte/tenue')} className="-ml-2 w-[136px] shrink-0 active:brightness-110"><Portrait humeur={HUMEUR_DU_TON[m.ton]} className="w-full" /></button>
+        <div className="mb-3 min-w-0 flex-1">
+          <h1 className="grand-titre">Mon profil</h1>
+          <Bouton icone="cintre" className="mt-3 w-full px-3!" onClick={() => void nav('/mascotte/tenue')}>Habiller {m.perso === 'livio' ? 'Livio' : 'Rato'}</Bouton>
+        </div>
+      </div>
       {b ? (
         <section className="heros" data-univers="nutrition" aria-label="Mon quota">
           <p className="font-semibold">{OBJECTIFS[b.objectif]}{b.manuel ? ', quota choisi par toi' : b.observation ? ', corrigé par tes résultats' : ''}</p>
@@ -42,6 +59,13 @@ export default function Profil() {
         </section>
       ) : <p className="carte">Pour calculer tes calories, il me manque : {manque}.</p>}
       {b?.alertes.map((a) => <AVerifier key={a} className="mt-3 px-1 text-[15px]">{ALERTES[a]}</AVerifier>)}
+
+      <Section titre="Ma mascotte">
+        <Segments nom="Personnage" valeur={m.perso} options={PERSOS} onChange={(perso) => void majMascotte({ perso })} />
+        <div className="mt-2.5"><Segments nom="Façon de parler" valeur={m.ton} options={TONS_MASCOTTE} onChange={(ton) => void majMascotte({ ton })} /></div>
+        <p className="mt-2 mb-3 px-1 text-[15px] text-encre-2">{TON_DETAIL[m.ton]}</p>
+        <div className="groupe"><Interrupteur titre="La voir sur l’accueil" actif={m.visible} onChange={(visible) => void majMascotte({ visible })} /></div>
+      </Section>
 
       <Section titre="Moi" ton="bleu">
         <Prenom valeur={p.prenom} />

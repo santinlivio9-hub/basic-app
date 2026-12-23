@@ -63,6 +63,14 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | C. Profil et calories | Fait. Profil, mensurations et courbes, quota selon l'objectif et recalé sur le poids réel, 260 aliments hors ligne, idées de repas ajustées |
 | D. Écorché | Fait. Mannequin aux fibres visibles, muscles par chefs, trois niveaux de couleur |
 
+### Demande du 23 décembre 2026
+| Étape | Fini quand |
+|---|---|
+| E. Mascottes | Fait. Livio et Rato en 3D, garde-robe, décors, avatar en haut des onglets |
+| F. Discussion | On écrit à la mascotte, elle comprend, répond dans son ton et agit (repas, poids, séance), hors ligne |
+| G. Interface | Boutons, appuis, sons et transitions retravaillés |
+| H. Compte | Sur invitation, avec Supabase ; l'appli marche toujours sans réseau ni compte |
+
 ### Phase 5 : progression, statistiques, import
 Volume par muscle, courbes de 1RM, import Hevy (après lecture des vraies colonnes), export CSV.
 

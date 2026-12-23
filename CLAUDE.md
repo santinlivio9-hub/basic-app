@@ -10,6 +10,7 @@ Appli de suivi de musculation, PWA iPhone, en français, hors ligne. Le plan est
 - `npm run captures` : captures de tous les écrans, clair et sombre, dans `captures/` (ignoré par git)
 - `npm run vignettes` : régénère les vignettes WebP depuis les modèles 3D. À relancer après toute modification de `src/scene3d/` (un test le vérifie)
 - `npm run carte` : retrace la carte 2D des muscles depuis le mannequin 3D
+- `npm run mascottes` : resculpte les pièces 3D des mascottes (`public/mascottes/*.bin`), puis `npm run mascottes:images` refait portraits et planches. À relancer après toute modification de `src/mascotte/forge`, `garderobe.ts`, `matieres.ts`, `poses.ts` (un test le vérifie)
 - `npm run captures3d` : face, profil et trois quarts de chaque machine 3D, départ et arrivée, dans `captures/3d/`
 
 ## Publication
@@ -46,13 +47,22 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Texte sombre (`sur-accent`) sur les aplats d'accent, jamais blanc.
 - Rouge : erreurs et suppressions, toujours avec une icône. Rouge framboisé : muscles travaillés, et rien d'autre. Une donnée « à vérifier » n'est pas une erreur : composant `AVerifier`.
 - Relief par les classes de `styles.css` : `.carte` et `.groupe`, `.heros` (une seule carte vedette par écran), `.touche`, `.touche-accent`, `.touche-sombre` (boutons, qui s'enfoncent), `.plein` (pastille d'accent), `.creux` (champs), `.barre`. Pas de bouton plat en pilule. Police Figtree, chiffres en `.chiffres`.
+- L'avatar en haut à droite des onglets ouvre le profil.
 - 5 onglets : Accueil, Routines, Séance (bouton central), Manger, Progrès. Les machines s'ouvrent depuis Routines. Réglages par la roue dentée de l'accueil. Mini-lecteur au-dessus des onglets quand une séance est en cours.
 - Séance en plein écran : repos en haut, commandes et clavier intégré en bas, feuilles qui montent du bas.
 - Zones tactiles de 48 px minimum, action principale en bas de l'écran, contraste AA.
-- Pas d'information donnée par la couleur seule. Pas d'emoji. Flou réservé aux barres qui recouvrent la page. Pas de mascotte.
+- Pas d'information donnée par la couleur seule. Pas d'emoji. Flou réservé aux barres qui recouvrent la page.
 - Animations de 150 à 250 ms, coupées si « réduire les animations » est actif.
 - Aucun logo ni habillage de marque. Mention d'indépendance dans « À propos ».
 - Dessins et code originaux, y compris quand Livio donne une référence visuelle.
+
+## Mascottes
+- Deux personnages au choix, Livio et Rato, même corps et même garde-robe. Tout est dans `src/mascotte/` ; les habits sont des données (`garderobe.ts`), les répliques aussi (`repliques/`, une par ligne, trois tons).
+- Réponses toutes prêtes, hors ligne et gratuites : aucun appel à une IA.
+- Ton « méchant » : dur avec la flemme et les excuses, jamais avec le physique ou le poids, et ne pousse jamais à moins manger. Pas d'accord au féminin ou au masculin en s'adressant à la personne.
+- Uniforme sans nom, grade ni insigne. Aucune marque sur les habits.
+- 3D seulement dans la garde-robe et la discussion ; partout ailleurs, des images (`Portrait`, `Tete`), refaites après un changement de tenue (`images.ts`). Si la 3D échoue, l'image la remplace.
+- Un repas noté, une séance : la mascotte lit les données, elle ne les invente pas.
 
 ## Règles 3D
 - Mètres, Y vers le haut, utilisateur tourné vers +Z, sol à Y = 0.

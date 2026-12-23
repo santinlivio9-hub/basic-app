@@ -171,6 +171,8 @@
   .touche:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--lumiere), 0 1px 0 var(--creux); }
   .touche-accent { background: linear-gradient(var(--accent-clair), var(--accent) 60%); color: var(--sur-accent); box-shadow: inset 0 1px 0 #ffffffa6, 0 5px 0 var(--tranche), 0 14px 22px -10px var(--ombre); transition: transform 90ms, box-shadow 90ms; }
   .touche-accent:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 1px 0 #ffffffa6, 0 1px 0 var(--tranche); }
+  .touche-carte { background-image: linear-gradient(var(--clarte), transparent); box-shadow: inset 0 1px 0 var(--lumiere), 0 3px 0 var(--creux); transition: transform 90ms, box-shadow 90ms; }
+  .touche-carte:active { transform: translateY(2px) scale(0.985); box-shadow: inset 0 1px 0 var(--lumiere), 0 1px 0 var(--creux); }
   .touche-sombre { background: linear-gradient(#33190f, #150804); color: #fff6ee; box-shadow: inset 0 1px 0 #ffffff40, 0 5px 0 var(--tranche); transition: transform 90ms, box-shadow 90ms; }
   .touche-sombre:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 1px 0 #ffffff40, 0 1px 0 var(--tranche); }
   /* Pastille d'accent : jour fait, série validée, case cochée. */
@@ -185,15 +187,22 @@
   /* En haut de page, rien à cacher : la barre n'apparaît qu'en défilant, là où le navigateur le permet. */
   @supports (animation-timeline: scroll()) { .barre::before { animation: apparait linear both; animation-timeline: scroll(root); animation-range: 0 48px; } }
   .dock { background: linear-gradient(var(--clarte), transparent 40px) var(--feuille); border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: inset 0 1px 0 var(--lumiere), 0 -14px 30px -12px var(--ombre); }
+  /* La mascotte : elle arrive d'un petit rebond, puis respire. */
+  .vivant { transform-origin: 50% 100%; animation: arrive 250ms var(--ease-net), respire 3.6s ease-in-out 250ms infinite; }
+  /* Bulle de parole : la pointe est du côté de celui qui parle. */
+  .bulle { position: relative; background: linear-gradient(165deg, var(--clarte), transparent 70%) var(--surface); border-radius: 22px; box-shadow: inset 0 1px 0 var(--lumiere), 0 10px 22px -14px var(--ombre); }
+  .bulle-gauche::before { content: ''; position: absolute; left: -9px; bottom: 26px; width: 12px; height: 18px; background: var(--surface); clip-path: polygon(100% 0, 100% 100%, 0 78%); }
   .defile { overflow-x: auto; scrollbar-width: none; padding-bottom: 5px; }
   .defile::-webkit-scrollbar { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
 }
 
 @keyframes monte { from { transform: translateY(32px); opacity: 0; } }
 @keyframes descend { from { transform: translateY(-32px); opacity: 0; } }
 @keyframes apparait { from { opacity: 0; } }
+@keyframes arrive { from { transform: translateY(10px) scale(0.94, 0.97); } 60% { transform: translateY(-3px) scale(1.02, 1.01); } }
+@keyframes respire { 50% { transform: scaleY(1.012); } }
 @keyframes pulse-valide { 40% { transform: scale(1.2); } }

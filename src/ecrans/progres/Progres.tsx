@@ -6,6 +6,7 @@ import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
 import { dateLongue, grilleMois } from '../../domaine/dates.ts'
 import { decaler } from '../../domaine/nutrition.ts'
+import { Avatar } from '../../mascotte/Avatar.tsx'
 import { BoutonIcone, Ligne, Section, Titre, Vide } from '../../ui/base.tsx'
 import { Courbe } from '../../ui/Courbe.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
@@ -18,7 +19,7 @@ export default function Progres() {
   if (!seances) return null
   return (
     <>
-      <Titre>Progrès</Titre>
+      <Titre actions={<Avatar />}>Progrès</Titre>
       <Corps />
       {seances.length ? (
         <>

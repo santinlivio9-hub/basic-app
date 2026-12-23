@@ -1,0 +1,143 @@
+import { useEffect, useRef, useState } from 'react'
+import { PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
+import type { Look } from './garderobe.ts'
+import { Mascotte } from './mascotte.ts'
+import type { NomPose, NomVisage } from './poses.ts'
+import { allumer, cadrerPlan, CHAMP, type Plan } from './studio.ts'
+
+interface Props {
+  look: Look
+  pose: NomPose
+  visage: NomVisage
+  plan: Plan
+  zoom?: number
+  /** Change à chaque message : la mascotte parle pendant `duree` secondes. */
+  parole?: { id: string; duree: number }
+  /** Change à chaque nouvelle tenue : petit saut. */
+  saut?: number
+  onToucher?: () => void
+  onPret?: () => void
+  onEchec: () => void
+  capture?: (f: () => Promise<Blob | null>) => void
+}
+
+/** La mascotte en 3D. Un doigt la fait tourner, un appui la fait réagir. S'arrête quand la page est cachée. */
+export default function Vue3D(p: Props) {
+  const boite = useRef<HTMLDivElement>(null)
+  const props = useRef(p)
+  const m = useRef<Mascotte | null>(null)
+  const redessiner = useRef(() => {})
+  const [pret, setPret] = useState(false)
+  useEffect(() => { props.current = p })
+
+  useEffect(() => {
+    const b = boite.current!
+    let r: WebGLRenderer
+    try { r = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }) } catch { props.current.onEchec(); return }
+    const fixe = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const scene = new Scene(), eteindre = allumer(scene, r), masc = new Mascotte(), c = new PerspectiveCamera(CHAMP, 1, 0.1, 20)
+    let vivant = true, image = 0, avant = performance.now(), t = 0, az = 0, elan = 0, vise = cadrerPlan(c, props.current.plan), habille = false, lent = 0, dpr = Math.min(2, devicePixelRatio)
+    const but = new PerspectiveCamera(CHAMP, 1, 0.1, 20), regardCam = vise.clone()
+    m.current = masc
+    scene.add(masc.groupe)
+    r.domElement.className = 'block size-full touch-pan-y'
+    b.append(r.domElement)
+
+    const tailler = () => {
+      const { clientWidth: l, clientHeight: h } = b
+      if (!l || !h) return
+      r.setPixelRatio(dpr)
+      r.setSize(l, h, false)
+      c.aspect = but.aspect = l / h
+      if (fixe) redessiner.current()
+    }
+    const dessiner = (direct: boolean) => {
+      const q = props.current
+      vise = cadrerPlan(but, q.plan, 0, q.zoom)
+      const f = direct ? 1 : 0.14
+      c.position.lerp(but.position as Vector3, f)
+      regardCam.lerp(vise, f)
+      c.lookAt(regardCam)
+      c.updateProjectionMatrix()
+      masc.groupe.rotation.y = az
+      r.render(scene, c)
+    }
+    const boucle = (n: number) => {
+      image = requestAnimationFrame(boucle)
+      const dt = Math.min(0.05, (n - avant) / 1000)
+      // Téléphone à la peine : on baisse la définition plutôt que la fluidité.
+      lent = n - avant > 34 ? lent + 1 : Math.max(0, lent - 0.5)
+      if (lent > 40 && dpr > 1) { dpr = Math.max(1, dpr - 0.5); lent = 0; tailler() }
+      avant = n
+      t += dt
+      if (!habille) return
+      if (!appui) { az += elan * dt; elan *= Math.exp(-dt * 3); if (Math.abs(elan) < 0.2) az *= Math.exp(-dt * 1.4) }
+      masc.maj(t, dt)
+      dessiner(false)
+    }
+    redessiner.current = () => { if (vivant && habille) { masc.maj(0, 0, true); dessiner(true) } }
+
+    let appui: { x: number; y: number; bouge: boolean } | null = null
+    const bas = (e: PointerEvent) => { appui = { x: e.clientX, y: e.clientY, bouge: false }; elan = 0; viser(e) }
+    const viser = (e: PointerEvent) => { const q = b.getBoundingClientRect(); masc.regarder(((e.clientX - q.left) / q.width) * 2 - 1, 1 - ((e.clientY - q.top) / q.height) * 2) }
+    const bouger = (e: PointerEvent) => {
+      if (!appui) return
+      const dx = e.clientX - appui.x
+      if (!appui.bouge && Math.abs(dx) < 7) return
+      if (!appui.bouge) { appui.bouge = true; appui.x = e.clientX; r.domElement.setPointerCapture(e.pointerId); return }
+      appui.x = e.clientX
+      az += dx * 0.011
+      elan = dx * 0.35
+      if (fixe) redessiner.current()
+    }
+    const haut = () => {
+      if (appui && !appui.bouge) { if (!fixe) masc.sauter(); props.current.onToucher?.() }
+      appui = null
+      setTimeout(() => masc.regarder(0, 0), 900)
+    }
+    const quitter = () => { appui = null; masc.regarder(0, 0) }
+    const el = r.domElement
+    el.addEventListener('pointerdown', bas); el.addEventListener('pointermove', bouger); el.addEventListener('pointerup', haut); el.addEventListener('pointercancel', quitter)
+    const voir = () => { cancelAnimationFrame(image); if (!document.hidden && !fixe) { avant = performance.now(); image = requestAnimationFrame(boucle) } }
+    document.addEventListener('visibilitychange', voir)
+    const perdu = (e: Event) => { e.preventDefault(); props.current.onEchec() }
+    el.addEventListener('webglcontextlost', perdu)
+    const obs = new ResizeObserver(tailler)
+    obs.observe(b)
+    tailler()
+    void masc.vetir(props.current.look).then((ok) => {
+      if (!vivant || !ok) return
+      habille = true
+      dessiner(true)
+      setPret(true)
+      props.current.onPret?.()
+      if (fixe) redessiner.current(); else voir()
+    }, () => vivant && props.current.onEchec())
+    props.current.capture?.(() => { masc.groupe.rotation.y = 0; r.render(scene, c); return new Promise((ok) => el.toBlob(ok, 'image/webp', 0.85)) })
+    return () => {
+      vivant = false
+      cancelAnimationFrame(image)
+      obs.disconnect()
+      document.removeEventListener('visibilitychange', voir)
+      el.removeEventListener('webglcontextlost', perdu)
+      masc.liberer()
+      eteindre()
+      r.dispose()
+      r.forceContextLoss()
+      el.remove()
+      m.current = null
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!pret) return
+    let actuel = true
+    void m.current?.vetir(p.look).then((ok) => { if (ok && actuel) redessiner.current() }, () => actuel && props.current.onEchec())
+    return () => { actuel = false }
+  }, [p.look, pret])
+  useEffect(() => { m.current?.prendre(p.pose); m.current?.humeur(p.visage); redessiner.current() }, [p.pose, p.visage, p.plan, p.zoom, pret])
+  useEffect(() => { if (p.parole) m.current?.parler(p.parole.duree) }, [p.parole])
+  useEffect(() => { if (p.saut && !matchMedia('(prefers-reduced-motion: reduce)').matches) m.current?.sauter() }, [p.saut])
+
+  return <div ref={boite} data-pret={pret} className={`size-full transition-opacity duration-250 ${pret ? 'opacity-100' : 'opacity-0'}`} />
+}

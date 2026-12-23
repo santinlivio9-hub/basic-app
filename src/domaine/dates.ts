@@ -3,10 +3,17 @@ export const debutJour = (t: number): number => new Date(t).setHours(0, 0, 0, 0)
 /** 0 pour lundi, 6 pour dimanche. */
 export const jourDeSemaine = (t: number): number => (new Date(t).getDay() + 6) % 7
 
+/** round : un changement d'heure rend certains jours longs de 23 ou 25 h. */
+export const joursEntre = (avant: number, apres: number): number => Math.round((debutJour(apres) - debutJour(avant)) / JOUR)
+export function lundiDe(t: number): number {
+  const d = new Date(debutJour(t))
+  d.setDate(d.getDate() - jourDeSemaine(t))
+  return d.getTime()
+}
+
 /** « aujourd’hui », « hier », « il y a 5 jours », « il y a 3 semaines ». */
 export function ilYA(t: number, maintenant: number): string {
-  // round : un changement d'heure rend certains jours longs de 23 ou 25 h.
-  const j = Math.round((debutJour(maintenant) - debutJour(t)) / JOUR)
+  const j = joursEntre(t, maintenant)
   if (j <= 0) return 'aujourd’hui'
   if (j === 1) return 'hier'
   if (j < 14) return `il y a ${j} jours`

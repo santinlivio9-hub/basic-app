@@ -4,6 +4,7 @@ import type { Prise } from '../../db/types.ts'
 import { majPrise, recopierVeille, supprimerPrise } from '../../db/nutrition.ts'
 import { dateLongue } from '../../domaine/dates.ts'
 import { additionner, decaler, ecartJours, pour, repasDeLHeure, REPAS, tempsDe, type Macros, type TypeRepas } from '../../domaine/nutrition.ts'
+import { Avatar } from '../../mascotte/Avatar.tsx'
 import { Anneau } from '../../ui/Anneau.tsx'
 import { Bouton, BoutonIcone, Feuille, Ligne, Segments, Section, Titre } from '../../ui/base.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
@@ -36,7 +37,7 @@ export default function Manger() {
 
   return (
     <>
-      <Titre surtitre={x.besoins ? OBJECTIFS[x.besoins.objectif] : 'Alimentation'} actions={<><BoutonIcone icone="retour" nom="Jour précédent" onClick={() => aller(-1)} /><BoutonIcone icone="suivant" nom="Jour suivant" disabled={recul === 0} onClick={() => aller(1)} /></>}>
+      <Titre surtitre={x.besoins ? OBJECTIFS[x.besoins.objectif] : 'Alimentation'} actions={<><div className="touche flex rounded-[17px] bg-surface-2"><BoutonIcone nu icone="retour" nom="Jour précédent" onClick={() => aller(-1)} /><BoutonIcone nu icone="suivant" nom="Jour suivant" className="-ml-1" disabled={recul === 0} onClick={() => aller(1)} /></div><Avatar /></>}>
         <span className="inline-block first-letter:uppercase">{nomJour}</span>
       </Titre>
 

@@ -1,5 +1,6 @@
 import { useNavigate } from 'react-router'
 import type { Routine } from '../../db/types.ts'
+import { Avatar } from '../../mascotte/Avatar.tsx'
 import { BandeMachines } from '../../ui/BandeMachines.tsx'
 import { Bouton, BoutonIcone, Ligne, Section, Titre } from '../../ui/base.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
@@ -31,7 +32,7 @@ export function Routines() {
   const groupes = [...x.dossiers, null].map((dos) => ({ dos, l: x.routines.filter((r) => r.dossierId === (dos?.id ?? null)) })).filter((g) => g.l.length)
   return (
     <>
-      <Titre actions={<>{x.routines.length > 1 && <BoutonIcone icone="reglage" nom="Organiser les routines" onClick={() => void nav('/routines/organiser')} />}<BoutonIcone icone="recherche" nom="Chercher une machine" onClick={() => void nav('/machines')} /><BoutonIcone icone="plus" nom="Nouvelle routine" onClick={() => void nav('/routines/nouvelle')} /></>}>Routines</Titre>
+      <Titre actions={<>{x.routines.length > 1 && <BoutonIcone icone="reglage" nom="Organiser les routines" onClick={() => void nav('/routines/organiser')} />}<BoutonIcone icone="plus" nom="Nouvelle routine" onClick={() => void nav('/routines/nouvelle')} /><Avatar /></>}>Routines</Titre>
       {!groupes.length && <p className="px-1 text-encre-2">Une routine garde tes machines dans l’ordre, avec le nombre de séries. Tu la lances en un appui.</p>}
       {groupes.map(({ dos, l }, i) => (
         <Section key={dos?.id ?? 'libres'} titre={dos?.nom ?? (x.dossiers.length ? 'Sans dossier' : undefined)} className={i ? '' : 'mt-0!'}>

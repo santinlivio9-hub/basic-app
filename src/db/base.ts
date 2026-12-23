@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import { DISQUES_DEFAUT } from '../domaine/disques.ts'
-import type { AlimentPerso, Club, Dossier, ExercicePerso, MachinePerso, Mesure, Prefs, Prise, Profil, ReglageExercice, ReglageMachine, RepasPerso, Routine, Seance } from './types.ts'
+import { LOOK_DEFAUT } from '../mascotte/garderobe.ts'
+import type { AlimentPerso, Club, Dossier, ExercicePerso, MachinePerso, Mesure, Portrait, Prefs, Prise, Profil, ReglageExercice, ReglageMachine, ReglageMascotte, RepasPerso, Routine, Seance, TenuePerso } from './types.ts'
 
 export const NOM_BASE = 'fonte'
 
@@ -25,6 +26,10 @@ export class BaseFonte extends Dexie {
   alimentsPerso!: EntityTable<AlimentPerso, 'id'>
   repasPerso!: EntityTable<RepasPerso, 'id'>
 
+  mascotte!: EntityTable<ReglageMascotte, 'id'>
+  tenues!: EntityTable<TenuePerso, 'id'>
+  portraits!: EntityTable<Portrait, 'id'>
+
   constructor(nom = NOM_BASE) {
     super(nom)
     this.version(1).stores({
@@ -46,6 +51,8 @@ export class BaseFonte extends Dexie {
       alimentsPerso: 'id',
       repasPerso: 'id',
     })
+    // Compagnon, ses tenues gardées et ses images. Tables nouvelles.
+    this.version(3).stores({ mascotte: 'id', tenues: 'id', portraits: 'id, perso' })
     this.on('populate', () => {
       void this.clubs.add({ id: 'club-1', nom: 'Mon club', machines: [], disques: DISQUES_DEFAUT })
       void this.prefs.add(PREFS_DEFAUT)
@@ -54,5 +61,7 @@ export class BaseFonte extends Dexie {
 }
 
 export const PREFS_DEFAUT: Prefs = { id: 'prefs', clubActifId: 'club-1', theme: 'sombre', rirVisible: false, son: true, derniereSauvegarde: null }
+
+export const MASCOTTE_DEFAUT: ReglageMascotte = { id: 'mascotte', perso: 'livio', habits: { livio: LOOK_DEFAUT.livio.habits, rato: LOOK_DEFAUT.rato.habits }, fond: 'braise', ton: 'gentil', visible: true }
 
 export const db = new BaseFonte()
