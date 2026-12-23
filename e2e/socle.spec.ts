@@ -38,6 +38,17 @@ test('le thème choisi reste après rechargement', async ({ page }) => {
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'clair')
 })
 
+test('l’administration s’installe à part : son icône ouvre l’administration, pas l’appli', async ({ page, request }) => {
+  await page.goto('./admin/')
+  const liens = page.locator('link[rel=manifest]')
+  await expect(liens).toHaveCount(1)
+  const url = new URL((await liens.getAttribute('href'))!, page.url()).href
+  const m = await (await request.get(url)).json()
+  expect(m).toMatchObject({ short_name: 'Rato Admin', display: 'standalone' })
+  expect(new URL(m.start_url, url).href).toBe(new URL('./', page.url()).href)
+  for (const i of m.icons) expect((await request.get(new URL(i.src, url).href)).status()).toBe(200)
+})
+
 test('le manifeste permet l’installation', async ({ page, request }) => {
   await page.goto('./')
   const href = await page.locator('link[rel=manifest]').getAttribute('href')

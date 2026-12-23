@@ -21,7 +21,7 @@ for (const [nom, taille, dessin, arrondi] of [
   ['apple-touch-icon', 180, appli(RATO)], ['icone-192', 192, appli(RATO)], ['icone-512', 512, appli(RATO)], ['favicon', 64, appli(RATO), 1],
   // Android rogne jusqu'à 20 % sur les bords : la tête est plus petite.
   ['icone-masque-512', 512, appli([-8, 13, 116])],
-  ['admin-180', 180, admin(LIVIO)], ['admin-favicon', 64, admin(LIVIO), 1],
+  ['admin-180', 180, admin(LIVIO)], ['admin-512', 512, admin(LIVIO)], ['admin-favicon', 64, admin(LIVIO), 1],
 ]) {
   const p = await b.newPage({ viewport: { width: taille, height: taille } })
   await p.setContent(`<style>html,body{margin:0;background:none}svg{display:block;width:100vw;height:100vh;${arrondi ? 'border-radius:22%' : ''}}</style>${dessin}`)

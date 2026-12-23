@@ -1,4 +1,5 @@
 import { execSync } from 'node:child_process'
+import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
@@ -11,6 +12,16 @@ const base = process.env.BASE_PATH ?? '/'
 /** Version lisible, la même que celle annoncée à la publication : date de construction et commit. */
 const commit = () => { try { return (process.env.GITHUB_SHA ?? execSync('git rev-parse HEAD', { encoding: 'utf8' })).slice(0, 7) } catch { return 'local' } }
 const version = `${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date()).replace(' à ', ', ')} · ${commit()}`
+
+/**
+ * Le plugin PWA pose le manifeste de l'appli sur toutes les pages. Sur l'administration, l'iPhone suivrait ce manifeste
+ * et son icône ouvrirait l'appli : on ne garde que `admin/admin.webmanifest`.
+ */
+const manifesteAdmin = (): Plugin => ({
+  name: 'manifeste-admin',
+  enforce: 'post',
+  transformIndexHtml: { order: 'post', handler: (html, { path }) => (path.includes('/admin/') ? html.replace(/<link rel="manifest" href="[^"]*\/manifest\.webmanifest">/, '') : html) },
+})
 
 export default defineConfig({
   base,
@@ -50,6 +61,7 @@ export default defineConfig({
         cleanupOutdatedCaches: true,
       },
     }),
+    manifesteAdmin(),
   ],
   // Three.js pèse 1 Mo (265 ko compressé) : il n'est chargé qu'à l'ouverture d'une vue 3D.
   build: { target: 'es2022', chunkSizeWarningLimit: 1100, rolldownOptions: { input: { index: 'index.html', admin: 'admin/index.html' } } },
