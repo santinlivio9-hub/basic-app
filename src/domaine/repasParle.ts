@@ -79,7 +79,7 @@ export function momentDit(t: string, maintenant: number): { repas: TypeRepas; hi
 export function lireRepas<A extends { nom: string; portion: { nom?: string; g: number } }>(texte: string, maintenant: number, chercher: (nom: string, exact: boolean) => A | undefined): RepasDit<A> {
   // Une virgule sépare deux aliments, sauf entre deux chiffres.
   const lu = plat(texte.replace(/,(?!\d)|;|\n|\.(?!\d)/g, ' et '))
-  const pese = TOTAL.exec(lu), total = pese ? Math.round(Number(pese[1] ?? pese[3]) * (/^k/.test(pese[2] ?? pese[4]!) ? 1000 : 1)) : null
+  const pese = TOTAL.exec(lu), total = pese ? Math.round(Number(pese[1] ?? pese[3]) * ((pese[2] ?? pese[4]!).startsWith('k') ? 1000 : 1)) : null
   const detaille = DETAILLE.test(lu), enveloppe = /\b(?:tacos?|wraps?|kebabs?|burritos?|fajitas?)\b/.test(lu)
   const net = (pese ? lu.replace(pese[0], ' et ') : lu)
     .replace(new RegExp(DETAILLE.source, 'g'), ' et ')
