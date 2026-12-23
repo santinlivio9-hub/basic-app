@@ -7,19 +7,15 @@ import { annoncer } from '../ui/Annonces.tsx'
 import { AVerifier, Bouton, BoutonIcone, Champ, Coche, Erreur, Feuille, Recherche, Section, Segments } from '../ui/base.tsx'
 import { Icone } from '../ui/icones.tsx'
 import { Logo } from '../ui/Logo.tsx'
+import { Reglages } from './Boutique.tsx'
+import { date, ilYA, nomDe, nombre } from './commun.ts'
 import { Galerie, SesMascottes } from './Mascottes.tsx'
+import { Demandes, Offrir, SesDroits } from './Offrir.tsx'
 import { copierRoutines, deposerProgramme, lireRoutines, type Doc } from './routines.ts'
-import { dire, donnerMotDePasse, entrer, envoyer, finie, lireMesRoutines, lireSeances, listerMembres, modifierMembre, moi, sortir, supprimerMembre, type Membre, type SeanceFaite } from './serveur.ts'
+import { dire, donnerMotDePasse, entrer, envoyer, finie, lireDemandes, lireMesRoutines, lireSeances, listerMembres, modifierMembre, moi, sortir, supprimerMembre, type Demande, type Membre, type SeanceFaite } from './serveur.ts'
+import { Chiffres, Messages } from './Suivi.tsx'
 
 const OBJECTIFS = { seche: 'Sèche', maintien: 'Maintien', masse: 'Prise de masse' }
-const nomDe = (m: Membre) => [m.prenom, m.nom].filter(Boolean).join(' ') || m.email
-const date = (x: string | number, heure = false) => new Date(x).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric', ...(heure && { hour: '2-digit', minute: '2-digit' }) })
-function ilYA(x: string | number | null): string {
-  if (x === null) return 'jamais'
-  const j = Math.floor((Date.now() - new Date(x).getTime()) / 86_400_000)
-  return j < 1 ? 'aujourd’hui' : j === 1 ? 'hier' : j < 60 ? `il y a ${j} jours` : date(x)
-}
-const nombre = (n: number, un: string, plusieurs = `${un}s`) => `${n} ${n > 1 ? plusieurs : un}`
 async function copier(texte: string, quoi: string) {
   try { await navigator.clipboard.writeText(texte); annoncer(quoi) } catch { annoncer('Copie impossible sur cet appareil') }
 }
@@ -57,6 +53,9 @@ function Porte({ motif, onEntre }: { motif: string; onEntre: () => void }) {
   )
 }
 
+type Onglet = 'inscrits' | 'boutique' | 'chiffres' | 'messages'
+const ONGLETS: { v: Onglet; nom: string }[] = [{ v: 'inscrits', nom: 'Inscrits' }, { v: 'boutique', nom: 'Boutique' }, { v: 'chiffres', nom: 'Chiffres' }, { v: 'messages', nom: 'Messages' }]
+
 function Tableau({ onSortir }: { onSortir: (motif: string) => void }) {
   const [membres, setMembres] = useState<Membre[] | null>(null)
   const [erreur, setErreur] = useState('')
@@ -65,12 +64,15 @@ function Tableau({ onSortir }: { onSortir: (motif: string) => void }) {
   const [envoi, setEnvoi] = useState<string[] | null>(null)
   const [courrier, ouvrirCourrier] = useState(false)
   const [galerie, ouvrirGalerie] = useState(false)
+  const [onglet, aller] = useState<Onglet>('inscrits')
+  const [demandees, setDemandees] = useState<Demande[]>([])
+  const [offre, setOffre] = useState<string[] | null>(null)
   const rate = useCallback((x: unknown, premier = false) => {
     if (finie(x)) onSortir(premier ? 'Accès refusé : ce compte n’est pas administrateur, ou il faut te reconnecter.' : 'Reconnecte-toi pour continuer.')
     else setErreur(dire(x))
   }, [onSortir])
   const charger = useCallback(async () => {
-    try { setMembres(await listerMembres()); setErreur('') } catch (x) { rate(x, true) }
+    try { const [l, d] = await Promise.all([listerMembres(), lireDemandes()]); setMembres(l); setDemandees(d); setErreur('') } catch (x) { rate(x, true) }
   }, [rate])
   // Une seule lecture à l'ouverture ; ensuite, le bouton « Actualiser » et chaque modification.
   // oxlint-disable-next-line react-hooks/exhaustive-deps
@@ -94,13 +96,20 @@ function Tableau({ onSortir }: { onSortir: (motif: string) => void }) {
       {erreur && <Erreur>{erreur}</Erreur>}
       {!membres ? !erreur && <p role="status" className="py-10 text-encre-2">Lecture de la base…</p> : (
         <>
+          <div className="mb-4"><Segments nom="Rubrique" valeur={onglet} options={ONGLETS} onChange={aller} /></div>
+          {onglet === 'boutique' && <Reglages rate={rate} />}
+          {onglet === 'chiffres' && <Chiffres rate={rate} />}
+          {onglet === 'messages' && <Messages rate={rate} />}
+          {onglet === 'inscrits' && <>
           <section aria-label="En bref" className="heros grid grid-cols-3 gap-2">
-            {[[membres.length, membres.length > 1 ? 'inscrits' : 'inscrit'], [actifs, 'actifs sur 7 jours'], [demandes, 'mots de passe à refaire']].map(([n, t]) => <p key={t}><span className="chiffres block text-[34px] leading-none">{n}</span><span className="mt-1 block text-[15px] leading-tight font-semibold">{t}</span></p>)}
+            {[[membres.length, membres.length > 1 ? 'inscrits' : 'inscrit'], [actifs, 'actifs sur 7 jours'], [demandes + demandees.length, 'à traiter']].map(([n, t]) => <p key={t}><span className="chiffres block text-[34px] leading-none">{n}</span><span className="mt-1 block text-[15px] leading-tight font-semibold">{t}</span></p>)}
           </section>
+          <Demandes l={demandees} rate={rate} onChange={charger} />
           <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-            <Bouton variante="principal" icone="routines" onClick={() => setEnvoi([])}>Envoyer une séance type</Bouton>
+            <Bouton variante="principal" icone="cadeau" onClick={() => setOffre([])}>Offrir Premium ou une tenue</Bouton>
+            <Bouton icone="routines" onClick={() => setEnvoi([])}>Envoyer une séance type</Bouton>
             <Bouton icone="courrier" onClick={() => ouvrirCourrier(true)}>Écrire un e-mail</Bouton>
-            <Bouton icone="cintre" className="sm:col-span-2" onClick={() => ouvrirGalerie(true)}>Voir les mascottes de chacun</Bouton>
+            <Bouton icone="cintre" onClick={() => ouvrirGalerie(true)}>Voir les mascottes de chacun</Bouton>
           </div>
           <Section titre="Inscrits">
             <Recherche nom="Chercher" placeholder="Nom ou e-mail" valeur={q} onChange={chercher} />
@@ -109,7 +118,7 @@ function Tableau({ onSortir }: { onSortir: (motif: string) => void }) {
                 <li key={x.id}>
                   <button type="button" onClick={() => choisir(x.id)} className="flex min-h-14 w-full items-center gap-3 px-4 py-3 text-left active:bg-surface-2">
                     <span className="min-w-0 flex-1">
-                      <span className="block leading-snug font-semibold">{nomDe(x)}{x.hote && <span className="font-normal text-encre-2"> (administrateur)</span>}</span>
+                      <span className="block leading-snug font-semibold">{nomDe(x)}{x.hote ? <span className="font-normal text-encre-2"> (administrateur)</span> : x.premium && <span className="font-semibold text-or"> Premium</span>}</span>
                       <span className="block text-[15px] leading-snug break-words text-encre-2">{x.email}</span>
                       {x.demande_mdp && <span className="mt-1 flex items-center gap-1.5 text-[15px] font-semibold text-or"><Icone nom="cle" taille={18} />Mot de passe oublié, {ilYA(x.demande_mdp)}</span>}
                       <span className="mt-0.5 block text-[15px] leading-snug text-encre-2 sm:hidden">{nombre(x.seances, 'séance')}, vu {ilYA(x.vu)}</span>
@@ -123,17 +132,19 @@ function Tableau({ onSortir }: { onSortir: (motif: string) => void }) {
               {!vus.length && <li className="px-4 py-4 text-encre-2">Personne ne correspond.</li>}
             </ul>
           </Section>
+          </>}
         </>
       )}
       {membres && galerie && <Galerie personnes={membres.map((x) => ({ id: x.id, nom: nomDe(x) }))} rate={rate} onFermer={() => ouvrirGalerie(false)} />}
-      {m && !envoi && <Fiche key={m.id} m={m} rate={rate} onFermer={() => choisir(null)} onChange={charger} onEnvoyer={() => setEnvoi([m.id])} />}
+      {membres && offre && <Offrir membres={membres} depart={offre} rate={rate} onFermer={() => setOffre(null)} onFait={charger} />}
+      {m && !envoi && !offre && <Fiche key={m.id} m={m} rate={rate} onOffrir={() => setOffre([m.id])} onFermer={() => choisir(null)} onChange={charger} onEnvoyer={() => setEnvoi([m.id])} />}
       {membres && envoi && <Envoi membres={membres} depart={envoi} rate={rate} onFermer={() => setEnvoi(null)} />}
       {membres && courrier && <Courrier membres={membres} onFermer={() => ouvrirCourrier(false)} />}
     </main>
   )
 }
 
-function Fiche({ m, rate, onFermer, onChange, onEnvoyer }: { m: Membre; rate: (x: unknown) => void; onFermer: () => void; onChange: () => Promise<void>; onEnvoyer: () => void }) {
+function Fiche({ m, rate, onFermer, onChange, onEnvoyer, onOffrir }: { onOffrir: () => void; m: Membre; rate: (x: unknown) => void; onFermer: () => void; onChange: () => Promise<void>; onEnvoyer: () => void }) {
   const [vue, voir] = useState<'fiche' | 'modifier' | 'supprimer'>('fiche')
   const [seances, setSeances] = useState<SeanceFaite[] | null>(null)
   const [mdp, setMdp] = useState('')
@@ -177,6 +188,7 @@ function Fiche({ m, rate, onFermer, onChange, onEnvoyer }: { m: Membre; rate: (x
   return (
     <Feuille ouvert titre={nomDe(m)} onFermer={onFermer} pied={<div className="grid grid-cols-2 gap-2"><Bouton icone="crayon" onClick={() => voir('modifier')}>Modifier</Bouton><Bouton variante="principal" className="px-2!" onClick={onEnvoyer}>Envoyer une séance</Bouton></div>}>
       <dl className="groupe">{infos.map(([a, b]) => <div key={a} className="flex min-h-12 items-center justify-between gap-4 px-4 py-2"><dt className="text-encre-2">{a}</dt><dd className="min-w-0 text-right font-semibold break-words">{b}</dd></div>)}</dl>
+      <SesDroits m={m} rate={rate} onChange={onChange} onOffrir={onOffrir} />
       <Section titre="Mot de passe">
         {mdp ? (
           <div className="carte">

@@ -441,7 +441,7 @@ function chercher(texte: string, c: Contexte, s: Suite, graine: number): Reponse
     case 'derniere': return c.depuis === null ? faire(sujet, [dire(CHIFFRES.aucuneseance)]) : faire(sujet, [dire(CHIFFRES.derniere)], { boutons: [{ nom: 'Voir mes séances', vers: '/progres' }] })
     case 'semaine': return c.total ? faire(sujet, [dire(CHIFFRES.semaine)], { boutons: [{ nom: 'Voir mes progrès', vers: '/progres' }] }) : faire(sujet, [dire(CHIFFRES.aucuneseance)])
     case 'records': return c.records ? faire(sujet, [dire(CHIFFRES.records)], { boutons: [{ nom: 'Tous mes records', icone: 'record', vers: '/records' }] }) : faire(sujet, [dire(CHIFFRES.aucunrecord)])
-    case 'programme': return faire(sujet, [dire(CHIFFRES.programme)], { boutons: [{ nom: 'Voir les programmes', vers: '/modeles' }] })
+    case 'programme': return faire(sujet, [dire(CHIFFRES.programme)], { boutons: [{ nom: 'Voir les programmes', vers: '/modeles' }, { nom: 'Voir le Coach', vers: '/coach' }] })
     case 'chargedite': {
       const charge = /\d{2,3}/.exec(t)![0], e = c.exercice(texte), avant = Number(/[\d,.]+/.exec(e?.lourde ?? '')?.[0].replace(',', '.'))
       if (e?.lourde && avant) {

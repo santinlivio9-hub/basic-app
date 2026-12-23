@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
+import type { Programme } from '../domaine/coach.ts'
 import { DISQUES_DEFAUT } from '../domaine/disques.ts'
 import { LOOK_DEFAUT } from '../mascotte/garderobe.ts'
 import { suivi } from './suivi.ts'
@@ -32,6 +33,8 @@ export class BaseFonte extends Dexie {
   portraits!: EntityTable<Portrait, 'id'>
   messages!: EntityTable<Message, 'id'>
 
+  programmes!: EntityTable<Programme, 'id'>
+
   attente!: Table<Attente, [string, string]>
   compte!: EntityTable<Compte, 'id'>
 
@@ -62,6 +65,8 @@ export class BaseFonte extends Dexie {
     this.version(4).stores({ messages: 'id, t' })
     // Compte en ligne et file d'envoi. Tables nouvelles ; `suivi` remplit la file à chaque écriture.
     this.version(5).stores({ attente: '[table+id]', compte: 'id' })
+    // Programmes du Coach. Table nouvelle.
+    this.version(6).stores({ programmes: 'id' })
     this.use(suivi)
     this.on('populate', () => {
       void this.clubs.add({ id: 'club-1', nom: 'Mon club', machines: [], disques: DISQUES_DEFAUT })

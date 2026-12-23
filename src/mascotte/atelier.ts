@@ -1,5 +1,6 @@
 /* Page de travail pour les images des mascottes, jamais chargée par l'appli. Pilotée par scripts/images-mascottes.mjs. */
-import { LOOK_DEFAUT, RAYONS, TENUES, type Habits, type Perso, type Rayon } from './garderobe.ts'
+import { article, LOOK_DEFAUT, RAYONS, TENUES, type Habits, type Perso, type Rayon } from './garderobe.ts'
+import { TENUES_EXCLUSIVES } from './exclusifs.ts'
 import { Studio, type Prise } from './photo.ts'
 import { HUMEURS, type Humeur } from './poses.ts'
 import type { Plan } from './studio.ts'
@@ -18,11 +19,20 @@ async function planche({ perso, rayon, debut = 0, nombre = 999 }: { perso: Perso
   const k = document.createElement('canvas')
   k.width = L * 6; k.height = H * Math.ceil(l.length / 6)
   const x = k.getContext('2d')!
-  for (const [i, h] of l.entries()) x.drawImage(await s.prendre({ look: look(perso, h), plan, l: L, h: H, pose: rayon === 'mains' && !['rien', 'haltere', 'kettlebell', 'gants', 'gants-noirs', 'bandes', 'montre', 'montre-or'].includes((h as Partial<Habits>).mains ?? '') ? 'tient' : 'repos', azimut: rayon === 'chaussures' ? 28 : ['sac', 'sac-orange', 'cape', 'ailes'].includes((h as Partial<Habits>).accessoires ?? '') && rayon === 'accessoires' ? 200 : 12, zoom: plan === 'tete' ? 1.12 : rayon === 'accessoires' || rayon === 'mains' ? 1.28 : 1 }), (i % 6) * L, Math.floor(i / 6) * H)
+  for (const [i, h] of l.entries()) x.drawImage(await s.prendre({ look: look(perso, h), plan, l: L, h: H, pose: rayon === 'mains' && article('mains', (h as Habits).mains).l.some((m) => m.main && m.f !== 'kettlebell') ? 'tient' : 'repos', azimut: rayon === 'chaussures' ? 28 : rayon === 'accessoires' && /^(sac|cape$|ailes)/.test(article('accessoires', (h as Habits).accessoires).l[0]?.f ?? '') ? 200 : 12, zoom: plan === 'tete' ? 1.12 : rayon === 'accessoires' || rayon === 'mains' ? 1.28 : 1 }), (i % 6) * L, Math.floor(i / 6) * H)
   return webp(k, 0.8)
 }
+/** Les tenues exclusives en grand, quatre par ligne, pour la boutique. */
+async function vitrine(perso: Perso): Promise<string> {
+  const L = 330, H = 480, k = document.createElement('canvas')
+  k.width = L * 4; k.height = H * Math.ceil(TENUES_EXCLUSIVES.length / 4)
+  const x = k.getContext('2d')!
+  for (const [i, t] of TENUES_EXCLUSIVES.entries()) x.drawImage(await s.prendre({ look: look(perso, t.habits), plan: 'pied', l: L, h: H, pose: 'hanches', visage: 'fier', azimut: 14 }), (i % 4) * L, Math.floor(i / 4) * H)
+  return webp(k, 0.84)
+}
 Object.assign(window, {
-  rendre: async (q: Demande | { humeur: Humeur; perso: Perso } | { rayon: Rayon | 'tenues'; perso: Perso; debut?: number; nombre?: number }) => {
+  rendre: async (q: Demande | { humeur: Humeur; perso: Perso } | { rayon: Rayon | 'tenues'; perso: Perso; debut?: number; nombre?: number } | { vitrine: Perso }) => {
+    if ('vitrine' in q) return vitrine(q.vitrine)
     if ('rayon' in q) return planche(q)
     if ('humeur' in q) return webp(await s.prendre({ look: look(q.perso), pose: HUMEURS[q.humeur][0], visage: HUMEURS[q.humeur][1], plan: 'buste', l: 400, h: 440 }), 0.84)
     return webp(await s.prendre({ ...q, look: look(q.perso, q.habits) }), q.qualite)

@@ -14,6 +14,7 @@ import { ChampNombre } from '../../ui/ChampNombre.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { entier, OBJECTIFS, useNutrition } from '../manger/useNutrition.ts'
 import { ALERTES, ChampNaissance, ChoixActivite, ChoixObjectif, ChoixSexe } from './Champs.tsx'
+import { LignesPremium } from '../boutique/LignesPremium.tsx'
 
 const HUMEUR_DU_TON = { gentil: 'coucou', muscle: 'fort', mechant: 'mechant' } as const
 
@@ -64,6 +65,7 @@ export default function Profil() {
           <ChampNombre className="col-span-2" nom="Masse grasse (facultatif)" unite="%" valeur={x.graisse} min={MESURES.graisse.min} max={MESURES.graisse.max} onChange={noter('graisse')} />
         </div>
         <p className="mt-1.5 px-1 text-[15px] text-encre-2">{poids && p.tailleCm ? `IMC ${nombreFr(imc(poids, p.tailleCm), 1)}. Il ne distingue pas le muscle du gras : la masse grasse et le tour de ventre en disent plus.` : 'Laisse vide si tu ne sais pas : tu pourras l’estimer au mètre ruban.'}</p>
+        <div className="groupe mt-4"><LignesPremium /></div>
         <div className="groupe mt-4"><Ligne vers="/profil/mesures" debut={<Repere icone="regle" ton="bleu" />} titre="Mensurations et courbes" detail="Bras, poitrine, ventre, cuisse…" /></div>
       </Section>
 

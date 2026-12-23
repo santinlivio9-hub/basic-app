@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router'
+import { texteOu } from '../../db/coach.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { BandeMachines } from '../../ui/BandeMachines.tsx'
 import { Bouton, Feuille, Ligne, Repere } from '../../ui/base.tsx'
@@ -10,10 +11,18 @@ export function FeuilleDemarrer({ x, onFermer }: { x: Demarrage; onFermer: () =>
   const d = useDonnees()
   const nav = useNavigate()
   const p = x.prochaine?.exercices.length ? x.prochaine : null
-  const autres = x.routines.filter((r) => r.id !== p?.id && r.exercices.length > 0)
+  const autres = x.routines.filter((r) => (x.coach || r.id !== p?.id) && r.exercices.length > 0)
   return (
     <Feuille ouvert titre="Démarrer une séance" onFermer={onFermer}>
-      {p && (
+      {x.coach && (
+        <div data-univers="muscu" className="heros mb-4">
+          <p className="flex items-center gap-1.5 font-semibold"><Icone nom="couronne" taille={18} />{texteOu(x.coach)}</p>
+          <h3 className="mb-3 text-[26px]">{x.coach.seance.nom}</h3>
+          <BandeMachines exercices={x.coach.seance.exercices.map((e) => e.exerciceId)} />
+          <Bouton variante="heros" icone="lecture" className="mt-4 mb-1 min-h-14 w-full text-lg" onClick={x.lancerCoach}>Démarrer</Bouton>
+        </div>
+      )}
+      {p && !x.coach && (
         <div data-univers="muscu" className="heros mb-4">
           <p className="font-semibold">Prochaine, {x.derniereFois(p)}</p>
           <h3 className="mb-3 text-[26px]">{p.nom}</h3>

@@ -1,7 +1,7 @@
 // Comptes : créer, se connecter, retrouver l'accès, tenir sa fiche, supprimer. L'administration est dans `admin.ts`.
 // `verify_jwt` est coupé car on crée un compte sans être connecté : chaque action vérifie elle-même la session quand il en faut une.
 import { administrer } from './admin.ts'
-import { admin, adresse, attendre, court, EMAIL, empreinte, ENTETES, hmac, mdpValable, melanger, membre, naissanceValable, non, patience, poserMdp, rendre, tirer } from './outils.ts'
+import { admin, adresse, arreterAbonnement, attendre, court, EMAIL, empreinte, ENTETES, hmac, mdpValable, melanger, membre, naissanceValable, non, patience, poserMdp, rendre, tirer } from './outils.ts'
 
 type Corps = Record<string, unknown>
 const lireEmail = (b: Corps) => String(b.email ?? '').trim().toLowerCase()
@@ -114,6 +114,7 @@ async function secours(req: Request) {
 async function supprimer(req: Request) {
   const m = await membre(req)
   if (!m) return non('interdit', 403)
+  if (!(await arreterAbonnement(m.id))) return non('arret', 502)
   const { error } = await admin.auth.admin.deleteUser(m.id)
   if (error) throw error
   return rendre({ fait: true })

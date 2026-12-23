@@ -3,6 +3,7 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useState, type ComponentTyp
 import { HashRouter, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { seanceEnCours } from './db/actions.ts'
 import { db } from './db/base.ts'
+import { FournisseurAcces } from './db/acces.tsx'
 import { FournisseurDonnees, useDonnees } from './db/donnees.tsx'
 import { Routines } from './ecrans/routines/Routines.tsx'
 import { Accueil } from './ecrans/seance/Accueil.tsx'
@@ -49,6 +50,11 @@ const Organiser = lazy(() => import('./ecrans/routines/Organiser.tsx'))
 const Modeles = lazy(() => import('./ecrans/routines/Modeles.tsx'))
 const GardeRobe = bientot(() => import('./ecrans/mascotte/GardeRobe.tsx'))
 const Discussion = bientot(() => import('./ecrans/mascotte/Discussion.tsx'))
+const Coach = lazy(() => import('./ecrans/coach/Coach.tsx'))
+const Stats = lazy(() => import('./ecrans/stats/Stats.tsx'))
+const Bilan = lazy(() => import('./ecrans/stats/Bilan.tsx'))
+const Boutique = bientot(() => import('./ecrans/boutique/Boutique.tsx'))
+const Premium = lazy(() => import('./ecrans/boutique/Premium.tsx'))
 const Partage = lazy(() => import('./ecrans/routines/Partage.tsx'))
 
 function Demarrer({ onFermer }: { onFermer: () => void }) {
@@ -129,7 +135,7 @@ function Theme() {
 }
 
 /** La couleur de l'appli suit l'écran : voir les univers dans `styles.css`. */
-const UNIVERS: [debut: string, univers: string][] = [['/manger', 'nutrition'], ['/progres', 'suivi'], ['/profil', 'suivi'], ['/records', 'records']]
+const UNIVERS: [debut: string, univers: string][] = [['/manger', 'nutrition'], ['/progres', 'suivi'], ['/profil', 'suivi'], ['/records', 'records'], ['/stats', 'suivi'], ['/bilan', 'suivi'], ['/premium', 'records'], ['/boutique', 'records']]
 const universDe = (chemin: string) => UNIVERS.find(([d]) => chemin.startsWith(d))?.[1] ?? 'muscu'
 
 /** Chaque écran s'ouvre en haut et prend la couleur de son univers. Le retour arrière reste géré par le navigateur. */
@@ -144,7 +150,7 @@ function HautDePage() {
 
 export function App() {
   return (
-    <FournisseurDonnees attente={null}>
+    <FournisseurDonnees attente={null}><FournisseurAcces>
       <Theme />
       <HashRouter>
         <HautDePage />
@@ -177,6 +183,11 @@ export function App() {
             <Route path="mascotte" element={<Discussion />} />
             <Route path="mascotte/tenue" element={<GardeRobe />} />
             <Route path="records" element={<Records />} />
+            <Route path="coach" element={<Coach />} />
+            <Route path="stats" element={<Stats />} />
+            <Route path="bilan" element={<Bilan />} />
+            <Route path="boutique" element={<Boutique />} />
+            <Route path="premium" element={<Premium />} />
             <Route path="moi" element={<Moi />} />
             <Route path="moi/club/:id" element={<Club />} />
             <Route path="moi/donnees" element={<Sauvegarde />} />
@@ -189,6 +200,6 @@ export function App() {
         <CopiesAuto />
         <MiseAJour />
       </HashRouter>
-    </FournisseurDonnees>
+    </FournisseurAcces></FournisseurDonnees>
   )
 }

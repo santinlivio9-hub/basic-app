@@ -23,7 +23,7 @@ describe('base de données', () => {
     expect(await b.seances.where('exerciceIds').equals('presse').count()).toBe(1)
     expect((await b.reglagesMachine.get(['c', 'presse-cuisses']))?.valeurs).toEqual({ Siège: '4' })
     // Version 2 : tables nouvelles, vides et utilisables.
-    expect(b.verno).toBe(5)
+    expect(b.verno).toBe(6)
     await b.mesures.put({ id: 'poids:2026-01-01', type: 'poids', jour: '2026-01-01', valeur: 80 })
     expect(await b.mesures.where('type').equals('poids').count()).toBe(1)
     expect(await b.prises.count()).toBe(0)
@@ -34,6 +34,9 @@ describe('base de données', () => {
     // Version 4 : la discussion.
     await b.messages.bulkAdd([{ id: 'b', t: 2, de: 'mascotte', texte: 'Salut' }, { id: 'a', t: 1, de: 'moi', texte: 'Coucou' }])
     expect((await b.messages.orderBy('t').toArray()).map((m) => m.id)).toEqual(['a', 'b'])
+    // Version 6 : les programmes du Coach.
+    await b.programmes.add({ id: 'p', objectif: 'muscle', niveau: 'debutant', seances: [], semaines: 4, creeLe: 1, sautees: [], fin: null })
+    expect(await b.programmes.count()).toBe(1)
     b.close()
   })
 })

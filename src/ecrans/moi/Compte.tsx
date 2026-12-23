@@ -163,7 +163,11 @@ export default function Compte() {
         </>
       )}</div>
       <Section titre="Ce qui est copié en ligne">
-        <p className="px-1 text-[15px] leading-relaxed text-encre-2">Séances, routines, repas, poids, mensurations, profil, réglages et photos de machines, sur un serveur Supabase à Paris. Les autres utilisateurs n’y ont pas accès. La personne qui gère l’appli voit ton nom, ton âge, ton e-mail, ton objectif, tes séances et les tenues de tes mascottes, et peut t’envoyer des routines. Sa page n’affiche ni ton poids ni tes repas, mais ils sont sur le serveur qu’elle gère. La discussion avec la mascotte reste sur ton téléphone. Si tu actives les réponses de l’IA, les messages et photos qu’elle lit passent par ce serveur puis chez Anthropic : le serveur n’en garde que le nombre.</p>
+        <div className="grid gap-3 px-1 text-[15px] leading-relaxed text-encre-2">
+          <p><b className="text-encre">Copié.</b> Séances, routines, programmes du Coach, repas, poids, mensurations, profil, réglages et photos de machines, sur un serveur Supabase à Paris. Les autres utilisateurs n’y ont pas accès.</p>
+          <p><b className="text-encre">Vu par la personne qui gère l’appli.</b> Ton nom, ton âge, ton e-mail, ton objectif, tes séances, les tenues de tes mascottes, ton accès Premium, tes demandes et tes articles. Elle voit aussi des totaux pour tout le monde, comme le nombre de séances par semaine, et peut t’envoyer des routines. Sa page n’affiche ni ton poids ni tes repas, mais ils sont sur le serveur qu’elle gère.</p>
+          <p><b className="text-encre">Jamais copié.</b> La discussion avec la mascotte. Si tu actives les réponses de l’IA, les messages et photos qu’elle lit passent par ce serveur puis chez Anthropic : le serveur n’en garde que le nombre.</p>
+        </div>
       </Section>
     </PageSecondaire>
   )

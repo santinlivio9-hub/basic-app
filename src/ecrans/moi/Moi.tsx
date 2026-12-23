@@ -10,6 +10,7 @@ import { Coche, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments, 
 import { useIA } from '../mascotte/ia.ts'
 import { ReglageIA } from '../mascotte/ReglageIA.tsx'
 import { CarteVersion } from '../../ui/MiseAJour.tsx'
+import { LignesPremium } from '../boutique/LignesPremium.tsx'
 
 const THEMES: { v: Theme; nom: string }[] = [{ v: 'sombre', nom: 'Sombre' }, { v: 'clair', nom: 'Clair' }, { v: 'systeme', nom: 'Système' }]
 
@@ -27,6 +28,7 @@ export default function Moi() {
     <PageSecondaire>
       <EnTete titre="Réglages" retour="/" />
       <div className="groupe"><Ligne vers="/profil" debut={<Repere icone="moi" ton="bleu" />} titre="Mon profil" detail="Âge, taille, poids, objectif, mensurations" />
+        <LignesPremium />
         <Ligne vers="/moi/compte" debut={<Repere icone="nuage" ton="violet" />} titre="Mon compte" detail={compte?.connecte ? (compte.souci === 'session' ? 'Session expirée, reconnecte-toi' : compte.email) : 'Facultatif : garde une copie en ligne'} />
       </div>
       <Section titre={clubs.length > 1 ? 'Mes clubs' : 'Mon club'}>

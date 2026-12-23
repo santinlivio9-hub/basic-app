@@ -16,6 +16,8 @@ interface Props {
   parole?: { id: string; duree: number }
   /** Change à chaque nouvelle tenue : petit saut. */
   saut?: number
+  /** Change à chaque tour complet demandé. */
+  tour?: number
   onToucher?: () => void
   onPret?: () => void
   onEchec: () => void
@@ -42,6 +44,7 @@ export default function Vue3D(p: Props) {
   const props = useRef(p)
   const m = useRef<Mascotte | null>(null)
   const redessiner = useRef(() => {})
+  const tourner = useRef(() => {})
   const [pret, setPret] = useState(false)
   useEffect(() => { props.current = p })
 
@@ -54,7 +57,7 @@ export default function Vue3D(p: Props) {
     r.setClearColor('#000000', 0)
     const fixe = matchMedia('(prefers-reduced-motion: reduce)').matches
     const c = new PerspectiveCamera(CHAMP, 1, 0.1, 20)
-    let vivant = true, image = 0, avant = performance.now(), t = 0, az = 0, elan = 0, vise = cadrerPlan(c, props.current.plan, 0, 1, sommet(props.current.look.habits)), habille = false, lent = 0, dpr = Math.min(2, devicePixelRatio)
+    let vivant = true, image = 0, avant = performance.now(), t = 0, az = 0, elan = 0, reste = 0, vise = cadrerPlan(c, props.current.plan, 0, 1, sommet(props.current.look.habits)), habille = false, lent = 0, dpr = Math.min(2, devicePixelRatio)
     const but = new PerspectiveCamera(CHAMP, 1, 0.1, 20), regardCam = vise.clone()
     m.current = masc
     b.append(r.domElement)
@@ -87,10 +90,13 @@ export default function Vue3D(p: Props) {
       avant = n
       t += dt
       if (!habille) return
-      if (!appui) { az += elan * dt; elan *= Math.exp(-dt * 3); if (Math.abs(elan) < 0.2) az *= Math.exp(-dt * 1.4) }
+      if (!appui && reste <= 0) { az += elan * dt; elan *= Math.exp(-dt * 3); if (Math.abs(elan) < 0.2) az *= Math.exp(-dt * 1.4) }
+      // Un tour complet : vite au milieu, doux aux deux bouts.
+      if (reste > 0) { const a = Math.min(reste, dt * (1.6 + 9 * Math.sin((1 - reste / (Math.PI * 2)) * Math.PI))); az += a; reste -= a; if (reste <= 0) az -= Math.PI * 2 }
       masc.maj(t, dt)
       dessiner(false)
     }
+    tourner.current = () => { if (reste <= 0) { reste = Math.PI * 2; elan = 0 } }
     redessiner.current = () => { if (vivant && habille) { masc.maj(0, 0, true); dessiner(true) } }
 
     let appui: { x: number; y: number; bouge: boolean } | null = null
@@ -153,6 +159,7 @@ export default function Vue3D(p: Props) {
   }, [p.look, pret])
   useEffect(() => { m.current?.prendre(p.pose); m.current?.humeur(p.visage); redessiner.current() }, [p.pose, p.visage, p.plan, p.zoom, pret])
   useEffect(() => { if (p.parole) m.current?.parler(p.parole.duree) }, [p.parole])
+  useEffect(() => { if (p.tour) tourner.current() }, [p.tour])
   useEffect(() => { if (p.saut && !matchMedia('(prefers-reduced-motion: reduce)').matches) m.current?.sauter() }, [p.saut])
 
   return <div ref={boite} data-pret={pret} className={`size-full transition-opacity duration-250 ${pret ? 'opacity-100' : 'opacity-0'}`} />

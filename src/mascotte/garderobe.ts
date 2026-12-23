@@ -1,5 +1,6 @@
 import type { Os } from './os.ts'
 import type { Coutures, Tissu } from './matieres.ts'
+import { EXCLUSIFS, TENUES_EXCLUSIVES } from './exclusifs.ts'
 
 export type Perso = 'livio' | 'rato'
 export type Rayon = 'hauts' | 'bas' | 'chaussures' | 'chapeaux' | 'lunettes' | 'cheveux' | 'couleurs' | 'barbe' | 'accessoires' | 'mains'
@@ -27,7 +28,7 @@ const c = (bas: number, manche = 0): Coutures => ({ bas, manche }), j = (bas: nu
 export const COUTURES: Record<string, Coutures> = {
   debardeur: c(0.575), stringer: c(0.575), tshirt: c(0.56, 0.125), compression: c(0.565, 0.305), sweat: c(0.59, 0.28), capuche: c(0.59, 0.28), veste: c(0.52, 0.305), chemise: c(0.545, 0.135), polo: c(0.56, 0.118), demizip: c(0.555, 0.28), costume: c(0.505, 0.303), tunique: c(0.115, 0.303), kimono: c(0.33, 0.303),
   blouson: c(0.59, 0.28), perfecto: c(0.6, 0.303), doudoune: c(0.56), 'sans-manches': c(0.565), 'chemise-longue': c(0.545, 0.28), roule: c(0.59, 0.28),
-  salopette: j(0.034), legging: j(0.07), cycliste: j(0.37), jean: j(0.032), droit: j(0.042), jogging: j(0.075), treillis: j(0.12), short: j(0.345), bermuda: j(0.24),
+  salopette: j(0.034), legging: j(0.07), cycliste: j(0.37), jean: j(0.032), droit: j(0.042), jogging: j(0.075), treillis: j(0.12), short: j(0.345), bermuda: j(0.24), evase: j(0.03),
 }
 
 const TRONC = 0, HB = 1, BB = 2, AB = 3, HC = 4, BC = 5, MO = 6, PI = 7, CH = 8, VE = 10
@@ -280,6 +281,9 @@ export const RAYONS: Record<Rayon, Article[]> = {
   ],
 }
 
+// Les articles exclusifs suivent, à la fin de chaque rayon.
+for (const r of Object.keys(EXCLUSIFS) as Rayon[]) RAYONS[r].push(...EXCLUSIFS[r]!)
+
 export type Habits = Record<Rayon, string>
 export interface Look { perso: Perso; habits: Habits; fond: string }
 
@@ -342,6 +346,7 @@ export const TENUES: Tenue[] = [
   { id: 'plombier', nom: 'Chantier', famille: 'Déguisements', habits: h('tshirt-gris', 'salopette', 'rangers-marron', { chapeaux: 'chantier' }) },
   { id: 'magicien', nom: 'Magicien', famille: 'Déguisements', habits: h('costume-noir', 'pantalon-noir', 'mocassins', { chapeaux: 'haut-de-forme', accessoires: 'papillon' }) },
   { id: 'roi', nom: 'Roi de la salle', famille: 'Déguisements', habits: h('costume-noir', 'pantalon-noir', 'rangers-noires', { chapeaux: 'couronne', accessoires: 'chaine' }) },
+  ...TENUES_EXCLUSIVES,
 ]
 
 const complet = (t: string, cheveux: string): Habits => ({ ...(TENUES.find((x) => x.id === t)!.habits as Habits), cheveux, couleurs: 'naturel', barbe: 'rien' })
@@ -362,4 +367,7 @@ export function completer(x: Partial<Habits>): Habits {
 }
 
 /** Hauteur à cadrer pour cette tenue. */
-export const sommet = (h: Habits): number => article('chapeaux', h.chapeaux).sommet ?? 0
+export const sommet = (h: Habits): number => {
+  const c = article('chapeaux', h.chapeaux)
+  return Math.max(c.sommet ?? 0, c.bord ? 0 : article('cheveux', h.cheveux).sommet ?? 0)
+}

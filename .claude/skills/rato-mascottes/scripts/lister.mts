@@ -3,7 +3,8 @@ import { readFileSync, writeFileSync } from 'node:fs'
 import { RAYONS, TENUES } from '../../../../src/mascotte/garderobe.ts'
 import { HUMEURS, POSES, VISAGES } from '../../../../src/mascotte/poses.ts'
 
-const fonds = [...readFileSync(new URL('../../../../src/mascotte/Fond.tsx', import.meta.url), 'utf8').split('\n').find((l) => l.startsWith('export const FONDS'))!.matchAll(/id: '([^']+)', nom: '([^']+)'/g)]
+const code = readFileSync(new URL('../../../../src/mascotte/Fond.tsx', import.meta.url), 'utf8')
+const fonds = [...code.slice(code.indexOf('export const FONDS'), code.indexOf('export const decorPremium')).matchAll(/id: '([^']+)', nom: '([^']+)'(, premium)?/g)]
 const familles = [...new Set(TENUES.map((t) => t.famille))]
 const texte = `# Garde-robe de Livio et Rato
 
@@ -17,7 +18,7 @@ ${familles.map((f) => `\n**${f}** : ${TENUES.filter((t) => t.famille === f).map(
 
 ## Fonds (${fonds.length})
 
-${fonds.map((m) => `${m[2]} (\`${m[1]}\`)`).join(', ')}
+${fonds.map((m) => `${m[2]} (\`${m[1]}\`${m[3] ? ', Premium' : ''})`).join(', ')}
 
 ## Poses et visages
 

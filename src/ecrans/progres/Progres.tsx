@@ -24,7 +24,7 @@ export default function Progres() {
       {seances.length ? (
         <>
           <Calendrier seances={seances} />
-          <div className="groupe mt-4"><Ligne vers="/records" debut={<Repere icone="record" ton="or" plein />} titre="Mes records" detail="Meilleure charge et 1RM estimé, par exercice" /></div>
+          <div className="groupe mt-4"><Ligne vers="/records" debut={<Repere icone="record" ton="or" plein />} titre="Mes records" detail="Meilleure charge et 1RM estimé, par exercice" /><Ligne vers="/stats" debut={<Repere icone="barres" ton="bleu" />} titre="Statistiques" detail="Séries par muscle, équilibre, mois" /><Ligne vers="/bilan" debut={<Repere icone="partage" ton="bleu" />} titre="Bilan du mois" detail="Tes chiffres, en image à partager" /></div>
           <Section titre="Historique" droite={`${seances.length} ${seances.length > 1 ? 'séances' : 'séance'}`}><div className="groupe">
           {seances.map((s) => (
             <div key={s.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_84px]">

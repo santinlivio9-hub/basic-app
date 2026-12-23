@@ -1,6 +1,6 @@
 import { reduirePhoto } from '../../ui/photo.ts'
-import { useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useRef, useState } from 'react'
+import { Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { GROUPES, MUSCLES, type Muscle } from '../../catalogue/muscles.ts'
 import type { ReglesCharge, TypeMachine, Zone } from '../../catalogue/types.ts'
 import { basculerMachine } from '../../db/actions.ts'
@@ -10,6 +10,7 @@ import type { ExercicePerso, MachinePerso as M } from '../../db/types.ts'
 import { uid } from '../../domaine/seance.ts'
 import { FOURCHETTE_DEFAUT } from '../../domaine/types.ts'
 import { Bouton, Champ, EnTete, Erreur, PageSecondaire, Puce } from '../../ui/base.tsx'
+import { useReste } from '../boutique/limite.ts'
 import { usePhoto } from '../../ui/Vignette.tsx'
 
 const TYPES: { v: TypeMachine; nom: string; zone: Zone; pas: string }[] = [
@@ -46,8 +47,10 @@ export default function MachinePerso() {
   const [principaux, setPrincipaux] = useState<Muscle[]>(existante?.muscles.principaux ?? [])
   const [photo, setPhoto] = useState<Blob | undefined>(existante?.photo)
   const [erreur, setErreur] = useState('')
+  const entree = useRef(false)
   const apercu = usePhoto(photo)
   const n = Number(pas.replace(',', '.'))
+  const reste = useReste('exercices')
   const pret = nom.trim() && principaux.length && (type === 'cardio' || n > 0 || existante)
 
   const garder = async () => {
@@ -70,6 +73,9 @@ export default function MachinePerso() {
     await basculerMachine(d.club.id, machine.id)
     void nav(`/machines/${machine.id}`, { replace: true })
   }
+
+  // La place se vérifie en arrivant : la machine qu'on vient d'ajouter ne doit pas fermer la page.
+  if (!existante && !entree.current) { if (!reste) return null; if (!reste.place) return <Navigate to="/premium?pour=exercices" replace />; entree.current = true }
 
   return (
     <PageSecondaire>

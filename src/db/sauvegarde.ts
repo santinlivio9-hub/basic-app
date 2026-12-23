@@ -75,7 +75,7 @@ export async function restaurer(s: Sauvegarde): Promise<void> {
 }
 
 /** Partage le fichier (feuille iOS : Fichiers, AirDrop…) ou le télécharge. Renvoie faux si l'utilisateur annule. */
-export async function donnerFichier(nom: string, contenu: string, type = 'application/json'): Promise<boolean> {
+export async function donnerFichier(nom: string, contenu: string | Blob, type = 'application/json'): Promise<boolean> {
   const f = new File([contenu], nom, { type })
   if (navigator.canShare?.({ files: [f] }) && matchMedia('(pointer: coarse)').matches) {
     try { await navigator.share({ files: [f] }); return true } catch (e) { if ((e as Error).name === 'AbortError') return false }

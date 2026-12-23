@@ -3,6 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { useDonnees } from '../../db/donnees.tsx'
 import { decoder, importerPartage, type Partage as P } from '../../db/partage.ts'
 import { Bouton, EnTete, Erreur, PageSecondaire, Zone } from '../../ui/base.tsx'
+import { useLimite } from '../boutique/limite.ts'
 
 const estInstallee = () => matchMedia('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone === true
 const estIphone = () => /iPhone|iPad|iPod/.test(navigator.userAgent)
@@ -11,6 +12,7 @@ export default function Partage() {
   const d = useDonnees()
   const nav = useNavigate()
   const [params] = useSearchParams()
+  const limite = useLimite()
   const code = params.get('r')
   const [texte, setTexte] = useState('')
   const [recu, setRecu] = useState<P | null>(null)
@@ -41,7 +43,7 @@ export default function Partage() {
               <Bouton icone="copie" className="w-full bg-surface-2" onClick={async () => { await navigator.clipboard.writeText(location.href); setCopie(true) }}>{copie ? 'Lien copié' : 'Copier le lien'}</Bouton>
             </div>
           )}
-          <Bouton variante={dansSafari ? 'second' : 'principal'} className="min-h-[60px] w-full text-lg" onClick={async () => { const id = await importerPartage(recu); void nav(`/routines/${id}`, { replace: true }) }}>{dansSafari ? 'Ajouter ici quand même' : 'Ajouter à mes routines'}</Bouton>
+          <Bouton variante={dansSafari ? 'second' : 'principal'} className="min-h-[60px] w-full text-lg" onClick={async () => { if (!(await limite('routines'))) return; const id = await importerPartage(recu); void nav(`/routines/${id}`, { replace: true }) }}>{dansSafari ? 'Ajouter ici quand même' : 'Ajouter à mes routines'}</Bouton>
         </>
       ) : (
         <>

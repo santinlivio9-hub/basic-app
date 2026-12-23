@@ -40,6 +40,8 @@ export interface ExerciceSeance {
   fourchette: Fourchette
   parCote: boolean
   supersetId: string | null
+  /** Consigne du Coach pour cette séance : remplace le conseil calculé. */
+  coach?: string
   series: Serie[]
 }
 
@@ -65,6 +67,8 @@ export interface Seance {
   exerciceActif: string | null
   note: string
   source: 'app' | 'hevy'
+  /** Séance d'un programme du Coach : lequel, et son numéro. */
+  coach?: { programme: string; n: number }
   cleImport?: string
 }
 

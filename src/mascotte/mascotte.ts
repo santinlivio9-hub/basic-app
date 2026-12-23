@@ -2,7 +2,7 @@ import { Bone, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3,
 import { ajuster, tasser } from './ajuster.ts'
 import { article, COUTURES, type Look, type Morceau, type Perso, type Rayon } from './garderobe.ts'
 import { lireForme, refleter, type Forme } from './lecture.ts'
-import { matiere } from './matieres.ts'
+import { HORLOGE, matiere } from './matieres.ts'
 import { AXE_BRAS, CRANE_C, CRANE_R, L_AVANT, L_BRAS, OS, PARENT, REPOS, type Os, type V3 } from './os.ts'
 import { POSES, VISAGES, type Bras, type NomPose, type NomVisage, type Visage } from './poses.ts'
 
@@ -145,12 +145,12 @@ export class Mascotte {
       this.fixer(reste[2]!, garde(new MeshStandardMaterial({ color: '#fffaf2', roughness: 0.6 })))
       const queue = this.fixer(reste[3]!, garde(matiere({ m: 'peau', c: ['#eba3a6'] })))
       queue.name = 'queue'
-      if (look.habits.accessoires === 'cape') queue.matrix.compose(queue.position, queue.quaternion, queue.scale).multiply(QUEUE).decompose(queue.position, queue.quaternion, queue.scale)
+      if (article('accessoires', look.habits.accessoires).l[0]?.f === 'cape') queue.matrix.compose(queue.position, queue.quaternion, queue.scale).multiply(QUEUE).decompose(queue.position, queue.quaternion, queue.scale)
     }
     const mMain = garde(matiere({ m: 'peau', c: [rato ? '#eba3a6' : t.peau] }))
     noms.forEach((nom, i) => { this.mains[nom] = this.paire(mains[i]!, mMain) })
     this.gants = look.habits.mains.startsWith('gants')
-    this.tient = look.habits.mains === 'haltere' ? 2 : pieces.some(({ l }) => l.some(({ m }) => m.main)) ? 1 : 0
+    this.tient = article('mains', look.habits.mains).l[0]?.f === 'haltere' ? 2 : pieces.some(({ l }) => l.some(({ m }) => m.main)) ? 1 : 0
 
     this.leve = pieces.some(({ l }) => l.some(({ m }) => m.main && m.f !== 'kettlebell'))
     this.prendre(this.pose, true)
@@ -382,6 +382,8 @@ export class Mascotte {
 
   /** Une image d'animation. `fixe` : va droit à la pose, sans mouvement. */
   maj(t: number, dt: number, fixe = false) {
+    // Feu, lave et néons bougent avec la mascotte, et s'arrêtent avec elle.
+    if (!fixe) HORLOGE.value = t
     const f = fixe ? 1 : 1 - Math.exp(-dt * 9), fv = fixe ? 1 : 1 - Math.exp(-dt * 14)
     for (const o of OS) this.os[o].quaternion.slerp(this.cible[o], f)
     this.allonger(f)

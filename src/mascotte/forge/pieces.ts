@@ -1,6 +1,7 @@
 import { CRANE_C, CRANE_R, L_AVANT, L_BRAS, POIGNET, type Os, type V3 } from '../os.ts'
 import { auBras, auPoignet, devant, BUSTE, CORPS, CRANE, DENTS_RATO, JAMBE, lisse, MAINS, mele, MOUSTACHES, NEZ_RATO, OEIL, QUEUE, rgb, surBras, TETE_LIVIO, TETE_RATO, type Couleur } from './corps.ts'
 import { anneau, baton, boite, boudin, boule, bruit, coque, deplacer, gonfler, inter, miroir, moins, oeuf, ourlet, plan, tourner, union, type F, type P3 } from './sdf.ts'
+import { exclusifs } from './exclusifs.ts'
 
 export interface Piece { f: F; min: P3; max: P3; pas: number; os?: Os; couleur?: Couleur; calque?: boolean; /** Écart toléré quand on allège, en mètres. */ erreur?: number }
 const p = (f: F, min: P3, max: P3, pas: number, x: Partial<Piece> = {}): Piece => ({ f, min, max, pas, ...x })
@@ -470,6 +471,8 @@ export const PIECES: Record<string, Piece> = {
   pizza: tenu(debout(pizza), ...autour(0.22), 0.0066), 'pizza-croute': tenu(debout(pizzaCroute), ...autour(0.22), 0.0066), 'pizza-plus': tenu(debout(pizzaPlus), ...autour(0.22), 0.0052),
   haltere: tenu(haltere, ...autour(0.2), 0.0072), shaker: tenu(tourner(deplacer(shaker, [-0.035, -0.045, 0.0]), [90, 0, 0], [-0.035, -0.045, 0]), ...autour(0.24), 0.0072),
   montre: tenu(union(0.002, anneau([0, 0.012, 0], 0.036, 0.034, 0.005, 0.011), boite([0.04, 0.012, 0], [0.008, 0.019, 0.019], 0.005)), ...autour(0.1), 0.0052), gants: p(gants, ...autour(0.16), 0.0098, { os: 'mainG' }),
+
+  ...exclusifs({ haut, bas, coiffe, BORD, tete, tenu, debout, meche, crane, calotte }),
 }
 for (const [n, x] of Object.entries(PIECES)) if (/^(cheveux|barbe|bouc|moustache|pompon|paille|pere-noel-fourrure|doudoune|sans-manches)/.test(n)) x.erreur = /afro|paille$/.test(n) ? 0.002 : 0.0009
 PIECES['tete-livio']!.couleur = peauLivio

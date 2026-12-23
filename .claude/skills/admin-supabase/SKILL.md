@@ -58,3 +58,6 @@ Chaque écriture locale note dans la même transaction ce qui reste à envoyer. 
 - Nouvelle table synchronisée : `SUIVIES` dans `src/db/suivi.ts` **et** `verifier_document` dans une migration.
 - Seul `src/compte/serveur.ts` parle au réseau ; fonction en ligne dans `supabase/functions/compte`, page dans `admin/` et `src/admin/`.
 - Tests sur le faux serveur, jamais sur la vraie base.
+- Fonction `compte` : 4 fichiers à renvoyer en entier à chaque déploiement (`index.ts`, `admin.ts`, `outils.ts`, `reglages.ts`), `verify_jwt: false`. Fonction `paiement` : `index.ts` et `noyau.ts`, `verify_jwt: false`.
+- Droits Premium et articles : `droits`, `possessions`, `demandes`, lus par `mes_droits()`. Personne ne les écrit depuis le navigateur ; tout passe par `offrir`, `retirer`, `encaisser`.
+- Avant d'effacer un compte d'essai rendu administrateur, lui retirer `hote`. Le journal garde les lignes : les relire avant de les effacer.

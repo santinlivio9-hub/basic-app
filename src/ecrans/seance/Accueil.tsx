@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate } from 'react-router'
 import { db } from '../../db/base.ts'
+import { texteOu } from '../../db/coach.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
@@ -9,6 +10,7 @@ import { nbValidees } from '../../domaine/seance.ts'
 import { Avatar } from '../../mascotte/Avatar.tsx'
 import { Compagnon } from '../../mascotte/Compagnon.tsx'
 import { Bouton, BoutonIcone, Ligne, Section, Titre, Repere } from '../../ui/base.tsx'
+import { AnnonceAdmin } from '../../ui/AnnonceAdmin.tsx'
 import { imageMachine } from '../../ui/Vignette.tsx'
 import { Anneau } from '../../ui/Anneau.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
@@ -92,6 +94,7 @@ export function Accueil() {
     <>
       <Titre surtitre={<span className="inline-block first-letter:uppercase">{dateLongue(t)}</span>} actions={<><BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} /><Avatar /></>}>{n.profil.prenom ? `Salut ${n.profil.prenom}` : 'Aujourd’hui'}</Titre>
 
+      <AnnonceAdmin t={t} />
       {d.mascotte.visible && (
         <Compagnon jour={n.jour} {...momentDe(t, d, x, n, dernier)} />
       )}
@@ -102,6 +105,16 @@ export function Accueil() {
           <h2 className="mt-1 text-[36px]">{encours.nom}</h2>
           <p className="tab mt-1.5 mb-5">Depuis {dureeLisible(t - encours.debut)}, {compter(encours.exercices.reduce((n, e) => n + nbValidees(e), 0), 'série faite', 'séries faites')}</p>
           <Bouton variante="heros" icone="lecture" className="min-h-[60px] w-full text-xl" onClick={() => void nav('/seance')}>Reprendre la séance</Bouton>
+        </section>
+      ) : x.coach ? (
+        <section className="heros">
+          <p className="flex items-center gap-1.5 font-semibold"><Icone nom="couronne" taille={18} />{texteOu(x.coach)}</p>
+          <h2 className="mt-1 mb-1.5 text-[38px] wrap-break-word">{x.coach.seance.nom}</h2>
+          <p className="mb-4 line-clamp-2 text-[15px] leading-snug">{x.coach.seance.exercices.map((e) => nom(e.exerciceId)).join(', ')}</p>
+          <div className="flex gap-2.5">
+            <Bouton variante="heros" icone="lecture" className="min-h-[60px] flex-1 text-xl" onClick={x.lancerCoach}>Démarrer</Bouton>
+            <button type="button" aria-label="Voir mon programme" onClick={() => void nav('/coach')} className="touche-sombre grid size-[60px] shrink-0 place-items-center rounded-full"><Icone nom="liste" /></button>
+          </div>
         </section>
       ) : p ? (
         <section className="heros">

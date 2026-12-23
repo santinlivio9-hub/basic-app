@@ -1,6 +1,9 @@
 import { useId, type ReactNode } from 'react'
 
-export const FONDS = [{ id: 'braise', nom: 'Braise' }, { id: 'salle', nom: 'Salle' }, { id: 'base', nom: 'Terrain' }, { id: 'plage', nom: 'Plage' }, { id: 'montagne', nom: 'Montagne' }, { id: 'ville', nom: 'Ville, la nuit' }, { id: 'stade', nom: 'Stade' }, { id: 'vestiaire', nom: 'Vestiaire' }, { id: 'neon', nom: 'Salle néon' }, { id: 'rue', nom: 'Street workout' }, { id: 'couchant', nom: 'Coucher de soleil' }, { id: 'desert', nom: 'Désert' }, { id: 'medina', nom: 'Médina' }, { id: 'foret', nom: 'Forêt' }, { id: 'neige', nom: 'Neige' }, { id: 'espace', nom: 'Espace' }] as const
+export interface Decor { id: string; nom: string; premium?: true }
+export const FONDS: Decor[] = [{ id: 'braise', nom: 'Braise' }, { id: 'salle', nom: 'Salle' }, { id: 'base', nom: 'Terrain' }, { id: 'plage', nom: 'Plage' }, { id: 'montagne', nom: 'Montagne' }, { id: 'ville', nom: 'Ville, la nuit' }, { id: 'stade', nom: 'Stade' }, { id: 'vestiaire', nom: 'Vestiaire' }, { id: 'neon', nom: 'Salle néon' }, { id: 'rue', nom: 'Street workout' }, { id: 'couchant', nom: 'Coucher de soleil' }, { id: 'desert', nom: 'Désert' }, { id: 'medina', nom: 'Médina' }, { id: 'foret', nom: 'Forêt' }, { id: 'neige', nom: 'Neige' }, { id: 'espace', nom: 'Espace' },
+  { id: 'volcan', nom: 'Volcan', premium: true }, { id: 'trone', nom: 'Salle du trône', premium: true }, { id: 'arene', nom: 'Arène', premium: true }, { id: 'dojo', nom: 'Dojo', premium: true }, { id: 'disco', nom: 'Piste de danse', premium: true }, { id: 'aurore', nom: 'Aurore boréale', premium: true }, { id: 'cyber', nom: 'Mégapole', premium: true }, { id: 'podium', nom: 'Podium', premium: true }]
+export const decorPremium = (id: string): boolean => FONDS.some((f) => f.id === id && f.premium)
 
 /** Décor derrière la mascotte : dessiné ici, horizon aux trois quarts. */
 export function Fond({ id, className = '' }: { id: string; className?: string }) {
@@ -112,7 +115,7 @@ export function Fond({ id, className = '' }: { id: string; className?: string })
       <defs>{deg('c', ['0', '#2f7fc4'], ['0.7', '#f7d9b0'])}{deg('m', ['0', '#e2a472'], ['1', '#c97f4e'])}{deg('s', ['0', '#c9a27c'], ['1', '#8f6a4b'])}</defs>
       <rect width="400" height="500" fill={f('c')} />
       <g fill="#cf8c5c"><rect x="286" y="96" width="52" height="210" /><rect x="280" y="90" width="64" height="12" /><rect x="298" y="58" width="28" height="34" /><path d="M298 58q14-22 28 0z" /></g><path d="M312 44v-14" stroke="#8a5633" strokeWidth="3" /><circle cx="312" cy="30" r="3.4" fill="#e8b93c" /><g fill="#2f8f86">{[116, 150, 184].map((y) => <path key={y} d={`M304 ${y + 22}v-12a8 8 0 0116 0v12z`} />)}</g>
-      <path d="M0 230h70v-26h62v40h88v-22h76v32h104v146H0z" fill="#dc9a68" /><path d="M0 268h400v132H0z" fill={f('m')} /><path d="M0 268${Array.from({ length: 20 }, () => 'h10v-10h10v10').join('')}v8H0z" fill="#c97f4e" />
+      <path d="M0 230h70v-26h62v40h88v-22h76v32h104v146H0z" fill="#dc9a68" /><path d="M0 268h400v132H0z" fill={f('m')} /><path d={`M0 268${'h10v-10h10v10'.repeat(20)}v8H0z`} fill="#c97f4e" />
       {([[40, 74], [286, 74]] as const).map(([x, l]) => <g key={x}><path d={`M${x} 398v-62q0-${l / 2 + 12} ${l / 2}-${l / 2 + 12}t${l / 2} ${l / 2 + 12}v62z`} fill="#f1cf9f" /><path d={`M${x + 9} 398v-60q0-${l / 2} ${l / 2 - 9}-${l / 2}t${l / 2 - 9} ${l / 2}v60z`} fill="#1f6f78" /><path d={`M${x + l / 2} 302v96`} stroke="#14525a" strokeWidth="2.4" /><g fill="#e8b93c">{[330, 352, 374].map((y) => <g key={y}><circle cx={x + l / 2 - 13} cy={y} r="2.6" /><circle cx={x + l / 2 + 13} cy={y} r="2.6" /></g>)}</g></g>)}
       <path d="M0 246l96 22v20L0 262zM400 238l-120 32v18l120-28z" fill="#c7402f" /><path d="M24 251l24 6v18l-24-6zM352 251l-24 6v18l24-7z" fill="#f4e6cf" />
       <rect y="396" width="400" height="104" fill={f('s')} /><g fill="none" stroke="#7c5a3e" strokeWidth="2" opacity="0.7">{[418, 442, 470].map((y, r) => <path key={y} d={`M0 ${y}h400${Array.from({ length: 8 }, (_, i) => `M${(r % 2) * 26 + i * 54} ${y - 22 - r * 2}v${22 + r * 2}`).join('')}`} />)}</g>
@@ -147,6 +150,86 @@ export function Fond({ id, className = '' }: { id: string; className?: string })
       <g transform="rotate(-16 78 170)"><circle cx="78" cy="170" r="24" fill="#e8a458" /><path d="M55 164h46M56 176h44" stroke="#c57f38" strokeWidth="4" /><ellipse cx="78" cy="170" rx="44" ry="9" fill="none" stroke="#f3d9a8" strokeWidth="5" /><path d="M54 165a24 24 0 0148 0z" fill="#e8a458" /></g>
       <path d="M150 60l46 18" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" opacity="0.8" /><circle cx="198" cy="79" r="3.4" fill="#fff" />
       <path d="M0 392c60-16 120 2 190-6s140-10 210 4v110H0z" fill={f('s')} />{([[62, 430, 30], [330, 422, 24], [224, 474, 40], [130, 476, 16], [386, 470, 18]] as const).map(([x, y, r]) => <g key={x}><ellipse cx={x} cy={y} rx={r} ry={r * 0.32} fill="#5d5b69" /><path d={`M${x - r} ${y}a${r} ${r * 0.32} 0 002 ${r * 0.1}a${r} ${r * 0.3} 0 00${2 * r - 4} 0a${r} ${r * 0.32} 0 002-${r * 0.1}a${r} ${r * 0.26} 0 01-${2 * r} 0z`} fill="#c9c7d3" /></g>)}
+    </>,
+    volcan: <>
+      <defs>{deg('c', ['0', '#1a0b14'], ['0.55', '#6e1c18'], ['0.8', '#e2581b'])}{deg('v', ['0', '#4a2320'], ['1', '#1a0d0f'])}{deg('s', ['0', '#2b1614'], ['1', '#0f0808'])}{deg('k', ['0', '#fff2a8'], ['0.3', '#ffb12e'], ['1', '#e8380d'])}<radialGradient id={`${u}l`}><stop offset="0" stopColor="#ffcf5a" stopOpacity="0.9" /><stop offset="1" stopColor="#ff5a14" stopOpacity="0" /></radialGradient></defs>
+      <rect width="400" height="500" fill={f('c')} />
+      <g fill="#2a1016" opacity="0.8"><ellipse cx="96" cy="66" rx="120" ry="34" /><ellipse cx="300" cy="48" rx="140" ry="38" /><ellipse cx="210" cy="96" rx="96" ry="26" /></g>
+      <ellipse className="scintille" cx="205" cy="150" rx="150" ry="120" fill={f('l')} />
+      <path d="M170 160c-6-50-34-70-30-110 14 22 26 24 34 44 0-34 14-54 32-74 0 34 18 44 22 74 10-16 20-20 30-40 4 44-20 64-26 106z" fill={f('k')} />
+      <path d="M-30 400L150 156q54 16 104 0L430 400z" fill={f('v')} />
+      <path d="M186 164c4 50-32 74-24 124 6 36-30 60-38 112h30c8-44 36-66 32-108-4-40 22-74 18-128zM232 162c-4 44 26 70 22 116-2 40 34 62 44 122h26c-14-70-44-86-42-128 2-46-28-66-30-112z" fill={f('k')} />
+      <g fill="#ffb12e">{Array.from({ length: 26 }, (_, i) => <circle key={i} className={i % 2 ? 'scintille' : 'scintille tard'} cx={(i * 91 + 20) % 400} cy={(i * 53) % 330} r={1.4 + (i % 3)} />)}</g>
+      <rect y="396" width="400" height="104" fill={f('s')} /><g fill="none" stroke={f('k')} strokeWidth="6" strokeLinejoin="round" className="scintille"><path d="M0 424l52 10 30-14 58 26 46-10 70 18 44-22 100 12M140 446l-20 54M256 454l22 46M52 434l-30 40" /></g>
+    </>,
+    trone: <>
+      <defs>{deg('m', ['0', '#2b0f3f'], ['1', '#5b1e4a'])}{deg('o', ['0', '#fff0a6'], ['0.45', '#e9ae2c'], ['1', '#9a6410'])}{deg('s', ['0', '#4a1b3a'], ['1', '#1e0a1c'])}<radialGradient id={`${u}l`}><stop offset="0" stopColor="#ffd76a" stopOpacity="0.55" /><stop offset="1" stopColor="#ffd76a" stopOpacity="0" /></radialGradient></defs>
+      <rect width="400" height="500" fill={f('m')} /><ellipse cx="200" cy="190" rx="220" ry="200" fill={f('l')} />
+      {[16, 342].map((x) => <g key={x}><rect x={x} y="60" width="42" height="336" fill={f('o')} />{[8, 19, 30].map((k) => <rect key={k} x={x + k} y="70" width="4" height="316" fill="#8a560c" opacity="0.5" />)}<rect x={x - 9} y="44" width="60" height="22" rx="5" fill={f('o')} /><rect x={x - 9} y="380" width="60" height="20" rx="4" fill={f('o')} /></g>)}
+      <path d="M62 0c0 90-6 160-52 210V0zM338 0c0 90 6 160 52 210V0z" fill="#b3182f" /><path d="M62 0c0 90-6 160-52 210M338 0c0 90 6 160 52 210" fill="none" stroke={f('o')} strokeWidth="6" />
+      <path d="M116 396V150q0-70 84-92 84 22 84 92v246z" fill={f('o')} /><path d="M136 396V160q0-52 64-72 64 20 64 72v236z" fill="#a3142b" />
+      <g fill="#7d0d20">{Array.from({ length: 15 }, (_, i) => <circle key={i} cx={158 + (i % 3) * 42} cy={150 + Math.floor(i / 3) * 44} r="4" />)}</g>
+      <path d="M160 52l-8-34 26 16 22-28 22 28 26-16-8 34z" fill={f('o')} /><g className="scintille"><circle cx="200" cy="38" r="6" fill="#ff3d5e" /><circle cx="172" cy="44" r="4" fill="#5fd6ff" /><circle cx="228" cy="44" r="4" fill="#5fd6ff" /></g>
+      <rect y="396" width="400" height="104" fill={f('s')} /><path d="M140 396h120l70 104H70z" fill="#b3182f" /><path d="M140 396L70 500M260 396l70 104" stroke={f('o')} strokeWidth="6" />
+      <g fill={f('o')}>{[[20, 452], [44, 466], [66, 450], [38, 440], [338, 458], [360, 446], [380, 464], [356, 470]].map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="15" ry="6" stroke="#8a560c" strokeWidth="1.6" />)}</g>
+    </>,
+    arene: <>
+      <defs>{deg('c', ['0', '#4a9ad6'], ['0.7', '#ffe2b0'])}{deg('p', ['0', '#e7c795'], ['1', '#b98d58'])}{deg('s', ['0', '#e3bd82'], ['1', '#b98648'])}</defs>
+      <rect width="400" height="500" fill={f('c')} /><circle cx="320" cy="70" r="30" fill="#fff6cf" />
+      <path d="M0 110q200-54 400 0v286H0z" fill={f('p')} /><path d="M0 110q200-54 400 0v14q-200-54-400 0z" fill="#f4dcb2" />
+      {[0, 1].map((r) => <g key={r} fill="#6e4a2a">{Array.from({ length: 8 }, (_, i) => { const x = 8 + i * 50, y = 150 + r * 82 - 26 * (1 - ((x + 17) / 200 - 1) ** 2); return <path key={i} d={`M${x} ${y + 54}v-32a17 17 0 0134 0v32z`} /> })}</g>)}
+      <path d="M0 206q200-54 400 0M0 290q200-46 400 0" fill="none" stroke="#f4dcb2" strokeWidth="7" />
+      {Array.from({ length: 3 }, (_, r) => Array.from({ length: 24 }, (_, i) => <circle key={`${r}-${i}`} cx={(r % 2) * 8 + i * 17} cy={312 + r * 15 - 14 * (1 - ((i * 17) / 200 - 1) ** 2)} r="6" fill={['#b23a2c', '#f1e4cc', '#7a4c9a', '#d79a2b', '#5a3a26'][(i * 7 + r * 5) % 5]} />))}
+      <path d="M0 348h400v50H0z" fill="#8d623a" /><path d="M0 348h400v7H0z" fill="#d9b27a" />
+      {[44, 356].map((x) => <g key={x}><path d={`M${x} 60v338`} stroke="#5a3a20" strokeWidth="6" /><path d={`M${x - 24} 76h48v128l-24 24-24-24z`} fill="#b4202c" /><path d={`M${x - 24} 76h48v8h-48z`} fill="#e9b43a" /><path d={`M${x} 118l6 13 14 2-10 10 2 14-12-7-12 7 2-14-10-10 14-2z`} fill="#e9b43a" /></g>)}
+      <rect y="396" width="400" height="104" fill={f('s')} /><g fill="#a87840" opacity="0.5">{Array.from({ length: 30 }, (_, i) => <ellipse key={i} cx={(i * 71) % 400} cy={408 + ((i * 31) % 86)} rx={4 + (i % 4) * 2} ry="1.8" />)}</g>
+    </>,
+    dojo: <>
+      <defs>{deg('c', ['0', '#f2b5c4'], ['0.7', '#fff0dc'])}{deg('s', ['0', '#d9bd84'], ['1', '#a98a52'])}</defs>
+      <rect width="400" height="500" fill="#6b3f26" /><rect x="70" y="86" width="260" height="256" fill={f('c')} /><circle cx="250" cy="150" r="38" fill="#e4452f" />
+      <path d="M70 342V290l74-92 42 50 34-34 110 108v20z" fill="#8a9cc0" /><path d="M144 198l-24 30 14-4 12 10 12-10 14 4z" fill="#fff" />
+      <g fill="none" stroke="#4a2a1c" strokeLinecap="round"><path d="M70 150c40 4 62-14 96-6" strokeWidth="8" /><path d="M112 146c6-20 16-26 26-30" strokeWidth="4" /></g><g fill="#ff8fb0">{[[92, 138], [116, 118], [138, 110], [150, 130], [168, 142], [126, 140], [104, 158], [152, 152]].map(([x, y]) => <circle key={x} cx={x} cy={y} r="13" />)}</g>
+      <g className="scintille" fill="#ff8fb0">{[[196, 196], [230, 240], [180, 262], [284, 218], [120, 220]].map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="5" ry="3" transform={`rotate(${x} ${x} ${y})`} />)}</g>
+      {[0, 336].map((x) => <g key={x}><rect x={x} y="86" width="64" height="310" fill="#f8efdc" />{[0, 1, 2, 3].map((k) => <path key={k} d={`M${x} ${150 + k * 62}h64`} stroke="#3b2318" strokeWidth="5" />)}<path d={`M${x + 32} 86v310`} stroke="#3b2318" strokeWidth="5" /></g>)}
+      <g fill="#3b2318"><rect y="70" width="400" height="18" /><rect x="62" y="70" width="12" height="326" /><rect x="326" y="70" width="12" height="326" /><rect y="342" width="400" height="12" /></g><rect y="354" width="400" height="42" fill="#8c5a38" />
+      {[36, 364].map((x) => <g key={x}><path d={`M${x} 0v26`} stroke="#2a1810" strokeWidth="3" /><ellipse cx={x} cy="54" rx="24" ry="30" fill="#e4452f" /><path d={`M${x - 22} 44h44M${x - 24} 55h48M${x - 22} 66h44`} stroke="#a82b1c" strokeWidth="2.4" /><rect x={x - 12} y="22" width="24" height="6" fill="#2a1810" /><rect x={x - 12} y="81" width="24" height="6" fill="#2a1810" /></g>)}
+      <rect y="396" width="400" height="104" fill={f('s')} /><g stroke="#4f6b3a" strokeWidth="6"><path d="M0 398h400M0 446h400M132 398L92 500M268 398l40 102" /></g>
+    </>,
+    disco: <>
+      <defs>{deg('m', ['0', '#1b0838'], ['1', '#5a1470'])}<radialGradient id={`${u}b`} cx="36%" cy="30%" r="75%"><stop offset="0" stopColor="#ffffff" /><stop offset="0.5" stopColor="#b7b9d8" /><stop offset="1" stopColor="#4b4a78" /></radialGradient></defs>
+      <rect width="400" height="500" fill={f('m')} />
+      {([['M200 74L20 400h90z', '#ff3fa8'], ['M200 74L130 400h70z', '#ffd23f'], ['M200 74l10 326h80z', '#34e0ff'], ['M200 74l120 326h80z', '#8dff5a']] as const).map(([d, c], i) => <path key={c} d={d} fill={c} opacity="0.26" className={i % 2 ? 'scintille' : 'scintille tard'} />)}
+      <path d="M200 0v36" stroke="#d9d9ee" strokeWidth="4" /><circle cx="200" cy="82" r="48" fill={f('b')} />
+      <g stroke="#3d3b66" strokeWidth="1.6" fill="none" opacity="0.7">{[-30, -15, 0, 15, 30].map((y) => <path key={y} d={`M${200 - Math.sqrt(48 * 48 - y * y)} ${82 + y}h${2 * Math.sqrt(48 * 48 - y * y)}`} />)}{[12, 28, 42].map((r) => <ellipse key={r} cx="200" cy="82" rx={r} ry="48" />)}<path d="M200 34v96" /></g>
+      <g fill="#fff" className="scintille">{[[182, 62], [214, 74], [196, 98], [226, 100], [172, 88]].map(([x, y]) => <path key={x} d={`M${x} ${y! - 9}l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z`} />)}</g>
+      <g>{Array.from({ length: 34 }, (_, i) => <circle key={i} className={i % 2 ? 'scintille' : 'scintille tard'} cx={(i * 79 + 30) % 400} cy={150 + ((i * 47) % 230)} r={3 + (i % 3)} fill={['#ff8fd0', '#ffe28a', '#9af0ff'][i % 3]} opacity="0.75" />)}</g>
+      {[6, 326].map((x) => <g key={x}><rect x={x} y="250" width="68" height="146" rx="6" fill="#120620" /><circle cx={x + 34} cy="352" r="26" fill="#2c1846" stroke="#ff3fa8" strokeWidth="3" /><circle cx={x + 34} cy="352" r="9" fill="#ff3fa8" /><circle cx={x + 34} cy="290" r="16" fill="#2c1846" stroke="#34e0ff" strokeWidth="3" /></g>)}
+      <rect y="396" width="400" height="104" fill="#180828" />{[0, 1, 2].map((r) => Array.from({ length: 6 }, (_, i) => { const y0 = 398 + r * r * 9 + r * 20, y1 = 398 + (r + 1) ** 2 * 9 + (r + 1) * 20, e = (y: number) => 1 + (y - 398) / 110, x = (k: number, y: number) => 200 + (k - 3) * 70 * e(y); return <path key={`${r}-${i}`} className={(r + i) % 2 ? 'scintille' : 'scintille tard'} d={`M${x(i, y0) + 2} ${y0 + 2}L${x(i + 1, y0) - 2} ${y0 + 2}L${x(i + 1, y1) - 2} ${y1 - 2}L${x(i, y1) + 2} ${y1 - 2}z`} fill={['#ff3fa8', '#34e0ff', '#ffd23f', '#8dff5a', '#a06bff'][(i * 2 + r * 3) % 5]} /> }))}
+    </>,
+    aurore: <>
+      <defs>{deg('c', ['0', '#050a24'], ['0.8', '#16406a'])}{deg('a', ['0', '#4bffb4'], ['1', '#4bffb400'])}{deg('b', ['0', '#a96bff'], ['1', '#a96bff00'])}{deg('g', ['0', '#d7f6ff'], ['1', '#5fa9d8'])}{deg('s', ['0', '#e6f6ff'], ['1', '#8fbfe0'])}</defs>
+      <rect width="400" height="500" fill={f('c')} /><g fill="#fff">{Array.from({ length: 60 }, (_, i) => <circle key={i} className={i % 5 ? undefined : 'scintille'} cx={(i * 127) % 400} cy={(i * 61) % 260} r={0.8 + (i % 4) * 0.5} opacity="0.85" />)}</g>
+      <path className="scintille" d="M-10 90c70-50 120 30 200-4s130-60 220-6v150c-80-40-140 10-216 20S60 214-10 250z" fill={f('a')} opacity="0.62" /><path className="scintille tard" d="M-10 40c90 40 130-30 220 6s120 20 200-16v120c-90 30-130-20-210-20S70 180-10 150z" fill={f('b')} opacity="0.55" />
+      <path d="M-10 400L60 236l50 78 60-120 70 130 56-86 114 162z" fill="#2b5b86" /><path d="M60 236l-24 58 18-8 12 14 14-12 10 6zM170 194l-30 60 20-6 14 16 14-16 20 8zM296 238l-26 40 18-4 12 12 16-10 12 6z" fill="#e6f6ff" />
+      <g fill={f('g')} stroke="#fff" strokeWidth="2" strokeLinejoin="round"><path d="M14 400l12-96 22-30 18 40 6 86z" /><path d="M62 400l8-56 18-18 14 26 4 48z" /><path d="M330 400l6-66 20-34 22 28 8 72z" /><path d="M300 400l4-40 14-16 16 20 2 36z" /></g><path d="M48 274l-4 126M356 300l-2 100" stroke="#fff" strokeWidth="2" opacity="0.7" />
+      <rect y="396" width="400" height="104" fill={f('s')} /><g fill="none" stroke="#fff" strokeWidth="3" opacity="0.8"><path d="M30 424l60 10 24 30M250 418l-30 26 40 28M340 440l40-14M120 480l50-10" /></g>
+    </>,
+    cyber: <>
+      <defs>{deg('c', ['0', '#0a0628'], ['0.6', '#53136b'], ['0.8', '#ff3d8b'])}{deg('s', ['0', '#14102e'], ['1', '#07050f'])}{deg('o', ['0', '#ffe45e'], ['1', '#ff3d8b'])}</defs>
+      <rect width="400" height="500" fill={f('c')} /><circle cx="200" cy="230" r="86" fill={f('o')} />{[236, 254, 272, 290, 306].map((y, i) => <rect key={y} x="110" y={y} width="180" height={3 + i * 1.6} fill="#8c1f73" />)}
+      {([[-6, 120, 70], [70, 196, 48], [282, 170, 50], [336, 96, 74]] as const).map(([x, y, l], i) => <g key={x}><rect x={x} y={y} width={l} height={400 - y} fill="#0d0a24" /><path d={`M${x} ${y}h${l}`} stroke={i % 2 ? '#22f0ff' : '#ff3fd0'} strokeWidth="4" />{Array.from({ length: 30 }, (_, k) => (k * 5 + i * 3) % 4 < 2 && y + 18 + Math.floor(k / 3) * 26 < 380 && <rect key={k} x={x + 9 + (k % 3) * ((l - 14) / 3)} y={y + 18 + Math.floor(k / 3) * 26} width="10" height="7" fill={['#22f0ff', '#ff3fd0', '#ffe45e'][(k + i) % 3]} opacity="0.85" />)}</g>)}
+      <g className="scintille"><rect x="10" y="150" width="22" height="84" rx="3" fill="none" stroke="#ffe45e" strokeWidth="4" /><path d="M21 164v10M15 184h12M21 196v22" stroke="#ffe45e" strokeWidth="4" /></g><g className="scintille tard"><path d="M352 142h40v26h-40z" fill="none" stroke="#22f0ff" strokeWidth="4" /><path d="M360 155h24" stroke="#22f0ff" strokeWidth="5" /></g>
+      <g fill="#0d0a24" stroke="#22f0ff" strokeWidth="2"><path d="M118 118h54l12 10-12 8h-54l-10-8z" /><path d="M246 70h40l9 8-9 6h-40l-8-6z" /></g><path d="M100 127h-34M232 77h-28" stroke="#ff3fd0" strokeWidth="3" strokeLinecap="round" />
+      <rect y="396" width="400" height="104" fill={f('s')} /><g stroke="#ff3fd0" strokeWidth="2" opacity="0.85">{[398, 408, 424, 448, 482].map((y) => <path key={y} d={`M0 ${y}h400`} />)}{[-6, -4, -3, -2, -1, 0, 1, 2, 3, 4, 6].map((k) => <path key={k} d={`M${200 + k * 34} 398L${200 + k * 88} 500`} />)}</g>
+    </>,
+    podium: <>
+      <defs>{deg('m', ['0', '#10131f'], ['1', '#3a2a52'])}{deg('o', ['0', '#ffe27a'], ['1', '#c98a18'])}{deg('s', ['0', '#2a2236'], ['1', '#0f0c16'])}<linearGradient id={`${u}l`} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#fff6cf" stopOpacity="0.75" /><stop offset="1" stopColor="#fff6cf" stopOpacity="0" /></linearGradient></defs>
+      <rect width="400" height="500" fill={f('m')} />
+      {[[40, 150], [140, 190], [260, 210], [360, 250]].map(([x, v], i) => <path key={x} className={i % 2 ? 'scintille' : 'scintille tard'} d={`M${x! - 8} 30h16L${v! + 70} 400H${v! - 70}z`} fill={f('l')} opacity="0.4" />)}
+      <rect y="14" width="400" height="14" fill="#5a6078" />{[40, 140, 260, 360].map((x) => <g key={x}><rect x={x - 14} y="22" width="28" height="20" rx="4" fill="#23283a" /><ellipse cx={x} cy="42" rx="12" ry="5" fill="#fff6cf" /></g>)}
+      {Array.from({ length: 2 }, (_, r) => Array.from({ length: 16 }, (_, i) => <g key={`${r}-${i}`} fill={r ? '#0b0912' : '#1d1730'}><circle cx={i * 27 + r * 13} cy={330 + r * 24} r="11" /><path d={`M${i * 27 + r * 13 - 16} ${372 + r * 24}q0-30 16-30t16 30z`} />{(i + r) % 3 === 0 && <path d={`M${i * 27 + r * 13 + 9} ${350 + r * 24}l9-34`} stroke={r ? '#0b0912' : '#1d1730'} strokeWidth="7" strokeLinecap="round" />}</g>))}
+      <g>{Array.from({ length: 40 }, (_, i) => <rect key={i} className={i % 2 ? 'scintille' : 'scintille tard'} x={(i * 97) % 396} y={56 + ((i * 59) % 300)} width="6" height="10" rx="1.5" fill={['#ff7a14', '#ffe27a', '#38d68d', '#6fb0ff', '#ff5f9e'][i % 5]} transform={`rotate(${(i * 47) % 180} ${(i * 97) % 396} ${56 + ((i * 59) % 300)})`} />)}</g>
+      <rect y="396" width="400" height="104" fill={f('s')} /><path d="M0 442h400v58H0z" fill="#1a1426" /><path d="M84 408h232v92H84z" fill={f('o')} /><path d="M70 400h260v14H70z" fill="#fff0b0" /><text x="200" y="486" textAnchor="middle" fontFamily="Figtree, system-ui, sans-serif" fontWeight="900" fontSize="62" fill="#7a4d08">1</text>
     </>,
   }
   return <svg aria-hidden="true" viewBox="0 0 400 500" preserveAspectRatio="xMidYMax slice" className={className}>{DECORS[id] ?? DECORS.braise}</svg>

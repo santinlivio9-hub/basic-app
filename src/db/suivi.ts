@@ -1,7 +1,7 @@
 import type { DBCore, DBCoreMutateRequest, Middleware } from 'dexie'
 
 /** Tables copiées en ligne. La discussion, les portraits et la session n'y sont pas. */
-export const SUIVIES = ['prefs', 'clubs', 'machinesPerso', 'exercicesPerso', 'reglagesMachine', 'reglagesExercice', 'dossiers', 'routines', 'seances', 'profil', 'mesures', 'prises', 'alimentsPerso', 'repasPerso', 'mascotte', 'tenues'] as const
+export const SUIVIES = ['prefs', 'clubs', 'machinesPerso', 'exercicesPerso', 'reglagesMachine', 'reglagesExercice', 'dossiers', 'routines', 'seances', 'profil', 'mesures', 'prises', 'alimentsPerso', 'repasPerso', 'mascotte', 'tenues', 'programmes'] as const
 export type Suivie = (typeof SUIVIES)[number]
 const LISTE: ReadonlySet<string> = new Set(SUIVIES)
 export const estSuivie = (t: string): t is Suivie => LISTE.has(t)

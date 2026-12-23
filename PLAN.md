@@ -83,6 +83,9 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | T. Machines ajoutées | 6 machines à disques, dont le développé couché guidé allongé : 72 en tout. Présence en club à vérifier |
 | U. Skills | 9 méthodes dans `.claude/skills/` |
 | V. Repas compris et IA | Plats de fast-food et restaurant, poids total, carte à vérifier avant de noter, photo, « Demander à mon Claude » sans clé, IA en ligne prête (attend la clé de Livio) |
+| W. Premium et boutique | 12 tenues exclusives, 8 décors, 6 gestes, page Premium, limites façon Hevy, demandes à Livio ; paiement Stripe prêt mais fermé |
+| X. Coach et statistiques | Programme de 4 à 12 semaines avec charges qui montent, séries par muscle, équilibre, comparaison des mois, image du mois à partager |
+| Y. Administration | Offrir Premium ou une tenue, demandes, prix et limites, chiffres, messages dans l'appli, journal |
 | N. Réponses ciblées | Fait. 166 situations précises en plus (santé, études, travail, repas, technique, réactions courtes), aide de l'appli, calculs, muscles négligés, repas du jour, avis chiffré sur un aliment |
 
 ### Phase 5 : progression, statistiques, import

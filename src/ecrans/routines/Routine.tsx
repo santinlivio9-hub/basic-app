@@ -14,13 +14,15 @@ import { AVerifier, Bouton, BoutonIcone, CHAMP, EnTete, Feuille, Interrupteur, L
 import { ChoixExercice } from '../../ui/ChoixExercice.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
+import { useLimite, useReste } from '../boutique/limite.ts'
 import { Compteur, ReglagesProgression } from '../seance/Feuilles.tsx'
 
 export default function EcranRoutine() {
   const { id } = useParams()
   const r = useLiveQuery(async () => (id && id !== 'nouvelle' ? ((await db.routines.get(id)) ?? null) : undefined), [id])
   const [brouillon] = useState(() => nouvelleRoutine('', []))
-  if (id === 'nouvelle') return <Editeur r={brouillon} nouvelle />
+  const reste = useReste('routines')
+  if (id === 'nouvelle') return reste && (reste.place ? <Editeur r={brouillon} nouvelle /> : <Navigate to="/premium?pour=routines" replace />)
   if (r === undefined) return null
   return r ? <Editeur key={r.id} r={r} /> : <Navigate to="/routines" replace />
 }
@@ -153,6 +155,7 @@ function FeuilleRoutineExercice({ e, index, total, lie, onFermer, onChange, onDe
 
 function Menu({ r, onFermer, onDossier, onSupprimer }: { r: Routine; onFermer: () => void; onDossier: () => void; onSupprimer: () => void }) {
   const [message, setMessage] = useState('')
+  const limite = useLimite()
   const lien = async () => {
     const url = await lienPartage(r)
     if (navigator.share) { try { await navigator.share({ title: `Routine ${r.nom}`, url }); return onFermer() } catch (e) { if ((e as Error).name === 'AbortError') return } }
@@ -164,7 +167,7 @@ function Menu({ r, onFermer, onDossier, onSupprimer }: { r: Routine; onFermer: (
       <div className="groupe">
       <Ligne onClick={() => void lien()} debut={<Repere icone="lien" ton="violet" />} titre="Partager par lien" droite={null} />
       <Ligne onClick={() => void fichier()} debut={<Repere icone="partage" ton="violet" />} titre="Partager en fichier" droite={null} />
-      <Ligne onClick={() => { void dupliquerRoutine(r); onFermer() }} debut={<Repere icone="copie" ton="orange" />} titre="Dupliquer" detail="La copie arrive juste après, dans Routines" droite={null} />
+      <Ligne onClick={() => void limite('routines').then((oui) => { if (oui) { void dupliquerRoutine(r); onFermer() } })} debut={<Repere icone="copie" ton="orange" />} titre="Dupliquer" detail="La copie arrive juste après, dans Routines" droite={null} />
       <Ligne onClick={onDossier} debut={<Repere icone="dossier" ton="bleu" />} titre="Ranger dans un dossier" droite={null} />
       <Ligne onClick={onSupprimer} debut={<span className="repere text-alerte"><Icone nom="corbeille" taille={23} /></span>} titre={<span className="text-alerte">Supprimer</span>} droite={null} />
       </div>

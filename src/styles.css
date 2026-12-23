@@ -201,6 +201,8 @@
   .plein { background: linear-gradient(var(--accent-clair), var(--accent)); color: var(--sur-accent); box-shadow: inset 0 0 0 1px #ffffff33, inset 1px 1.5px 1px -0.5px #ffffffd0, inset -1px -1px 1px -0.5px #ffffff66; }
   /* Pastille de repère : une icône dans la couleur de son sujet. */
   .repere { display: grid; flex-shrink: 0; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: linear-gradient(160deg, color-mix(in srgb, currentColor 26%, transparent), color-mix(in srgb, currentColor 12%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent), inset 1px 1.5px 1px -0.5px color-mix(in srgb, currentColor 60%, transparent); }
+  /* Vitrine : le fond d'une tenue à découvrir, sombre dans les deux thèmes pour que l'or et le néon ressortent. */
+  .vitrine { background: radial-gradient(80% 60% at 50% 38%, #6b3a16, transparent 78%), linear-gradient(#2b150b, #130a07); }
   /* Creux : là où on écrit, et le fond des choix. */
   .creux { box-shadow: inset 0 2px 4px var(--creux); }
 
@@ -249,4 +251,8 @@
 @keyframes rebond { from { transform: translateY(3px) scale(0.82); } }
 @keyframes bulle { from { transform: translateY(8px) scale(0.96); opacity: 0; } }
 @keyframes point { 40% { transform: translateY(-4px); opacity: 1; } }
+@keyframes scintille { 50% { opacity: 0.45; } }
+/* Décors Premium : la lumière bouge derrière la mascotte, pas dans les petites images du choix. */
+.vivant .scintille { animation: scintille 2.6s ease-in-out infinite; }
+.vivant .tard { animation-delay: -1.3s; }
 @keyframes pulse-valide { 40% { transform: scale(1.2); } }

@@ -105,10 +105,10 @@ const doux = (a: number, b: number, x: number) => { const t = Math.min(1, Math.m
 /** Haut de la tige des chaussures : la jambe s'arrête juste dessous. */
 export const TIGES: Record<string, number> = { baskets: 0.098, montantes: 0.158, haltero: 0.1, rangers: 0.196, bottes: 0.2, mocassins: 0.068, chaussettes: 0.205 }
 /** Vestes et robes : portées par-dessus la bavette d'une salopette. */
-const VESTES: ReadonlySet<string> = new Set(['blouson', 'perfecto', 'doudoune', 'sans-manches', 'veste', 'costume', 'capuche', 'tunique', 'kimono'])
+const VESTES: ReadonlySet<string> = new Set(['blouson', 'perfecto', 'doudoune', 'sans-manches', 'veste', 'costume', 'capuche', 'tunique', 'kimono', 'cuirasse', 'manteau-fourrure'])
 const ROBES: Record<string, number> = { tunique: 0.115, kimono: 0.33 }
 /** Distance au corps pour laquelle chaque accessoire a été sculpté : un t-shirt, sauf exception. */
-const ASSISE: Record<string, number> = { banane: 0.026, 'medaille-ruban': 0.029, medaille: 0.029, cravate: 0.029, papillon: 0.03, echarpe: 0.034 }
+const ASSISE: Record<string, number> = { banane: 0.026, 'medaille-ruban': 0.029, medaille: 0.029, cravate: 0.029, papillon: 0.03, echarpe: 0.034, 'chaine-cubaine': 0.026, 'pendentif-haltere': 0.026 }
 const PROCHE = 0.021
 
 /** Bras, manche et main : tout ce qui est au-delà de l'épaule et du côté extérieur. */
@@ -218,9 +218,10 @@ export function ajuster(peau: BufferGeometry, pieces: Morceau3[]): { peau: Buffe
 
 /** Cheveux sous une couronne ou un casque audio : tassés là où l'objet appuie, libres ailleurs. Rien pour les autres chapeaux. */
 export function tasser(g: BufferGeometry, chapeau: string): BufferGeometry {
-  if (chapeau !== 'couronne' && chapeau !== 'casque-audio') return g
+  const couronne = chapeau.startsWith('couronne')
+  if (!couronne && chapeau !== 'casque-audio') return g
   const limite = (y: number, z: number) => {
-    if (chapeau === 'couronne') return 1.12 + Math.max(0, 1.55 - y) * 4
+    if (couronne) return 1.12 + Math.max(0, 1.55 - y) * 4
     const Z = Math.abs(z)
     return y < 1.43 ? 1.03 + 0.6 * doux(0.08, 0.15, Z) : 1.32 + 0.4 * doux(0.03, 0.12, Z)
   }

@@ -20,6 +20,11 @@ const LEVE: Bras = { p: [0.36, 1.2, 0.05], c: [0.55, 1.0, 0], d: [0.1, 1, 0], n:
 const BASCULE: Bras = { p: [0.27, 0.66, 0.1], c: [0.32, 0.78, -0.1], d: [0, -0.9, 0.5], n: [0.1, 0.5, 0.86], main: 'poing' }
 const TIENT: Bras = { p: [0.285, 0.83, 0.2], c: [0.4, 0.72, -0.08], d: [0, 0.12, 1], n: [-1, 0, 0], main: 'poing' }
 const HAUTCURL: Bras = { p: [0.245, 0.985, 0.18], c: [0.3, 0.76, -0.02], d: [-0.05, 1, 0.1], n: [0, 0.1, -1], main: 'poing' }
+const DIRECT: Bras = { p: [0.13, 0.97, 0.37], c: [0.42, 0.86, 0.12], d: [-0.06, 0.02, 1], n: [-0.2, -1, 0], main: 'poing' }
+const CIEL: Bras = { p: [0.42, 1.2, 0.09], c: [0.42, 0.95, -0.05], d: [0.55, 1, 0.1], n: [0, 0, 1], main: 'plate' }
+const TENDU: Bras = { p: [0.53, 1.07, 0.02], c: [0.42, 0.86, -0.1], d: [1, 0.45, 0], n: [0, 0, 1], main: 'plate' }
+const VISAGE: Bras = { p: [-0.03, 1.1, 0.33], c: [0.5, 1.02, 0.3], d: [-1, 0.45, -0.05], n: [0, 0, -1], main: 'poing' }
+const CROISE: Bras = { p: [-0.03, 0.83, 0.2], c: [0.4, 0.74, 0.12], d: [-1, 0.12, 0.02], n: [0, 0.1, -1], main: 'repos' }
 
 export const POSES = {
   repos: { G: LONG, D: g(LONG) },
@@ -37,6 +42,12 @@ export const POSES = {
   tient: { G: LONG, D: g(TIENT) },
   curlBas: { G: LONG, D: g(BASCULE) },
   curlHaut: { G: LONG, D: g(HAUTCURL) },
+  croise: { G: CROISE, D: g({ ...CROISE, p: [-0.03, 0.79, 0.235] }), buste: [-4, 0, 0], tete: [-3, 0, 0] },
+  directD: { G: GARDE, D: g(DIRECT), buste: [4, 16, 0] },
+  directG: { G: DIRECT, D: g(GARDE), buste: [4, -14, 0] },
+  ciel: { G: HANCHE, D: g(CIEL), buste: [0, 0, 5], tete: [-4, 10, 4] },
+  cielG: { G: CIEL, D: g(HANCHE), buste: [0, 0, -5], tete: [-4, -10, -4] },
+  dab: { G: TENDU, D: g(VISAGE), buste: [4, 0, -6], tete: [14, -12, 10] },
 } satisfies Record<string, Pose>
 export type NomPose = keyof typeof POSES
 

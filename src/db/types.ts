@@ -8,6 +8,7 @@ import type { Action, Bouton } from '../mascotte/discussion.ts'
 import type { Humeur } from '../mascotte/poses.ts'
 import type { Ton } from '../domaine/repliques.ts'
 import type { Fiche } from '../compte/serveur.ts'
+import type { Droits } from '../domaine/premium.ts'
 import type { Fourchette, Seance, TypeSerie } from '../domaine/types.ts'
 
 export type { Profil, ReglageMachine, Seance }
@@ -119,6 +120,8 @@ export interface ReglageMascotte {
   ton: Ton
   /** Présent sur l'accueil, dans Manger et pendant la séance. */
   visible: boolean
+  /** Enchaînement joué quand on la touche (Premium) ; absent : une réaction au hasard. */
+  geste?: string
 }
 /** Une bulle de la discussion. Celles de la mascotte gardent de quoi reprendre le fil. */
 export interface Message {
@@ -151,6 +154,8 @@ export interface Compte {
   email: string
   /** Absente tant que le premier échange n'a pas répondu, ou sur un compte relié avant qu'elle existe. */
   fiche?: Fiche
+  /** Premium, articles et réglages de la boutique, tels que le serveur les a donnés la dernière fois. */
+  droits?: Droits
   /** Faux après une déconnexion : on garde seulement à qui sont les données. */
   connecte: boolean
   acces: string

@@ -1,5 +1,5 @@
 import { liveQuery, type Table } from 'dexie'
-import { ErreurServeur, envoyerDocuments, lireFiche, fermerSession, lireDocuments, prolonger, type Document, type Envoi, type Session } from '../compte/serveur.ts'
+import { ErreurServeur, envoyerDocuments, lireDroits, lireFiche, fermerSession, lireDocuments, prolonger, type Document, type Envoi, type Session } from '../compte/serveur.ts'
 import { DISQUES_DEFAUT } from '../domaine/disques.ts'
 import { db, PREFS_DEFAUT } from './base.ts'
 import { viderCopies } from './copies.ts'
@@ -101,6 +101,11 @@ async function envoyer(acces: string, appareil: string): Promise<void> {
   }
 }
 
+/** Si les droits ne répondent pas, on garde les derniers connus : le carnet passe avant la boutique. */
+const majDroits = async (acces: string) => { const droits = await lireDroits(acces).catch(() => null); if (droits) await db.compte.update('compte', { droits }) }
+/** Relit les droits tout de suite, après un achat ou une demande. */
+export const relireDroits = () => avecSession(majDroits)
+
 let enCours: Promise<Resultat> | null = null
 /** Reçoit puis envoie. Ne lève jamais d'erreur : l'appli marche pareil sans réseau. */
 export function synchroniser(): Promise<Resultat> {
@@ -109,7 +114,8 @@ export function synchroniser(): Promise<Resultat> {
     if (!c?.connecte) return 'sans-compte'
     try {
       const acces = await jeton(c)
-      await db.compte.update('compte', { fiche: await lireFiche(acces) })
+      const [fiche] = await Promise.all([lireFiche(acces), majDroits(acces)])
+      await db.compte.update('compte', { fiche })
       await recevoir(acces, c)
       await envoyer(acces, c.appareil)
       await db.compte.update('compte', { derniere: Date.now(), souci: null })

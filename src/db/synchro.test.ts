@@ -5,13 +5,14 @@ import { creerSauvegarde, lireSauvegarde, restaurer } from './sauvegarde.ts'
 import type { Seance } from './types.ts'
 
 /** Faux serveur : mêmes règles que `pousser` et la lecture par version. */
-const s = vi.hoisted(() => ({ lignes: new Map<string, { nom_table: string; id: string; data: Record<string, unknown> | null; modifie_le: number; appareil: string; version: number }>(), version: 0, panne: '' as string, supprime: false, envois: 0, prolonge: 0, pendantEnvoi: null as null | (() => Promise<unknown>) }))
+const s = vi.hoisted(() => ({ lignes: new Map<string, { nom_table: string; id: string; data: Record<string, unknown> | null; modifie_le: number; appareil: string; version: number }>(), version: 0, panne: '' as string, supprime: false, envois: 0, prolonge: 0, pendantEnvoi: null as null | (() => Promise<unknown>), droits: null as null | Record<string, unknown> }))
 vi.mock('../compte/serveur.ts', () => {
   class ErreurServeur extends Error { code: string; constructor(c: string) { super(c); this.code = c } }
   const verifier = () => { if (s.panne) throw new ErreurServeur(s.panne) }
   return {
     ErreurServeur,
     lireFiche: async () => { verifier(); if (s.supprime) throw new ErreurServeur('session'); return { prenom: 'Alex', nom: 'Exemple', naissance: '2001-03-10', nouvelles: false, provisoire: false } },
+    lireDroits: async () => { verifier(); if (!s.droits) throw new ErreurServeur('serveur'); return s.droits },
     fermerSession: async () => {},
     prolonger: async () => { verifier(); s.prolonge++; return { userId: 'u1', email: 'alex@exemple.fr', acces: 'neuf', refresh: 'neuf', expire: Date.now() + 3600_000 } },
     lireDocuments: async (_: string, apres: number, limite: number) => { verifier(); return structuredClone([...s.lignes.values()].filter((l) => l.version > apres).sort((a, b) => a.version - b.version).slice(0, limite)) },
@@ -30,7 +31,7 @@ const mesure = (jour: string, valeur: number) => ({ id: `poids:${jour}`, type: '
 const seance = (id: string, etat: 'en_cours' | 'terminee') => ({ id, etat, nom: 'Haut', debut: 1, fin: null, routineId: null, exerciceIds: [], exercices: [] }) as unknown as Seance
 
 beforeEach(async () => {
-  Object.assign(s, { version: 0, panne: '', supprime: false, envois: 0, prolonge: 0, pendantEnvoi: null })
+  Object.assign(s, { version: 0, panne: '', supprime: false, envois: 0, prolonge: 0, pendantEnvoi: null, droits: null })
   s.lignes.clear()
   await db.delete()
   await db.open()
@@ -72,6 +73,22 @@ describe('synchronisation', () => {
     expect(await synchroniser()).toBe('ok')
     expect([...s.lignes.keys()].sort()).toEqual(['clubs/club-1', 'mesures/poids:2026-01-01', 'prefs/prefs', 'reglagesMachine/["c","presse"]'])
     expect(await aEnvoyer()).toEqual([])
+  })
+
+  it('les droits suivent le compte ; s’ils ne répondent pas, le carnet passe et les derniers connus restent', async () => {
+    s.droits = { vie: true, objets: ['collection/x-or'] }
+    await relier(session())
+    expect(await synchroniser()).toBe('ok')
+    expect((await db.compte.get('compte'))?.droits).toMatchObject({ vie: true, objets: ['collection/x-or'] })
+    s.droits = null
+    await db.mesures.put(mesure('2026-01-01', 80))
+    expect(await synchroniser()).toBe('ok')
+    expect(s.lignes.has('mesures/poids:2026-01-01')).toBe(true)
+    expect((await db.compte.get('compte'))?.droits).toMatchObject({ vie: true })
+    // Un autre compte sur le même téléphone n'hérite de rien.
+    await delier()
+    await relier(session('u2'), true)
+    expect((await db.compte.get('compte'))?.droits ?? null).toBeNull()
   })
 
   it('second téléphone : les réglages du compte gagnent, les données des deux se retrouvent', async () => {

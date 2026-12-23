@@ -150,7 +150,7 @@ export function Inscription({ onEntre = () => void synchroniser() }: { onEntre?:
         {erreur && <Erreur>{erreur}</Erreur>}
         <Bouton type="submit" variante="principal" className="mt-1 min-h-[60px] w-full text-lg" disabled={occupe}>{occupe ? 'Un instant…' : 'Créer mon compte'}</Bouton>
       </form>
-      <p className="mt-4 px-1 text-[15px] leading-relaxed text-encre-2">Ton carnet est copié sur un serveur à Paris. La personne qui gère l’appli voit ton nom, ton âge, ton e-mail, ton objectif, tes séances et les tenues de tes mascottes. Jamais ton mot de passe. Tu peux tout effacer dans « Mon compte ».</p>
+      <p className="mt-4 px-1 text-[15px] leading-relaxed text-encre-2">Ton carnet est copié sur un serveur à Paris. La personne qui gère l’appli voit ton nom, ton âge, ton e-mail, ton objectif, tes séances, les tenues de tes mascottes, ton accès Premium, tes demandes et tes articles. Jamais ton mot de passe. Tu peux tout effacer dans « Mon compte ».</p>
       {feuille}
     </>
   )

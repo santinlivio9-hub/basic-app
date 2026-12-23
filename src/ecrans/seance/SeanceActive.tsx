@@ -302,12 +302,14 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
         {clavier ? (
           <Clavier
             key={serie.uid} champs={champs} actif={panneau!} choisir={(id) => saisir(serie, id as Panneau)} onFermer={fermerClavier}
-            action={serie.valideeLe !== null ? 'OK' : manque(serie) === null ? `Valider la série ${rang}` : panneau === 'charge' && serie.charge ? 'Répétitions' : 'Suivant'}
+            action={serie.valideeLe !== null ? 'OK' : manque(serie) === null ? (serie.type === 'echauffement' ? 'Valider l’échauffement' : `Valider la série ${rang}`) : panneau === 'charge' && serie.charge ? 'Répétitions' : 'Suivant'}
             onAction={() => { if (serie.valideeLe !== null) { choisir(null); fermerClavier() } else valider(serie) }}
           />
         ) : (
           <>
-            {conseil && serie?.type === 'normale' && serie.valideeLe === null && (
+            {e.coach && serie?.type === 'normale' && serie.valideeLe === null ? (
+              <p className="mb-2 flex min-h-10 items-center gap-2 px-1 text-[15px] leading-snug text-balance text-encre-2"><Icone nom="couronne" taille={18} className="shrink-0 text-or" /><span><b className="text-encre">Coach</b> : {insecable(e.coach)}</span></p>
+            ) : conseil && serie?.type === 'normale' && serie.valideeLe === null && (
               <div className="mb-2 flex min-h-10 items-center gap-2 px-1 text-[15px] leading-snug text-encre-2">
                 <p className="flex-1 text-balance">{insecable(conseil.raison)}</p>
                 {conseil.alternative && !memeCharge(serie.charge, conseil.alternative.charge) && (
@@ -346,7 +348,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
             <div className="mt-3">
               {serie && serie.valideeLe === null ? (
                 <Bouton variante="principal" className="min-h-[60px] w-full text-xl" data-son={manque(serie) ? undefined : 'autre'} onClick={() => valider(serie)}>
-                  {!manque(serie) ? `Valider la série ${rang}` : mesure !== 'charge' ? 'Saisir la durée' : serie.charge ? 'Saisir les répétitions' : 'Saisir la charge'}
+                  {!manque(serie) ? (serie.type === 'echauffement' ? 'Valider l’échauffement' : `Valider la série ${rang}`) : mesure !== 'charge' ? 'Saisir la durée' : serie.charge ? 'Saisir les répétitions' : 'Saisir la charge'}
                 </Bouton>
               ) : serie && choisie && suivante ? (
                 <Bouton className="min-h-[60px] w-full bg-surface-2 text-xl" onClick={() => choisir(null)}>Revenir à la série {nomType(e.series, e.series.indexOf(suivante))}</Bouton>

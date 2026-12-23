@@ -19,6 +19,8 @@ Deux personnages, un seul corps et une seule garde-robe. **Un habit est une donn
 | `poses.ts` | poses, visages, humeurs |
 | `Fond.tsx` | décors, liste `FONDS` |
 | `surMachine.ts`, `vestiaire.ts` | personnage sur une machine, objets laissés à côté |
+| `exclusifs.ts`, `forge/exclusifs.ts` | tenues exclusives de la boutique, préfixe `x-` ; prix de départ dans `catalogue/boutique.ts` |
+| `gestes.ts` | poses animées du Premium |
 | `sueur.ts` | gouttes ; l'effort monte avec la série |
 
 ## Ajouter un habit

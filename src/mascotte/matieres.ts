@@ -1,6 +1,8 @@
 import { CanvasTexture, Color, DoubleSide, FrontSide, MeshStandardMaterial, SRGBColorSpace, Vector3, Vector4, type Texture } from 'three'
 
-export const MOTIFS = ['uni', 'denim', 'camouflage', 'rayures', 'marin', 'cotes', 'cuir', 'fleurs', 'pois', 'poil', 'cheveux', 'peau', 'metal', 'spirale', 'raye-fin', 'vague', 'carreaux', 'tricot', 'leopard', 'flammes', 'etoiles', 'suede', 'bandes', 'centrale', 'manches'] as const
+export const MOTIFS = ['uni', 'denim', 'camouflage', 'rayures', 'marin', 'cotes', 'cuir', 'fleurs', 'pois', 'poil', 'cheveux', 'peau', 'metal', 'spirale', 'raye-fin', 'vague', 'carreaux', 'tricot', 'leopard', 'flammes', 'etoiles', 'suede', 'bandes', 'centrale', 'manches',
+  // Matières rares, pour les tenues exclusives : elles brillent, changent avec le regard ou s'éclairent.
+  'or', 'holo', 'neon', 'paillettes', 'galaxie', 'ecailles', 'lave', 'feu', 'chrome', 'glace', 'gemme', 'fourrure', 'brocart', 'lumiere'] as const
 export type Motif = (typeof MOTIFS)[number]
 export const DETAILS = ['rien', 'zip', 'boutons', 'bande', 'cotes-jambe', 'costume', 'croise', 'lacets', 'treillis', 'lin', 'jean', 'teddy', 'panneaux', 'biker', 'poche', 'dechire', 'maillot'] as const
 export type Detail = (typeof DETAILS)[number]
@@ -16,12 +18,14 @@ export interface Tissu {
   numero?: string
   rug?: number
 }
+/** Horloge des matières animées (feu, néon, lave…), en secondes. À zéro, elles sont figées. */
+export const HORLOGE = { value: 0 }
 /** Coutures d'un vêtement : hauteur de l'ourlet, longueur des manches (0 sans manche). Pour un bas, `jambe`. */
 export interface Coutures { bas: number; manche: number; jambe?: boolean }
 
 const GLSL = /* glsl */ `
 varying vec3 vRepos; varying float vBras;
-varying float vCreux; uniform float uRug; uniform vec3 uCout; uniform vec3 uC[4]; uniform vec4 uCoupe; uniform sampler2D uImprime; uniform sampler2D uNumero; uniform vec3 uPieds; uniform float uEffort;
+varying float vCreux; uniform float uRug; uniform vec3 uCout; uniform vec3 uC[4]; uniform vec4 uCoupe; uniform sampler2D uImprime; uniform sampler2D uNumero; uniform vec3 uPieds; uniform float uEffort; uniform float uTemps;
 float h3(vec3 p){ p = fract(p*vec3(.1031,.1030,.0973)); p += dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
 float br(vec3 p){ vec3 i=floor(p), f=fract(p); f=f*f*(3.-2.*f);
   return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z); }
@@ -29,7 +33,7 @@ float fb(vec3 p){ return br(p)*.6+br(p*2.1+7.)*.28+br(p*4.3+3.)*.12; }
 float trait(float d, float e){ float w=fwidth(d)+1e-5; return 1.-smoothstep(e-w,e+w,abs(d)); }
 float net(float d, float w){ return 1.-smoothstep(-w,w,d); }
 float dedans(float d){ float w=fwidth(d)+1e-5; return 1.-smoothstep(-w,w,d); }
-vec3 teinte; float haut; float rugo; float metal; float tendu;
+vec3 teinte; vec3 lueur; float haut; float rugo; float metal; float tendu;
 // Couture creusée, et point de fil le long d'une ligne.
 void couture(float d, float ou){ ou*=tendu; float t=trait(d,.0011)*ou; haut-=2.4*t; teinte*=1.-.34*t; float b=exp(-abs(d)*420.)*ou; haut+=.35*b; }
 void fil(float d, float a, vec3 c, float ou){ ou*=tendu; float w=fwidth(a/.0068); float t=trait(d,.00085)*ou*mix(smoothstep(.17,.26,abs(fract(a/.0068)-.5)),.6,smoothstep(.35,.9,w)); teinte=mix(teinte,c,t*.85); haut+=1.3*t; }
@@ -48,7 +52,7 @@ vec2 plat(vec3 p){ float s=abs(p.x), c=sign(p.x);
   return vec2(atan(p.x,p.z)*.165,p.y); }
 float pas(vec3 p){ return (fwidth(p.x)+fwidth(p.y)+fwidth(p.z))*.8; }
 void habiller(vec3 p, vec3 base){
-  teinte = base; haut = 0.; rugo = .86; metal = 0.;
+  teinte = base; lueur = vec3(0.); haut = 0.; rugo = .86; metal = 0.;
   // Bras levés, le tissu s'étire sous l'aisselle : fils et relief s'y effacent au lieu de baver.
   vec3 rx=dFdx(p), ry=dFdy(p), ex=dFdx(vViewPosition), ey=dFdy(vViewPosition);
   tendu = 1.-smoothstep(3.,10.,max(dot(ex,ex)/(dot(rx,rx)+1e-12),dot(ey,ey)/(dot(ry,ry)+1e-12)));
@@ -136,6 +140,60 @@ void habiller(vec3 p, vec3 base){
 #endif
 #if MOTIF == 24
   { teinte=mix(teinte,uC[1],bras); haut+=grain*.3*loinP; }
+#endif
+#if MOTIF >= 25
+  vec3 N=normalize(vNormal), V=normalize(vViewPosition); float face=abs(dot(N,V));
+#endif
+#if MOTIF == 25
+  { vec2 g=plat(p)*42., i=floor(g); float d1=9.; for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 k=i+vec2(a,b); vec2 d=g-k-vec2(h3(vec3(k,1.)),h3(vec3(k,2.))); d1=min(d1,dot(d,d)); }
+    haut=min(1.,d1)*2.6*smoothstep(1.2,.3,pas(p)*42.); rugo=.25; metal=.8; teinte*=.98+.3*fb(p*22.); lueur=teinte*(.05+.2*pow(1.-face,2.)); }
+#endif
+#if MOTIF == 26
+  { float k=face*1.5+p.y*2.1+.55*fb(p*6.5)+uTemps*.07; vec3 ir=.56+.44*cos(6.2832*(k+vec3(0.,.33,.67))); teinte=mix(uC[0],ir,.8); rugo=.2; metal=.5; lueur=ir*(.07+.16*pow(1.-face,2.)); haut=fb(p*90.)*.3; }
+#endif
+#if MOTIF == 27
+  { vec2 g=plat(p)/.036; const vec2 S=vec2(1.,1.732); vec2 a=mod(g,S)-S*.5, b=mod(g-S*.5,S)-S*.5; vec2 q=dot(a,a)<dot(b,b)?a:b, id=g-q; vec2 z=abs(q); float d=.5-max(dot(z,S*.5),z.x); float w=pas(p)/.036; float l=net(d-.035,w); float hz=h3(vec3(floor(id*4.+.5),3.));
+    float bat=.62+.38*sin(uTemps*1.7+hz*40.); vec3 c=mix(uC[1],uC[2],smoothstep(-.35,.35,sin(p.y*7.5+uTemps*.8))); float plein=step(.86,hz)*bat*smoothstep(.05,.11,d); float fin=smoothstep(.9,.25,w);
+    teinte=mix(teinte,c*.35,l); lueur=c*(l*1.05*mix(.55,1.,fin)+plein*.7+.16*exp(-d*9.)); rugo=.42; haut=-l*.8; }
+#endif
+#if MOTIF == 28
+  { vec2 g=plat(p)/.0112; float w=pas(p)/.0112; g.x+=.5*mod(floor(g.y),2.); vec2 i=floor(g), q=fract(g)-.5; float h1=h3(vec3(i,1.)), h2=h3(vec3(i,7.)), pres=smoothstep(1.1,.35,w); float on=mix(.8,net(length(q)-.45,w),pres);
+    float ec=pow(.5+.5*sin(6.2832*(h1*3.+face*3.4+uTemps*(.12+.2*h2))),16.); teinte=mix(teinte*.3,mix(uC[0],uC[1],smoothstep(.25,.9,h2))*(.62+.62*h1),on); metal=.62*on; rugo=.24; lueur=mix(uC[1],vec3(1.),.55)*ec*on*1.1*mix(.35,1.,pres); haut=on*.8*pres; }
+#endif
+#if MOTIF == 29
+  { float n=fb(p*5.5+vec3(0.,uTemps*.02,0.)), m=fb(p*9.+13.); vec3 neb=mix(uC[1],uC[2],smoothstep(.35,.68,m)); float v=smoothstep(.42,.75,n); teinte=mix(uC[0],neb,v*.85); lueur=neb*v*.34;
+    for(int e=0;e<2;e++){ float t=e==0?.021:.05; vec2 g=plat(p)/t, i=floor(g); float w=pas(p)/t; float hh=h3(vec3(i,float(e)+4.)); vec2 o=.25+.5*vec2(h3(vec3(i,1.)),h3(vec3(i,2.))); vec2 q=fract(g)-o; float r=length(q); float R=e==0?.09:.075; float s=step(e==0?.62:.7,hh); float sc=.65+.35*sin(uTemps*2.+hh*60.);
+      float br4=e==0?0.:exp(-abs(q.x)*38.)*exp(-abs(q.y)*7.)+exp(-abs(q.y)*38.)*exp(-abs(q.x)*7.); lueur+=mix(vec3(1.),uC[3],hh*.6)*s*sc*(net(r-R,w)+.7*br4); } rugo=.6; haut=grain*.2*loinP; }
+#endif
+#if MOTIF == 30
+  { vec2 g=plat(p)/vec2(.04,.034); float w=pas(p)/.036; g.x+=.5*mod(floor(g.y),2.); vec2 q=fract(g)-vec2(.5,0.); float r=length(vec2(q.x,q.y-1.)); if(r>.71) r=length(vec2(abs(q.x)-.5,q.y)); float f=clamp(r/.71,0.,1.), net1=smoothstep(.9,.25,w);
+    teinte=mix(uC[1],uC[0],smoothstep(.15,.95,f)); teinte*=1.-.62*smoothstep(.93,1.,f)*net1; teinte=mix(teinte,uC[2],.75*smoothstep(.72,.86,f)*(1.-smoothstep(.88,.95,f))*net1); haut=(2.6*f*f-3.*smoothstep(.94,1.,f))*net1; rugo=.34; metal=.38; }
+#endif
+#if MOTIF == 31
+  { vec2 g=plat(p)*15.+.5*vec2(br(p*24.),br(p*24.+5.)), i=floor(g); float f1=9., f2=9.; for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++){ vec2 k=i+vec2(a,b); vec2 d=g-k-vec2(h3(vec3(k,1.)),h3(vec3(k,2.))); float r=length(d); if(r<f1){ f2=f1; f1=r; } else if(r<f2) f2=r; }
+    float e=f2-f1, w=pas(p)*15.; float vie=.72+.28*sin(uTemps*1.3+fb(p*7.)*14.); float c=1.-smoothstep(.03,.15+w,e); teinte=uC[0]*(.55+.9*fb(p*40.)); lueur=mix(uC[1],uC[2],c*c)*(c*1.5+.34*exp(-e*6.))*vie; haut=2.4*smoothstep(0.,.22,e)+fb(p*110.)*.6; rugo=.8; teinte*=1.-.7*c; }
+#endif
+#if MOTIF == 32
+  { float n=fb(vec3(p.x*15.,p.y*9.-uTemps*1.1,p.z*15.)); float k=smoothstep(.12,.95,.42*face+1.25*n-.22); vec3 c=mix(uC[0],uC[1],smoothstep(.1,.6,k)); c=mix(c,uC[2],smoothstep(.55,1.,k)); teinte=c*.25; lueur=c*(.62+.35*k); rugo=1.; }
+#endif
+#if MOTIF == 33
+  { rugo=.15; metal=1.; vec2 g=plat(p); float j1=abs(fract(g.y/.13+.2)-.5)*.13, j2=abs(fract(g.x/.17+.5*mod(floor(g.y/.13+.2),2.))-.5)*.17; float d=min(.065-j1,.085-j2); teinte*=1.-.75*net(d-.0013,pas(p)); haut=-2.4*net(d-.0013,pas(p)); float l=net(abs(d-.0075)-.0011,pas(p))*step(.6,h3(vec3(floor(vec2(g.x/.17+.5*mod(floor(g.y/.13+.2),2.),g.y/.13+.2)),2.))); lueur=uC[1]*l*(1.+.35*sin(uTemps*2.4)); }
+#endif
+#if MOTIF == 34
+  { vec3 g=p*19., i=floor(g); float f1=9., f2=9., id=0.; for(int a=-1;a<=1;a++) for(int b=-1;b<=1;b++) for(int c=-1;c<=1;c++){ vec3 k=i+vec3(a,b,c); vec3 d=g-k-vec3(h3(k+1.),h3(k+7.),h3(k+13.)); float r=dot(d,d); if(r<f1){ f2=f1; f1=r; id=h3(k+21.); } else if(r<f2) f2=r; }
+    float e=sqrt(f2)-sqrt(f1); teinte=mix(uC[0],uC[1],id*.85); float ar=1.-smoothstep(.02,.09+pas(p)*12.,e); teinte=mix(teinte,uC[2],ar*.8); lueur=mix(uC[1],uC[2],id)*(.10+.42*pow(1.-face,2.4)+.18*ar); float ec=pow(.5+.5*sin(6.2832*(id*5.+face*2.6+uTemps*.1)),22.); lueur+=vec3(.75,.92,1.)*ec*.55; rugo=.12; metal=.12; haut=id*1.6; }
+#endif
+#if MOTIF == 35
+  { float f=floor(face*7.+h3(floor(p*70.))*2.)/8.; teinte*=.55+.6*f; lueur=teinte*(.22+.7*pow(face,3.))+vec3(1.)*pow(.5+.5*sin(face*17.+p.x*90.+p.y*70.+uTemps*1.5),18.)*.65; rugo=.05; metal=.1; }
+#endif
+#if MOTIF == 36
+  { float f=br(vec3(p.x*95.,p.y*30.,p.z*95.)+2.6*fb(p*11.)), g=br(vec3(p.x*210.,p.y*60.,p.z*210.)+4.*fb(p*9.)); teinte=mix(uC[1],uC[0],smoothstep(.12,.8,f*.7+g*.3))*(.82+.3*fb(p*9.)); haut=(f*2.6+g*1.2)*smoothstep(2.,.4,pas(p)*95.); rugo=1.; }
+#endif
+#if MOTIF == 37
+  { vec2 g=plat(p)/.074; float w=pas(p)/.074; g.x+=.5*mod(floor(g.y),2.); vec2 q=fract(g)-.5; float r=length(q), an=atan(q.y,q.x); float fl=min(abs(r-(.2+.11*cos(an*4.)))-.022, r-.075-.03*cos(an*8.)); vec2 c=abs(q); float lo=abs(c.x+c.y-.62)-.014; vec2 k=.5-c; float pt=length(k)-.05; float d=min(min(fl,lo),pt); float o=net(d,w); teinte=mix(teinte*(.92+.12*sin((p.x+p.y)*700.)*loinP),uC[1],o); metal=.82*o; rugo=mix(.5,.3,o); haut=o*1.6; }
+#endif
+#if MOTIF == 38
+  { vec3 c=mix(uC[0],uC[1],smoothstep(-.6,.6,sin(p.x*14.+p.y*5.+uTemps*.9))); teinte=c*.3; lueur=c*(.62+.3*face+.08*sin(uTemps*2.6)); rugo=.3; }
 #endif
   float av=step(0.,p.z);
 #if DETAIL == 1
@@ -233,13 +291,13 @@ export function matiere(t: Tissu, o: { coupe?: Vector4; deuxFaces?: boolean; cou
   const cles = `#define MOTIF ${motif}\n#define DETAIL ${detail}\n#define IMPRIME ${t.imprime ? 1 : 0}\n#define NUMERO ${t.numero ? 1 : 0}\n#define COUTURE ${!k ? 0 : k.jambe ? (t.d === 'jean' || t.d === 'dechire' ? 0 : 2) : 1}\n#define PIEDS ${o.pieds ? 1 : 0}\n#define COUPE ${o.coupe ? 1 : 0}\n#define CHAIR ${peau ? 1 : 0}\n`
   const u = {
     uC: { value: c }, uCoupe: { value: o.coupe ?? BLANC }, uRug: { value: t.rug ?? -1 }, uCout: { value: new Vector3(k?.bas ?? 0, k?.manche ?? 0, 0) },
-    uNumero: { value: t.numero ? numeroter(t.numero, t.c[t.c.length - 1]!, t.c[0]!) : null }, uImprime: { value: t.imprime ? imprimer(t.imprime, t.c[t.c.length - 1]!) : null }, uPieds: { value: new Color(o.pieds ?? t.c[0]!) }, uEffort: o.effort ?? { value: 0 },
+    uNumero: { value: t.numero ? numeroter(t.numero, t.c[t.c.length - 1]!, t.c[0]!) : null }, uImprime: { value: t.imprime ? imprimer(t.imprime, t.c[t.c.length - 1]!) : null }, uPieds: { value: new Color(o.pieds ?? t.c[0]!) }, uEffort: o.effort ?? { value: 0 }, uTemps: HORLOGE,
   }
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, u)
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute float creux; varying vec3 vRepos; varying float vCreux; varying float vBras;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvRepos = position; vCreux = creux; vBras = 0.;\n#ifdef USE_SKINNING\nvBras = dot(skinWeight, step(vec4(3.5), skinIndex) * step(skinIndex, vec4(9.5)));\n#endif')
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>\n${cles}${GLSL}`)
+      .replace('#include <clipping_planes_pars_fragment>', `#include <clipping_planes_pars_fragment>\n${cles}${GLSL}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         #if COUPE
           if (dot(vRepos,uCoupe.xyz) > uCoupe.w) discard;
@@ -271,7 +329,7 @@ export function matiere(t: Tissu, o: { coupe?: Vector4; deuxFaces?: boolean; cou
       .replace('#include <metalnessmap_fragment>', 'float metalnessFactor = metal;')
       .replace('#include <normal_fragment_maps>', `{ vec3 dx=dFdx(-vViewPosition), dy=dFdy(-vViewPosition); float hx=dFdx(haut)*.0011*tendu, hy=dFdy(haut)*.0011*tendu; vec3 r1=cross(dy,normal), r2=cross(normal,dx); float det=dot(dx,r1); vec3 g=sign(det)*(clamp(hx,-abs(det),abs(det))*r1+clamp(hy,-abs(det),abs(det))*r2)*.9; normal=normalize(abs(det)*normal-g); }`)
       // Liseré doux à contre-jour : la peau et le tissu prennent la lumière sur les bords.
-      .replace('#include <opaque_fragment>', `{ float b=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.2); outgoingLight += diffuseColor.rgb*b*.42*(1.-metal)*ombreC; }\n#include <opaque_fragment>`)
+      .replace('#include <opaque_fragment>', `{ float b=pow(1.-saturate(dot(normalize(vViewPosition),normal)),3.2); outgoingLight += diffuseColor.rgb*b*.42*(1.-metal)*ombreC + lueur; }\n#include <opaque_fragment>`)
   }
   m.customProgramCacheKey = () => cles
   m.userData.liberer = () => { (u.uImprime.value as Texture | null)?.dispose(); (u.uNumero.value as Texture | null)?.dispose() }

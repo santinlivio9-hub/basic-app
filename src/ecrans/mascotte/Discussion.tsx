@@ -2,6 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useLocation, useNavigate } from 'react-router'
 import { db } from '../../db/base.ts'
+import { useAcces } from '../../db/acces.tsx'
 import { useDonnees } from '../../db/donnees.tsx'
 import { majMascotte } from '../../db/mascotte.ts'
 import { ErreurServeur } from '../../compte/serveur.ts'
@@ -19,6 +20,7 @@ import { PERSOS, type Look } from '../../mascotte/garderobe.ts'
 import { HUMEURS, type Humeur } from '../../mascotte/poses.ts'
 import { ACCUEIL } from '../../mascotte/repliques/accueil.ts'
 import { CHIFFRES } from '../../mascotte/repliques/chiffres.ts'
+import { geste } from '../../mascotte/gestes.ts'
 import { Scene } from '../../mascotte/Scene.tsx'
 import { Bouton, BoutonIcone, Coche, Feuille, Segments } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
@@ -30,6 +32,7 @@ import { interroger, useIA } from './ia.ts'
 import { MonClaude } from './MonClaude.tsx'
 import { AccordIA, ReglageIA } from './ReglageIA.tsx'
 import { useContexte } from './useContexte.ts'
+import { useGeste } from './geste.ts'
 
 /** Au-delà, c'est une nouvelle conversation : la mascotte reprend la parole. */
 const PAUSE = 4 * 3_600_000
@@ -204,7 +207,9 @@ export default function Discussion() {
 
   const habits = m.habits[m.perso]
   const look = useMemo<Look>(() => ({ perso: m.perso, habits: { ...habits }, fond: m.fond }), [m.perso, habits, m.fond])
-  const [pose, visage] = HUMEURS[reflechit ? 'pense' : (reaction ?? parlant?.humeur ?? 'calme')]
+  const g = useGeste({ pose: 'hanches', visage: 'content' })
+  const favori = useAcces().premium ? geste(m.geste) : undefined
+  const [pose, visage] = g.etat.actif ? [g.etat.pose, g.etat.visage] as const : HUMEURS[reflechit ? 'pense' : (reaction ?? parlant?.humeur ?? 'calme')]
   const parole = useMemo(() => (parlant ? { id: parlant.id, duree: Math.min(5, 0.6 + parlant.texte.length / 22) } : undefined), [parlant?.id]) // eslint-disable-line react-hooks/exhaustive-deps
   const ton = TONS_MASCOTTE.find((t) => t.v === m.ton)!
   const nom = m.perso === 'livio' ? 'Livio' : 'Rato'
@@ -212,7 +217,7 @@ export default function Discussion() {
   return (
     <main className="fixed inset-x-0 top-0 flex flex-col bg-fond" style={{ height: zone.h, transform: `translateY(${zone.y}px)` }}>
       <h1 className="sr-only">Discussion avec {nom}</h1>
-      <Scene look={look} pose={pose} visage={visage} plan={zone.clavier ? 'tete' : 'buste'} zoom={zone.clavier ? 1.35 : 1.1} {...(parole && { parole })} onToucher={() => reagir((['content', 'fort', 'surpris', 'coucou', 'blase'] as const)[Math.floor(Math.random() * 5)]!)} marge="inset-x-0 top-[env(safe-area-inset-top)] bottom-4" className={zone.clavier ? 'h-[26%] shrink-0' : 'h-[40%] shrink-0'}>
+      <Scene look={look} pose={pose} visage={visage} plan={zone.clavier ? 'tete' : 'buste'} zoom={zone.clavier ? 1.35 : 1.1} {...(parole && { parole })} saut={g.etat.saut} tour={g.etat.tour} onToucher={() => favori ? g.jouer(favori) : reagir((['content', 'fort', 'surpris', 'coucou', 'blase'] as const)[Math.floor(Math.random() * 5)]!)} marge="inset-x-0 top-[env(safe-area-inset-top)] bottom-4" className={zone.clavier ? 'h-[26%] shrink-0' : 'h-[40%] shrink-0'}>
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between px-4 pt-[calc(env(safe-area-inset-top)+8px)] *:pointer-events-auto">
           <div className="grid gap-2">
             <BoutonIcone icone="retour" nom="Retour" onClick={() => { if (window.history.state?.idx > 0) void nav(-1); else void nav('/', { replace: true }) }} />

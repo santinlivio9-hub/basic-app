@@ -13,6 +13,7 @@ import { Portrait } from '../../mascotte/Portrait.tsx'
 import { FIN } from '../../mascotte/repliques/seance.ts'
 import { Bouton, EnTete, Feuille, PageSecondaire, Section } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
+import { useLimite } from '../boutique/limite.ts'
 import { texteSerie } from '../machines/FicheExercice.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
 
@@ -27,6 +28,7 @@ export default function DetailSeance() {
   const nav = useNavigate()
   const [feuille, ouvrir] = useState<'supprimer' | null>(null)
   const [message, setMessage] = useState('')
+  const limite = useLimite()
   const x = useLiveQuery(async () => {
     const [s, toutes, encours] = await Promise.all([db.seances.get(id), db.seances.where('etat').equals('terminee').toArray(), seanceEnCours()])
     const routine = s?.routineId ? await db.routines.get(s.routineId) : undefined
@@ -103,7 +105,7 @@ export default function DetailSeance() {
         {fin && <Bouton variante="principal" className="min-h-[60px] text-lg" onClick={() => void nav('/', { replace: true })}>Fini</Bouton>}
         {fin && differe && <Bouton icone="retablir" onClick={async () => { await enregistrerRoutine({ ...x.routine!, exercices: plan }); setMessage(`« ${x.routine!.nom} » suit maintenant cette séance.`) }}>Mettre à jour la routine</Bouton>}
         {!fin && !x.encours && <Bouton variante="principal" className="min-h-[60px] text-lg" onClick={async () => { await refaireSeance(s); void nav('/seance') }}>Refaire cette séance</Bouton>}
-        {(!s.routineId || !x.routine) && <Bouton icone="liste" onClick={async () => { const r = nouvelleRoutine(s.nom === 'Séance libre' ? 'Ma routine' : s.nom, plan); await enregistrerRoutine(r); void nav(`/routines/${r.id}`) }}>En faire une routine</Bouton>}
+        {(!s.routineId || !x.routine) && <Bouton icone="liste" onClick={async () => { if (!(await limite('routines'))) return; const r = nouvelleRoutine(s.nom === 'Séance libre' ? 'Ma routine' : s.nom, plan); await enregistrerRoutine(r); void nav(`/routines/${r.id}`) }}>En faire une routine</Bouton>}
         {!x.encours && <Bouton icone="crayon" onClick={async () => { await rouvrirSeance(s); void nav('/seance') }}>Corriger cette séance</Bouton>}
         <Bouton variante="danger" icone="corbeille" onClick={() => ouvrir('supprimer')}>Supprimer</Bouton>
       </div>

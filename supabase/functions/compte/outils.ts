@@ -80,3 +80,12 @@ export async function poserMdp(id: string, motdepasse: string): Promise<string |
   if (e) throw e
   return null
 }
+/** Avant de supprimer un compte : son abonnement payé continuerait d'être prélevé. Faux si Stripe n'a pas pu l'arrêter. */
+export async function arreterAbonnement(id: string): Promise<boolean> {
+  const { data, error } = await admin.from('droits').select('abonnement').eq('user_id', id).maybeSingle()
+  if (error) throw error
+  if (!data?.abonnement) return true
+  const r = await fetch(`https://api.stripe.com/v1/subscriptions/${encodeURIComponent(data.abonnement)}`, { method: 'DELETE', headers: { Authorization: `Bearer ${Deno.env.get('STRIPE_SECRET_KEY') ?? ''}` } })
+  // 404 : il n'existe déjà plus.
+  return r.ok || r.status === 404
+}

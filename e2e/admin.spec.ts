@@ -6,6 +6,11 @@ const porter = (p: 'livio' | 'rato', t: string) => ({ ...LOOK_DEFAUT[p].habits, 
 /** Faux serveur : une liste inventée, et la trace de ce que la page demande. */
 async function brancher(page: Page, admin = true) {
   const appels: Record<string, unknown>[] = []
+  const etat = {
+    demandes: [{ id: 3, qui: SAM, nom: 'Sam Essai', objet: 'premium/an', le: new Date().toISOString() }, { id: 4, qui: SAM, nom: 'Sam Essai', objet: 'collection/x-dragon', le: new Date().toISOString() }],
+    droits: { offert_jusqua: null, abo_jusqua: null, a_vie: false, a_vie_source: null as string | null, objets: [] as { objet: string; source: string; le: string }[] },
+    config: {} as object, annonces: [] as object[],
+  }
   const membres = [
     { id: MOI, email: 'alex@exemple.fr', prenom: 'Alex', nom: 'Exemple', naissance: '2001-03-10', nouvelles: true, hote: true, cree_le: '2026-01-01T10:00:00Z', provisoire_le: null, demande_mdp: null, objectif: 'masse', activite: 'modere', seances: 12, derniere: 1, vu: new Date().toISOString() },
     { id: SAM, email: 'sam@exemple.fr', prenom: 'Sam', nom: 'Essai', naissance: '1999-01-02', nouvelles: true, hote: false, cree_le: '2026-01-02T10:00:00Z', provisoire_le: null, demande_mdp: new Date().toISOString(), objectif: null, activite: null, seances: 1, derniere: 1, vu: null },
@@ -29,6 +34,26 @@ async function brancher(page: Page, admin = true) {
     if (b.action === 'admin:provisoire') { membres[1]!.demande_mdp = null; return rendre({ motdepasse: 'ABCD-EFGH-JKMN' }) }
     if (b.action === 'admin:modifier') { Object.assign(membres[1]!, { prenom: b.prenom, nom: b.nom, email: b.email }); return rendre({ fait: true }) }
     if (b.action === 'admin:supprimer') { membres.pop(); return rendre({ fait: true }) }
+    // Premium, boutique et suivi.
+    if (b.action === 'admin:demandes') return rendre(etat.demandes)
+    if (b.action === 'admin:repondre') { etat.demandes = etat.demandes.filter((d) => d.id !== b.numero); return rendre({ fait: true }) }
+    if (b.action === 'admin:droits') return rendre(etat.droits)
+    if (b.action === 'admin:offrir') {
+      if (b.objet === 'premium') Object.assign(etat.droits, { a_vie: b.jours === 0, a_vie_source: 'offert' })
+      else etat.droits.objets.push({ objet: String(b.objet), source: 'offert', le: new Date().toISOString() })
+      return rendre({ personnes: (b.cibles as string[]).length })
+    }
+    if (b.action === 'admin:retirer') { if (b.objet === 'premium') etat.droits.a_vie = false; else etat.droits.objets = etat.droits.objets.filter((o) => o.objet !== b.objet); return rendre({ fait: true }) }
+    if (b.action === 'admin:boutique') return rendre({ config: etat.config, stripe: false })
+    if (b.action === 'admin:regler') { etat.config = b.config as object; return rendre({ config: etat.config, stripe: false }) }
+    if (b.action === 'admin:chiffres') return rendre({
+      inscrits: 2, actifs7: 2, actifs30: 2, premium: 1, ia_mois: 40, ia_entree: 90_000, ia_sortie: 20_000, encaisse_mois: 0, articles: [{ objet: 'collection/x-or', nombre: 1 }],
+      semaines: Array.from({ length: 12 }, (_, i) => ({ lundi: new Date(Date.UTC(2026, 9, 5 + 7 * i)).toISOString().slice(0, 10), seances: [0, 2, 5, 4, 7, 6, 9, 8, 11, 10, 12, 3][i], personnes: 2, inscrits: i === 9 ? 1 : 0 })),
+    })
+    if (b.action === 'admin:annonces') return rendre(etat.annonces)
+    if (b.action === 'admin:annoncer') { etat.annonces.unshift({ id: 7, titre: b.titre, texte: b.texte, pour: b.pour, le: new Date().toISOString(), fin: new Date(Date.now() + Number(b.jours) * 86_400_000).toISOString() }); return rendre({ fait: true }) }
+    if (b.action === 'admin:retirer_annonce') { etat.annonces = []; return rendre({ fait: true }) }
+    if (b.action === 'admin:journal') return rendre([{ id: 1, action: 'offrir', cible: 'Sam Essai', detail: 'collection/x-or', le: new Date().toISOString() }])
     if (b.action === 'admin:envoyer') return rendre({ personnes: (b.cibles as string[]).length })
     return rendre({ erreur: 'action' }, 400)
   })
@@ -106,4 +131,65 @@ test('administration : voir comment chacun habille Livio et Rato', async ({ page
   // Déjà photographiée : elle revient sans 3D, dès qu'on descend jusqu'à elle.
   await page.getByRole('figure').filter({ hasText: 'Super-héros' }).scrollIntoViewIfNeeded()
   await expect(page.getByRole('img', { name: 'Rato : Super-héros', exact: true })).toBeVisible()
+})
+
+test('administration : offrir, répondre aux demandes, reprendre', async ({ page }) => {
+  const appels = await brancher(page)
+  await page.getByRole('button', { name: 'Refuser Tenue Dragon à Sam Essai' }).click()
+  await expect(page.getByText('Demande refusée')).toBeVisible()
+  await page.getByRole('button', { name: 'Offrir Premium, 1 an à Sam Essai' }).click()
+  await expect(page.getByRole('heading', { name: 'Demandes' })).toHaveCount(0)
+  expect(appels.filter((a) => a.action === 'admin:repondre').map(({ numero, accord }) => [numero, accord])).toEqual([[4, false], [3, true]])
+
+  await page.getByRole('button', { name: /^Sam Essai/ }).click()
+  await expect(page.getByText('Compte gratuit')).toBeVisible()
+  await page.getByRole('button', { name: 'Offrir quelque chose' }).click()
+  await page.getByRole('button', { name: 'À vie' }).click()
+  await page.getByRole('button', { name: 'Offrir à 1 personne' }).click()
+  await expect(page.getByText('À vie, offert')).toBeVisible()
+  await page.getByRole('button', { name: 'Offrir quelque chose' }).click()
+  await page.getByRole('radio', { name: 'Tenues et articles' }).click()
+  await page.getByRole('checkbox', { name: 'Lingot' }).click()
+  await page.getByRole('button', { name: 'Offrir à 1 personne' }).click()
+  await expect(page.getByText('Tenue Lingot')).toBeVisible()
+  expect(appels.filter((a) => a.action === 'admin:offrir').map(({ cibles, objet, jours }) => [cibles, objet, jours])).toEqual([[[SAM], 'premium', 0], [[SAM], 'collection/x-or', 0]])
+  await page.getByRole('button', { name: 'Retirer le Premium offert' }).click()
+  await expect(page.getByText('Compte gratuit')).toBeVisible()
+  await page.getByRole('button', { name: 'Retirer Tenue Lingot' }).click()
+  await expect(page.getByText('Tenue Lingot')).toHaveCount(0)
+})
+
+test('administration : régler la boutique, lire les chiffres, publier un message', async ({ page }) => {
+  const appels = await brancher(page)
+  await page.getByRole('radio', { name: 'Boutique' }).click()
+  // Sans clé Stripe, le paiement ne s'ouvre pas.
+  await expect(page.getByText('Paiement par carte : fermé')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Enregistrer' })).toHaveCount(0)
+  await page.getByRole('textbox', { name: 'Prix : Un mois' }).fill('2,49')
+  await page.getByRole('combobox', { name: 'Accès : Lingot' }).selectOption('gratuit')
+  await page.getByRole('textbox', { name: 'Prix : Dragon' }).fill('3.5')
+  await page.getByRole('combobox', { name: 'janvier' }).selectOption('x-or')
+  await page.getByRole('button', { name: 'Enregistrer' }).click()
+  await expect(page.getByText('Boutique enregistrée')).toBeVisible()
+  const { config } = appels.find((a) => a.action === 'admin:regler') as unknown as { config: { prix: object; articles: object; mois: string[]; paiement: boolean; tarifs: Record<string, object> } }
+  expect(config).toMatchObject({ paiement: false, prix: { mois: 249, an: 1499, vie: 3999 }, articles: { 'collection/x-or': { mode: 'gratuit' }, 'collection/x-dragon': { prix: 350 } } })
+  expect(config.mois).toHaveLength(12)
+  expect(config.mois[0]).toBe('x-or')
+  // Ce qui est gratuit n'est plus en vente.
+  expect(config.tarifs['collection/x-or']).toBeUndefined()
+  expect(config.tarifs['collection/x-dragon']).toEqual({ nom: 'Tenue Dragon', prix: 350 })
+
+  await page.getByRole('radio', { name: 'Chiffres' }).click()
+  await expect(page.getByRole('img', { name: /^Séances par semaine : 0, 2, 5/ })).toBeVisible()
+  await expect(page.getByText('environ 0,02 $')).toBeVisible()
+
+  await page.getByRole('radio', { name: 'Messages' }).click()
+  await page.getByLabel('Titre').fill('Nouvelle tenue')
+  await page.getByLabel('Message', { exact: true }).fill('Le Dragon est là.')
+  await page.getByRole('button', { name: '30 jours' }).click()
+  await page.getByRole('button', { name: 'Publier' }).click()
+  await expect(page.getByText('Le Dragon est là.')).toBeVisible()
+  await expect(page.getByText('Offert : Sam Essai')).toBeVisible()
+  await page.getByRole('button', { name: 'Retirer le message Nouvelle tenue' }).click()
+  await expect(page.getByText('Le Dragon est là.')).toHaveCount(0)
 })

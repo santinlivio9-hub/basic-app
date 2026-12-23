@@ -21,8 +21,10 @@ export function ilYA(t: number, maintenant: number): string {
   return `il y a ${Math.floor(j / 30.4)} mois`
 }
 
-export const dateLongue = (t: number): string => new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) })
-export const dateCourte = (t: number): string => new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: '2-digit' }) })
+/** En français, le premier du mois se dit « 1er ». */
+export const premier = (t: string): string => t.replace(/(^|\s)1(?=\s\p{L})/u, '$11er')
+export const dateLongue = (t: number): string => premier(new Date(t).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }) }))
+export const dateCourte = (t: number): string => premier(new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', ...(new Date(t).getFullYear() === new Date().getFullYear() ? {} : { year: '2-digit' }) }))
 
 /** Jours d'un mois en semaines commençant le lundi ; null hors du mois. */
 export function grilleMois(annee: number, mois: number): (number | null)[][] {

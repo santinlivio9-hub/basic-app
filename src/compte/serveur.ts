@@ -1,3 +1,5 @@
+import type { Droits } from '../domaine/premium.ts'
+
 /** Le serveur des comptes (Supabase, Paris). Seul fichier qui parle au réseau. */
 const ADRESSE = 'https://wbltxyoujuxfgqfutgdp.supabase.co'
 /** Clé publique, faite pour être dans l'appli : sans session, elle ne donne accès à rien. */
@@ -61,6 +63,14 @@ export async function lireFiche(acces: string): Promise<Fiche> {
   return { prenom: f.prenom, nom: f.nom, naissance: f.naissance, nouvelles: f.nouvelles, provisoire: !!f.provisoire_le }
 }
 
+/** Premium, articles reçus, réglages de la boutique et annonces. */
+export const lireDroits = (acces: string) => demander<Droits>('/rest/v1/rpc/mes_droits', {}, acces)
+/** Demande un objet à l'administrateur. */
+export const demanderObjet = (acces: string, objet: string) => demander<unknown>('/rest/v1/rpc/demander', { objet }, acces)
+/** Ouvre la page de paiement, ou celle où l'on gère son abonnement. Elle est chez Stripe : aucune carte ne passe par l'appli. */
+export const ouvrirPaiement = async (acces: string, objet: string) => (await demander<{ url: string }>('/functions/v1/paiement', { action: 'payer', objet }, acces)).url
+export const ouvrirAbonnement = async (acces: string) => (await demander<{ url: string }>('/functions/v1/paiement', { action: 'gerer' }, acces)).url
+
 export const lireDocuments = (acces: string, apres: number, limite: number) => demander<Document[]>(`/rest/v1/documents?select=nom_table,id,data,modifie_le,appareil,version&version=gt.${apres}&order=version&limit=${limite}`, undefined, acces)
 export const envoyerDocuments = (acces: string, docs: Envoi[], appareil: string) => demander<number>('/rest/v1/rpc/pousser', { docs, appareil }, acces)
 
@@ -83,6 +93,12 @@ const MESSAGES: Record<string, string> = {
   motdepasse: 'Mot de passe refusé : 8 à 72 caractères, et pas trop facile à deviner.',
   existe: 'Un compte existe déjà avec cet e-mail. Connecte-toi.',
   identifiants: 'E-mail ou mot de passe incorrect.',
+  arret: 'L’abonnement payé n’a pas pu être arrêté, donc le compte n’est pas supprimé. Réessaie dans un moment.',
+  ferme: 'Le paiement n’est pas ouvert.',
+  objet: 'Cet article n’est pas en vente.',
+  deja: 'Tu l’as déjà. Appuie sur « Retrouver mes achats ».',
+  abonne: 'Arrête d’abord ton abonnement, puis prends le Premium à vie.',
+  abonnement: 'Aucun abonnement payant à gérer.',
   over_request_rate_limit: 'Trop d’essais. Attends quelques minutes.',
 }
 export function messageErreur(e: unknown): string {

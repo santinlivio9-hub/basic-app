@@ -18,7 +18,7 @@ export function Scene({ className = '', marge = 'inset-0', children, ...p }: Omi
   const rater = () => setEchec(true)
   return (
     <div className={`relative overflow-hidden ${className}`}>
-      <Fond id={p.look.fond} className="absolute inset-0 size-full" />
+      <Fond id={p.look.fond} className="vivant absolute inset-0 size-full" />
       <div className={`absolute ${marge}`}>
         {echec
           ? <button type="button" aria-label="Toucher la mascotte" onClick={p.onToucher} className="block size-full"><Attente plan={p.plan === 'pied' ? 'pied' : 'buste'} /></button>

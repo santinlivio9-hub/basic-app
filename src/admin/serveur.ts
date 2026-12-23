@@ -1,4 +1,5 @@
 import { demander, ErreurServeur, messageErreur, ouvrirSession, prolonger, type Session } from '../compte/serveur.ts'
+import type { ConfigBoutique } from '../domaine/premium.ts'
 import type { LigneMascotte } from './mascottes.ts'
 import type { Doc } from './routines.ts'
 
@@ -6,8 +7,20 @@ import type { Doc } from './routines.ts'
 export interface Membre {
   id: string; email: string; prenom: string; nom: string; naissance: string | null; nouvelles: boolean; hote: boolean
   cree_le: string; provisoire_le: string | null; demande_mdp: string | null; objectif: 'seche' | 'maintien' | 'masse' | null
-  seances: number; derniere: number | null; vu: string | null
+  seances: number; derniere: number | null; vu: string | null; premium: boolean
 }
+export interface Demande { id: number; qui: string; nom: string; objet: string; le: string }
+export interface DroitsAdmin {
+  offert_jusqua: string | null; abo_jusqua: string | null; a_vie: boolean; a_vie_source: 'offert' | 'achat' | null
+  objets: { objet: string; source: 'offert' | 'achat' | 'mois'; le: string }[]
+}
+export interface Chiffres {
+  inscrits: number; actifs7: number; actifs30: number; premium: number; ia_mois: number; ia_entree: number; ia_sortie: number; encaisse_mois: number
+  semaines: { lundi: string; seances: number; personnes: number; inscrits: number }[]
+  articles: { objet: string; nombre: number }[]
+}
+export interface AnnonceEnvoyee { id: number; titre: string; texte: string; pour: 'tous' | 'premium' | 'gratuit'; le: string; fin: string }
+export interface LigneJournal { id: number; action: string; cible: string; detail: string; le: string }
 export interface SeanceFaite { nom: string; debut: number; fin: number | null; exercices: number }
 
 // Gardée le temps de l'onglet : fermer la page déconnecte.
@@ -34,9 +47,24 @@ export const supprimerMembre = (id: string) => agir<unknown>('supprimer', { id }
 export const lireMesRoutines = () => agir<Doc[]>('routines')
 export const envoyer = (cibles: string[], docs: Doc[]) => agir<{ personnes: number }>('envoyer', { cibles, docs })
 
+export const lireDroits = (id: string) => agir<DroitsAdmin>('droits', { id })
+/** `jours` ne compte que pour le Premium ; 0 = à vie. */
+export const offrir = (cibles: string[], objet: string, jours: number) => agir<{ personnes: number }>('offrir', { cibles, objet, jours })
+export const retirer = (id: string, objet: string) => agir<unknown>('retirer', { id, objet })
+export const lireDemandes = () => agir<Demande[]>('demandes')
+export const repondre = (numero: number, accord: boolean) => agir<unknown>('repondre', { numero, accord })
+export const lireBoutique = () => agir<{ config: Partial<ConfigBoutique>; stripe: boolean }>('boutique')
+export const regler = (config: ConfigBoutique) => agir<{ config: ConfigBoutique; stripe: boolean }>('regler', { config })
+export const lireChiffres = () => agir<Chiffres>('chiffres')
+export const lireAnnonces = () => agir<AnnonceEnvoyee[]>('annonces')
+export const annoncerATous = (a: { titre: string; texte: string; pour: AnnonceEnvoyee['pour']; jours: number }) => agir<unknown>('annoncer', a)
+export const retirerAnnonce = (numero: number) => agir<unknown>('retirer_annonce', { numero })
+export const lireJournal = () => agir<LigneJournal[]>('journal')
+
 /** Faut-il redemander le mot de passe ? */
 export const finie = (e: unknown) => e instanceof ErreurServeur && ['session', 'reconnexion', 'refresh_token_not_found', 'refresh_token_already_used', 'session_not_found'].includes(e.code)
 export const dire = (e: unknown) => {
   const c = e instanceof ErreurServeur ? e.code : ''
-  return c === 'existe' ? 'Un autre compte a déjà cet e-mail.' : c === 'inconnu' ? 'Ce compte n’existe plus.' : c === 'age' ? 'Date refusée : il faut avoir 15 ans.' : messageErreur(e)
+  return c === 'existe' ? 'Un autre compte a déjà cet e-mail.' : c === 'inconnu' ? 'Ce compte n’existe plus.' : c === 'age' ? 'Date refusée : il faut avoir 15 ans.'
+    : c === 'stripe' ? 'Ajoute d’abord tes deux clés Stripe dans Supabase.' : c === 'reglages' ? 'Un prix ou un réglage n’est pas valable.' : c === 'traitee' ? 'Cette demande a déjà une réponse. Actualise la page.' : messageErreur(e)
 }

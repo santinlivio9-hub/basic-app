@@ -3,6 +3,7 @@ import { useMemo, useRef } from 'react'
 import { useNavigate } from 'react-router'
 import { demarrerRoutine, demarrerSeance, seanceEnCours } from '../../db/actions.ts'
 import { db } from '../../db/base.ts'
+import { demarrerCoach, useSuivi } from '../../db/coach.ts'
 import type { Routine } from '../../db/types.ts'
 import { ilYA } from '../../domaine/dates.ts'
 import { prochaineRoutine } from '../../domaine/routines.ts'
@@ -15,8 +16,9 @@ export function useDemarrage(t: number) {
     const [routines, dossiers, encours, faites] = await Promise.all([db.routines.orderBy('ordre').toArray(), db.dossiers.orderBy('ordre').toArray(), seanceEnCours(), db.seances.where('etat').equals('terminee').toArray()])
     return { routines, dossiers, encours: encours ?? null, faites: faites.sort((a, b) => b.debut - a.debut) }
   })
+  const coach = useSuivi()
   const prochaine = useMemo(() => (x ? prochaineRoutine(x.routines, x.faites) : null), [x])
-  if (!x) return null
+  if (!x || coach === undefined) return null
 
   const partir = async (f: () => Promise<string>) => {
     if (lance.current) return
@@ -28,6 +30,9 @@ export function useDemarrage(t: number) {
   return {
     ...x,
     prochaine,
+    /** Séance du Coach à faire ; nul sans programme, ou une fois fini. */
+    coach: coach && !coach.ou.fini ? coach : null,
+    lancerCoach: () => { if (coach) void partir(() => demarrerCoach(coach)) },
     lancer: (r: Routine) => void partir(() => demarrerRoutine(r)),
     libre: () => void partir(() => demarrerSeance('Séance libre', [])),
     derniereFois: (r: Routine) => {

@@ -35,7 +35,7 @@ export function conseiller(d: Donnees, e: Exercice, machineId: string, fourchett
   })
 }
 
-async function preparerExercice(d: Donnees, plan: Omit<RoutineExercice, 'uid'>): Promise<ExerciceSeance | null> {
+export async function preparerExercice(d: Donnees, plan: Omit<RoutineExercice, 'uid'>): Promise<ExerciceSeance | null> {
   const e = d.exercice(plan.exerciceId)
   if (!e) return null
   const r = d.reglageExercice(e.id)
@@ -70,11 +70,15 @@ export const seriesDefaut = (e: Exercice): TypeSerie[] => (e.mesure === 'cardio'
 export async function demarrerSeance(nom: string, plans: Omit<RoutineExercice, 'uid'>[], routineId: string | null = null): Promise<string> {
   const d = await lireDonnees()
   const exercices = (await Promise.all(plans.map((p) => preparerExercice(d, p)))).filter((e) => e !== null)
+  return ouvrirSeance(d, nom, exercices, { routineId })
+}
+
+export function ouvrirSeance(d: Donnees, nom: string, exercices: ExerciceSeance[], plus: Pick<Seance, 'routineId' | 'coach'>): Promise<string> {
   return db.transaction('rw', db.seances, async () => {
     const deja = await seanceEnCours()
     if (deja) return deja.id
     const vide: Seance = {
-      id: uid(), nom, routineId, clubId: d.club.id, debut: Date.now(), fin: null, etat: 'en_cours', exercices: [], exerciceIds: [], chrono: null, exerciceActif: null, note: '', source: 'app',
+      id: uid(), nom, ...plus, clubId: d.club.id, debut: Date.now(), fin: null, etat: 'en_cours', exercices: [], exerciceIds: [], chrono: null, exerciceActif: null, note: '', source: 'app',
     }
     const s = avecExercices(vide, exercices)
     await db.seances.add(s)
