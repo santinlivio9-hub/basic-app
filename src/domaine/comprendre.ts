@@ -1,4 +1,4 @@
-import { normaliser } from './recherche.ts'
+import { distance, normaliser } from './recherche.ts'
 
 /**
  * Comprend un message, sans réseau : une suite de motifs, du plus grave au plus vague. Le premier qui convient gagne.
@@ -8,6 +8,22 @@ export type Sujet = (typeof SUJETS)[number][0]
 
 /** Comme `normaliser`, mais garde les nombres à virgule et les « ? ». */
 export const plat = (t: string): string => t.toLowerCase().replace(/œ/g, 'oe').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/(\d)\s?,\s?(\d)/g, '$1.$2').replace(/×/g, ' x ').replace(/[^a-z0-9.?%+/]+/g, ' ').replace(/(?<!\d)\.|\.(?!\d)/g, ' ').replace(/\s+/g, ' ').trim()
+
+const SMS: [RegExp, string][] = [
+  [/(?<!\d ?)\bg (?!de\b|d\b)/g, 'j ai '], [/\bj ?ai\b|\bjai\b|\bj aie\b/g, 'j ai'], [/\b(chui|chuis|jsui|jsuis|j suis|chu)\b/g, 'je suis'], [/\bj ?(peu|peux) /g, 'je peux '], [/\bjveux?\b/g, 'je veux'], [/\bjfais?\b/g, 'je fais'], [/\bjvais?\b/g, 'je vais'], [/\bjm\b/g, 'je m'],
+  [/\b(pk|pq|prq|pkoi|pourkoi)\b/g, 'pourquoi'], [/\b(ajd|auj|ojd|aujourdhui)\b/g, 'aujourd hui'], [/\bbcp\b/g, 'beaucoup'], [/\b(pcq|pck|psk|pasque)\b/g, 'parce que'], [/\b(koi|kwa)\b/g, 'quoi'], [/\bct\b/g, 'c etait'], [/\b(dmn|2main|dem1)\b/g, 'demain'], [/\bcb\b/g, 'combien'], [/\b(mtn|mnt)\b/g, 'maintenant'], [/\b(flm|flemme+|flemm)\b/g, 'flemme'], [/\bptn\b/g, 'putain'], [/\bdsl\b/g, 'desole'], [/\bqd\b/g, 'quand'], [/\btt\b/g, 'tout'], [/\bds\b(?= (la|le|les|mon|ma|une?)\b)/g, 'dans'], [/\bpr\b(?= (le|la|les|mon|ma|mes)\b)/g, 'pour'], [/\bkess?\b/g, 'qu est ce'], [/\b(oklm|tranquilou)\b/g, 'tranquille'], [/\bmdrr+\b/g, 'mdr'], [/\bsava\b/g, 'ca va'],
+]
+/** Abréviations de messages : « chui kc jai pa envi » se lit comme du français. Garde les nombres et les « ? ». */
+export const deplier = (texte: string): string => SMS.reduce((t, [m, r]) => t.replace(m, r), plat(texte)).replace(/\b(pa)\b(?! ?pa)/g, 'pas').replace(/\benvi\b/g, 'envie').replace(/\s+/g, ' ').trim()
+
+/** Mots que l'on corrige quand rien n'est compris : une faute de frappe, pas plus. */
+const MOTS_CLES = 'flemme fatigue motivation courbatures proteines entrainement programme exercice creatine sommeil records epaules pectoraux biceps triceps echauffement recette calories etirement stagne progresse musculation debutant alcool'.split(' ')
+/** Une faute de frappe dans un mot important : « couratures », « protiene ». */
+const corriger = (t: string) => t.split(' ').map((m) => (m.length < 6 ? m : MOTS_CLES.find((k) => m !== k && distance(m, k, 1) <= 1) ?? m)).join(' ')
+
+const NB = '\\d+(?:\\.\\d+)?|une?|deux|trois|quatre|cinq|six|sept|huit|dix|quinze|vingt|trente'
+const JOUR = '(?:apres )?demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|ce week ?end|(?:la semaine|le mois) prochaine?|en janvier|plus tard'
+const SPORT = 'entrain\\w*|salle|seance|muscu\\w*|sport|bouge\\w*'
 
 const PARTIES = 'epaules?|genoux?|dos|poignets?|coudes?|chevilles?|nuque|cou|hanches?|cuisses?|mollets?|bras|jambes?|pieds?|cotes|lombaires?|pectoraux|pecs?|biceps|triceps|ischios?|adducteurs?|main|doigts?|avant bras|trapezes?'
 
@@ -23,6 +39,17 @@ const SUJETS = [
   ['maigrirvite', /(perdre|maigrir|secher|fondre|mincir).{0,30}(vite|rapid|en (une|un|deux|1|2) (semaine|mois|jour))|regime (express|strict|eclair)|(sauter|saute) (le|les|mes|un|des) (repas|dejeuner|diner|petit)/],
   ['age', /quel age (as|t|a)|t as quel age|tu as quel age/],
 
+  // Ce qui se dit de soi : à lire avant les demandes, qui partagent leurs mots.
+  ['effort', new RegExp(`(j ai|je viens de|on a) .{0,10}(fait|faire|couru|courir|marche|nage|roule|pedale|enchaine|tenu) .{0,12}\\b(${NB}) ?(pompes?|tractions?|abdos?|crunchs?|squats?|fentes?|dips|burpees?|km|kilometres?|min|minutes?|heures?|h|longueurs?|pas)\\b(?! de repos)`)],
+  ['absence', new RegExp(`(ca fait|depuis) .{0,14}\\b(${NB}) (jours?|semaines?|mois|ans?)\\b.{0,34}(${SPORT}|pas alle|rien f)|\\b(pas|plus|rien)\\b .{0,26}(depuis|ca fait) .{0,14}(jours?|semaines?|mois|ans?|longtemps)|(ca fait|depuis) (super |tres |trop )?longtemps.{0,34}(${SPORT})`)],
+  ['promesse', new RegExp(`(j irai|j y vais|j y retourne|je (le |la |m y |m )?(ferai|fais|mets|mettrai|remets|remettrai|reprends|reprendrai|recommence|commence|commencerai)|on verra( ca)?|ca sera|ce sera|plutot|je bosse) (.{0,18} )?(${JOUR})\\b|\\b(${JOUR}) (j y vais|j irai|je (le |la |m y )?(fais|ferai|mets|remets|reprends|commence)|promis|c est sur)|^(${JOUR})$`)],
+  ['doute', /j (y )?arrive (pas|plus|jamais|a rien)$|j y arrive (pas|plus|jamais)|je suis (trop |vraiment |tellement )?(nul|naze|faible|mauvais)|ca sert a rien|pas (fait|faite) pour (ca|la muscu|le sport)|je (n )?y arriverai (pas|jamais)|trop dur pour moi/],
+  ['compare', /(mon|ma|mes|un|le) (pote|potes|copain|copine|frere|soeur|ami|amis|cousin|collegue|gars) .{0,20}(souleve|pousse|met plus|tire|fait plus|est plus)|(plus fort|mieux|plus lourd) que moi/],
+  ['ennui', /je m (ennuie|emmerde)|je me fais chier|rien a faire|sais pas quoi faire|\bennui/],
+  ['ecran', /jeux? video|\b(la|ma) (console|manette|play)\b|playstation|\bps5|xbox|fortnite|valorant|tik ?tok|scroll|(un dernier|encore un) episode/],
+  ['juron', /^(oh )?(putain|bordel|merde|fait chier|fuck|punaise|mince|zut|la vache)( .{0,10})?$/],
+  ['ettoi', /^(et |sinon )*toi( .{0,14})?( ?\?)?$|\bet toi ?\?+$/],
+
   // Actions et chiffres.
   ['annuler', /^(annule|supprime|efface|retire)( (ca|le|tout|la derniere|le dernier).*)?$/],
   ['poids', /(je (pese|fais)|(mon )?poids( est| c est| du jour)?|la balance( dit| affiche)?|pesee|suis a|note( mon poids)?) ?(a |de |: ?)?(\d{2,3}(\.\d+)?)( ?(kg|kilos?))?$|^(\d{2,3}(\.\d+)?) ?(kg|kilos?)( ce matin| a jeun| aujourd hui)?$/],
@@ -30,7 +57,7 @@ const SUJETS = [
   ['calculrm', /\d{2,3}(\.\d+)? ?(kg|kilos?)? ?(x|fois|pour) ?\d{1,2}\b|\d{2,3}(\.\d+)? ?(kg|kilos?)? ?(x|fois|pour|sur|a|,)? ?\d{1,2} ?(x|fois|rep|repet)|\d{1,2} ?(x|rep\w*|fois) ?(a|avec|de|x)? ?\d{2,3}(\.\d+)?( ?(kg|kilos?))?|\d{2,3} ?x ?\d{1,2}\b/],
   ['poidsevolution', /(combien|j ai) .{0,12}(perdu|pris|grossi|maigri)|evolution .{0,8}poids|(mon|courbe).{0,10} poids|mon poids|je pese combien|combien je pese/],
   ['valeuraliment', /(combien|quoi|quelle?s?|y a t il|c est).{0,16}(calorie|kcal|proteine|prot|glucide|lipide|macro)s?\b.{0,14}(dans|d un|d une|du|des|de la|de l|pour \d)|(calorie|kcal|proteine|glucide|lipide|macro)s? (dans|d un|d une|du|des|de la|pour) |c est calorique/],
-  ['proteinescombien', /combien .{0,14}prot(eine)?s?\b|(mes|quota).{0,10}proteine|proteines? (par jour|il me|me manque|reste)|assez de proteine/],
+  ['proteinescombien', /combien .{0,14}prot(eine)?s?\b|(mes|quota).{0,10}proteine|proteines? (par jour|il me|me manque|reste)|assez de proteine|^(les |mes )?proteines?( ?\?)?$/],
   ['quota', /(combien|quoi).{0,16}(il me reste|reste|kcal|calorie)|(mes|mon|nombre de) (calorie|kcal|macro|quota)|il me reste (combien|quoi)|\bquota\b|\bmacros?\b|bilan (du jour|de la journee|repas)/],
   ['idee', /(quoi|qu est ce que? (je|j)).{0,14}(mange|manger|bouffe|grignoter|cuisine)|(mange|manger|bouffe|cuisine)\w* quoi|idees? (de |d )?(repas|recette|diner|dejeuner|petit|collation|gouter|encas)|recette|j ai (tres |trop |super )?(faim|la dalle)|\bg (faim|la dalle)|petit creux|menu|bon (petit ?dej|gouter|diner|repas)|(pas|rien) (encore )?mange\b/],
   ['lancer', /(lance|demarre|commence|on (y )?(va|commence|attaque)|je (commence|demarre|lance|vais)|c est parti pour).{0,20}(seance|entrainement|muscu|salle)|^(on s entraine|(allez )?on y va|allez on y va|go|let s go|c est parti)$/],
@@ -81,14 +108,14 @@ const SUJETS = [
   ['bras', /\bbras\b|biceps|triceps|\bcurls?\b/],
   ['dos', /\bdos\b|tractions?|\btirage/],
   ['abdos', /abdos?|abdominaux|tablettes?|gainage|six ?pack/],
-  ['jourrepos', /jour (de |off|sans )|\brepos\b|\boff\b|recuperation|recup/],
+  ['jourrepos', /jour (de |off|sans )|je me repose|\brepos\b|\boff\b|recuperation|recup/],
 
   // Humeurs.
   ['flemme', /flemme|(pas|plus|aucune) (trop )?(envie|motiv)|motivation|demotiv|paresse|procrastin|j irai demain|demain j y vais|(pas|plus) le courage|envie de rien/],
-  ['pasletemps', /(pas|plus) (trop |assez )?le temps|pas de temps|deborde|trop de (boulot|travail|cours|devoirs)|emploi du temps/],
+  ['pasletemps', /\bj ai (que |juste |seulement )?\d+ ?(min|minutes?)\b|(pas|plus) (trop |assez )?le temps|pas de temps|deborde|trop de (boulot|travail|cours|devoirs)|emploi du temps/],
   ['fatigue', /fatigue|creve\b|\bkc\b|\bko\b|epuise|\bhs\b|mort de fatigue|suis (mort|morte|vide)\b|claque\b|lessive|sommeil/],
   ['stress', /stress|angoiss|anxie|pression|\bpanique|\bexam|partiel|\bds\b|oral\b/],
-  ['triste', /triste|deprim|mal au moral|pas (trop )?(bien|le moral|la forme)|(ca |sa )va pas|ca va mal|\bseule?\b|pleur|rupture|largue|\bdecu|moral a zero|je suis (trop |vraiment )?nul/],
+  ['triste', /triste|je (ne )?vaux rien|je suis une merde|personne m aime|deprim|mal au moral|pas (trop )?(bien|le moral|la forme)|(ca |sa )va pas|ca va mal|\bseule?\b|pleur|rupture|largue|\bdecu|moral a zero|je suis (trop |vraiment )?nul/],
   ['colere', /enerve|\bcolere|\brage\b|vener|saoule|ca me gonfle|marre/],
   ['rate', /(j ai |je me suis )?(rate|foire|echoue|loupe|craque|pas reussi|pas pu|lache la barre)/],
   ['joie', /(trop|super|hyper|tres) (content|heureu|bien|cool)|heureu|je suis (content|fier|au top|en forme)|au top|la patate|nickel|genial|youpi|trop bien/],
@@ -125,7 +152,7 @@ const SUJETS = [
   ['bonnenuit', /bonne nuit|je vais (dormir|au lit|me coucher)|\bdodo\b/],
   ['aurevoir', /au revoir|\bbye|\bciao|a plus|a demain|a bientot|\btchao|a toute|bonne (journee|soiree|aprem)|salut a|j y vais/],
   ['bonjour', /^(bonjour|salut|coucou|hello|hey|yo|wesh|slt|bjr|cc|bonsoir|re|hola|he|eh|allo|ola)\b(?!.*\b(ca|tu) vas?\b)/],
-  ['cava', /(ca|sa|tu) va\b|comment (tu vas|vas tu|allez)|la forme|quoi de neuf|bien ou quoi|tu fais quoi|ca dit quoi/],
+  ['cava', /(ca|sa|tu) va\b|comment (tu vas|vas tu|allez|ca se passe)|la forme|quoi de neuf|bien ou quoi|tu fais quoi|ca dit quoi/],
   ['cavabien', /^(ca va|bien|super|tranquille|nickel|oui ca va|en forme|pepouze|tres bien|pas mal|impec)( et toi)?$/],
   ['heure', /quelle heure|l heure qu il est/],
   ['date', /(quel jour|quelle date|on est (le )?(quel|quand))/],
@@ -154,9 +181,13 @@ export const NOMS_SUJETS: readonly Sujet[] = SUJETS.map(([id]) => id)
 
 /** Sujet du message, ou null si rien ne convient. `sauf` : sujets à ignorer, quand on a déjà tenté. */
 export function sujetDe(texte: string, sauf: ReadonlySet<string> = new Set()): Sujet | null {
-  const t = plat(texte)
+  const t = deplier(texte)
   if (!normaliser(t)) return null
-  return SUJETS.find(([id, r]) => !sauf.has(id) && r.test(t))?.[0] ?? null
+  const lire = (x: string) => SUJETS.find(([id, r]) => !sauf.has(id) && r.test(x))?.[0] ?? null
+  const s = lire(t)
+  if (s && s !== 'question' && s !== 'pourquoi') return s
+  const x = corriger(t)
+  return (x !== t && lire(x)) || s
 }
 /** Réponses qui restent les mêmes dans tous les tons. */
 export const GRAVES: ReadonlySet<string> = new Set(['detresse', 'urgence', 'tca'])

@@ -10,7 +10,7 @@ export function normaliser(t: string): string {
 }
 
 /** Distance d'édition avec transposition, abandonnée dès qu'elle dépasse `max`. */
-function distance(a: string, b: string, max: number): number {
+export function distance(a: string, b: string, max: number): number {
   if (Math.abs(a.length - b.length) > max) return max + 1
   let avant: number[] = []
   let ligne = Array.from({ length: b.length + 1 }, (_, i) => i)

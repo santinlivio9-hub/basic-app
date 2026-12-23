@@ -1,9 +1,10 @@
 import type { Banque } from '../../domaine/repliques.ts'
+import { epicer } from './trash.ts'
 
 /** Un conseil = une phrase selon le ton, puis un fait qui ne change pas d'un ton à l'autre. Sources : docs/conseils-sources.md. */
 export type Conseil = Banque & { faits: string }
 
-export const CONSEILS_DITS = {
+export const CONSEILS_DITS = epicer('conseils', {
   combienseances: {
     faits: `Repère : 2 à 4 séances par semaine, avec chaque muscle travaillé deux fois. Trois séances régulières valent mieux que cinq une semaine sur deux.
       Deux séances complètes suffisent pour progresser. À partir de quatre, sépare haut et bas du corps.`,
@@ -504,4 +505,4 @@ export const CONSEILS_DITS = {
       T'as pas encore essayé de dormir huit heures, et tu penses à ça ?
       Pas de raccourci qui te détruit le cœur. Fin de la discussion.`,
   },
-} satisfies Record<string, Conseil>
+} satisfies Record<string, Conseil>)

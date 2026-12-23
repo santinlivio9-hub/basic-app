@@ -1,7 +1,8 @@
 import type { Banque } from '../../domaine/repliques.ts'
+import { epicer } from './trash.ts'
 
 /** Petites bulles pendant la séance et dans Manger. Courtes : on les lit entre deux séries. */
-export const PENDANT = {
+export const PENDANT = epicer('seance', {
   debut: {
     gentil: `C'est parti ! Échauffe-toi bien.
       Je suis là. On y va tranquillement.
@@ -106,10 +107,10 @@ export const PENDANT = {
     mechant: `Quota atteint. T'as plus d'excuse pour demain.
       Bon. T'as bien mangé. J'ai rien à dire. Circule.`,
   },
-} satisfies Record<string, Banque>
+} satisfies Record<string, Banque>)
 
 /** Sur le bilan, juste après avoir terminé. */
-export const FIN = {
+export const FIN = epicer('fin', {
   finie: {
     gentil: `{seriesd}, et chacune compte. Bravo, vraiment !
       Séance terminée ! Bois un coup d'eau, tu l'as mérité.
@@ -148,4 +149,4 @@ export const FIN = {
     mechant: `Zéro série. ZÉRO. C'était pour la clim ?
       T'as terminé une séance vide. Il fallait oser.`,
   },
-} satisfies Record<string, Banque>
+} satisfies Record<string, Banque>)

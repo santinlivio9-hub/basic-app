@@ -73,6 +73,7 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | I. Sécurité | Fait. Essais limités, inscription seulement par l'appli, images contrôlées par la base, aucune clé secrète dans le code |
 | J. Première ouverture et administration | Fait. Accueil unique, inscription libre avec fiche (15 ans au moins), informations du corps et objectif, mot de passe provisoire ; page `/admin/` séparée : inscrits, fiches, séances types, e-mails |
 | K. Mascottes plus précises | Fait. Corps et visages resculptés, environ 225 articles contre 110, barbes, couleurs de cheveux, objets en main ; image immédiate, puis 3D |
+| L. Réponses précises et crues | Fait. Reprend les mots du message, comprend abréviations et fautes, suit la conversation, compare aux vrais records ; mode méchant avec gros mots |
 
 ### Phase 5 : progression, statistiques, import
 Volume par muscle, courbes de 1RM, import Hevy (après lecture des vraies colonnes), export CSV.

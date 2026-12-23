@@ -3,11 +3,14 @@ export type Ton = 'gentil' | 'muscle' | 'mechant'
 export const TONS_MASCOTTE: { v: Ton; nom: string; detail: string }[] = [
   { v: 'gentil', nom: 'Gentil', detail: 'Encourage et rassure, toujours de bonne humeur.' },
   { v: 'muscle', nom: 'Musclé', detail: 'Coach énergique : direct, motivant, sans chichi.' },
-  { v: 'mechant', nom: 'Méchant', detail: 'Hardcore. Se moque de ta flemme et de tes excuses, jamais de ton physique.' },
+  { v: 'mechant', nom: 'Méchant', detail: 'Hardcore, avec des gros mots. Pourrit ta flemme et tes excuses, jamais ton physique.' },
 ]
 
 /** Une réplique par ligne. « L: » ou « R: » en tête : réservée à Livio ou à Rato. */
-export type Banque = Record<Ton, string>
+export type Banque = Record<Ton, string> & {
+  /** Version crue du ton « méchant », tirée trois fois sur quatre. */
+  trash?: string
+}
 export type Variables = Record<string, string | number | null | undefined>
 
 const lignes = new Map<string, string[]>()
@@ -55,6 +58,10 @@ export function possibles(b: Banque, ton: Ton, perso: 'livio' | 'rato', v: Varia
 
 /** Tire une réplique en évitant celles déjà dites récemment. */
 export function tirer(b: Banque, ton: Ton, perso: 'livio' | 'rato', v: Variables, graine: number, dites: ReadonlySet<string> = new Set()): string {
+  if (ton === 'mechant' && b.trash && hasard(graine * 31 + 7) < 0.75) {
+    const crues = possibles({ ...b, mechant: b.trash }, ton, perso, v).filter((x) => !dites.has(x))
+    if (crues.length) return crues[Math.floor(hasard(graine) * crues.length)]!
+  }
   const l = possibles(b, ton, perso, v)
   const neuves = l.filter((x) => !dites.has(x))
   const choix = neuves.length ? neuves : l

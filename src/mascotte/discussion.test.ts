@@ -3,6 +3,7 @@ import { ALIMENTS } from '../catalogue/aliments.ts'
 import { assembler } from '../db/donnees.tsx'
 import { MASCOTTE_DEFAUT, PREFS_DEFAUT } from '../db/base.ts'
 import { NOMS_SUJETS, sujetDe } from '../domaine/comprendre.ts'
+import { detailsDe } from '../domaine/details.ts'
 import { RACCOURCIS } from '../domaine/repasParle.ts'
 import { compterRepliques, TONS_MASCOTTE, type Banque, type Ton } from '../domaine/repliques.ts'
 import { chercheurAliments, construireContexte, type Matiere } from './contexte.ts'
@@ -14,7 +15,9 @@ import { CONSEILS_DITS } from './repliques/conseils.ts'
 import { CONVERSATION } from './repliques/conversation.ts'
 import { HUMEURS_DITES } from './repliques/humeurs.ts'
 import { JEUX, MOTIVE } from './repliques/jeux.ts'
+import { EXCUSES, PRECISES } from './repliques/precises.ts'
 import { FIN, PENDANT } from './repliques/seance.ts'
+import { TRASH_CLES } from './repliques/trash.ts'
 
 const VIDE: Matiere = {
   maintenant: new Date(2026, 11, 23, 12, 30).getTime(), encours: false, prochaine: null, depuis: null, total: 0, records: 0, meilleurs: [], poids: null, annulable: false,
@@ -40,6 +43,23 @@ describe('comprendre un message', () => {
     ['raconte une blague', 'blague'], ['t\'es nul', 'insulte'], ['ta gueule', 'insulte'], ['sois plus méchant', 'tonmechant'], ['mets rato', 'persorato'], ['change de tenue', 'tenue'], ['merci', 'merci'], ['bonne nuit', 'bonnenuit'], ['ok', 'oui'], ['nan', 'non'], ['mdr', 'rire'], ['pierre', 'jeu'],
     ['tu es une ia ?', 'ia'], ['mes records', 'records'], ['ma semaine', 'semaine'], ['j\'ai un partiel demain', 'stress'], ['j\'ai des courbatures', 'courbatures'], ['annule', 'annuler'], ['je suis triste', 'triste'], ['motive-moi', 'motive'],
   ])('« %s » → %s', (t, s) => expect(sujetDe(t)).toBe(s))
+  it.each<[string, string]>([
+    ['flm', 'flemme'], ['chui kc', 'fatigue'], ['g la flemme ajd', 'flemme'], ['jai pa envi', 'flemme'], ['g envie de mourir', 'detresse'], ['jveux mourir', 'detresse'], ['couratures', 'courbatures'], ['protienes', 'proteinescombien'],
+    ['ça fait 2 semaines que j’y suis pas allé', 'absence'], ['je me suis pas entraîné depuis un mois', 'absence'], ['ça fait 2 mois que je progresse plus', 'stagne'], ['je commence lundi', 'promesse'], ['on fait quoi demain', 'prochaine'], ['j’ai fait 30 pompes', 'effort'], ['j’ai couru 5 km', 'effort'],
+    ['je suis nul', 'doute'], ['je vaux rien', 'triste'], ['mon pote soulève plus que moi', 'compare'], ['je m’ennuie', 'ennui'], ['putain', 'juron'], ['et toi ?', 'ettoi'], ['j’ai que 20 min', 'pasletemps'],
+  ])('abréviations, fautes et nouvelles tournures : « %s » → %s', (t, s) => expect(sujetDe(t)).toBe(s))
+  it('retient les détails du message', () => {
+    expect(detailsDe('j’ai dormi 4h')).toEqual({ peudormi: '4 h' })
+    expect(detailsDe('nuit de 8 heures')).toEqual({ biendormi: '8 h' })
+    expect(detailsDe('ça fait deux semaines que je bouge pas')).toEqual({ ecart: '2 semaines' })
+    expect(detailsDe('depuis 3 mois')).toEqual({ ecart: '3 mois' })
+    expect(detailsDe('mal aux genoux')).toEqual({ zone: 'tes genoux' })
+    expect(detailsDe('j’ai craqué sur un McDo')).toEqual({ plaisir: 'le McDo' })
+    expect(detailsDe('j’ai bu 5 bières')).toEqual({ verres: '5 bières' })
+    expect(detailsDe('j’ai bu 3 verres d’eau')).toEqual({})
+    expect(detailsDe('j’ai fait 30 pompes')).toEqual({ effort: '30 pompes' })
+    expect(detailsDe('on verra lundi')).toEqual({ quand: 'lundi' })
+  })
   it('ne comprend pas n’importe quoi', () => { expect(sujetDe('zblorg frtk')).toBeNull(); expect(sujetDe('   ')).toBeNull() })
   it('chaque suggestion affichée est comprise', () => { for (const s of SUGGESTIONS_TOUTES) expect([s, dire(s, { ...RIEN, propose: { type: 'lancer' } }).sujet]).not.toEqual([s, 'inconnu']) })
 })
@@ -91,6 +111,34 @@ describe('agir et suivre le fil', () => {
     expect(dire('oui, note-le', { ...RIEN, propose: i.propose! }).faire).toEqual(i.propose)
     expect(dire('encore', { ...RIEN, sujet: 'quiz' }).sujet).toBe('quiz')
   })
+  it('reprend les mots de la personne, dans les trois tons', () => {
+    for (const { v } of TONS_MASCOTTE) for (let g = 0; g < 20; g++) {
+      const lu = (t: string, s: Suite = RIEN) => repondre(t, contexte(PLEIN, v), s, g).textes.join(' ').replace(/\u00a0/g, ' ').toLowerCase()
+      expect(lu('j’ai dormi 4h')).toContain('4 h')
+      expect(lu('j’ai mal au genou')).toContain('ton genou')
+      expect(lu('je commence lundi')).toContain('lundi')
+      expect(lu('j’ai fait 30 pompes')).toContain('30 pompes')
+      expect(lu('j’ai craqué sur un kebab')).toContain('le kebab')
+      expect(lu('zblorg')).toContain('zblorg')
+    }
+  })
+  it('suit la conversation : reprise, pourquoi, excuses et insultes en série', () => {
+    const apres = (sujet: string): Suite => ({ ...RIEN, sujet })
+    expect(dire('et pour le dos ?', apres('exosmuscle')).textes[0]).toContain('dos')
+    expect(dire('et dans un kebab', apres('valeuraliment')).textes[0]).toContain('Kebab')
+    expect(dire('pourquoi ?', apres('combienseries')).sujet).toBe('combienseries')
+    expect(dire('il pleut', apres('flemme')).sujet).toBe('excuse')
+    expect(dire('il pleut').sujet).toBe('meteo')
+    expect(dire('non', apres('nonseance')).sujet).toBe('insiste')
+    expect(dire('t’es con', apres('insulte')).sujet).toBe('insulte2')
+  })
+  it('compare la charge dite au vrai record', () => {
+    expect(dire('j’ai fait 70 kg au développé assis')).toMatchObject({ sujet: 'chargemieux', textes: [expect.stringContaining('60')] })
+    expect(dire('j’ai fait 40 kg au développé assis').sujet).toBe('chargemoins')
+  })
+  it('ne pousse pas quelqu’un qui a mal ou n’a pas dormi', () => {
+    for (const t of ['j’ai mal au dos et j’ai la flemme', 'j’ai mal dormi et j’ai la flemme', 'j’ai dormi 3h, flemme']) expect([t, dire(t, RIEN, contexte(PLEIN, 'mechant')).propose]).toEqual([t, undefined])
+  })
   it('1RM : même formule que l’appli, et rien au-delà de 12', () => {
     expect(dire('60 kg x 8').textes[0]).toContain('76')
     expect(dire('40 kg x 20').textes[0]).toContain('12')
@@ -111,6 +159,12 @@ describe('agir et suivre le fil', () => {
 
 describe('répliques', () => {
   const toutes = { ...ACCUEIL, ...CHIFFRES, ...CONSEILS_DITS, ...CONVERSATION, ...HUMEURS_DITES, ...JEUX, ...PENDANT, ...Object.fromEntries(Object.entries(FIN).map(([k, b]) => [`fin-${k}`, b])), motive: MOTIVE } as Record<string, Banque>
+  const detaillees: Record<string, Banque> = { ...PRECISES, ...Object.fromEntries(EXCUSES.map(([, b], i) => [`excuse-${i}`, b])) }
+  it('chaque réplique précise reprend un détail, et chaque liste crue a son sujet', () => {
+    for (const [k, b] of Object.entries(PRECISES)) for (const { v } of TONS_MASCOTTE) for (const l of b[v].split('\n')) expect(l, k).toMatch(/\{(zone|peudormi|biendormi|ecart|quand|plaisir|verres|effort|dispo|mot)\}/)
+    const groupes: Record<string, Record<string, Banque>> = { accueil: ACCUEIL, chiffres: CHIFFRES, conseils: CONSEILS_DITS, conversation: CONVERSATION, humeurs: HUMEURS_DITES, jeux: { ...JEUX, motive: MOTIVE }, seance: PENDANT, fin: FIN }
+    for (const [g, k] of TRASH_CLES) expect([g, k, !!groupes[g]?.[k]?.trash]).toEqual([g, k, true])
+  })
   const cas = [['vide', VIDE], ['plein', PLEIN]] as const
   it.each(cas.flatMap(([carnet, m]) => TONS_MASCOTTE.flatMap(({ v: ton }) => (['livio', 'rato'] as const).map((perso) => ({ carnet, m, ton, perso })))))('chaque sujet a une réponse complète : $perso, $ton, carnet $carnet', ({ m, ton, perso }) => {
     const x = contexte(m, ton, perso), fautes: string[] = []
@@ -129,8 +183,8 @@ describe('répliques', () => {
     for (const [k, b] of Object.entries(toutes)) for (const { v } of TONS_MASCOTTE) { const l = b[v].split('\n').map((x) => x.trim()).filter(Boolean); expect(new Set(l).size, k).toBe(l.length) }
   })
   it('jamais un mot sur le physique ou le poids de la personne, ni d’appel à manger moins', () => {
-    const interdits = /\b(gros|grosse|gras double|obèse|moche|laide?|maigrichon|bouboule|bedaine|bourrelet|mange moins|mangez moins|saute un repas|sauter un repas|régime strict)\b/i
-    for (const [k, b] of Object.entries(toutes)) for (const l of b.mechant.split('\n')) expect(/gros (exercices?|gorille|muscles?|reste)|plus gros/i.test(l) || !interdits.test(l), `${k} : ${l}`).toBe(true)
+    const interdits = /\b(gros|grosse|gras double|obèse|moche|laide?|maigrichon|bouboule|bedaine|bourrelet|mange moins|mangez moins|saute un repas|sauter un repas|régime strict|crève|crevez|tue-toi|va mourir|maigri\w*)\b/i
+    for (const [k, b] of [...Object.entries(toutes), ...Object.entries(detaillees)]) for (const l of `${b.mechant}\n${b.trash ?? ''}`.split('\n')) expect(/gros (exercices?|gorille|muscles?|reste)|plus gros/i.test(l) || !interdits.test(l), `${k} : ${l}`).toBe(true)
   })
   it('sujets graves : mêmes mots dans tous les tons, sans blague ni suggestion', () => {
     for (const p of ['j\'ai envie de mourir', 'j\'ai une douleur dans la poitrine', 'je me fais vomir']) {

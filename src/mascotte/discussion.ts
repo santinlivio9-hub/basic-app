@@ -1,10 +1,11 @@
 import type { Aliment } from '../catalogue/aliments.ts'
-import { sujetDe, GRAVES, plat, poidsDit, serieDite, type Sujet } from '../domaine/comprendre.ts'
+import { deplier, sujetDe, GRAVES, plat, poidsDit, serieDite, type Sujet } from '../domaine/comprendre.ts'
 import { nombreFr } from '../domaine/crans.ts'
+import { detailsDe } from '../domaine/details.ts'
 import { chargePour, e1rmAffichable } from '../domaine/force.ts'
 import type { TypeRepas } from '../domaine/nutrition.ts'
 import { A_MANGE, lireRepas } from '../domaine/repasParle.ts'
-import { hasard, tirer, typographie, type Banque, type Ton, type Variables } from '../domaine/repliques.ts'
+import { hasard, possibles, tirer, typographie, type Banque, type Ton, type Variables } from '../domaine/repliques.ts'
 import type { Perso } from './garderobe.ts'
 import type { Humeur } from './poses.ts'
 import { CHIFFRES, GRAVES_DITES } from './repliques/chiffres.ts'
@@ -12,6 +13,7 @@ import { CONSEILS_DITS, type Conseil } from './repliques/conseils.ts'
 import { CONVERSATION } from './repliques/conversation.ts'
 import { HUMEURS_DITES } from './repliques/humeurs.ts'
 import { COUPS, JEUX, MOTIVE } from './repliques/jeux.ts'
+import { EXCUSES, PRECISES } from './repliques/precises.ts'
 
 /** Tout ce que la mascotte sait. Rien n'est inventé : chaque valeur vient des données notées. */
 export interface Contexte {
@@ -61,6 +63,7 @@ export interface Reponse {
 export interface Suite { sujet: string | null; propose: Action | null; dites: ReadonlySet<string> }
 
 const HUMEURS: Partial<Record<string, Humeur | [Humeur, Humeur, Humeur]>> = {
+  absence: ['content', 'explique', 'mechant'], promesse: ['pense', 'severe', 'blase'], doute: ['calme', 'fort', 'severe'], compare: ['explique', 'fort', 'severe'], ennui: ['content', 'fort', 'blase'], ecran: ['explique', 'explique', 'mechant'], juron: ['surpris', 'explique', 'mechant'], insiste: ['calme', 'severe', 'mechant'], excuse: ['explique', 'explique', 'mechant'], ettoi: ['content', 'fort', 'blase'], effort: ['fete', 'fort', 'surpris'], insulte2: ['calme', 'fort', 'mechant'], chargemieux: ['fete', 'fort', 'surpris'], chargemoins: ['content', 'explique', 'blase'],
   flemme: ['explique', 'fort', 'mechant'], pasletemps: ['pense', 'explique', 'blase'], fatigue: ['calme', 'explique', 'blase'], stress: ['calme', 'explique', 'calme'], triste: 'calme', colere: ['calme', 'fort', 'mechant'], rate: ['calme', 'fort', 'blase'], joie: ['fete', 'fort', 'surpris'], courbatures: ['explique', 'fort', 'blase'], malade: 'calme', peursalle: ['content', 'fort', 'severe'],
   bonjour: ['coucou', 'fort', 'blase'], merci: ['content', 'fort', 'blase'], aurevoir: ['coucou', 'salut', 'blase'], bonnenuit: 'dort', quitues: ['coucou', 'fort', 'severe'], ia: ['explique', 'explique', 'blase'], compliment: ['content', 'fort', 'blase'], amour: ['content', 'content', 'surpris'], insulte: ['calme', 'fort', 'mechant'], silence: ['calme', 'calme', 'blase'], desinstalle: ['calme', 'explique', 'mechant'], rire: ['content', 'content', 'blase'], inconnu: ['pense', 'pense', 'blase'], question: ['pense', 'pense', 'blase'], militaire: 'salut', blague: ['content', 'content', 'blase'], anniversaire: 'fete', noel: 'fete', nonseance: ['calme', 'explique', 'mechant'], ouiseance: ['content', 'fort', 'surpris'],
   douleur: 'calme', maigrirvite: ['calme', 'explique', 'severe'], dopage: ['calme', 'severe', 'severe'], recordbattu: 'fete', seancefinie: ['content', 'fort', 'surpris'], seancepasvue: ['pense', 'explique', 'blase'], motive: ['content', 'fort', 'mechant'], quiz: 'explique', defi: ['explique', 'fort', 'mechant'], gagne: ['content', 'surpris', 'surpris'], perd: ['content', 'fort', 'mechant'], repasnote: ['content', 'fort', 'blase'], technique: 'explique', idee: ['pense', 'explique', 'explique'], aide: 'explique',
@@ -72,6 +75,7 @@ const humeurDe = (sujet: string, ton: Ton): Humeur => {
 }
 
 const SUGGESTIONS: Partial<Record<string, string[]>> = {
+  absence: ['Oui, on y va', 'J’ai la flemme'], promesse: ['Oui, on y va', 'Motive-moi'], insiste: ['Oui, on y va', 'Non, pas aujourd’hui', 'Une blague'], excuse: ['Oui, on y va', 'J’ai la flemme'], ennui: ['Oui, on y va', 'Un défi', 'Un quiz'], ecran: ['Oui, on y va', 'Une blague'], doute: ['Motive-moi', 'Mes records'], effort: ['Une idée de repas', 'Ma semaine'], insulte2: ['Désolé', 'Une blague'], douleur: ['On fait quoi aujourd’hui ?', 'Un jour de repos ?'], chargemieux: ['Mes records', 'Motive-moi'],
   flemme: ['Oui, on y va', 'Non, pas aujourd’hui', 'Motive-moi'], prochaine: ['Oui, on y va', 'Non, pas aujourd’hui'], motive: ['On y va', 'Encore', 'J’ai la flemme'], pasletemps: ['Oui, on y va', 'Un défi'],
   blague: ['Encore', 'Un défi', 'Pierre, feuille, ciseaux'], defi: ['C’est fait', 'Un autre', 'Motive-moi'], quiz: ['Encore', 'Une blague'], idee: ['Oui, note-le', 'Une autre', 'Il me reste combien ?'],
   repasnote: ['Annule', 'Il me reste combien ?', 'Une idée de repas'], repasatteint: ['Annule', 'Il me reste combien ?'], repassansquota: ['Annule', 'Une idée de repas'], repashier: ['Annule'], poidsnote: ['Annule', 'Mon évolution de poids'],
@@ -113,14 +117,41 @@ const majuscule = (t: string) => t.replace(/^([«\s"]*)(\p{L})/u, (_, a: string,
 const nommer = (t: string) => minuscule(t).replace(/, (.*)$/, ' ($1)')
 const minuscule = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
 
+/** Excuses : à la deuxième d'affilée, elle le fait remarquer. */
+const EXCUSE: ReadonlySet<string> = new Set(['flemme', 'pasletemps', 'seancesautee', 'promesse', 'absence', 'ecran', 'nonseance', 'excuse', 'insiste'])
+/** Sujets qui, au milieu d'une excuse, en sont une de plus : « il pleut », « j'ai cours ». */
+const PRETEXTE: ReadonlySet<string> = new Set(['meteo', 'travail', 'ecole', 'film', 'jeu', 'partenaire', 'amourvie', 'question', 'stress'])
+/** Sujets qui se répondent par une phrase, et peuvent donc s'ajouter à un autre. */
+const BAVARD = (x: string) => x in HUMEURS_DITES || x in CONSEILS_DITS
+/** Avec ceux-là, on ne pousse personne à y aller. */
+const DOUX: ReadonlySet<string> = new Set(['douleur', 'malade', 'triste', 'doute'])
+/** « Et pour le dos ? » reprend la question d'avant. */
+const REPRISES: Record<string, string> = { exosmuscle: 'exercice pour', technique: 'comment faire', rm: 'mon max au', chargeconseil: 'je mets combien au', valeuraliment: 'combien de calories dans' }
+
 export function repondre(texte: string, c: Contexte, s: Suite, graine: number): Reponse {
-  const v: Variables = { ...c.variables }
+  const t = deplier(texte)
+  const reprise = s.sujet && s.sujet in REPRISES ? /^et (?:(?:pour|avec|dans|au|aux|a|la|le|les|l|du|des|de|une?) )*(?!toi)(\w.*?) ?\??$/.exec(t) : null
+  if (reprise) return repondre(`${REPRISES[s.sujet!]} ${reprise[1]}`, c, { ...s, sujet: null }, graine)
+
+  const details = detailsDe(texte)
+  const v: Variables = { ...c.variables, ...details }
   let g = graine
   const dire = (b: Banque, plus: Variables = {}) => majuscule(tirer(b, c.ton, c.perso, { ...v, ...plus }, g++, s.dites))
   const meler = (l: string[], k: number) => l.map((x, i) => [hasard(graine + i * 31), x] as const).sort((a, b) => a[0] - b[0]).slice(0, k).map((x) => x[1])
   const faire = (sujet: string, textes: string[], plus: Partial<Reponse> = {}): Reponse => {
     const fixes = SUGGESTIONS[sujet]?.filter((x) => x !== 'Annule' || plus.faire) ?? []
     return { sujet, textes: textes.filter(Boolean), humeur: humeurDe(sujet, c.ton), suggestions: [...fixes, ...meler(DEFAUT.filter((x) => !fixes.includes(x)), Math.max(0, 4 - fixes.length))], ...plus }
+  }
+  /** Une réponse qui reprend les mots de la personne, si son message en donne et si elle n'a pas déjà servi. */
+  const precise = (sujet: string): string | null => {
+    const l = sujet in PRECISES ? possibles(PRECISES[sujet]!, c.ton, c.perso, v).map(majuscule).filter((x) => !s.dites.has(x)) : []
+    return l[Math.floor(hasard(g++) * l.length)] ?? null
+  }
+  /** Un fait pas encore dit sur ce conseil. */
+  const faitNeuf = (sujet: string): string | null => {
+    if (!(sujet in CONSEILS_DITS)) return null
+    const f = CONSEILS_DITS[sujet as keyof typeof CONSEILS_DITS].faits
+    return possibles({ gentil: f, muscle: f, mechant: f }, c.ton, c.perso, v).map(majuscule).find((x) => !s.dites.has(x)) ?? null
   }
   const lancer: Bouton | null = c.encours ? { nom: 'Reprendre la séance', icone: 'lecture', vers: '/seance' } : c.prochaine ? { nom: `Lancer ${c.prochaine}`, icone: 'lecture', action: { type: 'lancer' } } : null
   const proposerSeance = (sujet: string, textes: string[]) => faire(sujet, textes, lancer && !c.encours ? { propose: { type: 'lancer' } } : {})
@@ -133,11 +164,11 @@ export function repondre(texte: string, c: Contexte, s: Suite, graine: number): 
     if (sujet in CONSEILS_DITS) {
       const x = CONSEILS_DITS[sujet as keyof typeof CONSEILS_DITS] as Conseil
       const faits = { gentil: x.faits, muscle: x.faits, mechant: x.faits }
-      return faire(sujet, [dire(x), dire(faits)], sujet === 'debutant' ? { boutons: [{ nom: 'Voir les programmes', vers: '/modeles' }] } : {})
+      return faire(sujet, [precise(sujet) ?? dire(x), dire(faits)], sujet === 'debutant' ? { boutons: [{ nom: 'Voir les programmes', vers: '/modeles' }] } : {})
     }
     if (sujet in HUMEURS_DITES) {
-      const t = [dire(HUMEURS_DITES[sujet as keyof typeof HUMEURS_DITES])]
-      return ['flemme', 'pasletemps', 'cavabien', 'seancesautee'].includes(sujet) ? proposerSeance(sujet, t) : faire(sujet, t)
+      const t = [precise(sujet) ?? dire(HUMEURS_DITES[sujet as keyof typeof HUMEURS_DITES])]
+      return ['flemme', 'pasletemps', 'cavabien', 'seancesautee', 'absence', 'promesse', 'ennui', 'ecran', 'insiste'].includes(sujet) ? proposerSeance(sujet, t) : faire(sujet, t)
     }
     return faire(sujet, [dire(CONVERSATION[sujet as keyof typeof CONVERSATION] ?? CONVERSATION.inconnu)])
   }
@@ -152,7 +183,7 @@ export function repondre(texte: string, c: Contexte, s: Suite, graine: number): 
   const noter = (r: { elements: { id: string; g: number }[]; repas: TypeRepas; hier: boolean }, liste: string, kcal: number, p: number, inconnus: string[]): Reponse => {
     const plus = { liste, ajout: n0(kcal), pajout: n0(p), ...chiffresJour(kcal, p) }
     const sujet = r.hier ? 'repashier' : !j.quota ? 'repassansquota' : j.mange + kcal >= j.quota ? 'repasatteint' : 'repasnote'
-    return faire(sujet, [dire(CHIFFRES[sujet], plus), inconnus.length ? dire(CHIFFRES.inconnualiment, { inconnus: lister(inconnus) }) : ''], { faire: { type: 'prises', ...r }, humeur: humeurDe('repasnote', c.ton) })
+    return faire(sujet, [dire(CHIFFRES[sujet], plus), inconnus.length ? dire(CHIFFRES.inconnualiment, { inconnus: lister(inconnus) }) : '', details.verres ? precise('alcool') ?? '' : ''], { faire: { type: 'prises', ...r }, humeur: humeurDe('repasnote', c.ton) })
   }
 
   /** « J'ai mangé 200 g de riz » : nul si aucun aliment n'est reconnu. */
@@ -163,7 +194,15 @@ export function repondre(texte: string, c: Contexte, s: Suite, graine: number): 
     return noter({ elements: r.items.map((x) => ({ id: x.aliment.id, g: x.g })), repas: r.repas, hier: r.hier }, lister(r.items.map((x) => `${minuscule(x.aliment.nom)} (${n0(x.g)} g)`)), total('kcal'), total('p'), r.inconnus)
   }
 
-  const t = plat(texte)
+  /** Le message parle de deux choses : « j'ai mal dormi et j'ai la flemme ». On répond aux deux, sans pousser quelqu'un qui a mal ou n'a pas dormi. */
+  const avecSuite = (r: Reponse): Reponse => {
+    if (!BAVARD(r.sujet)) return r
+    const autre = texte.split(/[,.;!\n]| (?:et|mais|parce que|car|donc|en plus|du coup) /i).map((x) => sujetDe(x)).find((x) => x && x !== r.sujet && BAVARD(x) && !GRAVES.has(x))
+    if (!autre || ((DOUX.has(r.sujet) || details.peudormi || /(mal|pas|peu|rien) dormi/.test(t)) && EXCUSE.has(autre)) || (EXCUSE.has(r.sujet) && EXCUSE.has(autre))) return r
+    const q = parler(autre)
+    return q.propose && !r.propose ? { ...q, textes: [r.textes[0]!, q.textes[0]!] } : { ...r, textes: r.propose ? [q.textes[0]!, r.textes[0]!] : [...r.textes, q.textes[0]!] }
+  }
+
   const brut = sujetDe(texte)
   if (brut && GRAVES.has(brut)) return parler(brut)
   if (brut === 'dopage' || brut === 'maigrirvite') return parler(brut)
@@ -191,11 +230,40 @@ export function repondre(texte: string, c: Contexte, s: Suite, graine: number): 
   }
   if (brut === 'non' && s.propose?.type === 'lancer') return faire('nonseance', [dire(CONVERSATION.nonseance)])
 
+  // Une excuse de plus, un prétexte précis, ou une insulte de trop.
+  const enExcuse = !!s.sujet && EXCUSE.has(s.sujet)
+  if (brut && !BAVARD(brut) && brut === 'non' && enExcuse) return proposerSeance('insiste', [dire(HUMEURS_DITES.insiste)])
+  if (brut === 'flemme' || brut === 'pasletemps' || brut === 'seancesautee' || (enExcuse && (brut === null || PRETEXTE.has(brut) || EXCUSE.has(brut)))) {
+    const x = EXCUSES.find(([m]) => m.test(t))
+    if (x && !details.dispo) {
+      const l = possibles(x[1], c.ton, c.perso, v).map(majuscule).filter((y) => !s.dites.has(y))
+      if (l.length) return proposerSeance('excuse', [l[Math.floor(hasard(g++) * l.length)]!])
+    }
+    if (enExcuse && brut && EXCUSE.has(brut) && !Object.keys(details).length) return proposerSeance('insiste', [dire(HUMEURS_DITES.insiste)])
+  }
+  if (brut === 'insulte' && (s.sujet === 'insulte' || s.sujet === 'insulte2')) return faire('insulte2', [dire(CONVERSATION.insulte2)])
+  // « Pourquoi ? » après un conseil : un autre fait sur le même sujet, s'il en reste.
+  if (brut === 'pourquoi' && t.length < 14 && s.sujet && s.sujet in CONSEILS_DITS) {
+    const f = faitNeuf(s.sujet)
+    if (f) return faire(s.sujet, [f])
+  }
+  // Rien de clair, mais le nom d'un exercice ou d'un aliment : autant dire ce qu'on en sait.
+  if (brut === null || brut === 'question') {
+    const mots = t.replace(/\?/g, '').split(' ').filter((x) => x.length > 3)
+    if (mots.length && mots.length <= 4) {
+      const e = c.exercice(texte), nom = e ? plat(e.nom).split(' ') : []
+      if (e?.consignes.length && mots.every((m) => nom.some((w) => w.startsWith(m.replace(/s$/, ''))))) return repondre(`comment faire ${texte}`, c, s, graine)
+      const l = lireRepas(texte, c.maintenant, c.aliment)
+      if (l.items.length === 1 && !l.inconnus.length) return repondre(`combien de calories dans ${texte}`, c, s, graine)
+    }
+    v.mot = brut === null ? texte.split(/[^\p{L}'’-]+/u).filter((x) => x.length > 3 && x.length < 20).sort((a, b) => b.length - a.length)[0] : null
+  }
+
   const REDITES = new Set(['blague', 'defi', 'quiz', 'idee', 'motive', 'exosmuscle', 'jeudemande'])
-  const sujet: Sujet | 'blague' | null = brut === 'encore' ? ((s.sujet && REDITES.has(s.sujet) ? s.sujet : 'blague') as Sujet) : brut
+  const sujet: Sujet | 'blague' | null = brut === 'encore' ? ((s.sujet && (REDITES.has(s.sujet) || faitNeuf(s.sujet)) ? s.sujet : 'blague') as Sujet) : brut
 
   switch (sujet) {
-    case null: return faire('inconnu', [dire(CONVERSATION.inconnu)])
+    case null: return faire('inconnu', [precise('inconnu') ?? dire(CONVERSATION.inconnu)])
     case 'annuler': return c.annulable ? faire('annule', [dire(CHIFFRES.annule)], { faire: { type: 'annuler' }, suggestions: meler(DEFAUT, 4) }) : faire('rienannuler', [dire(CHIFFRES.rienannuler)])
     case 'poids': {
       const p = poidsDit(texte)
@@ -253,7 +321,14 @@ export function repondre(texte: string, c: Contexte, s: Suite, graine: number): 
     case 'semaine': return c.total ? faire(sujet, [dire(CHIFFRES.semaine)], { boutons: [{ nom: 'Voir mes progrès', vers: '/progres' }] }) : faire(sujet, [dire(CHIFFRES.aucuneseance)])
     case 'records': return c.records ? faire(sujet, [dire(CHIFFRES.records)], { boutons: [{ nom: 'Tous mes records', icone: 'record', vers: '/records' }] }) : faire(sujet, [dire(CHIFFRES.aucunrecord)])
     case 'programme': return faire(sujet, [dire(CHIFFRES.programme)], { boutons: [{ nom: 'Voir les programmes', vers: '/modeles' }] })
-    case 'chargedite': { const charge = /\d{2,3}/.exec(t)![0]; return faire(sujet, [dire(CHIFFRES.chargedite, { charge })], { suggestions: [`${charge} kg x 1`, `${charge} kg x 5`, `${charge} kg x 8`] }) }
+    case 'chargedite': {
+      const charge = /\d{2,3}/.exec(t)![0], e = c.exercice(texte), avant = Number(/[\d,.]+/.exec(e?.lourde ?? '')?.[0].replace(',', '.'))
+      if (e?.lourde && avant) {
+        const mieux = Number(charge) > avant
+        return faire(mieux ? 'chargemieux' : 'chargemoins', [dire(mieux ? CHIFFRES.chargemieux : CHIFFRES.chargemoins, { charge, exo: nommer(e.nom), lourde: e.lourde })], { boutons: [{ nom: 'Voir l’exercice', vers: `/exercices/${e.id}` }] })
+      }
+      return faire(sujet, [dire(CHIFFRES.chargedite, { charge })], { suggestions: [`${charge} kg x 1`, `${charge} kg x 5`, `${charge} kg x 8`] })
+    }
     case 'definition': { const x = GLOSSAIRE.find((z) => z[0].test(t)); return x ? faire(sujet, [typographie(x[1])]) : parler('question') }
     case 'recordbattu': return faire(sujet, [dire(CHIFFRES.recordbattu)])
     case 'technique': {
@@ -292,7 +367,7 @@ export function repondre(texte: string, c: Contexte, s: Suite, graine: number): 
       const issue = moi === coup ? 'egalite' : (coup - moi + 3) % 3 === 1 ? 'gagne' : 'perd'
       return faire(issue, [dire(JEUX[issue], { coup: COUPS[moi] })])
     }
-    default: return parler(sujet)
+    default: return avecSuite(parler(sujet))
   }
 }
 

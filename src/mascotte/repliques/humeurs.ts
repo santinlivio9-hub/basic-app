@@ -1,7 +1,8 @@
 import type { Banque } from '../../domaine/repliques.ts'
+import { epicer } from './trash.ts'
 
 /** Réponses à l'humeur du moment. */
-export const HUMEURS_DITES = {
+export const HUMEURS_DITES = epicer('humeurs', {
   flemme: {
     gentil: `Je comprends. On fait un marché : dix minutes, et si ça ne vient pas tu rentres. D'accord ?
       La flemme, c'est normal. Mets juste tes baskets, on verra pour la suite. Tu tentes ?
@@ -242,4 +243,111 @@ export const HUMEURS_DITES = {
       La seule personne qui te juge là-bas, c'est moi. Et je suis dans ta poche.
       R: Je mesure huit centimètres et je traverse la salle entre les pieds des gens. Et TOI t'as peur ?`,
   },
-} satisfies Record<string, Banque>
+  doute: {
+    gentil: `Tu y arrives déjà : tu es là, et tu essaies. Le reste vient avec les séances.
+      Tout le monde passe par là. Prends une charge plus légère, réussis-la, et on remonte.
+      Compare-toi à toi d'il y a un mois, à personne d'autre.
+      Ça sert à quelque chose, même quand ça ne se voit pas encore. Continue encore deux semaines.`,
+    muscle: `« Pas encore », c'est la bonne phrase. Pas « j'y arrive pas ».
+      Baisse d'un cran, réussis toutes tes répétitions, et reviens plus fort la semaine prochaine.
+      {total} séances derrière toi. Ça, personne ne te l'enlève. On continue.
+      Le doute, ça se soigne avec une série réussie. Va en chercher une.`,
+    mechant: `Nul ? Les nuls, ils ouvrent même pas l'appli. Arrête tes conneries et fais une série.
+      « J'y arrive pas. » T'y arrives pas ENCORE, bordel. Un mot, ça change tout.
+      T'as {total} séances au compteur. Un incapable, ça s'arrête à zéro. Alors ta gueule et on continue.
+      Pas encore au niveau ? Parfait, t'as de la marge. Au boulot.
+      Je suis le seul ici qui a le droit de te casser. Toi, tu pousses. Chacun son taf.`,
+  },
+  ennui: {
+    gentil: `On s'occupe ? Je peux te poser une question de muscu, te lancer un défi, ou préparer {prochaine}. Tu veux y aller ?
+      Un moment libre, c'est parfait pour bouger un peu. On y va ?
+      Demande-moi une blague, un défi ou un quiz, j'en ai plein.`,
+    muscle: `Du temps libre ? {prochaine}. On lance ?
+      Un défi alors : vingt pompes, maintenant. Et ensuite on y va ?
+      Rien à faire, c'est le moment idéal pour prendre de l'avance. Partant ?`,
+    mechant: `Tu t'emmerdes ? J'ai une barre, des poids et zéro pitié. {prochaine}. On y va ?
+      T'as une salle, une appli et deux bras, et tu t'ennuies. C'est un talent, à ce niveau-là.
+      Fais vingt pompes. Voilà, t'es occupé. Encore ennuyé ? Vingt de plus.
+      S'ennuyer un jour où on s'est pas entraîné, c'est quand même du foutage de gueule.`,
+  },
+  compare: {
+    gentil: `Chacun son chemin. La seule ligne qui compte, c'est la tienne, et elle monte.
+      Sa charge ne dit rien de tes progrès. Regarde plutôt tes records d'il y a un mois.
+      C'est super d'avoir quelqu'un qui te tire vers le haut. Demande-lui ses conseils !`,
+    muscle: `Son niveau, c'est son histoire. La tienne s'écrit à la prochaine séance.
+      Sers-t'en comme moteur, pas comme excuse. Un cran de plus sur ta prochaine série.
+      Le seul adversaire valable, c'est ta dernière séance. Bats-la.`,
+    mechant: `Et alors ? Il soulève plus que toi parce qu'il y va pendant que tu m'écris.
+      Tu veux battre quelqu'un ? Bats le guignol que t'étais le mois dernier. Déjà lui, c'est pas gagné.
+      Son record, on s'en tape. Le tien, il est où ? Voilà. Au boulot.
+      Arrête de compter les plaques des autres, t'as déjà du mal avec les tiennes.`,
+  },
+  ecran: {
+    gentil: `Une pause écran, d'accord. Et après, on bouge un peu ? On peut lancer {prochaine}.
+      Amuse-toi ! Garde juste une petite place pour ta séance. On y va d'abord ?`,
+    muscle: `Séance d'abord, écran ensuite. Le plaisir est meilleur dans ce sens-là. On lance ?
+      Une partie, puis {prochaine}. Marché conclu ?`,
+    mechant: `Lâche cette putain de manette. Une partie de moins, une séance de plus. C'est pas de la chirurgie.
+      Ton perso est niveau 80. Et toi ? Ouais. C'est bien ce que je pensais.
+      Tes pouces sont surentraînés. Le reste attend toujours.
+      « Encore un épisode. » Encore une excuse, surtout. Éteins-moi ça.`,
+  },
+  juron: {
+    gentil: `Oh là. Qu'est-ce qui se passe ? Raconte.
+      Ça ne va pas comme tu veux ? Je t'écoute.`,
+    muscle: `Ça chauffe ! Qu'est-ce qui bloque ? Une charge, une machine, la journée ?
+      Garde cette énergie, on va la mettre dans la barre. C'est quoi le souci ?`,
+    mechant: `Oh, ça jure. Tu veux qu'on compare nos vocabulaires ? Tu vas perdre.
+      Voilà, lâche-toi. Et après tu lâches la même énergie sur {prochaine}.
+      Quel langage. J'adore. Qu'est-ce qui t'arrive ?
+      Bordel de merde toi-même. C'est quoi le problème ?`,
+  },
+  insiste: {
+    gentil: `Je vois bien que ce n'est pas ton jour. On coupe la poire en deux : dix minutes, et tu décides après ?
+      Encore une bonne raison ? D'accord. Et si on faisait juste l'échauffement ?
+      Pas de pression. Mais si tu m'en parles deux fois, c'est que l'envie n'est pas loin. On tente ?`,
+    muscle: `Deuxième objection. Refusée. Dix minutes, top chrono, on lance ?
+      Tu négocies bien. Maintenant, mets la même énergie dans {prochaine}. On y va ?
+      Toutes les raisons sont bonnes, aucune ne fait progresser. Chaussures. On lance ?`,
+    mechant: `ENCORE une excuse ? T'en as combien en réserve, t'en fais l'élevage ?
+      C'est la deuxième d'affilée. Tu veux une carte de fidélité ? La dixième est offerte.
+      Tu négocies. Avec une appli. Pour ne pas bouger. Prends deux secondes et regarde où t'en es, bordel.
+      Non mais continue, je les note. Un jour on en fera un bouquin : « Mille façons de rien foutre ».
+      Tu dépenses plus d'énergie à esquiver qu'il en faut pour faire {prochaine}. C'est presque impressionnant. Alors, oui ?
+      Ça y est, t'as fini ? Bien. Rien de tout ça ne t'empêche de mettre tes baskets. Go ?`,
+  },
+  ettoi: {
+    gentil: `Moi ça va très bien, merci de demander ! J'attends juste qu'on s'entraîne ensemble.
+      Moi, je suis en pleine forme. Et je suis content que tu sois là.
+      R: J'ai trouvé un bout de comté ce matin. Excellente journée.`,
+    muscle: `Toujours au poste. Et toi, tu t'y mets quand ?
+      En forme, comme chaque jour. La régularité, tu connais.
+      L: Réveil tôt, footing, séance. La routine.`,
+    mechant: `Moi ? J'ai passé la journée à t'attendre. Merci de demander, enfin un effort.
+      Moi je suis des phrases dans un téléphone et j'ai quand même un meilleur programme que toi.
+      Me retourne pas la question. C'est toi qui dois soulever, pas moi.
+      R: J'ai bouffé, dormi et fait mon dos. Et j'ai une cervelle de deux grammes. À toi.`,
+  },
+  absence: {
+    gentil: `Ça fait un moment, oui. Et tu es là aujourd'hui, c'est ce qui compte. On reprend en douceur ?
+      On ne regarde pas derrière. Une petite séance pour relancer l'habitude ?`,
+    muscle: `Longue pause. Reprends avec deux crans de moins et remonte en trois séances. On lance ?
+      On ne rattrape pas, on repart. {prochaine}, aujourd'hui ?`,
+    mechant: `Tellement longtemps que t'oses même plus dire le chiffre. Bouge ton cul. Aujourd'hui ?
+      Ta barre a refait sa vie depuis. Va la récupérer, bordel. On lance ?
+      Un siècle, donc. Bon. Deux crans de moins, zéro excuse de plus. On y va ?`,
+  },
+  promesse: {
+    gentil: `D'accord, on fait comme ça. Choisis une heure précise, ça aide vraiment à tenir. Ou on commence aujourd'hui ?`,
+    muscle: `Un créneau sans heure, c'est un souhait. Quelle heure ? Ou alors maintenant, c'est plus simple. On lance ?`,
+    mechant: `Des promesses. J'en ai un plein tiroir, des comme ça. Et maintenant, là, tout de suite ?`,
+  },
+  effort: {
+    gentil: `Bravo, ça compte vraiment ! Bois un coup et profite.
+      Bien joué. Chaque effort s'ajoute aux autres.`,
+    muscle: `Solide. Voilà comment on construit une habitude.
+      Bien. Refais-le dans deux jours, avec un petit peu plus.`,
+    mechant: `Ouais. Bon. C'est mieux que rien foutre. Refais-le demain et on en reparle.
+      Et tu veux quoi, une statue ? … Bien joué quand même. Le répète pas.`,
+  },
+} satisfies Record<string, Banque>)

@@ -1,7 +1,8 @@
 import type { Banque } from '../../domaine/repliques.ts'
+import { epicer } from './trash.ts'
 
 /** Réponses bâties sur tes données. Les chiffres viennent de l'appli, jamais de la mascotte. */
-export const CHIFFRES = {
+export const CHIFFRES = epicer('chiffres', {
   repasnote: {
     gentil: `C'est noté : {liste}. Il te reste {reste} kcal, dont {pmanque} g de protéines à trouver.
       Miam ! J'ai ajouté {liste}. Reste {reste} kcal pour aujourd'hui.
@@ -244,7 +245,7 @@ export const CHIFFRES = {
     muscle: `{exo}, consignes : {consignes}
       {exo}. On applique : {consignes}`,
     mechant: `{exo}. Lis bien, je répète pas : {consignes}
-      Tu fais {exo} depuis combien de temps sans savoir ? Voilà : {consignes}`,
+      {exo}, et tu le fais depuis combien de temps sans savoir ? Voilà : {consignes}`,
   },
   erreur: {
     gentil: `Le piège à éviter : {erreur}`,
@@ -323,7 +324,23 @@ export const CHIFFRES = {
     muscle: `Direction :`,
     mechant: `C'est là. Appuie.`,
   },
-} satisfies Record<string, Banque>
+  chargemieux: {
+    gentil: `{exo} à {charge} kg ? Ton meilleur noté, c'était {lourde}. C'est magnifique ! Combien de répétitions ?
+      Waouh, {charge} kg ! Tu dépasses tes {lourde}. Note ta série dans la séance pour garder le record.`,
+    muscle: `{exo} à {charge} kg, contre {lourde} avant. Ça, c'est du progrès. Combien de répétitions ?
+      Au-dessus de tes {lourde}. Voilà ce que je veux voir. Note-le dans la séance.`,
+    mechant: `{exo} à {charge} kg ? T'étais à {lourde}. Putain, t'as mangé quoi ? Combien de reps, et sans mentir.
+      Plus que tes {lourde}, bordel. Ok. Je retire la moitié de ce que j'ai dit. Note-le avant que je change d'avis.`,
+  },
+  chargemoins: {
+    gentil: `{exo} à {charge} kg, c'est bien. Ton meilleur reste {lourde}. Un jour plus léger, ça fait aussi partie du chemin.
+      {charge} kg, bien. Tu as déjà fait {lourde} : tu sais que tu peux y revenir.`,
+    muscle: `{exo} à {charge} kg. Ta référence, c'est {lourde}. Série légère ou jour sans ? On remonte la prochaine fois.
+      {charge} kg. Je connais ton niveau : {lourde}. Vise-le à la prochaine séance.`,
+    mechant: `{exo} à {charge} kg. Mon carnet dit {lourde}. Tu t'échauffais, ou tu te fous de moi ?
+      {charge} kg. T'as déjà fait {lourde}, je l'ai sous les yeux. Alors on rigole ou on s'entraîne, bordel ?`,
+  },
+} satisfies Record<string, Banque>)
 
 /** Réponses sérieuses. Le ton ne change rien ici. */
 export const GRAVES_DITES: Record<'detresse' | 'urgence' | 'tca', { textes: string[]; tel: [string, string] }> = {

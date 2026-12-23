@@ -1,4 +1,5 @@
 import type { Banque } from '../../domaine/repliques.ts'
+import { epicer } from './trash.ts'
 
 const blagues = `Pourquoi les haltères sont toujours déprimés ? Parce qu'on les laisse tomber.
   Mon programme préféré ? Le programme télé. Non, je rigole. Un peu.
@@ -175,14 +176,14 @@ const reagir: Record<string, Banque> = {
       {face}. Et si tu cherchais à éviter la séance, c'est quand même non.`,
   },
 }
-export const JEUX = {
+export const JEUX = epicer('jeux', {
   ...(reagir as Record<'avantblague' | 'avantdefi' | 'avantquiz' | 'gagne' | 'perd' | 'egalite' | 'jeudemande' | 'piece', Banque>),
   blague: { gentil: blagues, muscle: blagues, mechant: blagues },
   defi: { gentil: defis, muscle: defis, mechant: defis },
   quiz: { gentil: quiz, muscle: quiz, mechant: quiz },
-} satisfies Record<string, Banque>
+} satisfies Record<string, Banque>)
 
-export const MOTIVE: Banque = {
+export const MOTIVE = epicer('jeux', { motive: {
   gentil: `Tu en as déjà fait beaucoup. Regarde le chemin parcouru, pas seulement ce qui reste.
     Un petit pas aujourd'hui, c'est un pas de plus qu'hier.
     Je crois en toi{, prenom}. Vraiment.
@@ -221,5 +222,5 @@ export const MOTIVE: Banque = {
     Tu peux être meilleur que ça, et c'est ça qui m'énerve.
     L: J'accepte la sueur, la boue et les grimaces. Pas les excuses.
     R: Je rentre dans une tasse et j'ai plus de cran que toi. BOUGE.`,
-}
+} satisfies Banque }).motive
 export const COUPS = ['Pierre', 'Feuille', 'Ciseaux'] as const

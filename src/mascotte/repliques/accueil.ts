@@ -1,7 +1,8 @@
 import type { Banque } from '../../domaine/repliques.ts'
+import { epicer } from './trash.ts'
 
 /** Ce que la mascotte dit d'elle-même sur l'accueil, selon la situation. */
-export const ACCUEIL = {
+export const ACCUEIL = epicer('accueil', {
   encours: {
     gentil: `Ta séance {seance} t'attend, elle est encore ouverte. On y retourne ?
       Tu souffles un peu ? Prends ton temps, puis on finit {seance} ensemble.
@@ -216,5 +217,5 @@ export const ACCUEIL = {
       L: Extinction des feux depuis longtemps. Tu veux une corvée ?
       R: Moi je suis nocturne. TOI NON. Dors.`,
   },
-} satisfies Record<string, Banque>
+} satisfies Record<string, Banque>)
 export type SituationAccueil = keyof typeof ACCUEIL

@@ -1,7 +1,8 @@
 import type { Banque } from '../../domaine/repliques.ts'
+import { epicer } from './trash.ts'
 
 /** Papotage : saluer, remercier, plaisanter, se fâcher. */
-export const CONVERSATION = {
+export const CONVERSATION = epicer('conversation', {
   bonjour: {
     gentil: `Salut{, prenom} ! Ça me fait plaisir de te voir. Comment tu vas ?
       Coucou ! Prochaine séance : {prochaine}. Et toi, quoi de neuf ?
@@ -490,4 +491,15 @@ export const CONVERSATION = {
       Je fais de la muscu, pas des encyclopédies. Question suivante.
       Tu me poses ça à MOI ? Je compte jusqu'à douze et je crie. C'est tout mon métier.`,
   },
-} satisfies Record<string, Banque>
+  insulte2: {
+    gentil: `D'accord, tu en as gros sur le cœur. Qu'est-ce qui ne va pas, vraiment ?
+      Je reste là quand même. On respire un coup ?`,
+    muscle: `Encore ? Ça commence à ressembler à un échauffement. Passe aux choses sérieuses.
+      Deuxième série d'insultes. La forme est bonne, il manque la charge.`,
+    mechant: `Encore ? T'es à court d'idées, tu tournes en boucle. Comme tes excuses.
+      On peut y passer la nuit, bordel. J'ai pas de boulot, pas de sommeil, et une liste longue comme le bras.
+      Et tu continues ! Ok. Celui qui a le moins de séances cette semaine a perdu. T'en es à {semaine}. Moi je triche, je décide des règles.
+      T'as fini ta crise ? Je peux reprendre à te pourrir correctement, avec du style ?
+      Continue de taper, au moins ça te fait bosser les avant-bras.`,
+  },
+} satisfies Record<string, Banque>)
