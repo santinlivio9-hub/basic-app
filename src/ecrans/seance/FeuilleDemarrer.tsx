@@ -1,7 +1,7 @@
 import { useNavigate } from 'react-router'
 import { useDonnees } from '../../db/donnees.tsx'
 import { BandeMachines } from '../../ui/BandeMachines.tsx'
-import { Bouton, Feuille, Ligne } from '../../ui/base.tsx'
+import { Bouton, Feuille, Ligne, Repere } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { compter, type Demarrage } from './demarrage.ts'
 
@@ -22,9 +22,9 @@ export function FeuilleDemarrer({ x, onFermer }: { x: Demarrage; onFermer: () =>
         </div>
       )}
       <div className="groupe">
-        {autres.map((r) => <Ligne key={r.id} onClick={() => x.lancer(r)} titre={r.nom} detail={`${compter(r.exercices.length, 'exercice')}, ${x.derniereFois(r)}`} droite={<Icone nom="lecture" taille={22} className="shrink-0 text-accent-texte" />} />)}
-        <Ligne onClick={x.libre} titre="Séance libre" detail="J’ajoute les machines au fur et à mesure" droite={<Icone nom="lecture" taille={22} className="shrink-0 text-accent-texte" />} />
-        {!x.routines.length && <Ligne onClick={() => { onFermer(); void nav('/modeles') }} titre="Choisir un programme" detail={d.club.machines.length ? 'Adapté aux machines de ton club' : 'Prêt à l’emploi, tout reste modifiable'} />}
+        {autres.map((r) => <Ligne key={r.id} onClick={() => x.lancer(r)} debut={<Repere icone="seance" ton="orange" />} titre={r.nom} detail={`${compter(r.exercices.length, 'exercice')}, ${x.derniereFois(r)}`} droite={<Icone nom="lecture" taille={22} className="shrink-0 text-accent-texte" />} />)}
+        <Ligne onClick={x.libre} debut={<Repere icone="plus" ton="vert" />} titre="Séance libre" detail="J’ajoute les machines au fur et à mesure" droite={<Icone nom="lecture" taille={22} className="shrink-0 text-accent-texte" />} />
+        {!x.routines.length && <Ligne onClick={() => { onFermer(); void nav('/modeles') }} debut={<Repere icone="calendrier" ton="bleu" />} titre="Choisir un programme" detail={d.club.machines.length ? 'Adapté aux machines de ton club' : 'Prêt à l’emploi, tout reste modifiable'} />}
       </div>
     </Feuille>
   )

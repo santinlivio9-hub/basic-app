@@ -10,7 +10,7 @@ import type { Routine, RoutineExercice } from '../../db/types.ts'
 import { minutesSecondes } from '../../domaine/chrono.ts'
 import { basculerSuperset, deplacer, normaliserSupersets, uid } from '../../domaine/seance.ts'
 import type { TypeSerie } from '../../domaine/types.ts'
-import { AVerifier, Bouton, BoutonIcone, CHAMP, EnTete, Feuille, Interrupteur, Ligne, PageSecondaire, PiedDePage, Vide, Zone } from '../../ui/base.tsx'
+import { AVerifier, Bouton, BoutonIcone, CHAMP, EnTete, Feuille, Interrupteur, Ligne, PageSecondaire, PiedDePage, Vide, Zone, Repere } from '../../ui/base.tsx'
 import { ChoixExercice } from '../../ui/ChoixExercice.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
@@ -162,11 +162,11 @@ function Menu({ r, onFermer, onDossier, onSupprimer }: { r: Routine; onFermer: (
   return (
     <Feuille ouvert titre={r.nom} onFermer={onFermer}>
       <div className="groupe">
-      <Ligne onClick={() => void lien()} debut={<Icone nom="lien" />} titre="Partager par lien" droite={null} />
-      <Ligne onClick={() => void fichier()} debut={<Icone nom="partage" />} titre="Partager en fichier" droite={null} />
-      <Ligne onClick={() => { void dupliquerRoutine(r); onFermer() }} debut={<Icone nom="copie" />} titre="Dupliquer" detail="La copie arrive juste après, dans Routines" droite={null} />
-      <Ligne onClick={onDossier} debut={<Icone nom="dossier" />} titre="Ranger dans un dossier" droite={null} />
-      <Ligne onClick={onSupprimer} debut={<Icone nom="corbeille" className="text-alerte" />} titre={<span className="text-alerte">Supprimer</span>} droite={null} />
+      <Ligne onClick={() => void lien()} debut={<Repere icone="lien" ton="violet" />} titre="Partager par lien" droite={null} />
+      <Ligne onClick={() => void fichier()} debut={<Repere icone="partage" ton="violet" />} titre="Partager en fichier" droite={null} />
+      <Ligne onClick={() => { void dupliquerRoutine(r); onFermer() }} debut={<Repere icone="copie" ton="orange" />} titre="Dupliquer" detail="La copie arrive juste après, dans Routines" droite={null} />
+      <Ligne onClick={onDossier} debut={<Repere icone="dossier" ton="bleu" />} titre="Ranger dans un dossier" droite={null} />
+      <Ligne onClick={onSupprimer} debut={<span className="repere text-alerte"><Icone nom="corbeille" taille={23} /></span>} titre={<span className="text-alerte">Supprimer</span>} droite={null} />
       </div>
       <p role="status" className="min-h-6 px-1 pt-3 break-all">{message}</p>
     </Feuille>

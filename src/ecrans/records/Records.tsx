@@ -6,7 +6,7 @@ import { nombreFr } from '../../domaine/crans.ts'
 import { dateCourte, dateLongue } from '../../domaine/dates.ts'
 import { palmares, texteRecord } from '../../domaine/records.ts'
 import { Portrait } from '../../mascotte/Portrait.tsx'
-import { EnTete, Ligne, PageSecondaire, Segments, Vide } from '../../ui/base.tsx'
+import { EnTete, Ligne, PageSecondaire, Segments, Vide, Repere } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
 
@@ -53,7 +53,7 @@ export default function Records() {
                 )
               })
               : p.records.map((r, i) => (
-                <Ligne key={i} vers={`/progres/${r.seanceId}`} titre={nom(r.exerciceId)} debut={<Icone nom="record" taille={22} fill="currentColor" className="shrink-0 text-or" />} detail={<><span className="block">{texteRecord(r.record)}</span><span className="block first-letter:uppercase">{dateLongue(r.date)}</span></>} />
+                <Ligne key={i} vers={`/progres/${r.seanceId}`} titre={nom(r.exerciceId)} debut={<Repere icone="record" ton="or" plein />} detail={<><span className="block">{texteRecord(r.record)}</span><span className="block first-letter:uppercase">{dateLongue(r.date)}</span></>} />
               ))}
             {vue === 'dates' && !p.records.length && <p className="p-4 text-encre-2">Rien de battu pour l’instant.</p>}
           </div>

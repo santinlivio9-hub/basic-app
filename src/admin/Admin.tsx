@@ -180,7 +180,7 @@ function Fiche({ m, rate, onFermer, onChange, onEnvoyer }: { m: Membre; rate: (x
             <p className="creux my-3 rounded-m bg-surface px-3 py-4 text-center text-[20px] font-bold tracking-[0.06em] select-all">{mdp}</p>
             <div className="grid grid-cols-2 gap-2">
               <Bouton icone="copie" onClick={() => void copier(mdp, 'Mot de passe copié')}>Copier</Bouton>
-              <a className="touche inline-flex min-h-12 items-center justify-center gap-2 rounded-m bg-surface-2 px-5 font-semibold" href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Ton accès à Rato Track')}&body=${encodeURIComponent(`Salut ${m.prenom},\n\nVoici ton mot de passe provisoire : ${mdp}\nIl marche pendant 7 jours. L’appli te demandera d’en choisir un autre.`)}`}><Icone nom="courrier" taille={22} />L’envoyer</a>
+              <a className="touche inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-semibold" href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Ton accès à Rato Track')}&body=${encodeURIComponent(`Salut ${m.prenom},\n\nVoici ton mot de passe provisoire : ${mdp}\nIl marche pendant 7 jours. L’appli te demandera d’en choisir un autre.`)}`}><Icone nom="courrier" taille={22} />L’envoyer</a>
             </div>
           </div>
         ) : (
@@ -248,7 +248,7 @@ function Courrier({ membres, onFermer }: { membres: Membre[]; onFermer: () => vo
   const [texte, setTexte] = useState('')
   const lien = `mailto:?bcc=${l.map((m) => encodeURIComponent(m.email)).join(',')}&subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(`${texte}\n\nPour ne plus recevoir ces messages : Mon compte, Mes informations.`)}`
   return (
-    <Feuille ouvert titre="Écrire un e-mail" onFermer={onFermer} pied={l.length ? <div className="grid gap-2"><a href={lien} className="touche-accent inline-flex min-h-12 items-center justify-center gap-2 rounded-m px-5 font-bold"><Icone nom="courrier" taille={22} />Ouvrir dans ma messagerie</a><Bouton icone="copie" onClick={() => void copier(l.map((m) => m.email).join(', '), `${nombre(l.length, 'adresse copiée', 'adresses copiées')}`)}>Copier les adresses</Bouton></div> : undefined}>
+    <Feuille ouvert titre="Écrire un e-mail" onFermer={onFermer} pied={l.length ? <div className="grid gap-2"><a href={lien} className="touche-accent inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-5 font-bold"><Icone nom="courrier" taille={22} />Ouvrir dans ma messagerie</a><Bouton icone="copie" onClick={() => void copier(l.map((m) => m.email).join(', '), `${nombre(l.length, 'adresse copiée', 'adresses copiées')}`)}>Copier les adresses</Bouton></div> : undefined}>
       <p className="mb-4 px-1">{l.length ? `${nombre(l.length, 'personne accepte', 'personnes acceptent')} de recevoir les nouveautés. Elles sont en copie cachée : personne ne voit l’adresse des autres.` : 'Personne n’a encore accepté de recevoir les nouveautés. Tu peux écrire à quelqu’un pour une raison précise avec l’adresse de sa fiche.'}</p>
       {l.length > 0 && <>
         <Champ nom="Objet" valeur={objet} onChange={setObjet} />

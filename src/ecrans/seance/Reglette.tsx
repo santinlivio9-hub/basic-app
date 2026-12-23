@@ -25,7 +25,7 @@ function Touche({ icone, nom, onPas, inactif }: { icone: string; nom: string; on
       onPointerCancel={arreter}
       onContextMenu={(e) => e.preventDefault()}
       onClick={() => { if (!defile.current) onPas(); defile.current = false }}
-      className="grid h-[58px] w-[72px] place-items-center touche rounded-[20px] bg-surface-2 select-none"
+      className="grid h-[58px] w-[72px] place-items-center touche rounded-full select-none"
     >
       <Icone nom={icone} taille={28} strokeWidth={2.6} />
     </button>

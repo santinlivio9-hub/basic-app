@@ -35,7 +35,7 @@ export default function EcranDonnees() {
       <p className="px-1">Tout est enregistré sur cet appareil. Si tu supprimes l’appli ou changes de téléphone, il faut une sauvegarde ou un compte pour tout retrouver.</p>
       <div className="mt-5 grid gap-2">
         <Bouton variante="principal" icone="partage" className="min-h-[60px] text-lg" onClick={() => void exporter()}>Exporter une sauvegarde</Bouton>
-        <label className="flex min-h-14 cursor-pointer items-center justify-center rounded-m touche bg-surface-2 font-semibold focus-within:outline-3 focus-within:outline-accent-texte active:bg-surface-2">
+        <label className="flex min-h-14 cursor-pointer items-center justify-center rounded-full touche font-semibold focus-within:outline-3 focus-within:outline-accent-texte active:bg-surface-2">
           Restaurer une sauvegarde
           <input type="file" accept="application/json,.json" className="sr-only" onChange={(e) => { void choisir(e.target.files?.[0]); e.target.value = '' }} />
         </label>
@@ -45,7 +45,7 @@ export default function EcranDonnees() {
       <Section titre="Stockage" className="mt-2!">
       <div className="carte">
       <p className="text-encre-2">
-        {protege === null ? 'Cet appareil ne dit pas si le stockage est protégé.' : protege ? 'Protégé : le système n’effacera pas tes données pour faire de la place.' : 'Pas encore protégé. Installe FONTE sur l’écran d’accueil, puis touche ce bouton.'}
+        {protege === null ? 'Cet appareil ne dit pas si le stockage est protégé.' : protege ? 'Protégé : le système n’effacera pas tes données pour faire de la place.' : 'Pas encore protégé. Installe Rato Track sur l’écran d’accueil, puis touche ce bouton.'}
       </p>
       {protege === false && <Bouton className="mt-3 w-full bg-surface-2" onClick={async () => setProtege((await navigator.storage?.persist?.()) ?? false)}>Demander la protection</Bouton>}
       </div>

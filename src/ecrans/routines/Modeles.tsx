@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router'
 import { MODELES, realiser, type ModeleProgramme } from '../../catalogue/modeles.ts'
 import { ajouterProgramme } from '../../db/actions.ts'
 import { useDonnees } from '../../db/donnees.tsx'
-import { Bouton, BoutonIcone, EnTete, Ligne, PageSecondaire, PiedDePage, Section } from '../../ui/base.tsx'
+import { Bouton, BoutonIcone, EnTete, Ligne, PageSecondaire, PiedDePage, Section, Repere } from '../../ui/base.tsx'
 
 export default function Modeles() {
   const [choisi, choisir] = useState<ModeleProgramme | null>(null)
@@ -11,7 +11,7 @@ export default function Modeles() {
   return (
     <PageSecondaire>
       <EnTete titre="Programmes" retour="/routines" />
-      <div className="groupe">{MODELES.map((p) => <Ligne key={p.id} onClick={() => choisir(p)} titre={<span className="text-[20px]">{p.nom}</span>} detail={p.resume} />)}</div>
+      <div className="groupe">{MODELES.map((p) => <Ligne key={p.id} onClick={() => choisir(p)} debut={<Repere icone="calendrier" ton="orange" />} titre={<span className="text-[20px]">{p.nom}</span>} detail={p.resume} />)}</div>
     </PageSecondaire>
   )
 }

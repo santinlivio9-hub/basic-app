@@ -57,7 +57,7 @@ export type Lecture = { ok: true; sauvegarde: Sauvegarde } | { ok: false; erreur
 export function lireSauvegarde(texte: string): Lecture {
   let x: Sauvegarde
   try { x = JSON.parse(texte) as Sauvegarde } catch { return { ok: false, erreur: 'Ce fichier est illisible ou incomplet.' } }
-  if (x?.format !== 'fonte' || typeof x.tables !== 'object' || !Array.isArray(x.tables?.seances) || !Array.isArray(x.tables?.prefs) || !x.tables.prefs.length) return { ok: false, erreur: 'Ce fichier n’est pas une sauvegarde FONTE.' }
+  if (x?.format !== 'fonte' || typeof x.tables !== 'object' || !Array.isArray(x.tables?.seances) || !Array.isArray(x.tables?.prefs) || !x.tables.prefs.length) return { ok: false, erreur: 'Ce fichier n’est pas une sauvegarde Rato Track.' }
   if (x.version > db.verno) return { ok: false, erreur: 'Cette sauvegarde vient d’une version plus récente de Rato Track. Mets l’appli à jour d’abord.' }
   return { ok: true, sauvegarde: x }
 }

@@ -161,7 +161,7 @@ function Scene({ machine, vue, lecture, reglages, look, onInstalle, onTourne, on
   return null
 }
 
-const classe = (actif: boolean) => `flex min-h-12 flex-1 items-center justify-center gap-2 rounded-m px-3 font-semibold ${actif ? 'plein' : 'touche bg-surface-2'}`
+const classe = (actif: boolean) => `flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full px-3 font-semibold ${actif ? 'plein' : 'touche'}`
 
 /** La machine animée. Un seul canvas, monté à la demande par la fiche et détruit avec elle. */
 export default function Visionneuse({ machine, onEchec }: { machine: Machine; onEchec: () => void }) {

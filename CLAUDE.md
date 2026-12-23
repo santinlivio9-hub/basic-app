@@ -69,13 +69,14 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Une couleur par univers, posée par `data-univers` : orange muscu, vert nutrition, bleu suivi, or records. `accent` suit l'univers ; `orange`, `vert`, `bleu`, `or` teintent un titre ou un chiffre hors de leur univers.
 - Texte sombre (`sur-accent`) sur les aplats d'accent, jamais blanc.
 - Rouge : erreurs et suppressions, toujours avec une icône. Rouge framboisé : muscles travaillés, et rien d'autre. Une donnée « à vérifier » n'est pas une erreur : composant `AVerifier`.
-- Relief par les classes de `styles.css` : `.carte` et `.groupe`, `.heros` (une seule carte vedette par écran), `.touche`, `.touche-accent`, `.touche-sombre` (boutons, qui s'enfoncent), `.plein` (pastille d'accent), `.creux` (champs), `.barre`. Pas de bouton plat en pilule. Police Figtree, chiffres en `.chiffres`.
+- Verre (« Liquid Glass ») par les classes de `styles.css` : `.carte` et `.groupe`, `.heros` (une seule carte vedette par écran), `.touche`, `.touche-accent`, `.touche-sombre` (boutons en pilule, translucides, arête vive en haut à gauche ; ils gonflent et s'éclairent sous le doigt), `.verre` (ce qui flotte sur la page : lui seul floute), `.plein` (pastille d'accent), `.creux` (champs), `.barre`. Un bouton ne prend pas de fond `bg-surface-*` par-dessus `.touche`. Police Figtree, chiffres en `.chiffres`.
 - L'avatar en haut à droite des onglets ouvre le profil.
-- 5 onglets : Accueil, Routines, Séance (bouton central), Manger, Progrès. Les machines s'ouvrent depuis Routines. Réglages par la roue dentée de l'accueil. Mini-lecteur au-dessus des onglets quand une séance est en cours.
+- Repères : `Repere` (icône dans la couleur de son sujet) devant chaque ligne de liste sans vignette. Orange muscu, vert repas, bleu corps et suivi, or records, violet compte, amis et mascotte, gris réglages. Repas et aliments : `ui/reperes.ts`. Icônes dessinées dans `ui/icones.tsx`.
+- 5 onglets dans une barre de verre flottante (`ui/BarreOnglets.tsx`) : Accueil, Routines, Séance (bouton central), Manger, Progrès. La loupe est un ressort calculé en JavaScript, qui suit le doigt ; Safari ne sait pas déformer l'arrière-plan, donc elle montre une copie grossie des onglets. Les machines s'ouvrent depuis Routines. Réglages par la roue dentée de l'accueil. Mini-lecteur au-dessus des onglets quand une séance est en cours.
 - Séance en plein écran : repos en haut, commandes et clavier intégré en bas, feuilles qui montent du bas.
 - Zones tactiles de 48 px minimum, action principale en bas de l'écran, contraste AA.
-- Pas d'information donnée par la couleur seule. Pas d'emoji. Flou réservé aux barres qui recouvrent la page.
-- Animations de 150 à 250 ms, coupées si « réduire les animations » est actif. Un bouton s'enfonce tout de suite (30 ms) et remonte en souplesse ; une carte ou une image cliquable prend `.appuyable`.
+- Pas d'information donnée par la couleur seule. Pas d'emoji. Flou réservé à ce qui flotte au-dessus de la page.
+- Animations de 150 à 250 ms, coupées si « réduire les animations » est actif. Un bouton répond tout de suite (60 ms) et remonte en souplesse ; une carte ou une image cliquable prend `.appuyable`.
 - Sons dans `ui/son.ts`, coupables dans les réglages. Un clic général est posé sur tous les boutons ; `data-son="autre"` quand le bouton a le sien.
 - Une suppression sans confirmation se rattrape : `annoncer(texte, defaire)` (`ui/Annonces.tsx`). Les feuilles se ferment en les tirant vers le bas.
 - Aucun logo ni habillage de marque. Mention d'indépendance dans « À propos ».

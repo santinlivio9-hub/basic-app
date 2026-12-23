@@ -1,6 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { lazy, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
-import { HashRouter, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
+import { HashRouter, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { seanceEnCours } from './db/actions.ts'
 import { db } from './db/base.ts'
 import { FournisseurDonnees, useDonnees } from './db/donnees.tsx'
@@ -13,7 +13,7 @@ import { SeanceActive } from './ecrans/seance/SeanceActive.tsx'
 import { EntretienPortraits } from './mascotte/Portrait.tsx'
 import { useMaintenant } from './ui/hooks.ts'
 import { MiseAJour } from './ui/MiseAJour.tsx'
-import { Icone } from './ui/icones.tsx'
+import { BarreOnglets } from './ui/BarreOnglets.tsx'
 import { annoncer, Annonces } from './ui/Annonces.tsx'
 import { reglerClics } from './ui/son.ts'
 import { appliquerTheme } from './ui/theme.ts'
@@ -45,50 +45,31 @@ const GardeRobe = lazy(() => import('./ecrans/mascotte/GardeRobe.tsx'))
 const Discussion = lazy(() => import('./ecrans/mascotte/Discussion.tsx'))
 const Partage = lazy(() => import('./ecrans/routines/Partage.tsx'))
 
-const GAUCHE = [{ vers: '/', nom: 'Accueil', icone: 'accueil' }, { vers: '/routines', nom: 'Routines', icone: 'routines' }]
-const DROITE = [{ vers: '/manger', nom: 'Manger', icone: 'manger' }, { vers: '/progres', nom: 'Progrès', icone: 'progres' }]
-
-const Onglet = ({ vers, nom, icone }: (typeof GAUCHE)[number]) => (
-  <NavLink to={vers} end className={({ isActive }) => `flex min-h-14 flex-col items-center justify-center gap-0.5 text-[12px] font-semibold ${isActive ? 'text-accent-texte' : 'text-encre-2'}`}>
-    {({ isActive }) => <><span key={String(isActive)} className={isActive ? 'animate-[rebond_250ms_var(--ease-ressort)]' : ''}><Icone nom={icone} taille={26} strokeWidth={isActive ? 2.4 : 1.9} /></span>{nom}</>}
-  </NavLink>
-)
-
-/** Bouton central : il ouvre la séance en cours, ou propose d'en démarrer une. Il rentre dans la barre quand le mini-lecteur est au-dessus. */
-function BoutonSeance({ encours }: { encours: boolean }) {
-  const nav = useNavigate()
-  const [ouvert, setOuvert] = useState(false)
-  return (
-    <>
-      <button type="button" data-univers="muscu" onClick={() => (encours ? void nav('/seance') : setOuvert(true))} className="flex min-h-14 flex-col items-center justify-end gap-0.5 pb-[7px] text-[12px] font-semibold text-encre">
-        <span className={`grid place-items-center ${encours ? 'plein h-[30px] w-14 rounded-s' : 'touche-accent -mt-7 size-[62px] rounded-[22px]'}`}><Icone nom={encours ? 'horloge' : 'seance'} taille={encours ? 22 : 30} strokeWidth={2.4} /></span>
-        Séance
-      </button>
-      {ouvert && <Demarrer onFermer={() => setOuvert(false)} />}
-    </>
-  )
-}
-
 function Demarrer({ onFermer }: { onFermer: () => void }) {
   const x = useDemarrage(useMaintenant(true, 60_000))
   return x && <FeuilleDemarrer x={x} onFermer={onFermer} />
 }
 
+const CHEMINS = ['/', '/routines', null, '/manger', '/progres']
+
+/** Le bouton central ouvre la séance en cours, ou propose d'en démarrer une. */
 function Onglets() {
   const s = useLiveQuery(async () => (await seanceEnCours()) ?? null)
+  const nav = useNavigate()
+  const { pathname } = useLocation()
+  const [demarrer, setDemarrer] = useState(false)
+  const actif = Math.max(0, CHEMINS.indexOf(pathname))
   return (
     <div className="flex min-h-dvh flex-col">
       <main className="page w-full flex-1"><Outlet /></main>
-      <div className="pointer-events-none sticky bottom-0 z-30 *:pointer-events-auto">
-        <div className="mx-auto max-w-[640px]">{s && <MiniLecteur s={s} />}</div>
-        <nav aria-label="Principale" className="barre-onglets shadow-[inset_0_1px_0_var(--lumiere)] pb-[env(safe-area-inset-bottom)]">
-          <div className="mx-auto grid max-w-[640px] grid-cols-5">
-            {GAUCHE.map((o) => <Onglet key={o.vers} {...o} />)}
-            <BoutonSeance encours={!!s} />
-            {DROITE.map((o) => <Onglet key={o.vers} {...o} />)}
-          </div>
-        </nav>
-      </div>
+      <BarreOnglets actif={actif} dessus={s && <MiniLecteur s={s} />} onglets={[
+        { nom: 'Accueil', icone: 'accueil', univers: 'muscu', vers: '/' },
+        { nom: 'Routines', icone: 'routines', univers: 'muscu', vers: '/routines' },
+        { nom: 'Séance', icone: s ? 'horloge' : 'seance', univers: 'muscu', vedette: true, agir: () => (s ? void nav('/seance') : setDemarrer(true)) },
+        { nom: 'Manger', icone: 'manger', univers: 'nutrition', vers: '/manger' },
+        { nom: 'Progrès', icone: 'progres', univers: 'suivi', vers: '/progres' },
+      ]} />
+      {demarrer && <Demarrer onFermer={() => setDemarrer(false)} />}
     </div>
   )
 }

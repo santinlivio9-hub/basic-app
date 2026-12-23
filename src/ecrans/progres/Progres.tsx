@@ -8,10 +8,9 @@ import { dateLongue, grilleMois } from '../../domaine/dates.ts'
 import { decaler } from '../../domaine/nutrition.ts'
 import { Portrait } from '../../mascotte/Portrait.tsx'
 import { Avatar } from '../../mascotte/Avatar.tsx'
-import { BoutonIcone, Ligne, Section, Titre, Vide } from '../../ui/base.tsx'
+import { BoutonIcone, Ligne, Section, Titre, Vide, Repere } from '../../ui/base.tsx'
 import { Courbe } from '../../ui/Courbe.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
-import { Icone } from '../../ui/icones.tsx'
 import { useNutrition } from '../manger/useNutrition.ts'
 
 export default function Progres() {
@@ -25,11 +24,11 @@ export default function Progres() {
       {seances.length ? (
         <>
           <Calendrier seances={seances} />
-          <div className="groupe mt-4"><Ligne vers="/records" debut={<Icone nom="record" fill="currentColor" className="shrink-0 text-or" />} titre="Mes records" detail="Meilleure charge et 1RM estimé, par exercice" /></div>
+          <div className="groupe mt-4"><Ligne vers="/records" debut={<Repere icone="record" ton="or" plein />} titre="Mes records" detail="Meilleure charge et 1RM estimé, par exercice" /></div>
           <Section titre="Historique" droite={`${seances.length} ${seances.length > 1 ? 'séances' : 'séance'}`}><div className="groupe">
           {seances.map((s) => (
             <div key={s.id} className="[content-visibility:auto] [contain-intrinsic-size:auto_84px]">
-              <Ligne vers={`/progres/${s.id}`} titre={s.nom} detail={<><span className="block first-letter:uppercase">{dateLongue(s.debut)}, {dureeLisible((s.fin ?? s.debut) - s.debut)}</span><span className="block truncate">{s.exerciceIds.map((e) => d.exercice(e)?.nomFr ?? 'Exercice supprimé').join(', ')}</span></>} />
+              <Ligne vers={`/progres/${s.id}`} debut={<Repere icone="seance" ton="orange" />} titre={s.nom} detail={<><span className="block first-letter:uppercase">{dateLongue(s.debut)}, {dureeLisible((s.fin ?? s.debut) - s.debut)}</span><span className="block truncate">{s.exerciceIds.map((e) => d.exercice(e)?.nomFr ?? 'Exercice supprimé').join(', ')}</span></>} />
             </div>
           ))}
           </div></Section>
@@ -49,7 +48,7 @@ function Corps() {
   return (
     <section aria-label="Mon corps" className="mb-4">
       {points.length > 1 && <div className="carte mb-3"><h2 className="mb-1 text-[17px] text-bleu">Poids, 3 mois</h2><Courbe points={points} unite="kg" nom="Poids" /></div>}
-      <div className="groupe"><Ligne vers="/profil/mesures" debut={<Icone nom="moi" className="shrink-0 text-accent-texte" />} titre="Poids et mensurations" detail={points.length ? 'Noter, et voir chaque courbe' : 'Note ton poids pour suivre sa courbe'} /></div>
+      <div className="groupe"><Ligne vers="/profil/mesures" debut={<Repere icone="regle" ton="bleu" />} titre="Poids et mensurations" detail={points.length ? 'Noter, et voir chaque courbe' : 'Note ton poids pour suivre sa courbe'} /></div>
     </section>
   )
 }

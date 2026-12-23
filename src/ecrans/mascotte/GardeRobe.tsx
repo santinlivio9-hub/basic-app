@@ -95,7 +95,7 @@ const Groupe = ({ nom, children }: { nom: string; children: React.ReactNode }) =
 
 function Choix({ nom, actif, onClick, children }: { nom: string; actif: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" aria-pressed={actif} onClick={onClick} className="touche-carte relative flex flex-col rounded-m bg-surface-2 text-center">
+    <button type="button" aria-pressed={actif} onClick={onClick} className="touche-carte relative flex flex-col rounded-m text-center">
       <span className="block overflow-hidden rounded-t-m">{children}</span>
       <span className="grid flex-1 place-items-center px-1 pt-1 pb-2 text-[13px] leading-tight font-semibold hyphens-auto" lang="fr">{nom}</span>
       {actif && <><span className="pointer-events-none absolute inset-0 rounded-m border-3 border-accent" /><span className="absolute top-1.5 right-1.5 grid size-6 place-items-center rounded-full plein"><Icone nom="valide" taille={14} strokeWidth={3.4} /></span></>}

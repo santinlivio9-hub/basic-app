@@ -6,7 +6,7 @@ import { aEnvoyer, avecSession, delier, oublierCompte, synchroniser } from '../.
 import type { Compte as Fiche } from '../../db/types.ts'
 import { jourDe } from '../../domaine/nutrition.ts'
 import { annoncer } from '../../ui/Annonces.tsx'
-import { Bouton, Champ, EnTete, Erreur, Feuille, Ligne, PageSecondaire, Section, Segments } from '../../ui/base.tsx'
+import { Bouton, Champ, EnTete, Erreur, Feuille, Ligne, PageSecondaire, Section, Segments, Repere } from '../../ui/base.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
 import { Accord, changerMdp, ChampMdp, Connexion, Inscription } from '../compte/Entrer.tsx'
@@ -69,11 +69,11 @@ function Connecte({ c, onSecours }: { c: Fiche; onSecours: (code: string) => voi
 
       <Section titre="Accès">
         <div className="groupe">
-          <Ligne titre="Mes informations" detail={[c.fiche?.prenom, c.fiche?.nom].filter(Boolean).join(' ') || 'Prénom, nom, e-mails'} onClick={() => ouvrir('infos')} />
-          <Ligne titre="Changer mon mot de passe" onClick={() => ouvrir('mdp')} />
-          <Ligne titre="Créer un code de secours" detail="Pour changer ton mot de passe tout seul si tu l’oublies. L’ancien code ne marchera plus." onClick={() => void faire('secours', async () => onSecours((await avecSession(refaireSecours)).recuperation))()} />
-          <Ligne titre="Me déconnecter" detail="Le carnet reste sur ce téléphone" onClick={() => ouvrir('sortir')} />
-          <Ligne titre={<span className="flex items-center gap-2 text-alerte"><Icone nom="corbeille" taille={20} />Supprimer mon compte</span>} detail="Efface la copie en ligne" onClick={() => ouvrir('supprimer')} />
+          <Ligne debut={<Repere icone="moi" ton="bleu" />} titre="Mes informations" detail={[c.fiche?.prenom, c.fiche?.nom].filter(Boolean).join(' ') || 'Prénom, nom, e-mails'} onClick={() => ouvrir('infos')} />
+          <Ligne debut={<Repere icone="cle" ton="violet" />} titre="Changer mon mot de passe" onClick={() => ouvrir('mdp')} />
+          <Ligne debut={<Repere icone="bouclier" ton="vert" />} titre="Créer un code de secours" detail="Pour changer ton mot de passe tout seul si tu l’oublies. L’ancien code ne marchera plus." onClick={() => void faire('secours', async () => onSecours((await avecSession(refaireSecours)).recuperation))()} />
+          <Ligne debut={<Repere icone="sortie" ton="gris" />} titre="Me déconnecter" detail="Le carnet reste sur ce téléphone" onClick={() => ouvrir('sortir')} />
+          <Ligne debut={<span className="repere text-alerte"><Icone nom="corbeille" taille={23} /></span>} titre={<span className="text-alerte">Supprimer mon compte</span>} detail="Efface la copie en ligne" onClick={() => ouvrir('supprimer')} />
         </div>
       </Section>
 

@@ -77,6 +77,7 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | M. Habits cohérents et mises à jour | Fait. Aucune pièce ne traverse l'autre (testé sur toutes les formes de hauts) ; nouvelle version cherchée en continu, annoncée dès le téléchargement, version visible dans les réglages |
 | O. Nom, logo et répartie | Fait. Rato Track, tête de Rato pour l'appli et de Livio pour l'administration ; 47 situations de répartie (clash, insultes, provocations), relances, message répété relevé, plus de lignes crues partout |
 | P. Mascottes sur les machines | Livio ou Rato, avec leur tenue, sur les 66 machines 3D ; choix gardé ; mains, pieds et tête vérifiés par test ; tenues contrôlées assises, couchées et bras levés |
+| Q. Verre et repères | Barre d'onglets flottante en verre avec une loupe qui suit le doigt, boutons en verre, icônes de couleur sur les listes, les repas et les 15 familles d'aliments |
 | N. Réponses ciblées | Fait. 166 situations précises en plus (santé, études, travail, repas, technique, réactions courtes), aide de l'appli, calculs, muscles négligés, repas du jour, avis chiffré sur un aliment |
 
 ### Phase 5 : progression, statistiques, import

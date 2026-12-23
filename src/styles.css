@@ -24,6 +24,8 @@
   --vert: #7ee6b0;
   --bleu: #8fc3ff;
   --or: #ffd25a;
+  --violet: #c9a6ff;
+  --gris: #cbbfbb;
   --proteines: #ff7a14;
   --glucides: #4f97f2;
   --lipides: #e0a800;
@@ -35,6 +37,11 @@
   --sillon: #1e181b;
   --clarte: #ffffff17;
   --lumiere: #ffffff2e;
+  --verre: #ffffff1c;
+  --fond-verre: #352d31;
+  --arete: #ffffff7a;
+  --arete-2: #ffffff30;
+  --contour: #ffffff1f;
   --creux: #08050799;
   --ombre: #000000aa;
   color-scheme: dark;
@@ -53,6 +60,8 @@
   --vert: #0a6843;
   --bleu: #1b5ba6;
   --or: #7a5400;
+  --violet: #6b3fb5;
+  --gris: #5f4c45;
   --proteines: #e05a00;
   --glucides: #2f74d0;
   --lipides: #b98600;
@@ -64,6 +73,11 @@
   --sillon: #ffffff;
   --clarte: #ffffff00;
   --lumiere: #ffffff;
+  --verre: #ffffffb0;
+  --fond-verre: #fffaf5;
+  --arete: #ffffff;
+  --arete-2: #ffffffcc;
+  --contour: #a9694024;
   --creux: #b9947a59;
   --ombre: #7a3c1438;
   color-scheme: light;
@@ -104,6 +118,8 @@
   --color-vert: var(--vert);
   --color-bleu: var(--bleu);
   --color-or: var(--or);
+  --color-violet: var(--violet);
+  --color-gris: var(--gris);
   --color-proteines: var(--proteines);
   --color-glucides: var(--glucides);
   --color-lipides: var(--lipides);
@@ -167,30 +183,47 @@
   .heros { background: linear-gradient(150deg, var(--accent-clair), var(--accent) 48%, var(--accent-fonce)); color: var(--sur-accent); border-radius: var(--radius-l); padding: 18px; box-shadow: inset 0 1px 0 #ffffff88, 0 20px 40px -18px var(--accent-fonce); }
   .heros :focus-visible { outline-color: var(--sur-accent); }
 
-  /* Touches : elles ont une épaisseur, et s'enfoncent quand on appuie. */
-  .touche { background-image: linear-gradient(var(--clarte), transparent); box-shadow: inset 0 1px 0 var(--lumiere), 0 3px 0 var(--creux); transition: transform 220ms var(--ease-ressort), box-shadow 180ms; }
-  .touche:active:not(:disabled) { transform: translateY(2px); box-shadow: inset 0 1px 0 var(--lumiere), 0 1px 0 var(--creux); }
-  .touche-accent { background: linear-gradient(var(--accent-clair), var(--accent) 60%); color: var(--sur-accent); box-shadow: inset 0 1px 0 #ffffffa6, 0 5px 0 var(--tranche), 0 14px 22px -10px var(--ombre); transition: transform 220ms var(--ease-ressort), box-shadow 180ms; }
-  .touche-accent:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 1px 0 #ffffffa6, 0 1px 0 var(--tranche); }
-  .touche-carte { background-image: linear-gradient(var(--clarte), transparent); box-shadow: inset 0 1px 0 var(--lumiere), 0 3px 0 var(--creux); transition: transform 220ms var(--ease-ressort), box-shadow 180ms; }
-  .touche:active:not(:disabled), .touche-accent:active:not(:disabled), .touche-sombre:active:not(:disabled), .touche-carte:active, .appuyable:active { transition-duration: 30ms; }
-  .touche-carte:active { transform: translateY(2px) scale(0.985); box-shadow: inset 0 1px 0 var(--lumiere), 0 1px 0 var(--creux); }
-  .touche-sombre { background: linear-gradient(#33190f, #150804); color: #fff6ee; box-shadow: inset 0 1px 0 #ffffff40, 0 5px 0 var(--tranche); transition: transform 220ms var(--ease-ressort), box-shadow 180ms; }
-  .touche-sombre:active:not(:disabled) { transform: translateY(4px); box-shadow: inset 0 1px 0 #ffffff40, 0 1px 0 var(--tranche); }
+  /* Touches de verre : translucides, une arête vive en haut à gauche, un retour de lumière en bas à droite.
+     Sous le doigt, elles gonflent un peu et s'éclairent. */
+  .touche, .touche-accent, .touche-sombre, .touche-carte { --reflets: inset 0 0 0 1px var(--contour), inset 1px 1.5px 1px -0.5px var(--arete), inset -1px -1.5px 1px -0.5px var(--arete-2); transition: transform 240ms var(--ease-ressort), filter 200ms; }
+  .touche, .touche-carte { background-color: color-mix(in srgb, var(--surface-2) 72%, transparent); background-image: linear-gradient(170deg, var(--verre), transparent 62%); box-shadow: var(--reflets), 0 6px 16px -8px var(--ombre); }
+  .touche-accent { --contour: #ffffff33; --arete: #ffffffe0; --arete-2: #ffffff80; background: radial-gradient(90% 120% at 50% 118%, color-mix(in srgb, var(--accent-clair) 85%, transparent), transparent 70%), linear-gradient(var(--accent-clair), var(--accent) 52%); color: var(--sur-accent); box-shadow: var(--reflets), 0 10px 24px -10px var(--accent-fonce); }
+  .touche-sombre { --contour: #ffffff2b; --arete: #ffffff94; --arete-2: #ffffff45; background: linear-gradient(170deg, #ffffff2e, transparent 60%) #1f0d07e6; color: #fff6ee; box-shadow: var(--reflets), 0 8px 18px -10px #000; }
+  .touche:active:not(:disabled), .touche-accent:active:not(:disabled), .touche-sombre:active:not(:disabled), .touche-carte:active, .appuyable:active { transition-duration: 60ms; }
+  .touche:active:not(:disabled), .touche-accent:active:not(:disabled), .touche-sombre:active:not(:disabled) { transform: scale(1.035); filter: brightness(1.14); }
+  .touche-carte:active { transform: scale(0.975); filter: brightness(1.1); }
+  /* Verre qui flotte au-dessus de la page : lui seul floute ce qui passe dessous. */
+  .verre { background: linear-gradient(170deg, var(--verre), transparent 60%) color-mix(in srgb, var(--fond-verre) 58%, transparent); -webkit-backdrop-filter: blur(16px) saturate(1.7); backdrop-filter: blur(16px) saturate(1.7); box-shadow: inset 0 0 0 1px var(--contour), inset 1px 1.5px 1px -0.5px var(--arete), inset -1px -1.5px 1px -0.5px var(--arete-2), 0 12px 30px -10px var(--ombre); }
   /* Carte ou image entière sur laquelle on appuie : elle recule. */
   .appuyable { transition: transform 220ms var(--ease-ressort), filter 180ms; }
   .appuyable:active { transform: scale(0.965); filter: brightness(1.08); }
   /* Pastille d'accent : jour fait, série validée, case cochée. */
-  .plein { background: linear-gradient(var(--accent-clair), var(--accent)); color: var(--sur-accent); box-shadow: inset 0 1px 0 #ffffff80; }
+  .plein { background: linear-gradient(var(--accent-clair), var(--accent)); color: var(--sur-accent); box-shadow: inset 0 0 0 1px #ffffff33, inset 1px 1.5px 1px -0.5px #ffffffd0, inset -1px -1px 1px -0.5px #ffffff66; }
+  /* Pastille de repère : une icône dans la couleur de son sujet. */
+  .repere { display: grid; flex-shrink: 0; place-items: center; width: 40px; height: 40px; border-radius: 14px; background: linear-gradient(160deg, color-mix(in srgb, currentColor 26%, transparent), color-mix(in srgb, currentColor 12%, transparent)); box-shadow: inset 0 0 0 1px color-mix(in srgb, currentColor 18%, transparent), inset 1px 1.5px 1px -0.5px color-mix(in srgb, currentColor 60%, transparent); }
   /* Creux : là où on écrit, et le fond des choix. */
   .creux { box-shadow: inset 0 2px 4px var(--creux); }
 
   /* Barres qui restent en place : la page passe dessous, estompée pour rester lisible. Le bord se fond dans la page. */
-  .barre::before, .barre-pied::before { content: ''; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--fond) 74%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask: linear-gradient(#000 calc(100% - 22px), transparent); mask: linear-gradient(#000 calc(100% - 22px), transparent); }
+  .barre::before, .barre-pied::before { content: ''; position: absolute; inset: 0 0 -14px; z-index: -1; pointer-events: none; background: color-mix(in srgb, var(--fond) 66%, transparent); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); -webkit-mask: linear-gradient(#000 calc(100% - 22px), transparent); mask: linear-gradient(#000 calc(100% - 22px), transparent); }
   .barre-pied::before { inset: -14px 0 0; -webkit-mask: linear-gradient(transparent, #000 22px); mask: linear-gradient(transparent, #000 22px); }
-  .barre-onglets { background: color-mix(in srgb, var(--fond) 78%, transparent); -webkit-backdrop-filter: blur(20px) saturate(1.5); backdrop-filter: blur(20px) saturate(1.5); }
+  /* Bas de page : la page s'éteint sous la barre d'onglets, qui flotte. */
+  .fond-onglets::before { content: ''; position: absolute; inset: -26px 0 0; z-index: -1; pointer-events: none; background: linear-gradient(transparent, color-mix(in srgb, var(--fond) 88%, transparent) 78%); }
+  /* La loupe : au repos, une pastille de verre ; tenue ou en route, elle gonfle, ses bords s'irisent et grossissent ce qu'ils couvrent.
+     Tout suit `--x` (place), `--g` (gonflement, de 0 à 1) et `--e` (étirement), posés par `ui/BarreOnglets.tsx`. */
+  .loupe { position: absolute; top: 5px; bottom: 5px; left: 0; width: var(--l); border-radius: 999px; transform: translateX(var(--x)) scale(calc(1 + var(--g) * 0.13 + var(--e)), calc(1 + var(--g) * 0.3 - var(--e) * 0.5)); will-change: transform; pointer-events: none; }
+  .loupe-fond { position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(170deg, var(--verre), transparent 70%) color-mix(in srgb, var(--fond) 40%, transparent); box-shadow: inset 0 0 0 1px var(--contour), inset 1px 1.5px 1px -0.5px var(--arete), inset -1px -1.5px 1px -0.5px var(--arete-2), 0 calc(var(--g) * 10px) calc(4px + var(--g) * 18px) -6px var(--ombre); }
+  /* Ce qu'on voit dans la loupe : une copie des onglets, dans leur couleur, grossie sans être déformée. */
+  .loupe-vue { filter: drop-shadow(calc(var(--g) * 0.7px) 0 #ff3b8a55) drop-shadow(calc(var(--g) * -0.7px) 0 #2fd0ff55); position: absolute; top: -5px; bottom: -5px; left: 0; width: calc(var(--l) * 5); transform-origin: calc(var(--x) + var(--l) / 2) 50%; transform: translateX(calc(var(--x) * -1)) scale(calc((1 + var(--g) * 0.16) / (1 + var(--g) * 0.13 + var(--e))), calc((1 + var(--g) * 0.16) / (1 + var(--g) * 0.3 - var(--e) * 0.5))); }
+  .onglets-base { color: var(--encre); -webkit-mask: linear-gradient(90deg, #000 calc(var(--x) + 3px), transparent calc(var(--x) + 5px) calc(var(--x) + var(--l) - 5px), #000 calc(var(--x) + var(--l) - 3px)); mask: linear-gradient(90deg, #000 calc(var(--x) + 3px), transparent calc(var(--x) + 5px) calc(var(--x) + var(--l) - 5px), #000 calc(var(--x) + var(--l) - 3px)); }
+  .onglets-base:has(:focus-visible) { -webkit-mask: none; mask: none; }
+  .loupe-bord { position: absolute; inset: 0; border-radius: inherit; opacity: var(--g); }
+  .loupe-bord::before, .loupe-bord::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+  .loupe-bord::before { padding: 2.5px; background: conic-gradient(from 200deg, #7af0ff, #ffffff 12%, #b98bff 20%, #ff7bd0 27%, #ffd36b 34%, #ffffff 46%, #7dffb3 58%, #69b7ff 68%, #ffffff 80%, #ff9d6b 90%, #7af0ff); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+  .loupe-bord::after { background: radial-gradient(60% 26% at 50% 0, #00000080, #3a6bff55 55%, #ff5fc033 78%, transparent), radial-gradient(60% 22% at 50% 100%, #00000080, #38e0c855 55%, #ffb84a33 78%, transparent); }
   /* En haut de page, rien à cacher : la barre n'apparaît qu'en défilant, là où le navigateur le permet. */
   @supports (animation-timeline: scroll()) { .barre::before { animation: apparait linear both; animation-timeline: scroll(root); animation-range: 0 48px; } }
+  .barre .touche, .dessus-verre .touche { -webkit-backdrop-filter: blur(14px) saturate(1.7); backdrop-filter: blur(14px) saturate(1.7); }
   .dock { background: linear-gradient(var(--clarte), transparent 40px) var(--feuille); border-radius: var(--radius-l) var(--radius-l) 0 0; box-shadow: inset 0 1px 0 var(--lumiere), 0 -14px 30px -12px var(--ombre); }
   /* La mascotte : elle arrive d'un petit rebond, puis respire. */
   .vivant { transform-origin: 50% 100%; animation: arrive 250ms var(--ease-net), respire 3.6s ease-in-out 250ms infinite; }

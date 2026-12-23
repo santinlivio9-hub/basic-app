@@ -49,12 +49,12 @@ export function Clavier({ champs, actif, choisir, action, onAction, onFermer }: 
           const nom = { effacer: 'Effacer', moins: `${c.nom} : moins`, plus: `${c.nom} : plus`, ',': 'virgule' }[t as string] ?? t
           const icone = { effacer: 'effacer', moins: 'moins', plus: 'plus' }[t as string]
           return (
-            <button key={t} type="button" aria-label={nom} disabled={(t === ',' && c.entier) || (t === 'moins' && !c.moins) || (t === 'plus' && !c.plus)} onClick={() => taper(t)} className={`chiffres grid h-[54px] place-items-center rounded-m text-[26px] ${icone ? 'active:bg-surface-3' : 'touche bg-surface-2'} ${t === ',' ? 'disabled:invisible' : ''}`}>
+            <button key={t} type="button" aria-label={nom} disabled={(t === ',' && c.entier) || (t === 'moins' && !c.moins) || (t === 'plus' && !c.plus)} onClick={() => taper(t)} className={`chiffres grid h-[54px] place-items-center rounded-full text-[26px] ${icone ? 'active:bg-surface-3' : 'touche'} ${t === ',' ? 'disabled:invisible' : ''}`}>
               {icone ? <Icone nom={icone} taille={28} strokeWidth={2.2} /> : t}
             </button>
           )
         })}
-        <Bouton variante="principal" aria-label={action} className="col-span-2 h-[54px] rounded-m px-2! text-lg" onClick={onAction}><Icone nom={action.startsWith('Valider') ? 'valide' : 'suivant'} taille={22} strokeWidth={3} />{action.startsWith('Valider') ? 'Valider' : action}</Bouton>
+        <Bouton variante="principal" aria-label={action} className="col-span-2 h-[54px] px-2! text-lg" onClick={onAction}><Icone nom={action.startsWith('Valider') ? 'valide' : 'suivant'} taille={22} strokeWidth={3} />{action.startsWith('Valider') ? 'Valider' : action}</Bouton>
       </div>
     </div>
   )

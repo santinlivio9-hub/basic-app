@@ -2,9 +2,8 @@ import { useNavigate } from 'react-router'
 import type { Routine } from '../../db/types.ts'
 import { Avatar } from '../../mascotte/Avatar.tsx'
 import { BandeMachines } from '../../ui/BandeMachines.tsx'
-import { Bouton, BoutonIcone, Ligne, Section, Titre } from '../../ui/base.tsx'
+import { Bouton, BoutonIcone, Ligne, Section, Titre, Repere } from '../../ui/base.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
-import { Icone } from '../../ui/icones.tsx'
 import { compter, nbSeries, useDemarrage, type Demarrage } from '../seance/demarrage.ts'
 
 function Carte({ r, x }: { r: Routine; x: Demarrage }) {
@@ -40,12 +39,12 @@ export function Routines() {
           <ul className="grid gap-3">{l.map((r) => <Carte key={r.id} r={r} x={x} />)}</ul>
         </Section>
       ))}
-      <div className="groupe mt-4"><Ligne vers="/machines" debut={<Icone nom="machines" className="text-accent-texte" />} titre="Toutes les machines" detail="Mouvement en 3D, réglages, charges" /></div>
+      <div className="groupe mt-4"><Ligne vers="/machines" debut={<Repere icone="machines" ton="orange" />} titre="Toutes les machines" detail="Mouvement en 3D, réglages, charges" /></div>
       <Section titre={groupes.length ? 'Ajouter une routine' : undefined}>
         <div className="groupe">
-          <Ligne vers="/modeles" debut={<Icone nom="liste" className="text-accent-texte" />} titre="Programmes tout prêts" />
-          <Ligne vers="/routines/nouvelle" debut={<Icone nom="plus" className="text-accent-texte" />} titre="Créer ma routine" />
-          <Ligne vers="/partage" debut={<Icone nom="lien" className="text-accent-texte" />} titre="Ajouter la routine d’un ami" />
+          <Ligne vers="/modeles" debut={<Repere icone="calendrier" ton="bleu" />} titre="Programmes tout prêts" />
+          <Ligne vers="/routines/nouvelle" debut={<Repere icone="crayon" ton="orange" />} titre="Créer ma routine" />
+          <Ligne vers="/partage" debut={<Repere icone="lien" ton="violet" />} titre="Ajouter la routine d’un ami" />
         </div>
       </Section>
     </>

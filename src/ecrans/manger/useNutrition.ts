@@ -4,6 +4,7 @@ import { ALIMENTS, type Aliment } from '../../catalogue/aliments.ts'
 import { db } from '../../db/base.ts'
 import { PROFIL_DEFAUT } from '../../db/nutrition.ts'
 import { additionner, ageDe, calculerBesoins, decaler, jourDe, metabolismeBase, observer, pour, REPAS, type TypeRepas } from '../../domaine/nutrition.ts'
+import { SIGNES_REPAS } from '../../ui/reperes.ts'
 
 const PAR_ID = new Map(ALIMENTS.map((a) => [a.id, a]))
 
@@ -38,5 +39,5 @@ export function useNutrition(t: number) {
 export type Nutrition = NonNullable<ReturnType<typeof useNutrition>>
 
 export const entier = (n: number): string => Math.round(n).toLocaleString('fr-FR')
-export const CHOIX_REPAS = (Object.keys(REPAS) as TypeRepas[]).map((v) => ({ v, nom: REPAS[v].court }))
+export const CHOIX_REPAS = (Object.keys(REPAS) as TypeRepas[]).map((v) => ({ v, nom: REPAS[v].court, icone: SIGNES_REPAS[v].icone }))
 export const OBJECTIFS = { seche: 'Sèche', maintien: 'Maintien', masse: 'Prise de masse' } as const

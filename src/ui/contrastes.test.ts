@@ -21,11 +21,23 @@ test.each(lignes.map((l) => [l.split(' {')[0]!, l] as const))('univers %s', (nom
   if (u.accent) for (const f of ['accent-clair', 'accent', 'accent-fonce']) expect(contraste(u['sur-accent']!, u[f]!), f).toBeGreaterThanOrEqual(4.5)
 })
 
+// Verre : ce qui défile dessous le teinte. On prend le pire cas, un grand aplat de couleur, avec les parts de `styles.css`.
+const melange = (a: string, b: string, part: number) => `#${[1, 3, 5].map((i) => Math.round(parseInt(a.slice(i, i + 2), 16) * part + parseInt(b.slice(i, i + 2), 16) * (1 - part)).toString(16).padStart(2, '0')).join('')}`
+test.each([['sombre', sombre], ['clair', clair]])('barre en verre, %s', (_, c) => {
+  expect(css).toContain('var(--fond-verre) 58%, transparent)')
+  expect(css).toContain('var(--fond) 40%, transparent)')
+  for (const dessous of ['#ff7a14', '#38d68d', '#6fb0ff', c.fond!, c.surface!, c['surface-3']!]) {
+    const barre = melange(c['fond-verre']!, dessous, 0.58), loupe = melange(c.fond!, barre, 0.4)
+    expect(contraste(c.encre!, barre), `encre sur ${dessous}`).toBeGreaterThanOrEqual(4.5)
+    for (const n of ['orange', 'vert', 'bleu']) expect(contraste(c[n]!, loupe), `${n} sur ${dessous}`).toBeGreaterThanOrEqual(4.5)
+  }
+})
+
 test.each([['sombre', sombre], ['clair', clair], ['feuille sombre', feuille]])('contrastes AA, %s', (_, c) => {
   const t = (texte: string, ...fonds: string[]) => { for (const f of fonds) expect(contraste(c[texte]!, c[f]!), `${texte} sur ${f}`).toBeGreaterThanOrEqual(4.5) }
   t('encre', 'fond', 'surface', 'surface-2', 'surface-3', 'feuille')
   t('encre-2', 'fond', 'surface', 'surface-2', 'feuille')
-  for (const n of ['alerte', 'orange', 'vert', 'bleu', 'or']) t(n, 'fond', 'surface', 'surface-2', 'feuille')
+  for (const n of ['alerte', 'orange', 'vert', 'bleu', 'or', 'violet', 'gris']) t(n, 'fond', 'surface', 'surface-2', 'feuille')
   // Un muscle travaillé se voit sur le corps, et le principal se distingue du secondaire.
   expect(contraste(c['muscle-1']!, c.surface!)).toBeGreaterThanOrEqual(3)
   expect(contraste(c['muscle-1']!, c['muscle-2']!)).toBeGreaterThanOrEqual(1.7)

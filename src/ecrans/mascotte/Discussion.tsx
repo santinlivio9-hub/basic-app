@@ -131,13 +131,13 @@ export default function Discussion() {
         </div>
         {!!parlant?.suggestions?.length && !reflechit && (
           <div role="group" aria-label="Réponses rapides" className="defile flex shrink-0 gap-2 px-4 pt-1 pb-2">
-            {parlant.suggestions.map((s) => <button key={s} type="button" onClick={() => void envoyer(s)} className="touche min-h-12 shrink-0 rounded-[17px] bg-surface-2 px-4 text-[15px] font-semibold whitespace-nowrap">{s}</button>)}
+            {parlant.suggestions.map((s) => <button key={s} type="button" onClick={() => void envoyer(s)} className="touche min-h-12 shrink-0 rounded-full px-4 text-[15px] font-semibold whitespace-nowrap">{s}</button>)}
           </div>
         )}
         <form onSubmit={(e) => { e.preventDefault(); void envoyer(texte) }} className={`flex shrink-0 items-center gap-2 px-4 pt-1 ${zone.clavier ? 'pb-2.5' : 'pb-[calc(env(safe-area-inset-bottom)+12px)]'}`}>
           <input ref={champ} aria-label={`Écrire à ${nom}`} value={texte} onChange={(e) => ecrire(e.target.value)} maxLength={300} enterKeyHint="send" autoComplete="off" placeholder="J’ai mangé 200 g de riz…" className="creux min-h-[52px] min-w-0 flex-1 rounded-[20px] border-2 border-transparent bg-surface-2 px-4 text-[17px] placeholder:text-encre-2 focus:border-accent focus:outline-none" />
           {/* Le champ garde la main : le clavier reste ouvert d'un message à l'autre. */}
-          <button type="submit" data-son="autre" aria-label="Envoyer" disabled={!texte.trim()} onPointerDown={(e) => e.preventDefault()} className="touche-accent grid size-[52px] shrink-0 place-items-center rounded-[19px]"><Icone nom="envoyer" strokeWidth={2.8} /></button>
+          <button type="submit" data-son="autre" aria-label="Envoyer" disabled={!texte.trim()} onPointerDown={(e) => e.preventDefault()} className="touche-accent grid size-[52px] shrink-0 place-items-center rounded-full"><Icone nom="envoyer" strokeWidth={2.8} /></button>
         </form>
       </section>
 
@@ -168,7 +168,7 @@ function Bulle({ q, avant, fin, onBouton }: { q: Message; avant: Message | undef
       <div className={`flex flex-col ${moi ? 'items-end' : 'items-start'} ${suite ? 'mt-1.5' : 'mt-3'} ${fin ? 'animate-[bulle_200ms_var(--ease-net)]' : ''}`}>
         <p className={`max-w-[84%] px-4 py-2.5 text-[17px] leading-snug wrap-break-word ${moi ? 'plein rounded-[22px] rounded-br-[7px] font-medium' : 'bulle rounded-bl-[7px]! bg-surface-2'}`}>{q.texte}</p>
         {q.boutons?.map((b) => ('tel' in b
-          ? <a key={b.nom} href={`tel:${b.tel}`} className="touche-accent mt-2.5 mb-1 flex min-h-[52px] items-center gap-2 rounded-m px-5 font-bold"><Icone nom="telephone" taille={22} />{b.nom}</a>
+          ? <a key={b.nom} href={`tel:${b.tel}`} className="touche-accent mt-2.5 mb-1 flex min-h-[52px] items-center gap-2 rounded-full px-5 font-bold"><Icone nom="telephone" taille={22} />{b.nom}</a>
           : <Bouton key={b.nom} variante={fin && 'action' in b ? 'principal' : 'second'} {...(b.icone && { icone: b.icone })} className="mt-2.5 mb-1 max-w-full" onClick={() => onBouton(b)}>{b.nom}</Bouton>))}
       </div>
     </>

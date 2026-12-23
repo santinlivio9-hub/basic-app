@@ -237,20 +237,20 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
 
           <div className="defile -mx-3 my-2 flex gap-2 px-3">
             {(rmSerie > 0 || rmMeilleur > 0) && (
-              <button type="button" onClick={() => ouvrir('rm')} aria-label={`1RM estimé : ${nombreFr(rmSerie || rmMeilleur, 0)} kg, voir les charges conseillées`} className="touche flex min-h-12 shrink-0 items-center gap-1.5 rounded-m bg-surface-2 px-4 whitespace-nowrap"><span className="flex items-baseline gap-1.5">
+              <button type="button" onClick={() => ouvrir('rm')} aria-label={`1RM estimé : ${nombreFr(rmSerie || rmMeilleur, 0)} kg, voir les charges conseillées`} className="touche flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-4 whitespace-nowrap"><span className="flex items-baseline gap-1.5">
                 <span className="text-[15px] font-semibold text-or">1RM</span><span className="chiffres text-[24px] leading-none">{nombreFr(rmSerie || rmMeilleur, 0)}</span><span className="text-[15px] text-encre-2">kg</span></span>
                 {rmSerie > rmMeilleur + 0.05 && rmMeilleur > 0 && <Icone nom="haut" taille={16} strokeWidth={3.4} className="text-or" />}
               </button>
             )}
             {machine && machine.reglages.length > 0 && (
-              <button type="button" onClick={() => ouvrir('reglages')} aria-label="Mes réglages sur cette machine" className="flex min-h-12 shrink-0 items-center gap-3 touche rounded-m bg-surface-2 px-4">
+              <button type="button" onClick={() => ouvrir('reglages')} aria-label="Mes réglages sur cette machine" className="flex min-h-12 shrink-0 items-center gap-3 touche rounded-full px-4">
                 <Icone nom="reglage" taille={20} />
                 {machine.reglages.some((r) => reglage?.valeurs[r])
                   ? machine.reglages.filter((r) => reglage?.valeurs[r]).map((r) => <span key={r} className="flex items-baseline gap-1.5 whitespace-nowrap"><span className="text-[15px] text-encre-2">{r}</span><span className="chiffres text-[24px] leading-none">{reglage!.valeurs[r]}</span></span>)
                   : <span className="text-[15px] font-semibold whitespace-nowrap">Noter mes réglages</span>}
               </button>
             )}
-            <button type="button" aria-label="Machine occupée" onClick={() => ouvrir('remplacement')} className="flex min-h-12 shrink-0 items-center gap-2 touche rounded-m bg-surface-2 px-4 text-[15px] font-semibold whitespace-nowrap"><Icone nom="echange" taille={20} />Occupée</button>
+            <button type="button" aria-label="Machine occupée" onClick={() => ouvrir('remplacement')} className="flex min-h-12 shrink-0 items-center gap-2 touche rounded-full px-4 text-[15px] font-semibold whitespace-nowrap"><Icone nom="echange" taille={20} />Occupée</button>
           </div>
 
           {e.note && <button type="button" onClick={() => ouvrir('exercice')} className="mb-1 flex min-h-12 w-full items-center gap-2 px-1 text-left text-[15px] text-encre-2"><Icone nom="note" taille={18} className="shrink-0" />{e.note}</button>}
@@ -338,7 +338,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
               <div role="group" aria-label="Répétitions en réserve" className="mt-2 flex items-center gap-1">
                 <span className="w-10 text-[15px] text-encre-2">RIR</span>
                 {[0, 1, 2, 3, 4].map((r) => (
-                  <button key={r} type="button" aria-pressed={serie.rir === r} onClick={() => changer({ rir: serie.rir === r ? null : r })} className={`chiffres min-h-12 flex-1 rounded-s text-lg ${serie.rir === r ? 'plein' : 'touche bg-surface-2'}`}>{r}{r === 4 ? '+' : ''}</button>
+                  <button key={r} type="button" aria-pressed={serie.rir === r} onClick={() => changer({ rir: serie.rir === r ? null : r })} className={`chiffres min-h-12 flex-1 rounded-s text-lg ${serie.rir === r ? 'plein' : 'touche'}`}>{r}{r === 4 ? '+' : ''}</button>
                 ))}
               </div>
             )}

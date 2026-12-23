@@ -3,9 +3,10 @@ import { CATEGORIES, type Aliment, type Categorie } from '../../catalogue/alimen
 import { ajouterPrises, chercherAliments, garderAliment, supprimerAliment, supprimerRepas } from '../../db/nutrition.ts'
 import { nombreFr } from '../../domaine/crans.ts'
 import { additionner, pour, REPAS, type TypeRepas } from '../../domaine/nutrition.ts'
-import { AVerifier, Bouton, BoutonIcone, Champ, Feuille, Ligne, Recherche, Segments } from '../../ui/base.tsx'
+import { AVerifier, Bouton, BoutonIcone, Champ, Feuille, Ligne, Recherche, Segments, Repere } from '../../ui/base.tsx'
 import { ChampNombre } from '../../ui/ChampNombre.tsx'
 import { Icone } from '../../ui/icones.tsx'
+import { SIGNES_ALIMENTS } from '../../ui/reperes.ts'
 import { Quantite } from './Quantite.tsx'
 import { CHOIX_REPAS, entier, type Nutrition } from './useNutrition.ts'
 
@@ -53,7 +54,7 @@ export function AjoutAliment({ x, jour, repas, onRepas, onFermer }: { x: Nutriti
               const m = additionner(l.map((e) => pour(e.aliment, e.g)))
               return (
                 <div key={r.id} className="flex items-center">
-                  <div className="min-w-0 flex-1"><Ligne onClick={() => { void ajouterPrises(jour, repas, l); annoncer(`Ajouté : ${r.nom}, ${entier(m.kcal)} kcal`) }} titre={r.nom} detail={`${entier(m.kcal)} kcal, ${entier(m.p)} g de protéines`} droite={<Icone nom="plus" className="shrink-0 text-accent-texte" />} /></div>
+                  <div className="min-w-0 flex-1"><Ligne onClick={() => { void ajouterPrises(jour, repas, l); annoncer(`Ajouté : ${r.nom}, ${entier(m.kcal)} kcal`) }} debut={<Repere icone="dossier" ton="vert" />} titre={r.nom} detail={`${entier(m.kcal)} kcal, ${entier(m.p)} g de protéines`} droite={<Icone nom="plus" className="shrink-0 text-accent-texte" />} /></div>
                   <BoutonIcone nu icone="corbeille" nom={`Supprimer ${r.nom}`} className="mr-1.5 text-encre-2" onClick={() => void supprimerRepas(r.id)} />
                 </div>
               )
@@ -62,13 +63,13 @@ export function AjoutAliment({ x, jour, repas, onRepas, onFermer }: { x: Nutriti
         )}
         {res.length > 0 && (
           <Bloc titre={q ? undefined : categorie ? CATEGORIES[categorie] : 'Souvent mangés'}>
-            {res.map((a) => <Ligne key={a.id} onClick={() => ouvrir(a)} titre={a.nom} detail={`${a.portion.nom}, ${a.portion.g} g`} droite={<span className="tab shrink-0 text-right leading-tight"><b className="chiffres text-[20px]">{entier(pour(a, a.portion.g).kcal)}</b> <span className="text-[14px] text-encre-2">kcal</span><span className="block text-[14px] text-encre-2">{nombreFr(pour(a, a.portion.g).p, 0)} g prot.</span></span>} />)}
+            {res.map((a) => <Ligne key={a.id} onClick={() => ouvrir(a)} debut={<Repere {...SIGNES_ALIMENTS[a.categorie]} />} titre={a.nom} detail={`${a.portion.nom}, ${a.portion.g} g`} droite={<span className="tab shrink-0 text-right leading-tight"><b className="chiffres text-[20px]">{entier(pour(a, a.portion.g).kcal)}</b> <span className="text-[14px] text-encre-2">kcal</span><span className="block text-[14px] text-encre-2">{nombreFr(pour(a, a.portion.g).p, 0)} g prot.</span></span>} />)}
           </Bloc>
         )}
         {q && !res.length && <p className="px-1 pt-2 pb-5 text-encre-2">Aucun aliment trouvé. Essaie un mot plus court, ou crée-le avec les chiffres du paquet.</p>}
         {!q && !categorie && (
           <Bloc titre="Parcourir">
-            {(Object.keys(CATEGORIES) as Categorie[]).map((c) => <Ligne key={c} onClick={() => setCategorie(c)} titre={CATEGORIES[c]} />)}
+            {(Object.keys(CATEGORIES) as Categorie[]).map((c) => <Ligne key={c} onClick={() => setCategorie(c)} debut={<Repere {...SIGNES_ALIMENTS[c]} />} titre={CATEGORIES[c]} />)}
           </Bloc>
         )}
         {categorie && !q && <Bouton icone="retour" className="mb-3 w-full" onClick={() => setCategorie(null)}>Toutes les catégories</Bouton>}
