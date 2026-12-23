@@ -1,3 +1,4 @@
+import { joursEntre } from './dates.ts'
 import { volumeExercice, type OptionsVolume } from './force.ts'
 import { recordsBattus, type RecordBattu } from './records.ts'
 import type { Seance, Serie } from './types.ts'
@@ -38,4 +39,14 @@ export function precedenteIdentique(s: Seance, toutes: Seance[]): Seance | null 
       .filter((x) => x.id !== s.id && x.etat === 'terminee' && x.debut < s.debut && (s.routineId ? x.routineId === s.routineId : x.nom === s.nom && s.nom !== 'Séance libre'))
       .sort((a, b) => b.debut - a.debut)[0] ?? null
   )
+}
+
+/** Groupes musculaires sans série de travail depuis `seuil` jours, du plus ancien au plus récent. `jours` : nul si jamais travaillé. */
+export function groupesNegliges(seances: readonly Seance[], groupes: readonly { nom: string; muscles: readonly string[] }[], musclesDe: (exerciceId: string) => readonly string[], maintenant: number, seuil = 10): { nom: string; jours: number | null }[] {
+  const vus = new Map<string, number>()
+  for (const s of seances) for (const e of s.exercices) if (e.series.some(estTravail)) for (const m of musclesDe(e.exerciceId)) vus.set(m, Math.max(vus.get(m) ?? 0, s.debut))
+  return groupes
+    .map((g) => { const d = Math.max(0, ...g.muscles.map((m) => vus.get(m) ?? 0)); return { nom: g.nom, jours: d ? joursEntre(d, maintenant) : null } })
+    .filter((g) => g.jours === null || g.jours >= seuil)
+    .sort((a, b) => (b.jours ?? Infinity) - (a.jours ?? Infinity) || 0)
 }

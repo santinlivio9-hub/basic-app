@@ -18,6 +18,10 @@ export interface Details {
   effort?: string
   /** Temps disponible : « 20 min ». */
   dispo?: string
+  /** Matière d'un examen : « les maths », « l'anglais ». */
+  matiere?: string
+  /** Personne citée : « ton pote », « ta sœur ». */
+  qui?: string
 }
 
 const ZONES: [RegExp, string][] = [
@@ -29,6 +33,12 @@ const PLAISIRS: [RegExp, string][] = [
   [/mac ?do|mcdo|mc donald/, 'le McDo'], [/\bkfc\b/, 'le KFC'], [/burger king/, 'le Burger King'], [/kebab/, 'le kebab'], [/tacos?\b/, 'le tacos'], [/pizzas?\b/, 'la pizza'], [/burgers?\b/, 'le burger'], [/raclette/, 'la raclette'], [/frites?\b/, 'les frites'], [/chips/, 'les chips'], [/nutella/, 'le Nutella'], [/chocolat/, 'le chocolat'],
   [/bonbons?/, 'les bonbons'], [/gateaux?/, 'le gâteau'], [/glaces?\b/, 'la glace'], [/croissants?/, 'les croissants'], [/biscuits?|cookies?/, 'les biscuits'], [/crepes?/, 'les crêpes'], [/\bsodas?\b|\bcoca\b/, 'le soda'], [/buche/, 'la bûche'], [/fast ?food/, 'le fast-food'],
 ]
+const MATIERES: [RegExp, string][] = [
+  [/\bmaths?\b|mathematiques/, 'les maths'], [/\bphysique\b(?=.{0,20}(exam|partiel|\bds\b|controle|cours|chimie))|(exam\w*|partiel|ds|controle|cours|interro|oral|revis\w*|bosser) (de |d |en |la |ma )?(physique|chimie)/, 'la physique'], [/\banglais\b/, "l'anglais"], [/\bespagnol\b/, "l'espagnol"], [/\ballemand\b/, "l'allemand"], [/\bphilo\w*/, 'la philo'], [/\bfrancais\b/, 'le français'], [/\bhistoire (geo|de france)\b|\bgeo\b|(exam\w*|partiel|ds|controle|cours|interro|oral|revis\w*) (d |de |en |l )?histoire/, "l'histoire"],
+  [/\bmeca\w*(?! ?ton)/, 'la méca'], [/\brdm\b/, 'la RDM'], [/\bautomatismes?\b|\bautomatique\b/, "l'automatisme"], [/\belec\w*/, "l'élec"], [/\bcotation\b/, 'la cotation'], [/\bmateriaux\b/, 'les matériaux'], [/\binfo\b|informatique/, "l'informatique"], [/\bdroit\b(?=.{0,20}(exam|partiel|\bds\b|cours))|(exam\w*|partiel|cours|ds) (de |en )?droit/, 'le droit'], [/\beco(nomie)?\b/, "l'éco"], [/\bbiologie\b|\bsvt\b/, 'la biologie'], [/\bstat(istique)?s? (a l |de |exam)|(exam\w*|partiel|ds|cours) (de |en )?stat\w*/, 'les stats'],
+]
+/** Nom sans accent, et comment l'écrire. Le possessif suit celui de la personne : « ma prof » devient « ta prof ». */
+const PROCHES: Record<string, string> = { pote: 'pote', copain: 'copain', copine: 'copine', ami: 'ami', amie: 'amie', frere: 'frère', soeur: 'sœur', pere: 'père', mere: 'mère', cousin: 'cousin', cousine: 'cousine', collegue: 'collègue', coloc: 'coloc', voisin: 'voisin', voisine: 'voisine', prof: 'prof', chef: 'chef', cheffe: 'cheffe', patron: 'patron', patronne: 'patronne' }
 const NOMBRES: Record<string, number> = { un: 1, une: 1, deux: 2, trois: 3, quatre: 4, cinq: 5, six: 6, sept: 7, huit: 8, neuf: 9, dix: 10, quinze: 15, vingt: 20, trente: 30 }
 const N = `\\d+(?:\\.\\d+)?|${Object.keys(NOMBRES).join('|')}`
 const nombre = (t: string) => NOMBRES[t] ?? Number(t)
@@ -45,6 +55,11 @@ export function detailsDe(texte: string): Details {
   if (zone) r.zone = zone[1]
   const plaisir = PLAISIRS.find(([m]) => m.test(t))
   if (plaisir) r.plaisir = plaisir[1]
+
+  const matiere = MATIERES.find(([m]) => m.test(t))
+  if (matiere) r.matiere = matiere[1]
+  const qui = new RegExp(`\\b(mon|ma) (?:meilleure? |petite? |grande? )?(${Object.keys(PROCHES).join('|')})\\b`).exec(t)
+  if (qui) r.qui = `${qui[1] === 'ma' ? 'ta' : 'ton'} ${PROCHES[qui[2]!]!}`
 
   const nuit = new RegExp(`(?:dormi|dors|dort|nuit de|sommeil)[^\\d]{0,18}?\\b(${N}) ?(?:h\\b|heures?)|\\b(${N}) ?(?:h|heures?) (?:de |d )?(?:sommeil|dodo|nuit)`).exec(t)
   const h = nuit ? nombre((nuit[1] ?? nuit[2])!) : null

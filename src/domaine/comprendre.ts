@@ -11,7 +11,7 @@ export const plat = (t: string): string => t.toLowerCase().replace(/œ/g, 'oe').
 
 const SMS: [RegExp, string][] = [
   [/(?<!\d ?)\bg (?!de\b|d\b)/g, 'j ai '], [/\bj ?ai\b|\bjai\b|\bj aie\b/g, 'j ai'], [/\b(chui|chuis|jsui|jsuis|j suis|chu)\b/g, 'je suis'], [/\bj ?(peu|peux) /g, 'je peux '], [/\bjveux?\b/g, 'je veux'], [/\bjfais?\b/g, 'je fais'], [/\bjvais?\b/g, 'je vais'], [/\bjm\b/g, 'je m'],
-  [/\b(pk|pq|prq|pkoi|pourkoi)\b/g, 'pourquoi'], [/\b(ajd|auj|ojd|aujourdhui)\b/g, 'aujourd hui'], [/\bbcp\b/g, 'beaucoup'], [/\b(pcq|pck|psk|pasque)\b/g, 'parce que'], [/\b(koi|kwa)\b/g, 'quoi'], [/\bct\b/g, 'c etait'], [/\b(dmn|2main|dem1)\b/g, 'demain'], [/\bcb\b/g, 'combien'], [/\b(mtn|mnt)\b/g, 'maintenant'], [/\b(flm|flemme+|flemm)\b/g, 'flemme'], [/\bptn\b/g, 'putain'], [/\bdsl\b/g, 'desole'], [/\bqd\b/g, 'quand'], [/\btt\b/g, 'tout'], [/\bds\b(?= (la|le|les|mon|ma|une?)\b)/g, 'dans'], [/\bpr\b(?= (le|la|les|mon|ma|mes)\b)/g, 'pour'], [/\bkess?\b/g, 'qu est ce'], [/\b(oklm|tranquilou)\b/g, 'tranquille'], [/\bmdrr+\b/g, 'mdr'], [/\bsava\b/g, 'ca va'],
+  [/\b(pk|pq|prq|pkoi|pourkoi)\b/g, 'pourquoi'], [/\b(ajd|auj|ojd|aujourdhui)\b/g, 'aujourd hui'], [/\bbcp\b/g, 'beaucoup'], [/\b(pcq|pck|psk|pasque)\b/g, 'parce que'], [/\b(koi|kwa)\b/g, 'quoi'], [/\bct\b/g, 'c etait'], [/\b(dmn|2main|dem1)\b/g, 'demain'], [/\bcb\b/g, 'combien'], [/\b(mtn|mnt)\b/g, 'maintenant'], [/\b(flm|flemme+|flemm)\b/g, 'flemme'], [/\bptn\b/g, 'putain'], [/\bdsl\b/g, 'desole'], [/\b(au|le|mon) do\b/g, '$1 dos'], [/\bdeg\b/g, 'degoute'], [/\bjpeux\b/g, 'je peux'], [/\bqd\b/g, 'quand'], [/\btt\b/g, 'tout'], [/\bds\b(?= (la|le|les|mon|ma|une?)\b)/g, 'dans'], [/\bpr\b(?= (le|la|les|mon|ma|mes)\b)/g, 'pour'], [/\bkess?\b/g, 'qu est ce'], [/\b(oklm|tranquilou)\b/g, 'tranquille'], [/\bmdrr+\b/g, 'mdr'], [/\bsava\b/g, 'ca va'],
 ]
 /** Abréviations de messages : « chui kc jai pa envi » se lit comme du français. Garde les nombres et les « ? ». */
 export const deplier = (texte: string): string => SMS.reduce((t, [m, r]) => t.replace(m, r), plat(texte)).replace(/\b(pa)\b(?! ?pa)/g, 'pas').replace(/\benvi\b/g, 'envie').replace(/\s+/g, ' ').trim()
@@ -25,7 +25,7 @@ const NB = '\\d+(?:\\.\\d+)?|une?|deux|trois|quatre|cinq|six|sept|huit|dix|quinz
 const JOUR = '(?:apres )?demain|lundi|mardi|mercredi|jeudi|vendredi|samedi|dimanche|ce week ?end|(?:la semaine|le mois) prochaine?|en janvier|plus tard'
 const SPORT = 'entrain\\w*|salle|seance|muscu\\w*|sport|bouge\\w*'
 
-const PARTIES = 'epaules?|genoux?|dos|poignets?|coudes?|chevilles?|nuque|cou|hanches?|cuisses?|mollets?|bras|jambes?|pieds?|cotes|lombaires?|pectoraux|pecs?|biceps|triceps|ischios?|adducteurs?|main|doigts?|avant bras|trapezes?'
+const PARTIES = 'epaules?|genoux?|dos|poignets?|coudes?|chevilles?|nuque|cou|hanches?|cuisses?|mollets?|bras|jambes?|pieds?|cotes|lombaires?|pectoraux|pecs?|biceps|triceps|ischios?|adducteurs?|main|doigts?|avant bras|trapezes?|fesses?|fessiers?|tendons?'
 
 const SUJETS = [
   // Ce qui passe avant tout le reste : réponses sérieuses, quel que soit le ton choisi.
@@ -35,15 +35,15 @@ const SUJETS = [
   ['dopage', /steroide|dopage|\bdope[rsz]?\b|\btesto|anabolis|\bsarms?\b|trenbolone|clenbuterol|dianabol|hormone de croissance/],
   ['malade', /\bmalade|fievre|grippe|rhume|covid|gastro|angine|nausee|j ai vomi|mal (a la (tete|gorge)|au (crane|ventre))/],
   ['courbatures', /courbature|courbatu|mal partout/],
-  ['douleur', new RegExp(`(mal|douleurs?) (a |au |aux |a la |a l |dans |en |sur )(le |la |les |mon |ma |mes |l )?(${PARTIES})|(${PARTIES}) (me |m )?((fait|font) (tres |super |trop |encore )?mal|tire|tirent|coince|craque|lance|brule)|\\bbless(e|ure|er)|ca (me )?fait (tres |super )?mal|claquage|elongation|entorse|tendinite|dechirure|lumbago|sciatique|hernie|douleur`)],
+  ['douleur', new RegExp(`(mal|douleurs?) (a |au |aux |a la |a l |dans |en |sur )(le |la |les |mon |ma |mes |l )?(${PARTIES})|(${PARTIES}) (me |m )?((fait|font) (tres |super |trop |encore )?mal|tire|tirent|coince|craque|lance|brule)|\\bbless(e|ure|er)|ca (me )?fait (tres |super )?mal|claquage|(genou|cheville|poignet|coude|epaule|main|doigt|pied)s? .{0,8}(gonfle|enfle|bloque)\\w*|elongation|entorse|tendinite|dechirure|lumbago|sciatique|hernie|douleur`)],
   ['maigrirvite', /(perdre|maigrir|secher|fondre|mincir).{0,30}(vite|rapid|en (une|un|deux|1|2) (semaine|mois|jour))|regime (express|strict|eclair)|(sauter|saute) (le|les|mes|un|des) (repas|dejeuner|diner|petit)/],
   ['age', /quel age (as|t|a)|t as quel age|tu as quel age/],
 
   // Ce qui se dit de soi : à lire avant les demandes, qui partagent leurs mots.
   ['effort', new RegExp(`(j ai|je viens de|on a) .{0,10}(fait|faire|couru|courir|marche|nage|roule|pedale|enchaine|tenu) .{0,12}\\b(${NB}) ?(pompes?|tractions?|abdos?|crunchs?|squats?|fentes?|dips|burpees?|km|kilometres?|min|minutes?|heures?|h|longueurs?|pas)\\b(?! de repos)`)],
-  ['absence', new RegExp(`(ca fait|depuis) .{0,14}\\b(${NB}) (jours?|semaines?|mois|ans?)\\b.{0,34}(${SPORT}|pas alle|rien f)|\\b(pas|plus|rien)\\b .{0,26}(depuis|ca fait) .{0,14}(jours?|semaines?|mois|ans?|longtemps)|(ca fait|depuis) (super |tres |trop )?longtemps.{0,34}(${SPORT})`)],
+  ['absence', new RegExp(`(ca fait|depuis) .{0,14}\\b(${NB}) (jours?|semaines?|mois|ans?)\\b.{0,34}(${SPORT}|pas (alle|venu|retourne)|rien f)|\\b(pas|plus|rien)\\b .{0,26}(depuis|ca fait) .{0,14}(jours?|semaines?|mois|ans?|longtemps)|(ca fait|depuis) (super |tres |trop )?longtemps.{0,34}(${SPORT})`)],
   ['promesse', new RegExp(`(j irai|j y vais|j y retourne|je (le |la |m y |m )?(ferai|fais|mets|mettrai|remets|remettrai|reprends|reprendrai|recommence|commence|commencerai)|on verra( ca)?|ca sera|ce sera|plutot|je bosse) (.{0,18} )?(${JOUR})\\b|\\b(${JOUR}) (j y vais|j irai|je (le |la |m y )?(fais|ferai|mets|remets|reprends|commence)|promis|c est sur)|^(${JOUR})$`)],
-  ['doute', /j (y )?arrive (pas|plus|jamais|a rien)$|j y arrive (pas|plus|jamais)|je suis (trop |vraiment |tellement )?(nul|naze|faible|mauvais)|ca sert a rien|pas (fait|faite) pour (ca|la muscu|le sport)|je (n )?y arriverai (pas|jamais)|trop dur pour moi/],
+  ['doute', /j (y )?arrive (pas|plus|jamais|a rien)$|j y arrive (pas|plus|jamais)|je suis (trop |vraiment |tellement )?(nul|naze|faible|mauvais)|ca sert a rien|pas (fait|faite) pour (ca|la muscu|le sport)|(je (n )?|j )y arriverai (pas|jamais)|me trouve (nul|nulle|naze)|trop dur pour moi/],
   ['compare', /(mon|ma|mes|un|le) (pote|potes|copain|copine|frere|soeur|ami|amis|cousin|collegue|gars) .{0,20}(souleve|pousse|met plus|tire|fait plus|est plus)|(plus fort|mieux|plus lourd) que moi/],
   ['ennui', /je m (ennuie|emmerde)|je me fais chier|rien a faire|sais pas quoi faire|\bennui/],
   ['ecran', /jeux? video|\b(la|ma) (console|manette|play)\b|playstation|\bps5|xbox|fortnite|valorant|tik ?tok|scroll|(un dernier|encore un) episode/],
@@ -55,7 +55,8 @@ const SUJETS = [
   ['poids', /(je (pese|fais)|(mon )?poids( est| c est| du jour)?|la balance( dit| affiche)?|pesee|suis a|note( mon poids)?) ?(a |de |: ?)?(\d{2,3}(\.\d+)?)( ?(kg|kilos?))?$|^(\d{2,3}(\.\d+)?) ?(kg|kilos?)( ce matin| a jeun| aujourd hui)?$/],
   ['mesure', /(tour|tours) d.{1,4}(bras|avant bras|poitrine|ventre|taille|cuisses?|mollets?|cou|hanches|epaules).{0,14}\d{2,3}|(mon|mes|ma) (bras|avant bras|poitrine|ventre|cuisses?|mollets?|cou|hanches|epaules).{0,10}\d{2,3}(\.\d+)? ?cm/],
   ['calculrm', /\d{2,3}(\.\d+)? ?(kg|kilos?)? ?(x|fois|pour) ?\d{1,2}\b|\d{2,3}(\.\d+)? ?(kg|kilos?)? ?(x|fois|pour|sur|a|,)? ?\d{1,2} ?(x|fois|rep|repet)|\d{1,2} ?(x|rep\w*|fois) ?(a|avec|de|x)? ?\d{2,3}(\.\d+)?( ?(kg|kilos?))?|\d{2,3} ?x ?\d{1,2}\b/],
-  ['poidsevolution', /(combien|j ai) .{0,12}(perdu|pris|grossi|maigri)|evolution .{0,8}poids|(mon|courbe).{0,10} poids|mon poids|je pese combien|combien je pese/],
+  ['poidsevolution', /(combien|j ai) .{0,12}\b(perdu|pris|grossi|maigri)(?! (mon|ma|mes|une?|le|la|les|l|du|des|rendez|froid|soin|le temps)\b(?! (poids|kilos?|muscles?|gras|kg)))|evolution .{0,8}poids|(mon|courbe).{0,10} poids|mon poids|je pese combien|combien je pese/],
+  ['repasjour', /(qu est ce que|quoi|ce que) .{0,10}j ai (deja )?(mange|note)(?!.*\bhier\b)|j ai (deja )?(mange|note) quoi(?!.*\bhier\b)|^repasjour$/],
   ['valeuraliment', /(combien|quoi|quelle?s?|y a t il|c est).{0,16}(calorie|kcal|proteine|prot|glucide|lipide|macro)s?\b.{0,14}(dans|d un|d une|du|des|de la|de l|pour \d)|(calorie|kcal|proteine|glucide|lipide|macro)s? (dans|d un|d une|du|des|de la|pour) |c est calorique/],
   ['proteinescombien', /combien .{0,14}prot(eine)?s?\b|(mes|quota).{0,10}proteine|proteines? (par jour|il me|me manque|reste)|assez de proteine|^(les |mes )?proteines?( ?\?)?$/],
   ['quota', /(combien|quoi).{0,16}(il me reste|reste|kcal|calorie)|(mes|mon|nombre de) (calorie|kcal|macro|quota)|il me reste (combien|quoi)|\bquota\b|\bmacros?\b|bilan (du jour|de la journee|repas)/],
@@ -67,15 +68,16 @@ const SUJETS = [
   ['recordbattu', /(battu|explose|nouveau|fait un).{0,16}(record|pr\b|max)/],
   ['records', /(mes|voir|quel|quels|mon|meilleur).{0,14}(records?|perfs?|performances?)|\brecords?\b/],
   ['rm', /\b1 ?rm\b|\brm\b|mon max|charge max|maximum au|max (au|en|a la|a l)/],
-  ['chargeconseil', /(combien|quelle?).{0,14}(je mets|mettre|charge|poids|lourd|kilos).{0,30}(au|a la|a l|sur|pour|en)|quelle charge|je mets combien|combien de kilos/],
+  ['chargeconseil', /(combien|quelle?).{0,14}(je mets|mettre|charge|poids|lourd|kilos).{0,30}(au|a la|a l|sur|pour|en)|quelle charge|je mets quoi (comme|en) (poids|charges?)|je mets combien|combien de kilos/],
   ['remplacer', /(machine|appareil|banc|cage|rack|poulie|presse).{0,14}(occupe|prise|pris|casse|en panne|hs\b)|(est|sont|encore|toujours|deja) (occupee?s?|prise?s?|cassee?s?|en panne)$|remplace|alternative|a la place d/],
+  ['negliges', /(quels?|quoi|qu est ce que|qu ai je|j ai) .{0,24}(neglig\w*|delaiss\w*|en retard|pas travaill\w*)\b(?!.{0,10}(aujourd|ce matin))|muscles? (neglig|oublie|en retard|delaiss)\w*|^negliges$/],
   ['derniere', /(ma |la )?derniere seance|(la|ma) seance (d hier|d avant|precedente)|quand .{0,20}(entraine|derniere)/],
   ['semaine', /(ma|cette|la) semaine|combien de seances? (j ai|cette|ce)|bilan (de la )?semaine|mes stats|statistique/],
   ['prochaine', /(prochaine|quelle|quoi comme|mon|ma) (seance|programme|routine|entrainement)|on (fait|bosse|travaille) quoi|qu est ce qu on (fait|bosse)|je (dois |vais )?(fais|faire|bosse|bosser|travaille|travailler) quoi|programme (du jour|d aujourd)|que faire aujourd|seance (du jour|d aujourd|de demain)|c est quoi le programme/],
   ['programme', /programmes?|\broutines?\b|quel split|full ?body|\bppl\b|push pull/],
   ['combienseances', /combien de (seances?|fois) (par|chaque|dans la|la) semaine|combien de jours/],
   ['combienseries', /combien de (series?|sets?)|nombre de series?|volume (par|ideal|optimal)/],
-  ['combienreps', /combien de (rep|repet)|nombre de (rep|repet)|plage de rep|(8|10|12|15) ?(ou|a) ?(8|10|12|15)/],
+  ['combienreps', /combien de rep(?!os)|nombre de rep(?!os)|plage de rep|(8|10|12|15) ?(ou|a) ?(8|10|12|15)/],
   ['reposserie', /(temps|combien|duree).{0,14}repos|repos entre|combien de temps entre/],
 
   // Conseils.
@@ -87,21 +89,21 @@ const SUJETS = [
   ['prework', /pre ?work|booster|cafeine|\bcafe\b/],
   ['complement', /complement|bcaa|vitamine|omega|magnesium|zinc\b|ashwagandha/],
   ['eau', /\bboire\b|hydrat|\beau\b|\bsoif\b/],
-  ['alcool', /alcool|\bbieres?\b|\bcuite\b|soiree|gueule de bois|\bapero|\bvodka|\bwhisky|bourre/],
+  ['alcool', /alcool|trop bu|\bbieres?\b|\bcuite\b|soiree|gueule de bois|\bapero|\bvodka|\bwhisky|bourre/],
   ['craquage', /craque|fast ?food|mcdo|macdo|burger king|\bkfc|trop mange|abuse|cheat|ecart|(mange|pris) n importe quoi|culpabilis/],
   ['jeune', /jeune intermittent|\bjeuner?\b|16 ?\/ ?8/],
   ['sucre', /\bsucre|bonbon|grignot/],
-  ['seche', /\bseche|\bsecher|perdre (du )?(gras|poids|ventre)|maigrir|deficit|\bregime\b/],
+  ['seche', /\bseche|\bsecher|perdre (du |quelques |\d+ ?)?(gras|poids|ventre|kg|kilos?)|maigrir|deficit|\bregime\b/],
   ['masse', /prise de masse|\bmasse\b|prendre (du (muscle|poids|volume)|\d+ ?(kg|kilos))|\bsurplus|grossir/],
   ['sommeil', /dormi|dormir|sommeil|insomnie|nuit (blanche|pourrie|courte)|\bdodo\b|mal dormi|coucher tard/],
   ['echauffement', /echauff/],
   ['etirement', /etire|souplesse|stretch|mobilite/],
   ['cardio', /cardio|courir|course a pied|running|footing|\bvelo\b|rameur|tapis|(?<!ca )\bmarche/],
-  ['stagne', /stagn|plateau|progresse (plus|pas)|bloque|n avance (plus|pas)|resultats?/],
+  ['stagne', /stagn|plateau|progresse (plus|pas)|bloque|pas progresse|perds (pas|plus) (de |du )?(poids|gras)|n avance (plus|pas)|resultats?/],
   ['deload', /deload|decharge|semaine legere|surentrain/],
   ['echecseries', /echec|\brir\b|reserve/],
   ['debutant', /debut(ant|e|er|ante)|je (commence|reprends) (la )?(muscu|le sport)|par ou commencer|par quoi commencer|jamais fait de muscu/],
-  ['peursalle', /(peur|honte|gene|stress|ose).{0,24}(salle|regard|gens|monde|autres)|(regard|juge).{0,14}(gens|autres|moi)|intimid/],
+  ['peursalle', /(peur|honte|gene|stress|ose).{0,24}(salle|regard|gens|monde|autres)|(regard|juge).{0,14}(gens|autres|moi)|(gens|autres|monde) .{0,8}(regarde|juge)\w*|intimid/],
   ['partenaire', /partenaire|\bpote\b.{0,14}(salle|muscu)|seul a la salle|tout seul/],
   ['jambes', /leg ?day|jour (de|des) jambes|\bjambes?\b|\bsquat|mollets?\b/],
   ['pecs', /\bpecs?\b|pectora|developpe couche|\bbench/],
@@ -111,14 +113,14 @@ const SUJETS = [
   ['jourrepos', /jour (de |off|sans )|je me repose|\brepos\b|\boff\b|recuperation|recup/],
 
   // Humeurs.
-  ['flemme', /flemme|(pas|plus|aucune) (trop )?(envie|motiv)|motivation|demotiv|paresse|procrastin|j irai demain|demain j y vais|(pas|plus) le courage|envie de rien/],
-  ['pasletemps', /\bj ai (que |juste |seulement )?\d+ ?(min|minutes?)\b|(pas|plus) (trop |assez )?le temps|pas de temps|deborde|trop de (boulot|travail|cours|devoirs)|emploi du temps/],
+  ['flemme', /flemme|j hesite a (y aller|aller|m entrainer)|(pas|plus|aucune) (trop )?(envie|motiv)|motivation|demotiv|paresse|procrastin|j irai demain|demain j y vais|(pas|plus) le courage|envie de rien/],
+  ['pasletemps', /\bj ai (que |juste |seulement )?\d+ ?(min|minutes?)\b|peux pas (venir|y aller|aller a la salle)|(pas|plus) (trop |assez )?le temps|pas de temps|deborde|trop de (boulot|travail|cours|devoirs)|emploi du temps/],
   ['fatigue', /fatigue|creve\b|\bkc\b|\bko\b|epuise|\bhs\b|mort de fatigue|suis (mort|morte|vide)\b|claque\b|lessive|sommeil/],
   ['stress', /stress|angoiss|anxie|pression|\bpanique|\bexam|partiel|\bds\b|oral\b/],
-  ['triste', /triste|je (ne )?vaux rien|je suis une merde|personne m aime|deprim|mal au moral|pas (trop )?(bien|le moral|la forme)|(ca |sa )va pas|ca va mal|\bseule?\b|pleur|rupture|largue|\bdecu|moral a zero|je suis (trop |vraiment )?nul/],
+  ['triste', /triste|degoute|me sens (tres |trop |vraiment |super )?mal|je (ne )?vaux rien|je suis une merde|personne m aime|deprim|mal au moral|pas (trop )?(bien|le moral|la forme)|(ca |sa )va pas|ca va mal|\bseule?\b|pleur|rupture|largue|\bdecu|moral a zero|je suis (trop |vraiment )?nul/],
   ['colere', /enerve|\bcolere|\brage\b|vener|saoule|ca me gonfle|marre/],
   ['rate', /(j ai |je me suis )?(rate|foire|echoue|loupe|craque|pas reussi|pas pu|lache la barre)/],
-  ['joie', /(trop|super|hyper|tres) (content|heureu|bien|cool)|heureu|je suis (content|fier|au top|en forme)|au top|la patate|nickel|genial|youpi|trop bien/],
+  ['joie', /me sens (tres |trop |super |vraiment |hyper )?(bien|mieux)|(trop|super|hyper|tres) (content|heureu|bien|cool)|heureu|je suis (content|fier|au top|en forme)|au top|la patate|nickel|genial|youpi|trop bien/],
 
   // Conversation.
   ['fait', /^(c est |j ai |voila )?(bien )?(fait|fini|termine)$/],
@@ -138,15 +140,15 @@ const SUJETS = [
   ['encore', /^(encore|une autre|un autre|autre|encore une|re|suivante?|plus)( stp| svp)?$/],
   ['defi', /\bdefis?\b|challenge|mission|donne moi un truc a faire/],
   ['quiz', /\bquiz|question.{0,10}muscu|teste moi|culture (muscu|sport)|le savais tu|apprends? moi|anecdote/],
-  ['jeu', /pierre|feuille|ciseaux|\bjouer\b|\bjeux?\b|chifoumi/],
+  ['jeu', /pierre|feuille|ciseaux|\bjoue[rs]?\b|\bjeux?\b|chifoumi/],
   ['piece', /pile ou face|lance une piece/],
   ['motive', /motive|booste|encourage|secoue|bouge moi|pousse moi|reveille moi|allez\b|citation|phrase/],
-  ['compliment', /(t es|tu es|vous etes) (trop |vraiment |super |tres |le plus |la plus |un |une )*(fort|cool|genial|beau|belle|drole|sympa|gentil|mignon|meilleur|top|gent|parfait|incroyable|bg|boss|stylee?)|bien joue|bravo|j aime bien|bg\b|chapeau$/],
-  ['amour', /je t aime|jtm|t adore|mon amour|bisous?|calin|epouse moi|coeur sur toi/],
-  ['insulte', /\bcon\b|connard|connasse|encul|pute|salope|merde|ta gueule|\btg\b|ntm|nique|batard|abruti|debile|idiot|imbecile|cretin|bouffon|t es nul|tu sers a rien|tu pues|degage|casse toi|ferme la|moche|clown|t es mechant/],
+  ['compliment', /(t es|tu es|vous etes) (trop |vraiment |super |tres |le plus |la plus |le |la |un |une )*(fort|cool|genial|beau|belle|drole|sympa|gentil|mignon|meilleur|top|gent|parfait|incroyable|bg|boss|stylee?)|bien joue|bravo|j aime bien|bg\b|chapeau$/],
+  ['amour', /je t aime|jtm|t adore|tu me manques|mon amour|bisous?|calin|epouse moi|coeur sur toi/],
+  ['insulte', /\bcon\b|connard|connasse|encul|pute|salope|merde|ta gueule|\btg\b|ntm|nique|batard|abruti|debile|idiot|imbecile|cretin|bouffon|t es nul|tu sers a rien|tu pues|je te (deteste|hais)|degage|casse toi|ferme la|moche|clown|t es mechant|tu (me )?(fais|casses) .{0,8}(chier|couilles|iech)|tu m (emmerde|saoule|enerve|gonfle)s?/],
   ['vider', /(vide|efface|supprime|nettoie|reset).{0,12}(discussion|conversation|messages?|chat|historique)/],
   ['silence', /tais toi|chut|laisse moi|lache moi|arrete de parler|tu parles trop/],
-  ['desinstalle', /desinstall|supprime.{0,8}(l )?appli|je pars|j arrete (la|le) (muscu|sport)|j abandonne|je lache/],
+  ['desinstalle', /desinstall|supprime.{0,8}(l )?appli|je pars|j arrete (la|le) (muscu|sport)|abandonne|je lache/],
   ['desole', /desole|pardon|excuse/],
   ['merci', /merci|thanks|\bthx\b|remerci/],
   ['bonnenuit', /bonne nuit|je vais (dormir|au lit|me coucher)|\bdodo\b/],
@@ -156,7 +158,7 @@ const SUJETS = [
   ['cavabien', /^(ca va|bien|super|tranquille|nickel|oui ca va|en forme|pepouze|tres bien|pas mal|impec)( et toi)?$/],
   ['heure', /quelle heure|l heure qu il est/],
   ['date', /(quel jour|quelle date|on est (le )?(quel|quand))/],
-  ['meteo', /meteo|temps qu il fait|il pleut|il fait (froid|chaud|beau|moche)|canicule|\bneige/],
+  ['meteo', /meteo|quel temps|temps qu il fait|il pleut|il fait (froid|chaud|beau|moche)|canicule|\bneige/],
   ['ecole', /ecole|cours|\bfac\b|\biut\b|lycee|college|devoirs?|reviser?|revision|etudes?|prof\b/],
   ['travail', /boulot|travail|\btaf\b|bureau|patron|chef\b|collegue/],
   ['foot', /\bfoot|\bmatch|ligue|coupe du monde|\bbut\b|mbappe|psg/],
@@ -165,7 +167,7 @@ const SUJETS = [
   ['vacances', /vacances|plage|voyage|week ?end/],
   ['anniversaire', /anniversaire|anniv/],
   ['noel', /noel|nouvel an|bonne annee|reveillon|fetes/],
-  ['amourvie', /copine|copain|\bdate\b|rencard|tinder|\bmeuf|\bmec\b|celibataire|crush|seduire/],
+  ['amourvie', /copine|copain|\bdate\b|rencard|tinder|\bmeuf|\bmec\b|celibataire|\bmariee?\b|crush|seduire/],
   ['argent', /argent|\bprix\b|cher\b|riche|abonnement|\beuros?\b/],
   ['animal', /\bchat\b|\bchien|animal|animaux/],
   ['sens', /sens de la vie|pourquoi (on )?(vit|existe)|univers|philosoph/],

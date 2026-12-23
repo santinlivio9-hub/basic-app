@@ -1,7 +1,8 @@
 import { useMemo } from 'react'
 import { ALIMENTS } from '../../catalogue/aliments.ts'
+import { GROUPES } from '../../catalogue/muscles.ts'
 import { useDonnees } from '../../db/donnees.tsx'
-import { volumeSeance } from '../../domaine/bilan.ts'
+import { groupesNegliges, volumeSeance } from '../../domaine/bilan.ts'
 import { dateLongue, ilYA, joursEntre } from '../../domaine/dates.ts'
 import { tempsDe } from '../../domaine/nutrition.ts'
 import { texteRecord } from '../../domaine/records.ts'
@@ -22,12 +23,14 @@ export function useContexte(annulable: boolean) {
     if (!x || !n || !p) return null
     const m = momentDe(t, d, x, n, p.records[0])
     const s = x.faites[0]
-    const { total } = n.duJour(n.jour)
+    const { total, l: prises } = n.duJour(n.jour)
     const pesees = n.serie('poids'), poids = pesees.at(-1), avant = pesees.length > 1 ? pesees[0]! : null
     const record = p.records[0]
     const volume = s ? volumeSeance(s, (e, id) => ({ facteur: d.exercice(e)?.facteurVolume ?? 1, sens: d.machine(id)?.sens ?? 'charge' })) : 0
     const contexte = construireContexte(d, [...n.alimentsPerso, ...ALIMENTS], {
       maintenant: t, encours: !!x.encours, prochaine: x.prochaine?.exercices.length ? x.prochaine.nom : null, depuis: s ? joursEntre(s.debut, t) : null, total: x.faites.length, records: p.records.length, meilleurs: p.meilleurs, annulable,
+      negliges: s ? groupesNegliges(x.faites, GROUPES, (id) => d.exercice(id)?.muscles.principaux ?? [], t) : null,
+      plats: [...new Set(prises.map((q) => n.aliment(q.alimentId)?.nom ?? q.nom))],
       jour: { mange: total.kcal, p: total.p, quota: n.besoins?.kcal ?? null, pquota: n.besoins?.p ?? null },
       poids: poids ? { valeur: poids.valeur, avant: avant?.valeur ?? null, depuis: avant && ilYA(tempsDe(avant.jour), t) } : null,
       variables: {

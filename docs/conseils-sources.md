@@ -1,6 +1,6 @@
 # Sources des conseils de la mascotte
 
-Les conseils (`src/mascotte/repliques/conseils.ts`, lignes `faits`) sont les mêmes dans les trois tons. Seule la façon de le dire change.
+Les conseils (`src/mascotte/repliques/conseils.ts` et `cibles/`, lignes `faits`) sont les mêmes dans les trois tons. Seule la façon de le dire change.
 
 ## Vérifié par recherche le 23 décembre 2026
 
@@ -13,15 +13,27 @@ Les conseils (`src/mascotte/repliques/conseils.ts`, lignes `faits`) sont les mê
 | Créatine : 3 à 5 g par jour | Position de l'ISSN, 2017 |
 | Caféine : 3 mg par kilo, une heure avant | Position de l'ISSN, 2021 (3 à 6 mg/kg) |
 | Sommeil : 7 heures ou plus pour un adulte | AASM et SRS, 2015 |
+| Machines et poids libres : même prise de muscle | Haugen et coll., 2023, https://pubmed.ncbi.nlm.nih.gov/37582807/ |
+| Matin ou soir : pas de vraie différence, la régularité compte | Grgic et coll., 2019 (11 études), https://www.bib.irb.hr/1022575 |
+| Bain froid juste après la muscu : freine un peu la prise de muscle | Piñero et coll., 2024, https://pmc.ncbi.nlm.nih.gov/articles/PMC11235606/ |
+| On ne choisit pas l'endroit où l'on perd du gras | Ramirez-Campillo et coll., 2022 (13 études, 1 158 personnes), https://doi.org/10.5114/HM.2022.110373 |
+| Le cardio ne freine ni le volume ni la force maximale | Schumann et coll., 2022 (43 études), https://pubmed.ncbi.nlm.nih.gov/34757594/. La force explosive baisse un peu si les deux sont dans la même séance |
+| Moment des protéines : c'est le total du jour qui compte | Schoenfeld, Aragon et Krieger, 2013, https://pubmed.ncbi.nlm.nih.gov/24299050/ |
+| Fréquence : peu d'effet à nombre de séries égal | Schoenfeld et coll., 2019 (25 études), https://www.pubmed.gov/30558493/ |
+| Ados : muscu sûre si encadrée, charges légères, pas de maximum | Académie américaine de pédiatrie, 2008 et 2020 |
+| Tabac info service, 39 89, lundi à samedi, 8 h à 20 h | tabac-info-service.fr |
+| Drogues info service, 0 800 23 13 13, tous les jours, 8 h à 2 h | drogues-info-service.fr |
+| 30 g de fibres par jour | Anses |
 
 Protéines, déficit et surplus : voir `nutrition-sources.md`. Consignes des exercices : voir `machines-sources.md`.
 
 ## Repères d'usage, sans source précise relevée
 
-Nombre de séances, fourchettes de répétitions, échauffement, semaine légère, étirements, eau, plateau, temps entre deux séances d'un même muscle. Ce sont les repères courants de la musculation, dits comme des repères, pas comme des preuves.
+Nombre de séances, fourchettes de répétitions, échauffement, semaine légère, étirements, eau, plateau, temps entre deux séances d'un même muscle, durée de séance, sieste, crampes, posture, œufs, muscu à jeun, ramadan, révisions, chaleur et froid, heures creuses, nombre de pas, travail de nuit, trac, vacances, reprise après 40 ans. « Riche en protéines » : 20 % de l'énergie au moins, seuil du règlement européen 1924/2006. Ce sont les repères courants de la musculation, dits comme des repères, pas comme des preuves.
 
 ## Limites voulues
 
+- Accident, grossesse, maladie longue, traitement, fourmillements, deuil, image de soi : une seule réponse fixe, la même dans les trois tons, qui renvoie vers un médecin ou un proche.
 - Douleur, malaise, détresse, trouble alimentaire : réponses fixes et sérieuses, avec le bon numéro. Le ton choisi ne change rien.
 - Dopage : la mascotte n'aide pas, elle renvoie vers un médecin.
 - Perte de poids rapide : elle refuse et explique. Voir les garde-fous du calcul dans `nutrition-sources.md`.

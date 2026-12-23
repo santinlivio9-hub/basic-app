@@ -86,6 +86,22 @@ export const PRECISES: Record<string, Banque> = {
     mechant: `T'as {dispo} et tu me dis que t'as pas le temps ? {dispo}, c'est deux exos, bordel. Go ?
       {dispo}. Tu viens d'en gâcher une à m'écrire. Dépêche. On lance ?`,
   },
+  stress: {
+    gentil: `{matiere}, ça impressionne toujours un peu. Une heure ce soir, sans téléphone, et une bonne nuit : tu auras fait le principal.
+      Tu as plus travaillé {matiere} que tu ne le penses. Relis tes erreurs, pas tout le cours.`,
+    muscle: `{matiere} : on révise par blocs de 25 minutes, on dort, on y va. Même méthode que pour une grosse barre.
+      Plan de match pour {matiere} : trois exercices types, une fiche, extinction des feux tôt.`,
+    mechant: `{matiere} ? Ouvre le cahier au lieu de trembler dessus. Vingt-cinq minutes. Je te lâche après.
+      Le problème, c'est {matiere}, et tu viens me parler, à moi. Je sais compter jusqu'à douze, pas plus. File réviser, bordel.`,
+  },
+  compare: {
+    gentil: `{qui} a son histoire, toi la tienne. La seule comparaison utile, c'est toi le mois dernier.
+      Et si tu demandais à {qui} de s'entraîner avec toi ? On progresse souvent mieux à deux.`,
+    muscle: `{qui} a commencé quand ? Mange quoi ? Dort combien ? Tu compares deux chiffres sans leur histoire. Regarde ta courbe.
+      Sers-toi de {qui} comme lièvre, pas comme juge. Un cran de plus à la prochaine séance.`,
+    mechant: `{qui} soulève plus que toi ? Super, une médaille en chocolat. Occupe-toi de TA barre.
+      Pendant que tu regardes {qui}, qui fait tes séries ? Personne. Voilà.`,
+  },
   inconnu: {
     gentil: `« {mot} », je ne connais pas encore. Dis-le-moi autrement ? Je suis bon en repas, en charges et en encouragements.
       Je n'ai pas compris « {mot} ». Tu parles d'un exercice, d'un repas, ou de ta journée ?`,
@@ -131,5 +147,51 @@ export const EXCUSES: [RegExp, Banque][] = [
     muscle: `Après une journée comme ça, la barre remet les idées en place. Trente minutes, on lance ?`,
     mechant: `T'as donné huit heures à quelqu'un d'autre et t'en trouves pas une demie pour toi ? Sérieux ? Allez. Go ?
       Tout le monde bosse, putain. La salle est pleine de gens qui bossent. On y va ?`,
+  }],
+  [/\b(tard|nuit|sombre|deja \d+ ?h)\b/, {
+    gentil: `Il est tard, d'accord. Une version courte ce soir, ou on fixe une heure pour demain ? Tu choisis.`,
+    muscle: `Tard, c'est calme : aucune queue, aucune machine prise. Trois exercices et au lit. On lance ?`,
+    mechant: `Trop tard ? À cette heure-là, la salle est vide. C'est un argument POUR. On y va ?
+      Il est tard parce que t'as attendu toute la journée. Classique. Vingt minutes, go ?`,
+  }],
+  [/\b(lessive|linge|sale|tenue|affaires|sac|baskets|chaussures|chaussettes)\b/, {
+    gentil: `Un vieux t-shirt et un short suffisent, personne ne regarde. On y va ?`,
+    muscle: `N'importe quel t-shirt fait l'affaire. La barre ne juge pas la tenue. On lance ?`,
+    mechant: `T'as pas de tenue propre ? Un vieux t-shirt et ferme les yeux. On va pas à un mariage. Go ?
+      La lessive. L'excuse c'est LA LESSIVE. J'aurai tout entendu, bordel. Prends un pyjama s'il le faut. On y va ?`,
+  }],
+  [/\b(famille|parents|mere|pere|maman|papa|frere|soeur|enfants?|bebe|belle mere)\b/, {
+    gentil: `La famille, c'est précieux, profites-en. On cale la séance avant ou demain matin ?`,
+    muscle: `Famille d'abord, ça se respecte. Vingt minutes de poids du corps avant de partir ? On lance ?`,
+    mechant: `La famille, je respecte. Mais elle est là de telle heure à telle heure, non ? Le reste est à toi. On y va ?
+      Emmène-les. Ta grand-mère pousse sûrement plus lourd que ton excuse. Alors ?`,
+  }],
+  [/\b(voiture|bus|train|tram|metro|loin|trajet|route|essence|permis|velo)\b/, {
+    gentil: `Pas simple d'y aller ? Alors on fait une séance à la maison : pompes, squats, gainage. Ça te dit ?`,
+    muscle: `Pas de transport, pas de souci : quatre tours au poids du corps, dans ton salon. On y va ?`,
+    mechant: `Trop loin ? Ton salon est à trois mètres. Pompes, squats, gainage. Suivante ?
+      Tu ferais le même trajet pour un tacos. Me mens pas. En route ?`,
+  }],
+  [/\b(fermee?|ferie|vacances|noel|reveillon|jour de l an|pont)\b/, {
+    gentil: `Un jour comme ça, tu peux aussi souffler. Une marche ou dix minutes à la maison, si l'envie est là ?`,
+    muscle: `Salle fermée ne veut pas dire corps fermé. Quatre tours de pompes et de squats ? On y va ?`,
+    mechant: `La salle est fermée ? Ton sol, il est ouvert. Dix pompes. J'attends.
+      Jour férié pour toi, pas pour tes muscles. Un quart d'heure chez toi, et je te lâche. Deal ?`,
+  }],
+  [/\b(argent|cher|abonnement|fauche)\b/, {
+    gentil: `Tu peux t'entraîner gratuitement à la maison ou dehors, je te guide. On essaie ?`,
+    muscle: `Zéro budget, zéro problème : une barre dans un parc, le sol, ton poids. On lance ?`,
+    mechant: `Les pompes sont gratuites. Depuis toujours. Descends. Alors ?`,
+  }],
+  [/\b(manger|mange|faim|repas|digere\w*|ventre plein)\b/, {
+    gentil: `Une banane, un verre d'eau, et dans une demi-heure tu te sentiras prêt. On se retrouve là ?`,
+    muscle: `Collation maintenant, séance dans une heure. C'est même l'ordre idéal. On fait comme ça ?`,
+    mechant: `T'as faim ? Mange, et APRÈS on y va. C'est pas l'un ou l'autre. Dans une heure ?
+      T'as trop mangé ? Parfait, t'as du carburant pour trois séances. On en prend une ?`,
+  }],
+  [/\b(coiffure|cheveux|douche|maquillage|barbe|transpir\w*)\b/, {
+    gentil: `Une casquette, et le tour est joué ! On y va ?`,
+    muscle: `Douche après, pas avant. Une seule suffit. On lance ?`,
+    mechant: `Tes cheveux vont survivre à trois séries, bordel. Casquette. On y va ?`,
   }],
 ]

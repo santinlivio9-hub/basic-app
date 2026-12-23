@@ -75,6 +75,7 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | K. Mascottes plus précises | Fait. Corps et visages resculptés, environ 225 articles contre 110, barbes, couleurs de cheveux, objets en main ; image immédiate, puis 3D |
 | L. Réponses précises et crues | Fait. Reprend les mots du message, comprend abréviations et fautes, suit la conversation, compare aux vrais records ; mode méchant avec gros mots |
 | M. Habits cohérents et mises à jour | Fait. Aucune pièce ne traverse l'autre (testé sur toutes les formes de hauts) ; nouvelle version cherchée en continu, annoncée dès le téléchargement, version visible dans les réglages |
+| N. Réponses ciblées | Fait. 166 situations précises en plus (santé, études, travail, repas, technique, réactions courtes), aide de l'appli, calculs, muscles négligés, repas du jour, avis chiffré sur un aliment |
 
 ### Phase 5 : progression, statistiques, import
 Volume par muscle, courbes de 1RM, import Hevy (après lecture des vraies colonnes), export CSV.

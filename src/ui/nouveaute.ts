@@ -55,6 +55,7 @@ export function installer() {
 export async function surveillerVersion() {
   if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return
   try { fiche = await navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`, { scope: import.meta.env.BASE_URL, updateViaCache: 'none' }) } catch { return }
+  if (!fiche) return
   const r = fiche
   r.addEventListener('updatefound', () => suivre(r))
   if (r.waiting && r.active) dire({ etat: 'prete' })

@@ -8,6 +8,9 @@ import { RACCOURCIS } from '../domaine/repasParle.ts'
 import { compterRepliques, TONS_MASCOTTE, type Banque, type Ton } from '../domaine/repliques.ts'
 import { chercheurAliments, construireContexte, type Matiere } from './contexte.ts'
 import { repondre, SUGGESTIONS_TOUTES, type Suite } from './discussion.ts'
+import { PHRASES } from './phrases.ts'
+import { banqueDe, CIBLES } from './repliques/cibles.ts'
+import { AIDES } from './repliques/cibles/perso.ts'
 import type { Perso } from './garderobe.ts'
 import { ACCUEIL } from './repliques/accueil.ts'
 import { CHIFFRES, GRAVES_DITES } from './repliques/chiffres.ts'
@@ -20,11 +23,11 @@ import { FIN, PENDANT } from './repliques/seance.ts'
 import { TRASH_CLES } from './repliques/trash.ts'
 
 const VIDE: Matiere = {
-  maintenant: new Date(2026, 11, 23, 12, 30).getTime(), encours: false, prochaine: null, depuis: null, total: 0, records: 0, meilleurs: [], poids: null, annulable: false,
+  maintenant: new Date(2026, 11, 23, 12, 30).getTime(), encours: false, prochaine: null, depuis: null, total: 0, records: 0, meilleurs: [], poids: null, annulable: false, negliges: null, plats: [],
   variables: { moi: 'Livio', semaine: '0 séance', total: 0, heurenette: '12 h 30', datelongue: 'mercredi 23 décembre' }, jour: { mange: 0, p: 0, quota: null, pquota: null },
 }
 const PLEIN: Matiere = {
-  ...VIDE, prochaine: 'Haut A', depuis: 0, total: 12, records: 3, annulable: true, poids: { valeur: 74.2, avant: 75, depuis: 'il y a 3 semaines' }, jour: { mange: 900, p: 60, quota: 2400, pquota: 140 },
+  ...VIDE, prochaine: 'Haut A', depuis: 0, total: 12, records: 3, annulable: true, poids: { valeur: 74.2, avant: 75, depuis: 'il y a 3 semaines' }, jour: { mange: 900, p: 60, quota: 2400, pquota: 140 }, negliges: [{ nom: 'Mollets', jours: null }, { nom: 'Dos', jours: 14 }], plats: ['Skyr nature', 'Banane'],
   meilleurs: [{ exerciceId: 'developpe-assis', lourde: { uid: 'a', type: 'normale', charge: { exact: 60, etiquette: '60' }, reps: 8, dureeS: null, distanceKm: null, valideeLe: 1 }, lourdeLe: 1, rm: 76, rmLe: 1 }],
   variables: { ...VIDE.variables, prenom: 'Alex', prochaine: 'Haut A', semaine: '2 séances', total: 12, derniere: 'Bas A', quand: 'hier', seriesd: '15 séries', volumed: '4 200', exorecord: 'Développé assis', texterecord: 'Charge record : 60 kg, avant 55', nbrecords: '3 records' },
 }
@@ -60,8 +63,22 @@ describe('comprendre un message', () => {
     expect(detailsDe('j’ai fait 30 pompes')).toEqual({ effort: '30 pompes' })
     expect(detailsDe('on verra lundi')).toEqual({ quand: 'lundi' })
   })
+  it('réponses ciblées : chaque phrase tombe sur la bonne', () => {
+    const fautes = Object.entries(PHRASES).flatMap(([sujet, l]) => l.split('|').map((p) => [p, sujet, dire(p).sujet])).filter(([, a, b]) => a !== b)
+    expect(fautes).toEqual([])
+    const dits = new Set(Object.keys(PHRASES))
+    expect(CIBLES.map((x) => x.id).filter((x) => !dits.has(x))).toEqual([])
+    expect(new Set(CIBLES.map((x) => x.id)).size).toBe(CIBLES.length)
+    for (const x of CIBLES) expect(NOMS_SUJETS).not.toContain(x.id)
+  })
+  it('retient la matière et la personne citées', () => {
+    expect(detailsDe('partiel de maths demain').matiere).toBe('les maths')
+    expect(detailsDe('ma prof me saoule').qui).toBe('ta prof')
+    expect(detailsDe('mon meilleur ami').qui).toBe('ton ami')
+    expect(detailsDe('mon rameur').qui).toBeUndefined()
+  })
   it('ne comprend pas n’importe quoi', () => { expect(sujetDe('zblorg frtk')).toBeNull(); expect(sujetDe('   ')).toBeNull() })
-  it('chaque suggestion affichée est comprise', () => { for (const s of SUGGESTIONS_TOUTES) expect([s, dire(s, { ...RIEN, propose: { type: 'lancer' } }).sujet]).not.toEqual([s, 'inconnu']) })
+  it('chaque suggestion affichée est comprise', () => { for (const s of [...SUGGESTIONS_TOUTES, ...CIBLES.flatMap((x) => x.suite ?? [])]) expect([s, dire(s, { ...RIEN, propose: { type: 'lancer' } }).sujet]).not.toEqual([s, 'inconnu']) })
 })
 
 describe('noter un repas par message', () => {
@@ -139,6 +156,24 @@ describe('agir et suivre le fil', () => {
   it('ne pousse pas quelqu’un qui a mal ou n’a pas dormi', () => {
     for (const t of ['j’ai mal au dos et j’ai la flemme', 'j’ai mal dormi et j’ai la flemme', 'j’ai dormi 3h, flemme']) expect([t, dire(t, RIEN, contexte(PLEIN, 'mechant')).propose]).toEqual([t, undefined])
   })
+  it('calcule juste, et ne confond pas avec une série', () => {
+    for (const [t, r] of [['12 + 8', '20'], ['combien font 12 x 8 ?', '96'], ['100/4', '25'], ['12 x 8 = ?', '96'], ['7,5 - 2', '5,5'], ['ça fait combien 3 fois 15', '45']]) expect([t, dire(t!).textes[0]!.includes(r!)]).toEqual([t, true])
+    expect(dire('100 / 0').sujet).not.toBe('calcul')
+    expect(dire('60 x 8').sujet).toBe('calculrm')
+  })
+  it('les muscles délaissés et le repas du jour viennent du carnet', () => {
+    expect(dire('quels muscles j’ai négligés ?').textes[0]).toMatch(/mollets\s\(jamais\) et dos\s\(14\sjours\)/)
+    expect(dire('quels muscles j’ai négligés ?', RIEN, contexte(VIDE)).textes[0]).not.toMatch(/mollets/)
+    expect(dire('j’ai mangé quoi aujourd’hui ?').textes[0]).toMatch(/skyr nature et banane/i)
+  })
+  it('« pourquoi » et « encore » suivent aussi une réponse ciblée', () => {
+    for (const t of ['pourquoi ?', 'encore']) expect(dire(t, { ...RIEN, sujet: 'conseiljour' }).sujet).toBe('conseiljour')
+  })
+  it('à quelqu’un qui a mal ou qui est triste, aucune réponse ciblée qui pousse', () => {
+    for (const t of ['j’ai mal aux épaules', 'je suis triste, c’est lundi']) expect(CIBLES.map((x) => x.id)).not.toContain(dire(t, RIEN, contexte(PLEIN, 'mechant')).sujet)
+    for (const { v } of TONS_MASCOTTE) expect(dire('mon chien est mort', RIEN, contexte(PLEIN, v)).textes).toEqual(dire('mon chien est mort').textes)
+  })
+  it('l’aide mène à des écrans qui existent', () => { for (const [, , , vers] of AIDES) expect(['/moi', '/moi/compte', '/moi/donnees', '/routines', '/machines', '/manger', '/profil', '/profil/mesures', '/records', '/progres']).toContain(vers) })
   it('1RM : même formule que l’appli, et rien au-delà de 12', () => {
     expect(dire('60 kg x 8').textes[0]).toContain('76')
     expect(dire('40 kg x 20').textes[0]).toContain('12')
@@ -158,17 +193,17 @@ describe('agir et suivre le fil', () => {
 })
 
 describe('répliques', () => {
-  const toutes = { ...ACCUEIL, ...CHIFFRES, ...CONSEILS_DITS, ...CONVERSATION, ...HUMEURS_DITES, ...JEUX, ...PENDANT, ...Object.fromEntries(Object.entries(FIN).map(([k, b]) => [`fin-${k}`, b])), motive: MOTIVE } as Record<string, Banque>
+  const toutes = { ...ACCUEIL, ...CHIFFRES, ...CONSEILS_DITS, ...CONVERSATION, ...HUMEURS_DITES, ...JEUX, ...PENDANT, ...Object.fromEntries(Object.entries(FIN).map(([k, b]) => [`fin-${k}`, b])), motive: MOTIVE, ...Object.fromEntries(CIBLES.map((x) => [x.id, banqueDe(x)])) } as Record<string, Banque>
   const detaillees: Record<string, Banque> = { ...PRECISES, ...Object.fromEntries(EXCUSES.map(([, b], i) => [`excuse-${i}`, b])) }
   it('chaque réplique précise reprend un détail, et chaque liste crue a son sujet', () => {
-    for (const [k, b] of Object.entries(PRECISES)) for (const { v } of TONS_MASCOTTE) for (const l of b[v].split('\n')) expect(l, k).toMatch(/\{(zone|peudormi|biendormi|ecart|quand|plaisir|verres|effort|dispo|mot)\}/)
+    for (const [k, b] of Object.entries(PRECISES)) for (const { v } of TONS_MASCOTTE) for (const l of b[v].split('\n')) expect(l, k).toMatch(/\{(zone|peudormi|biendormi|ecart|quand|plaisir|verres|effort|dispo|mot|matiere|qui)\}/)
     const groupes: Record<string, Record<string, Banque>> = { accueil: ACCUEIL, chiffres: CHIFFRES, conseils: CONSEILS_DITS, conversation: CONVERSATION, humeurs: HUMEURS_DITES, jeux: { ...JEUX, motive: MOTIVE }, seance: PENDANT, fin: FIN }
     for (const [g, k] of TRASH_CLES) expect([g, k, !!groupes[g]?.[k]?.trash]).toEqual([g, k, true])
   })
   const cas = [['vide', VIDE], ['plein', PLEIN]] as const
   it.each(cas.flatMap(([carnet, m]) => TONS_MASCOTTE.flatMap(({ v: ton }) => (['livio', 'rato'] as const).map((perso) => ({ carnet, m, ton, perso })))))('chaque sujet a une réponse complète : $perso, $ton, carnet $carnet', ({ m, ton, perso }) => {
     const x = contexte(m, ton, perso), fautes: string[] = []
-    for (const phrase of [...NOMS_SUJETS, ...SUGGESTIONS_TOUTES, 'je pèse 80', '60 x 8', 'mon max au rowing', 'mon max au developpe assis', 'comment faire la presse', 'exercice pour les fessiers', 'la presse est prise', 'combien de calories dans une banane', 'j\'ai fini ma séance', 'j\'ai mangé du riz', 'combien il me reste', 'je mange quoi', 'mes records', 'ma derniere seance', 'ma semaine', 'pile ou face', 'on y va', 'quelle heure est il', 'quel jour on est'])
+    for (const phrase of [...NOMS_SUJETS, ...Object.values(PHRASES).flatMap((l) => l.split('|')), ...SUGGESTIONS_TOUTES, 'je pèse 80', '60 x 8', 'mon max au rowing', 'mon max au developpe assis', 'comment faire la presse', 'exercice pour les fessiers', 'la presse est prise', 'combien de calories dans une banane', 'j\'ai fini ma séance', 'j\'ai mangé du riz', 'combien il me reste', 'je mange quoi', 'mes records', 'ma derniere seance', 'ma semaine', 'pile ou face', 'on y va', 'quelle heure est il', 'quel jour on est'])
       for (let g = 0; g < 6; g++) {
         const { textes } = repondre(phrase, x, RIEN, g * 977)
         if (!textes.length) fautes.push(`${phrase} : rien`)
@@ -179,7 +214,7 @@ describe('répliques', () => {
   it('chaque sujet connu mène à une vraie réponse', () => { for (const s of NOMS_SUJETS) expect(s in toutes || s in GRAVES_DITES || ['annuler', 'definition', 'poids', 'mesure', 'valeuraliment', 'chargeconseil', 'lancer', 'jeu', 'encore', 'tongentil', 'tonmechant', 'tonmuscle', 'persorato', 'persolivio'].includes(s), s).toBe(true) })
   it('une grande base, sans doublon dans une même liste', () => {
     const n = Object.values(toutes).reduce((a, b) => a + compterRepliques({ gentil: b.gentil, muscle: b.gentil === b.muscle ? '' : b.muscle, mechant: b.gentil === b.mechant ? '' : b.mechant }), 0)
-    expect(n).toBeGreaterThan(1500)
+    expect(n).toBeGreaterThan(2000)
     for (const [k, b] of Object.entries(toutes)) for (const { v } of TONS_MASCOTTE) { const l = b[v].split('\n').map((x) => x.trim()).filter(Boolean); expect(new Set(l).size, k).toBe(l.length) }
   })
   it('jamais un mot sur le physique ou le poids de la personne, ni d’appel à manger moins', () => {

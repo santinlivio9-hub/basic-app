@@ -291,6 +291,49 @@ export const CHIFFRES = epicer('chiffres', {
     muscle: `Nouvelle tenue, nouvelle séance. Direction la garde-robe.`,
     mechant: `Tu veux m'habiller ? D'accord. Mais si tu me mets un truc ridicule, je m'en souviendrai.`,
   },
+  negliges: {
+    gentil: `Ce qui attend depuis le plus longtemps : {muscles}. On leur fait une petite place à la prochaine séance ?
+      J'ai regardé tes séances : {muscles}. Rien de grave, on rééquilibre doucement.`,
+    muscle: `En attente : {muscles}. Première place à la prochaine séance.
+      Bilan : {muscles}. On corrige ça cette semaine.`,
+    mechant: `{muscles}. Ils ont lancé un avis de recherche. Occupe-toi d'eux.
+      Oh, les grands oubliés : {muscles}. Quelle surprise.`,
+    trash: `{muscles}. T'as fait semblant de pas les voir, hein ? Moi je vois tout, bordel. Prochaine séance, ils passent en premier.`,
+  },
+  negligesok: {
+    gentil: `Tout a été travaillé ces dix derniers jours. Bel équilibre, bravo !`,
+    muscle: `Rien à signaler : chaque groupe a eu son travail ces dix derniers jours. Solide.`,
+    mechant: `J'ai cherché un muscle oublié. Rien. Ça m'agace, bravo.`,
+  },
+  repasjour: {
+    gentil: `Aujourd'hui, tu as noté : {plats}. En tout : {mange} kcal et {pmange} g de protéines.
+      Voilà ta journée : {plats}. Ça fait {mange} kcal et {pmange} g de protéines.`,
+    muscle: `Relevé du jour : {plats}. Total : {mange} kcal, {pmange} g de protéines.
+      Au compteur : {plats}. {mange} kcal, {pmange} g de protéines.`,
+    mechant: `T'as déjà oublié ? {plats}. {mange} kcal, {pmange} g de protéines. De rien.
+      {plats}. {mange} kcal, {pmange} g de protéines. Moi je retiens tout.`,
+  },
+  repasjourvide: {
+    gentil: `Rien de noté pour l'instant. Raconte-moi ton dernier repas et je m'en occupe !`,
+    muscle: `Zéro repas noté aujourd'hui. Écris-moi « j'ai mangé… » et c'est réglé.`,
+    mechant: `T'as rien noté. J'ai beaucoup de talents, mais pas la voyance. Écris-moi ce que t'as mangé.`,
+  },
+  avisaliment: {
+    gentil: `{aliment} : {kcal} kcal et {p} g de protéines pour {g} g. {jugement} Et si tu aimes ça, c'est déjà une bonne raison.
+      Bien sûr que ça a sa place ! {aliment}, {g} g : {kcal} kcal, {p} g de protéines. {jugement}`,
+    muscle: `{aliment}, {g} g : {kcal} kcal, {p} g de protéines. {jugement} Note-le et ça compte.
+      Les chiffres d'abord : {kcal} kcal et {p} g de protéines pour {g} g de {alimentmin}. {jugement}`,
+    mechant: `C'est ni un poison ni un miracle. {aliment}, {g} g : {kcal} kcal, {p} g de protéines. {jugement}
+      {aliment} : {kcal} kcal, {p} g de protéines pour {g} g. {jugement} Voilà. C'est de la bouffe, pas un procès.`,
+  },
+  calcul: {
+    gentil: `Ça fait {resultat}. Autre chose ?
+      {resultat} ! J'ai compté sur mes doigts, mais c'est juste.`,
+    muscle: `{resultat}. Calcul mental : validé.
+      Résultat : {resultat}. Suivant.`,
+    mechant: `{resultat}. T'avais une calculatrice dans la même poche, tu sais ?
+      {resultat}. Voilà. Je suis coach, prof de maths et nounou, maintenant.`,
+  },
   seancefinie: {
     gentil: `Bravo{, prenom} ! Bois, mange quelque chose de bon, et repose-toi.
       Super ! Je suis fier de toi. Comment tu te sens ?`,
