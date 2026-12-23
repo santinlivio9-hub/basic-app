@@ -96,6 +96,8 @@ await Promise.all(['sombre', 'clair'].map(async (theme) => {
   await photo('discussion')
   await aller('/profil/mesures')
   await photo('mesures', true)
+  await aller('/moi/compte')
+  await photo('compte', true)
   await aller('/machines')
   await photo('machines')
   await bouton('Choisir un muscle ou un type').click()

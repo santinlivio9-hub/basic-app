@@ -126,6 +126,28 @@ export interface Message {
   fait?: Ecrit
 }
 export type Ecrit = { prises: string[] } | { mesure: string; avant: Mesure | null }
+/** Ligne modifiée ici et pas encore envoyée. */
+export interface Attente { table: string; id: string; t: number }
+/** Le compte relié à ce téléphone. Ne part ni dans la sauvegarde ni en ligne. */
+export interface Compte {
+  id: 'compte'
+  userId: string
+  email: string
+  /** Peut inviter d'autres personnes. */
+  hote: boolean
+  /** Faux après une déconnexion : on garde seulement à qui sont les données. */
+  connecte: boolean
+  acces: string
+  refresh: string
+  expire: number
+  appareil: string
+  /** Dernière version reçue du serveur. */
+  curseur: number
+  /** Version de la base locale au dernier échange complet. */
+  schema: number
+  derniere: number | null
+  souci: 'reseau' | 'session' | 'erreur' | null
+}
 /** Tenue composée et gardée par l'utilisateur. */
 export interface TenuePerso { id: string; nom: string; habits: Habits; perso: Perso; image?: Blob; creeLe: number }
 /** Image de la mascotte dans sa tenue du moment, refaite à chaque changement. `cle` dit de quelle tenue il s'agit. */

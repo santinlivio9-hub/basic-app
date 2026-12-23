@@ -23,12 +23,24 @@ const versBlob = (t: string): Blob => {
 const IMAGES = [['machinesPerso', 'photo'], ['tenues', 'image']] as const
 
 /** Les portraits se refont tout seuls ; la discussion est privée et reste sur ce téléphone. */
-const HORS_FICHIER = new Set(['portraits', 'messages'])
+const HORS_FICHIER = new Set(['portraits', 'messages', 'attente', 'compte'])
+/** Une restauration n'y touche pas : la file d'envoi se remplit toute seule avec ce qui change. */
+const INTOUCHABLES = new Set(['messages', 'attente', 'compte'])
+
+const champImage = (table: string) => IMAGES.find(([t]) => t === table)?.[1]
+/** Ligne prête à devenir du JSON. */
+export async function imagesEnTexte(table: string, ligne: Record<string, unknown>): Promise<Record<string, unknown>> {
+  const c = champImage(table)
+  return c && ligne[c] instanceof Blob ? { ...ligne, [c]: await versTexte(ligne[c]) } : ligne
+}
+export function texteEnImages(table: string, ligne: Record<string, unknown>): Record<string, unknown> {
+  const c = champImage(table)
+  return c && typeof ligne[c] === 'string' ? { ...ligne, [c]: versBlob(ligne[c]) } : ligne
+}
 
 export async function creerSauvegarde(): Promise<Sauvegarde> {
   const tables: Sauvegarde['tables'] = {}
-  for (const t of db.tables) if (!HORS_FICHIER.has(t.name)) tables[t.name] = await t.toArray()
-  for (const [table, champ] of IMAGES) tables[table] = await Promise.all((tables[table] as Record<string, unknown>[]).map(async (m) => (m[champ] ? { ...m, [champ]: await versTexte(m[champ] as Blob) } : m)))
+  for (const t of db.tables) if (!HORS_FICHIER.has(t.name)) tables[t.name] = await Promise.all((await t.toArray()).map((l) => imagesEnTexte(t.name, l as Record<string, unknown>)))
   return { format: 'fonte', version: db.verno, date: new Date().toISOString(), tables }
 }
 
@@ -44,11 +56,11 @@ export function lireSauvegarde(texte: string): Lecture {
 
 /** Remplace tout le contenu, en une seule transaction : en cas d'erreur, rien n'est modifié. */
 export async function restaurer(s: Sauvegarde): Promise<void> {
-  const avecImages = new Map(IMAGES.map(([table, champ]) => [table as string, (s.tables[table] ?? []).map((m) => { const p = (m as Record<string, unknown>)[champ]; return typeof p === 'string' ? { ...(m as object), [champ]: versBlob(p) } : m })]))
   await db.transaction('rw', db.tables, async () => {
     for (const t of db.tables as Table<unknown>[]) {
+      if (INTOUCHABLES.has(t.name)) continue
       await t.clear()
-      const lignes = avecImages.get(t.name) ?? s.tables[t.name]
+      const lignes = HORS_FICHIER.has(t.name) ? [] : s.tables[t.name]?.map((l) => texteEnImages(t.name, l as Record<string, unknown>))
       if (lignes?.length) await t.bulkAdd(lignes)
     }
   })

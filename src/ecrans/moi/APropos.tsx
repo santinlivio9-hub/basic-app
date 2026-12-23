@@ -8,7 +8,7 @@ export default function APropos() {
       <div className="px-1"><Logo taille={56} />
       <p className="mt-4 text-lg font-semibold">FONTE, version {__VERSION__}</p>
       <p className="mt-3 max-w-[60ch]">Application indépendante, non affiliée à Basic-Fit, Matrix ou Technogym.</p>
-      <p className="mt-3 max-w-[60ch] text-encre-2">Les noms de marques servent seulement à identifier les machines. Tes données restent sur cet appareil : aucun compte, aucun serveur.</p>
+      <p className="mt-3 max-w-[60ch] text-encre-2">Les noms de marques servent seulement à identifier les machines. Sans compte, tes données restent sur cet appareil. Le compte est facultatif et n’en garde qu’une copie privée.</p>
       <p className="mt-3 max-w-[60ch] text-encre-2">Les consignes sont générales. En cas de douleur, arrête le mouvement et demande conseil à un professionnel.</p>
       <p className="mt-3 max-w-[60ch] text-encre-2">Police de secours pour les chiffres : Nunito (licence OFL).</p>
       </div>

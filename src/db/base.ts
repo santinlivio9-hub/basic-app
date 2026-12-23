@@ -1,7 +1,8 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import { DISQUES_DEFAUT } from '../domaine/disques.ts'
 import { LOOK_DEFAUT } from '../mascotte/garderobe.ts'
-import type { AlimentPerso, Club, Dossier, ExercicePerso, MachinePerso, Mesure, Message, Portrait, Prefs, Prise, Profil, ReglageExercice, ReglageMachine, ReglageMascotte, RepasPerso, Routine, Seance, TenuePerso } from './types.ts'
+import { suivi } from './suivi.ts'
+import type { AlimentPerso, Attente, Club, Compte, Dossier, ExercicePerso, MachinePerso, Mesure, Message, Portrait, Prefs, Prise, Profil, ReglageExercice, ReglageMachine, ReglageMascotte, RepasPerso, Routine, Seance, TenuePerso } from './types.ts'
 
 export const NOM_BASE = 'fonte'
 
@@ -31,6 +32,9 @@ export class BaseFonte extends Dexie {
   portraits!: EntityTable<Portrait, 'id'>
   messages!: EntityTable<Message, 'id'>
 
+  attente!: Table<Attente, [string, string]>
+  compte!: EntityTable<Compte, 'id'>
+
   constructor(nom = NOM_BASE) {
     super(nom)
     this.version(1).stores({
@@ -56,6 +60,9 @@ export class BaseFonte extends Dexie {
     this.version(3).stores({ mascotte: 'id', tenues: 'id', portraits: 'id, perso' })
     // Discussion avec le compagnon. Table nouvelle.
     this.version(4).stores({ messages: 'id, t' })
+    // Compte en ligne et file d'envoi. Tables nouvelles ; `suivi` remplit la file à chaque écriture.
+    this.version(5).stores({ attente: '[table+id]', compte: 'id' })
+    this.use(suivi)
     this.on('populate', () => {
       void this.clubs.add({ id: 'club-1', nom: 'Mon club', machines: [], disques: DISQUES_DEFAUT })
       void this.prefs.add(PREFS_DEFAUT)

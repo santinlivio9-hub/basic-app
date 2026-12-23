@@ -108,7 +108,7 @@ export default function Profil() {
         {p.quotaManuel !== null && <ChampNombre className="mt-3" nom="Mon quota" unite="kcal" valeur={p.quotaManuel} min={1200} max={7000} onChange={(v) => v !== null && void majProfil({ quotaManuel: v })} />}
       </Section>
 
-      <p className="mt-6 px-1 text-[15px] text-encre-2">Tout reste sur ce téléphone. Rien n’est envoyé.</p>
+      <p className="mt-6 px-1 text-[15px] text-encre-2">Sans compte, tout reste sur ce téléphone. Avec un compte, une copie privée est gardée en ligne.</p>
       {b && <Bouton variante="principal" className="mt-4 min-h-14 w-full" onClick={() => void nav('/manger')}>Voir ma journée</Bouton>}
     </PageSecondaire>
   )

@@ -1,6 +1,6 @@
 # FONTE : règles du projet
 
-Appli de suivi de musculation, PWA iPhone, en français, hors ligne. Le plan est dans `PLAN.md`.
+Appli de suivi de musculation, PWA iPhone, en français, hors ligne, avec un compte facultatif. Le plan est dans `PLAN.md`.
 
 ## Commandes
 - `npm run dev` : développement
@@ -21,7 +21,7 @@ Appli de suivi de musculation, PWA iPhone, en français, hors ligne. Le plan est
 - Dépôt public : jamais d'export Hevy, de sauvegarde, de photo, de nom de club ou d'autre donnée personnelle. Les exemples de test sont inventés.
 
 ## Stack
-React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router en `HashRouter`, Three.js avec React Three Fiber. Pas de serveur, pas de compte.
+React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router en `HashRouter`, Three.js avec React Three Fiber. Compte facultatif sur Supabase (gratuit, Paris) : l'appli marche toujours sans compte et sans réseau.
 
 ## Conventions
 - Code, noms de fichiers et textes en français, sans accents dans les identifiants.
@@ -39,7 +39,15 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 ## Nutrition
 - Calculs dans `src/domaine/nutrition.ts` et `menus.ts`, testés. Toute formule ou valeur a sa source dans `docs/nutrition-sources.md`. Aucune valeur d'aliment inventée : Ciqual, sinon moyenne d'étiquettes avec `aVerifier`.
 - Garde-fous à garder : pas de déficit avant 18 ans ni sous un IMC de 18,5, jamais sous le métabolisme de base. Pas de rouge ni de reproche quand le quota est dépassé.
-- Une prise copie les valeurs de l'aliment : le passé ne change pas. Tout reste sur le téléphone.
+- Une prise copie les valeurs de l'aliment : le passé ne change pas. Rien ne sort du téléphone sans compte.
+
+## Compte et synchronisation
+- Seul `src/compte/serveur.ts` parle au réseau. `src/db/suivi.ts` note chaque écriture dans `attente`, dans la même transaction ; `src/db/synchro.ts` reçoit puis envoie. La ligne la plus récente gagne.
+- Nouvelle table à copier en ligne : l'ajouter à `SUIVIES`. Jamais `messages`, `portraits`, `compte` ni `attente`, ni en ligne ni dans la sauvegarde.
+- Ne jamais afficher « À jour » sans échange réussi. Une panne ne déconnecte pas et ne perd rien ; la séance en cours part une fois terminée.
+- Inscription sur invitation par la fonction `supabase/functions/compte` ; l'accès au carnet exige une fiche dans `membres`. Codes gardés en empreinte. Aucun e-mail envoyé : le code de secours remplace « mot de passe oublié ».
+- Base : `supabase/migrations/`, jamais modifiée en place. Dans le code, seulement la clé publique ; la clé secrète ne quitte pas Supabase.
+- Les tests utilisent un faux serveur, jamais la vraie base.
 
 ## Interface
 - Style « Braise » : sombre et chaud, lumière venue du haut, relief. Couleurs uniquement par les variables de `src/styles.css` ; `src/ui/contrastes.test.ts` vérifie l'AA.

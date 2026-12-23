@@ -32,7 +32,7 @@ export default function EcranDonnees() {
   return (
     <PageSecondaire>
       <EnTete titre="Sauvegarde" retour="/moi" />
-      <p className="px-1">Tout est enregistré sur cet appareil, et nulle part ailleurs. Si tu supprimes l’appli ou changes de téléphone, seule une sauvegarde permet de tout retrouver.</p>
+      <p className="px-1">Tout est enregistré sur cet appareil. Si tu supprimes l’appli ou changes de téléphone, il faut une sauvegarde ou un compte pour tout retrouver.</p>
       <div className="mt-5 grid gap-2">
         <Bouton variante="principal" icone="partage" className="min-h-[60px] text-lg" onClick={() => void exporter()}>Exporter une sauvegarde</Bouton>
         <label className="flex min-h-14 cursor-pointer items-center justify-center rounded-m touche bg-surface-2 font-semibold focus-within:outline-3 focus-within:outline-accent-texte active:bg-surface-2">

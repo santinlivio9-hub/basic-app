@@ -23,7 +23,7 @@ describe('base de données', () => {
     expect(await b.seances.where('exerciceIds').equals('presse').count()).toBe(1)
     expect((await b.reglagesMachine.get(['c', 'presse-cuisses']))?.valeurs).toEqual({ Siège: '4' })
     // Version 2 : tables nouvelles, vides et utilisables.
-    expect(b.verno).toBe(4)
+    expect(b.verno).toBe(5)
     await b.mesures.put({ id: 'poids:2026-01-01', type: 'poids', jour: '2026-01-01', valeur: 80 })
     expect(await b.mesures.where('type').equals('poids').count()).toBe(1)
     expect(await b.prises.count()).toBe(0)

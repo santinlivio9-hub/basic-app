@@ -1,4 +1,6 @@
+import { useLiveQuery } from 'dexie-react-hooks'
 import { useNavigate } from 'react-router'
+import { db } from '../../db/base.ts'
 import { creerClub, majPrefs } from '../../db/actions.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import type { Theme } from '../../db/types.ts'
@@ -9,6 +11,7 @@ const THEMES: { v: Theme; nom: string }[] = [{ v: 'sombre', nom: 'Sombre' }, { v
 
 export default function Moi() {
   const { prefs, clubs, club } = useDonnees()
+  const compte = useLiveQuery(() => db.compte.get('compte'))
   const nav = useNavigate()
   const ajouter = async () => {
     const id = await creerClub(`Club ${clubs.length + 1}`)
@@ -17,7 +20,9 @@ export default function Moi() {
   return (
     <PageSecondaire>
       <EnTete titre="Réglages" retour="/" />
-      <div className="groupe"><Ligne vers="/profil" debut={<Icone nom="moi" className="shrink-0 text-accent-texte" />} titre="Mon profil" detail="Âge, taille, poids, objectif, mensurations" /></div>
+      <div className="groupe"><Ligne vers="/profil" debut={<Icone nom="moi" className="shrink-0 text-accent-texte" />} titre="Mon profil" detail="Âge, taille, poids, objectif, mensurations" />
+        <Ligne vers="/moi/compte" debut={<Icone nom={compte?.connecte ? 'valide' : 'partage'} className="shrink-0 text-accent-texte" />} titre="Mon compte" detail={compte?.connecte ? (compte.souci === 'session' ? 'Session expirée, reconnecte-toi' : compte.email) : 'Facultatif : garde une copie en ligne'} />
+      </div>
       <Section titre={clubs.length > 1 ? 'Mes clubs' : 'Mon club'}>
         <div className="groupe">
           {clubs.map((c) => (

@@ -25,6 +25,7 @@ const Profil = lazy(() => import('./ecrans/profil/Profil.tsx'))
 const Mesures = lazy(() => import('./ecrans/profil/Mesures.tsx'))
 const Machines = lazy(() => import('./ecrans/machines/Machines.tsx'))
 const Moi = lazy(() => import('./ecrans/moi/Moi.tsx'))
+const Compte = lazy(() => import('./ecrans/moi/Compte.tsx'))
 const APropos = lazy(() => import('./ecrans/moi/APropos.tsx'))
 const Club = lazy(() => import('./ecrans/moi/Club.tsx'))
 const Sauvegarde = lazy(() => import('./ecrans/moi/Donnees.tsx'))
@@ -87,6 +88,16 @@ function Onglets() {
       </div>
     </div>
   )
+}
+
+/** Chargé après le premier affichage : le compte ne ralentit pas l'ouverture. */
+function SuiviCompte() {
+  useEffect(() => {
+    let arreter: (() => void) | undefined, parti = false
+    void import('./db/synchro.ts').then((m) => { if (!parti) arreter = m.suivreCompte() }).catch(() => {})
+    return () => { parti = true; arreter?.() }
+  }, [])
+  return null
 }
 
 function Theme() {
@@ -155,10 +166,12 @@ export function App() {
             <Route path="moi" element={<Moi />} />
             <Route path="moi/club/:id" element={<Club />} />
             <Route path="moi/donnees" element={<Sauvegarde />} />
+            <Route path="moi/compte" element={<Compte />} />
             <Route path="moi/a-propos" element={<APropos />} />
           </Routes>
         </Suspense>
         <Annonces />
+        <SuiviCompte />
         <MiseAJour />
       </HashRouter>
     </FournisseurDonnees>
