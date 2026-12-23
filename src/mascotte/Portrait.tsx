@@ -3,11 +3,15 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router'
 import { db } from '../db/base.ts'
 import { useDonnees } from '../db/donnees.tsx'
-import { LOOK_DEFAUT, type Habits, type Perso } from './garderobe.ts'
+import { LOOK_DEFAUT, RAYONS, type Habits, type Perso, type Rayon } from './garderobe.ts'
 import type { Humeur } from './poses.ts'
+import type { Plan } from './studio.ts'
 
-export const cleTenue = (perso: Perso, h: Habits) => [perso, h.hauts, h.bas, h.chaussures, h.chapeaux, h.lunettes, h.cheveux, h.accessoires].join('/')
-export const imageDefaut = (perso: Perso, humeur: Humeur | 'tete') => `${import.meta.env.BASE_URL}mascottes/images/${perso}-${humeur}.webp`
+/** Le numéro change quand les mascottes sont resculptées : les images gardées sont alors refaites. */
+export const cleTenue = (perso: Perso, h: Habits) => ['2', perso, ...(Object.keys(RAYONS) as Rayon[]).map((r) => h[r])].join('/')
+export const imageDefaut = (perso: Perso, humeur: Photo) => `${import.meta.env.BASE_URL}mascottes/images/${perso}-${humeur}.webp`
+
+type Photo = Humeur | 'tete' | 'pied'
 
 let images: { cle: string; urls: Map<string, string> } = { cle: '', urls: new Map() }
 
@@ -31,7 +35,7 @@ export function EntretienPortraits() {
 }
 
 /** Adresses des images de la tenue du moment. Celles d'origine servent tant que les nouvelles ne sont pas faites. */
-function useImages(): (h: Humeur | 'tete') => string {
+function useImages(): (h: Photo) => string {
   const { perso, habits } = useDonnees().mascotte
   const cle = cleTenue(perso, habits[perso])
   const defaut = cle === cleTenue(perso, LOOK_DEFAUT[perso].habits)
@@ -56,4 +60,15 @@ export function Portrait({ humeur, className = '' }: { humeur: Humeur; className
 /** Sa tête dans une pastille : c'est l'image du profil. */
 export function Tete({ className = '' }: { className?: string }) {
   return <img src={useImages()('tete')} alt="" width={192} height={192} draggable={false} className={className} />
+}
+
+/** Ce qu'on voit pendant que la 3D se prépare, ou à sa place : la même mascotte, au même endroit et à la même taille. */
+export function Attente({ plan, zoom = 1 }: { plan: Plan; zoom?: number }) {
+  const photo = useImages()(plan === 'tete' ? 'tete' : plan === 'pied' ? 'pied' : 'calme')
+  if (plan === 'jambes' || plan === 'chaussures' || plan === 'haut') return null
+  return (
+    <span aria-hidden="true" className="grid size-full place-items-center overflow-hidden [container-type:size]">
+      <img src={photo} alt="" draggable={false} className={`max-w-none ${plan === 'pied' ? '[mask-image:linear-gradient(90deg,transparent,#000_14%,#000_80%,transparent)]' : ''}`} style={{ height: `calc(min(100cqh, 100cqw / 0.62) / ${zoom})` }} />
+    </span>
+  )
 }

@@ -1,5 +1,5 @@
 import { PerspectiveCamera, Scene, WebGLRenderer } from 'three'
-import type { Look } from './garderobe.ts'
+import { sommet, type Look } from './garderobe.ts'
 import { Mascotte } from './mascotte.ts'
 import type { NomPose, NomVisage } from './poses.ts'
 import { allumer, cadrerPlan, CHAMP, type Plan } from './studio.ts'
@@ -27,7 +27,7 @@ export class Studio {
     // Cadré au buste, l'ombre au sol ne serait qu'une tache dans un coin.
     this.scene.getObjectByName('sol')!.visible = !['buste', 'tete', 'haut'].includes(q.plan ?? 'pied')
     const c = new PerspectiveCamera(CHAMP, q.l / q.h, 0.1, 20)
-    cadrerPlan(c, q.plan ?? 'pied', ((q.azimut ?? 0) * Math.PI) / 180, q.zoom)
+    cadrerPlan(c, q.plan ?? 'pied', ((q.azimut ?? 0) * Math.PI) / 180, q.zoom, sommet(q.look.habits))
     r.render(this.scene, c)
     const k = document.createElement('canvas')
     k.width = q.l; k.height = q.h

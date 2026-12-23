@@ -14,6 +14,9 @@ export const EPAULE: V3 = [0.178, 0.925, -0.005]
 export const COUDE = le(EPAULE, L_BRAS), POIGNET = le(EPAULE, L_BRAS + L_AVANT)
 const g = (p: V3): V3 => [-p[0], p[1], p[2]]
 
+/** Crâne commun aux deux têtes : centre et rayons. */
+export const CRANE_C: V3 = [0, 1.36, -0.005], CRANE_R: V3 = [0.262, 0.25, 0.246]
+
 export const REPOS: Record<Os, V3> = {
   bassin: [0, 0.58, 0], torse: [0, 0.68, 0], cou: [0, 0.985, -0.01], tete: [0, 1.06, 0],
   brasG: EPAULE, avantG: COUDE, mainG: POIGNET, brasD: g(EPAULE), avantD: g(COUDE), mainD: g(POIGNET),
@@ -38,6 +41,8 @@ export function poids(x: number, y: number, z: number): { o: number; p: number }
     const h = Math.min(1, Math.max(0, (q[0]! * u[0]! + q[1]! * u[1]! + q[2]! * u[2]!) / (u[0]! ** 2 + u[1]! ** 2 + u[2]! ** 2)))
     return Math.hypot(q[0]! - u[0]! * h, q[1]! - u[1]! * h, q[2]! - u[2]! * h) - r
   })
+  // Le crâne est large : sans cette retenue, il attire les cols et les épaules, qui se cassent quand la tête penche.
+  d[SEG.findIndex((e) => e[0] === 'tete')]! += 4 * Math.max(0, 1.09 - y)
   let j = 0
   d.forEach((v, i) => { if (v < d[j]!) j = i })
   const nom = SEG[j]![0]

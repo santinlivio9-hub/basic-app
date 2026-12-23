@@ -1,4 +1,4 @@
-import { AXE_BRAS, COUDE, EPAULE, L_AVANT, L_BRAS, POIGNET, type V3 } from '../os.ts'
+import { AXE_BRAS, COUDE, EPAULE, L_AVANT, L_BRAS, POIGNET, type V3, CRANE_C, CRANE_R } from '../os.ts'
 import { anneau, baton, boudin, boule, bruit, deplacer, fondre, gonfler, inter, miroir, moins, oeuf, plan, tourner, union, type F, type P3 } from './sdf.ts'
 
 export type Rgb = [number, number, number]
@@ -35,13 +35,21 @@ const jambe: F = miroir(union(0.03,
 const pied: F = miroir(union(0.03, baton([0.105, 0.07, -0.01], [0.105, 0.045, -0.015], 0.045, 0.042), oeuf([0.115, 0.036, 0.055], [0.052, 0.036, 0.085])))
 const cou: F = baton([0, 0.95, -0.012], [0, 1.09, -0.005], 0.07, 0.066)
 
+/** Point posé sur l'avant d'une forme. */
+export const devant = (f: F, x: number, y: number, e = 0): P3 => { let z = 0.4; while (z > -0.1 && f(x, y, z) > e) z -= 0.001; return [x, y, z] }
+const enfonce = ([x, y, z]: P3, d: number): P3 => [x, y, z - d]
+/** Abdominaux, pectoraux et nombril : de petits volumes à peine sortis de la peau. */
+const abdos: F = miroir(union(0.006, ...[0.79, 0.744, 0.697].map((y, i) => oeuf(enfonce(devant(buste, 0.031, y), 0.0085), [0.031 - i * 0.001, 0.0235, 0.016]))))
+const pecs: F = miroir(oeuf(enfonce(devant(buste, 0.066, 0.872), 0.026), [0.072, 0.05, 0.036]))
+const obliques: F = miroir(union(0.006, ...[0.80, 0.765, 0.73].map((y, i) => baton(enfonce(devant(buste, 0.105 + i * 0.002, y), 0.012), enfonce(devant(buste, 0.128, y + 0.016), 0.012), 0.013, 0.01))))
+const orteils: F = miroir(union(0.004, ...[0, 1, 2, 3, 4].map((i) => boule([0.083 + i * 0.0158, 0.019, 0.134 - 0.0016 * i * i * 1.6], 0.0165 - i * 0.0013))))
+const nombril = devant(buste, 0, 0.672)
+
 /** Corps nu, sans tête ni mains. */
-export const CORPS: F = union(0.045, buste, bras, jambe, moins(0.01, pied, plan([0, 1, 0], 0.004)), cou)
+export const CORPS: F = moins(0.006, union(0.012, union(0.045, union(0.01, buste, pecs, abdos, obliques), bras, jambe, moins(0.01, pied, plan([0, 1, 0], 0.004)), cou), moins(0.004, orteils, plan([0, 1, 0], 0.004)), miroir(baton([0.02, 0.968, 0.062], [0.1, 0.975, 0.045], 0.0095, 0.008))), oeuf(nombril, [0.006, 0.009, 0.008]))
 export const BUSTE = buste, BRAS = bras, JAMBE = jambe, COU = cou
 
 /** Crâne commun : chapeaux, lunettes et coiffures vont aux deux têtes. */
-export const CRANE_C: V3 = [0, 1.36, -0.005]
-export const CRANE_R: V3 = [0.262, 0.25, 0.246]
 export const CRANE: F = oeuf(CRANE_C, CRANE_R)
 export const OEIL: V3 = [0.1, 1.335, 0.168]
 
@@ -54,9 +62,11 @@ export const TETE_LIVIO: F = union(0.012,
     oeuf([0, 1.245, 0.012], [0.218, 0.17, 0.205]),
     oeuf([0, 1.15, 0.075], [0.1, 0.062, 0.098]),
     miroir(oeuf([0.12, 1.225, 0.1], [0.085, 0.075, 0.09])),
-  ), orbites(0.07, 0.86)),
-  union(0.02, oeuf([0, 1.262, 0.232], [0.034, 0.028, 0.034]), baton([0, 1.27, 0.225], [0, 1.33, 0.2], 0.019, 0.014)),
-  miroir(moins(0.012, tourner(oeuf([0.268, 1.295, -0.02], [0.026, 0.062, 0.045]), [0, 18, -8], [0.268, 1.295, -0.02]), oeuf([0.3, 1.3, 0.002], [0.022, 0.036, 0.022]))),
+  ), orbites(0.0755, 0.95)),
+  // Nez : arête, pointe, ailes, narines.
+  moins(0.004, union(0.013, oeuf([0, 1.263, 0.239], [0.029, 0.025, 0.03]), miroir(oeuf([0.0225, 1.256, 0.224], [0.0165, 0.0165, 0.02])), baton([0, 1.272, 0.225], [0, 1.352, 0.2], 0.0175, 0.012)), miroir(oeuf([0.0135, 1.2385, 0.238], [0.0072, 0.006, 0.01]))),
+  // Oreille : pavillon creusé, ourlet, pli intérieur, lobe.
+  miroir(tourner(union(0.005, moins(0.007, union(0.012, oeuf([0.27, 1.302, -0.02], [0.024, 0.058, 0.044]), oeuf([0.268, 1.25, -0.008], [0.016, 0.02, 0.018])), oeuf([0.292, 1.306, -0.012], [0.017, 0.043, 0.03])), boudin([[0.281, 1.335, -0.028], [0.285, 1.312, -0.034], [0.284, 1.285, -0.024], [0.28, 1.272, -0.01]], () => 0.0062, 10), oeuf([0.279, 1.291, 0.014], [0.009, 0.012, 0.008])), [0, 14, -8], [0.268, 1.295, -0.02])),
 )
 /** Oreilles de souris : deux coupelles rondes. */
 const oreilleRato: F = tourner(moins(0.014, oeuf([0.275, 1.6, -0.03], [0.155, 0.158, 0.034]), oeuf([0.275, 1.6, 0.05], [0.125, 0.128, 0.066])), [-4, 20, -6], [0.275, 1.6, -0.03])
@@ -65,7 +75,7 @@ export const TETE_RATO: F = union(0.018,
     CRANE,
     oeuf([0, 1.235, 0.01], [0.272, 0.17, 0.228]),
     oeuf([0, 1.232, 0.17], [0.125, 0.072, 0.1]),
-  ), orbites(0.074)),
+  ), orbites(0.0835)),
   miroir(oreilleRato),
 )
 export const NEZ_RATO: F = union(0.02, oeuf([0, 1.288, 0.272], [0.04, 0.032, 0.03]))
@@ -75,6 +85,7 @@ export const MOUSTACHES: F = miroir(union(0, ...([[0.012, 0.03, 0.05], [0, -0.00
   boudin([[0.1, 1.235 + dy, 0.232], [0.2, 1.245 + dy + bout * 0.6, 0.232], [0.32, 1.232 + dy + bout * 1.5, 0.15 + z]], (t) => 0.0036 - 0.0014 * t, 8))))
 
 // Mains. Repère local : paume vers -X pour la gauche, doigts vers -Y, pouce vers +Z, puis pose au bout du bras.
+const ongle = 0.0022
 const doigts = (plis: [number, number], ecart = 0): F[] => [0, 1, 2, 3].map((i) => {
   const z = 0.0275 - i * 0.0185, l = [0.05, 0.056, 0.052, 0.042][i]!, r = [0.0122, 0.0126, 0.0122, 0.0112][i]!
   const [a, b] = plis.map((v) => (v * Math.PI) / 180) as [number, number]
@@ -82,7 +93,9 @@ const doigts = (plis: [number, number], ecart = 0): F[] => [0, 1, 2, 3].map((i) 
   const p0: P3 = [0, -0.055, z]
   const p1: P3 = [-Math.sin(a) * l * 0.55, p0[1] - Math.cos(a) * l * 0.55, z + dz * 0.5]
   const p2: P3 = [p1[0] - Math.sin(a + b) * l * 0.5, p1[1] - Math.cos(a + b) * l * 0.5, z + dz]
-  return union(0.004, baton(p0, p1, r * 1.05, r), baton(p1, p2, r, r * 0.92))
+  // Articulation marquée, ongle posé sur le dos du bout du doigt.
+  const o = a + b, dos: P3 = [p2[0] + Math.cos(o) * (r * 0.92 - ongle), p2[1] - Math.sin(o) * (r * 0.92 - ongle) , p2[2]]
+  return union(0.0025, baton(p0, p1, r * 1.03, r * 0.96), boule(p1, r * 1.03), baton(p1, p2, r * 0.98, r * 0.9), oeuf(dos, [0.0042, 0.0066, 0.0066]))
 })
 const pouce = (p: P3[]): F => boudin(p, (t) => 0.0145 - 0.002 * t, 6)
 const paume = union(0.014, oeuf([0, -0.034, 0], [0.019, 0.037, 0.038]), baton([0, -0.012, 0], [0, 0.012, 0], 0.027, 0.03))

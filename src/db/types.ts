@@ -156,7 +156,7 @@ export interface Compte {
 /** Tenue composée et gardée par l'utilisateur. */
 export interface TenuePerso { id: string; nom: string; habits: Habits; perso: Perso; image?: Blob; creeLe: number }
 /** Image de la mascotte dans sa tenue du moment, refaite à chaque changement. `cle` dit de quelle tenue il s'agit. */
-export interface Portrait { id: string; perso: Perso; cle: string; humeur: Humeur | 'tete'; image: Blob }
+export interface Portrait { id: string; perso: Perso; cle: string; humeur: Humeur | 'tete' | 'pied'; image: Blob }
 
 export type AlimentPerso = Aliment & { perso: true; creeLe: number }
 

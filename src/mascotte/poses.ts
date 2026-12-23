@@ -46,7 +46,7 @@ const V = (haut: number, bas: number, incl: number, sy: number, sr: number, ouvr
 export const VISAGES = {
   neutre: V(40, 46, 0, 0, 0, 0, 0.72, 0.42, 0.25),
   content: V(38, 30, 0, 0.01, -3, 0.34, 0.9, 0.95),
-  rire: V(25, -21, 0, 0.018, -4, 0.85, 1, 1),
+  rire: V(31, 3, 0, 0.018, -4, 0.85, 1, 1),
   fier: V(20, 40, 0, 0.006, 4, 0, 0.88, 0.85, 0.55),
   severe: V(17, 40, 9, -0.016, 17, 0, 0.7, -0.4, 0),
   mechant: V(20, 24, 11, -0.018, 20, 0.3, 0.95, 0.7, 0.4),

@@ -42,8 +42,10 @@ export type Plan = 'pied' | 'buste' | 'tete' | 'jambes' | 'chaussures' | 'haut'
 /** Centre visé et hauteur cadrée, en mètres. */
 const PLANS: Record<Plan, [number, number]> = { pied: [0.86, 1.95], buste: [1.13, 1.32], tete: [1.36, 0.86], jambes: [0.36, 0.86], chaussures: [0.12, 0.42], haut: [0.8, 0.72] }
 export const CHAMP = 24
-export function cadrerPlan(c: PerspectiveCamera, plan: Plan, azimut = 0, zoom = 1): Vector3 {
-  const [y, h] = PLANS[plan]
+export function cadrerPlan(c: PerspectiveCamera, plan: Plan, azimut = 0, zoom = 1, sommet = 0): Vector3 {
+  let [y, h] = PLANS[plan]
+  const trop = (plan === 'tete' || plan === 'buste' || plan === 'pied') ? sommet + 0.03 - y - h / 2 : 0
+  if (trop > 0) { y += trop / 2; h += trop }
   // En hauteur étroite, la largeur commande.
   const d = (Math.max(h, (h * 0.62) / c.aspect) * zoom) / 2 / Math.tan((c.fov * Math.PI) / 360)
   const cible = new Vector3(0, y, 0)

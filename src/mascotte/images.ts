@@ -16,8 +16,8 @@ export function refaireImages(cle: string, perso: Perso, habits: Habits): Promis
     try {
       const l: Portrait[] = []
       const look = { perso, habits, fond: '' }
-      for (const humeur of [...(Object.keys(HUMEURS) as Humeur[]), 'tete'] as const) {
-        const k = await s.prendre(humeur === 'tete' ? { look, plan: 'tete', visage: 'content', l: 192, h: 192 } : { look, pose: HUMEURS[humeur][0], visage: HUMEURS[humeur][1], plan: 'buste', l: 400, h: 440 })
+      for (const humeur of [...(Object.keys(HUMEURS) as Humeur[]), 'tete', 'pied'] as const) {
+        const k = await s.prendre(humeur === 'tete' ? { look, plan: 'tete', visage: 'content', l: 192, h: 192 } : humeur === 'pied' ? { look, plan: 'pied', pose: 'hanches', visage: 'content', l: 340, h: 540 } : { look, pose: HUMEURS[humeur][0], visage: HUMEURS[humeur][1], plan: 'buste', l: 400, h: 440 })
         // Laisse la page respirer entre deux photos.
         await new Promise((ok) => setTimeout(ok, 16))
         const image = await new Promise<Blob | null>((ok) => k.toBlob(ok, 'image/webp', 0.86))

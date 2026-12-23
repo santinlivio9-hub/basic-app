@@ -182,3 +182,10 @@ export function calque(f: F, min: P3, max: P3, pas: number): Peau {
 
 /** Ourlet : cordon rond posé le long de la courbe où deux surfaces se croisent. */
 export const ourlet = (a: F, b: F, r: number): F => (x, y, z) => Math.hypot(a(x, y, z), b(x, y, z)) - r
+
+/** Creux d'une surface, de 0 (fond d'un pli) à 1 (dégagé) : la place libre devant elle, mesurée à cinq distances. */
+export function ombre(f: F, x: number, y: number, z: number, n: P3): number {
+  let o = 0
+  for (const [d, p] of [[0.005, 0.9], [0.012, 0.8], [0.026, 0.62], [0.05, 0.42], [0.09, 0.26]] as const) o += p * Math.max(0, 1 - Math.max(0, f(x + n[0] * d, y + n[1] * d, z + n[2] * d)) / d)
+  return Math.max(0, 1 - o * 0.52)
+}

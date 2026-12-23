@@ -14,6 +14,7 @@ const reste = ['livio', 'rato'].flatMap((perso) => [
   ...rayons.map((rayon) => ({ nom: `garde-${perso}-${rayon}`, rayon, perso })),
   ...humeurs.map((humeur) => ({ nom: `${perso}-${humeur}`, humeur, perso })),
   { nom: `${perso}-tete`, perso, plan: 'tete', visage: 'content', l: 192, h: 192 },
+  { nom: `${perso}-pied`, perso, plan: 'pied', pose: 'hanches', visage: 'content', l: 340, h: 540 },
 ]).filter((q) => !filtre || q.nom.includes(filtre))
 // Les planches d'abord : ce sont les plus longues.
 reste.sort((a, b) => Number(!!b.rayon) - Number(!!a.rayon))

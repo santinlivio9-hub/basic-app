@@ -6,7 +6,7 @@ import { useDonnees } from '../../db/donnees.tsx'
 import { garderTenue, majMascotte, supprimerTenue } from '../../db/mascotte.ts'
 import type { TenuePerso } from '../../db/types.ts'
 import { Fond, FONDS } from '../../mascotte/Fond.tsx'
-import { PERSOS, RAYONS, TENUES, type Habits, type Look, type Perso, type Rayon } from '../../mascotte/garderobe.ts'
+import { completer, PERSOS, RAYONS, TENUES, type Habits, type Look, type Perso, type Rayon } from '../../mascotte/garderobe.ts'
 import type { NomPose, NomVisage } from '../../mascotte/poses.ts'
 import { Scene } from '../../mascotte/Scene.tsx'
 import type { Plan } from '../../mascotte/studio.ts'
@@ -14,8 +14,8 @@ import { Bouton, BoutonIcone, Champ, Feuille, Puce, Segments } from '../../ui/ba
 import { Icone } from '../../ui/icones.tsx'
 
 type Vue = 'tenues' | Rayon | 'decor'
-const VUES: { v: Vue; nom: string }[] = [{ v: 'tenues', nom: 'Tenues' }, { v: 'hauts', nom: 'Hauts' }, { v: 'bas', nom: 'Bas' }, { v: 'chaussures', nom: 'Chaussures' }, { v: 'chapeaux', nom: 'Chapeaux' }, { v: 'lunettes', nom: 'Lunettes' }, { v: 'cheveux', nom: 'Cheveux' }, { v: 'accessoires', nom: 'Accessoires' }, { v: 'decor', nom: 'Décor' }]
-const PLANS: Partial<Record<Vue, [Plan, number]>> = { chapeaux: ['tete', 1.35], lunettes: ['tete', 1.2], cheveux: ['tete', 1.3], hauts: ['buste', 1.02], chaussures: ['jambes', 1] }
+const VUES: { v: Vue; nom: string }[] = [{ v: 'tenues', nom: 'Tenues' }, { v: 'hauts', nom: 'Hauts' }, { v: 'bas', nom: 'Bas' }, { v: 'chaussures', nom: 'Chaussures' }, { v: 'chapeaux', nom: 'Chapeaux' }, { v: 'lunettes', nom: 'Lunettes' }, { v: 'cheveux', nom: 'Cheveux' }, { v: 'couleurs', nom: 'Couleur' }, { v: 'barbe', nom: 'Barbe' }, { v: 'accessoires', nom: 'Accessoires' }, { v: 'mains', nom: 'En main' }, { v: 'decor', nom: 'Décor' }]
+const PLANS: Partial<Record<Vue, [Plan, number]>> = { chapeaux: ['tete', 1.35], lunettes: ['tete', 1.2], cheveux: ['tete', 1.3], couleurs: ['tete', 1.3], barbe: ['tete', 1.2], hauts: ['buste', 1.02], chaussures: ['jambes', 1] }
 const REACTIONS: [NomPose, NomVisage][] = [['biceps', 'rire'], ['coucou', 'content'], ['pouce', 'content'], ['victoire', 'rire'], ['salut', 'neutre'], ['garde', 'mechant'], ['hausse', 'surpris']]
 const auHasard = <T,>(l: readonly T[]): T => l[Math.floor(Math.random() * l.length)]!
 
@@ -42,10 +42,10 @@ export default function GardeRobe() {
   useEffect(() => () => clearTimeout(minuteur.current), [])
   const poser = (l: Look) => majMascotte({ perso: l.perso, fond: l.fond, habits: { ...m.habits, [l.perso]: l.habits } })
   const changer = (l: Partial<Look>) => { empiler((p) => [...p.slice(-29), look]); void poser({ ...look, ...l }) }
-  const mettre = (h: Partial<Habits>) => { changer({ habits: { ...habits, ...h } }); animer((e) => ({ pose: vue === 'chapeaux' || vue === 'lunettes' ? 'hanches' : 'pouce', visage: 'content', saut: e.saut + 1 })); calmer(1500) }
+  const mettre = (h: Partial<Habits>) => { changer({ habits: { ...habits, ...h } }); animer((e) => ({ pose: PLANS[vue]?.[0] === 'tete' ? 'hanches' : 'pouce', visage: 'content', saut: e.saut + 1 })); calmer(1500) }
   const toucher = () => { const [pose, visage] = auHasard(REACTIONS); animer((e) => ({ ...e, pose, visage })); calmer(1900) }
   const hasard = () => {
-    const h = Object.fromEntries((Object.keys(RAYONS) as Rayon[]).filter((r) => r !== 'cheveux').map((r) => [r, ['chapeaux', 'lunettes', 'accessoires'].includes(r) && Math.random() < 0.5 ? 'rien' : auHasard(RAYONS[r]).id]))
+    const h = Object.fromEntries((Object.keys(RAYONS) as Rayon[]).filter((r) => !['cheveux', 'couleurs', 'barbe'].includes(r)).map((r) => [r, ['chapeaux', 'lunettes', 'accessoires', 'mains'].includes(r) && Math.random() < 0.5 ? 'rien' : auHasard(RAYONS[r]).id]))
     mettre(h)
   }
   const finir = () => {
@@ -76,7 +76,7 @@ export default function GardeRobe() {
           {vue === 'tenues' && (
             <>
               <Bouton icone="plus" className="mb-3 w-full" onClick={() => void (async () => nommer({ image: (await capture.current?.()) ?? null }))()}>Garder cette tenue</Bouton>
-              {!!tenues?.length && <Groupe nom="Mes tenues">{tenues.map((t) => <MaTenue key={t.id} t={t} onMettre={() => mettre(t.habits)} />)}</Groupe>}
+              {!!tenues?.length && <Groupe nom="Mes tenues">{tenues.map((t) => <MaTenue key={t.id} t={t} onMettre={() => mettre(completer(t.habits))} />)}</Groupe>}
               {[...new Set(TENUES.map((t) => t.famille))].map((f) => (
                 <Groupe key={f} nom={f}>{TENUES.map((t, i) => t.famille === f && <Choix key={t.id} nom={t.nom} actif={portee(t.habits)} onClick={() => mettre(t.habits)}><Case perso={m.perso} planche="tenues" i={i} n={TENUES.length} /></Choix>)}</Groupe>
               ))}

@@ -10,18 +10,19 @@ const look = (perso: Perso, habits?: Partial<Habits>) => ({ perso, fond: '', hab
 const webp = (k: HTMLCanvasElement, q = 0.86) => { document.title = JSON.stringify(s.mesures); return k.toDataURL('image/webp', q) }
 
 /** Une planche : toutes les pièces d'un rayon, six par ligne. */
-async function planche({ perso, rayon }: { perso: Perso; rayon: Rayon | 'tenues' }): Promise<string> {
+async function planche({ perso, rayon, debut = 0, nombre = 999 }: { perso: Perso; rayon: Rayon | 'tenues'; debut?: number; nombre?: number }): Promise<string> {
   const L = 180, H = rayon === 'tenues' ? 262 : 190
-  const plan = { hauts: 'haut', bas: 'jambes', chaussures: 'chaussures', chapeaux: 'tete', lunettes: 'tete', cheveux: 'tete', accessoires: 'haut', tenues: 'pied' }[rayon] as Plan
-  const l = rayon === 'tenues' ? TENUES.map((t) => t.habits) : RAYONS[rayon].map((a) => ({ hauts: 'debardeur-noir', bas: 'jogging-gris', chaussures: 'baskets-blanches', chapeaux: 'rien', lunettes: 'rien', accessoires: 'rien', [rayon]: a.id }))
+  const plan = { hauts: 'haut', bas: 'jambes', chaussures: 'chaussures', chapeaux: 'tete', lunettes: 'tete', cheveux: 'tete', couleurs: 'tete', barbe: 'tete', accessoires: 'haut', mains: 'haut', tenues: 'pied' }[rayon] as Plan
+  const tout = rayon === 'tenues' ? TENUES.map((t) => t.habits) : RAYONS[rayon].map((a) => ({ hauts: 'debardeur-noir', bas: 'jogging-gris', chaussures: 'baskets-blanches', chapeaux: 'rien', lunettes: 'rien', accessoires: 'rien', mains: 'rien', ...(rayon === 'accessoires' ? { hauts: 'tshirt-blanc' } : {}), [rayon]: a.id }))
+  const l = tout.slice(debut, debut + nombre)
   const k = document.createElement('canvas')
   k.width = L * 6; k.height = H * Math.ceil(l.length / 6)
   const x = k.getContext('2d')!
-  for (const [i, h] of l.entries()) x.drawImage(await s.prendre({ look: look(perso, h), plan, l: L, h: H, azimut: rayon === 'chaussures' ? 28 : 12, zoom: plan === 'tete' ? 1.12 : rayon === 'accessoires' ? 1.28 : 1 }), (i % 6) * L, Math.floor(i / 6) * H)
+  for (const [i, h] of l.entries()) x.drawImage(await s.prendre({ look: look(perso, h), plan, l: L, h: H, pose: rayon === 'mains' && !['rien', 'haltere', 'kettlebell', 'gants', 'gants-noirs', 'bandes', 'montre', 'montre-or'].includes((h as Partial<Habits>).mains ?? '') ? 'tient' : 'repos', azimut: rayon === 'chaussures' ? 28 : ['sac', 'sac-orange', 'cape', 'ailes'].includes((h as Partial<Habits>).accessoires ?? '') && rayon === 'accessoires' ? 200 : 12, zoom: plan === 'tete' ? 1.12 : rayon === 'accessoires' || rayon === 'mains' ? 1.28 : 1 }), (i % 6) * L, Math.floor(i / 6) * H)
   return webp(k, 0.8)
 }
 Object.assign(window, {
-  rendre: async (q: Demande | { humeur: Humeur; perso: Perso } | { rayon: Rayon | 'tenues'; perso: Perso }) => {
+  rendre: async (q: Demande | { humeur: Humeur; perso: Perso } | { rayon: Rayon | 'tenues'; perso: Perso; debut?: number; nombre?: number }) => {
     if ('rayon' in q) return planche(q)
     if ('humeur' in q) return webp(await s.prendre({ look: look(q.perso), pose: HUMEURS[q.humeur][0], visage: HUMEURS[q.humeur][1], plan: 'buste', l: 400, h: 440 }), 0.84)
     return webp(await s.prendre({ ...q, look: look(q.perso, q.habits) }), q.qualite)

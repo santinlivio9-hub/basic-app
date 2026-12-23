@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import { describe, expect, it } from 'vitest'
 import { empreinteForge, empreinteMascottes } from '../../scripts/atelier/empreinte.mjs'
-import { LOOK_DEFAUT, PERSOS, RAYONS, TENUES, type Rayon } from './garderobe.ts'
+import { completer, LOOK_DEFAUT, PERSOS, RAYONS, TENUES, type Rayon } from './garderobe.ts'
 import { decoder } from './lecture.ts'
 import { HUMEURS } from './poses.ts'
 
@@ -14,16 +14,25 @@ describe('mascottes', () => {
     expect(lire('images/empreinte.txt')).toBe(empreinteMascottes())
   })
   it('chaque article a ses pièces', () => {
-    const manquants = Object.values(RAYONS).flat().flatMap((a) => a.l).filter((m) => !existsSync(`public/mascottes/${m.f}.bin`)).map((m) => m.f)
+    const manquants = Object.values(RAYONS).flat().flatMap((a) => a.l).flatMap((m) => (m.visage ? PERSOS.map((p) => `${m.f}-${p.v}`) : [m.f])).filter((f) => !existsSync(`public/mascottes/${f}.bin`))
     expect(manquants).toEqual([])
   })
   it('les tenues et les tenues de départ ne citent que des articles existants', () => {
     for (const h of [...TENUES.map((t) => t.habits), ...PERSOS.map((p) => LOOK_DEFAUT[p.v].habits)])
       for (const [r, id] of Object.entries(h)) expect(RAYONS[r as Rayon].some((a) => a.id === id), `${r} ${id}`).toBe(true)
   })
+  it('une tenue d’avant les nouveaux rayons est complétée, et ce qui se tient passe en main', () => {
+    const vieux = { hauts: 'stringer-rouge', bas: 'jogging-gris', chaussures: 'baskets-noires', chapeaux: 'rien', lunettes: 'rien', cheveux: 'raie', accessoires: 'haltere' }
+    expect(completer(vieux)).toEqual({ ...vieux, accessoires: 'rien', mains: 'haltere', couleurs: 'naturel', barbe: 'rien' })
+    expect(completer({ ...vieux, accessoires: 'gilet' })).toMatchObject({ accessoires: 'gilet', mains: 'rien' })
+    expect(completer({ hauts: 'inconnu' }).hauts).toBe(RAYONS.hauts[0]!.id)
+  })
+  it('les identifiants d’un rayon sont uniques', () => {
+    for (const l of [...Object.values(RAYONS), TENUES]) expect(new Set(l.map((a) => a.id)).size).toBe(l.length)
+  })
   it('chaque humeur et chaque rayon a son image, pour les deux personnages', () => {
     for (const { v } of PERSOS) {
-      for (const h of [...Object.keys(HUMEURS), 'tete']) expect(existsSync(`public/mascottes/images/${v}-${h}.webp`), `${v}-${h}`).toBe(true)
+      for (const h of [...Object.keys(HUMEURS), 'tete', 'pied']) expect(existsSync(`public/mascottes/images/${v}-${h}.webp`), `${v}-${h}`).toBe(true)
       for (const r of [...Object.keys(RAYONS), 'tenues']) expect(existsSync(`public/mascottes/images/garde-${v}-${r}.webp`), `${v}-${r}`).toBe(true)
     }
   })

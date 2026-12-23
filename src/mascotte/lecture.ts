@@ -38,6 +38,8 @@ export function decoder(b: ArrayBuffer): Forme {
   const g = new BufferGeometry()
   g.setAttribute('position', new BufferAttribute(pos, 3))
   g.setAttribute('normal', new BufferAttribute(plans(new Int8Array(n * 3)), 3, true))
+  g.setAttribute('creux', new BufferAttribute(o.slice(q, q + n), 1, true))
+  q += n
   if (couleur) g.setAttribute('color', new BufferAttribute(plans(new Uint8Array(n * 3)), 3, true))
   g.setIndex(new BufferAttribute(idx, 1))
   if (os < 0) {

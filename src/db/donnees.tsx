@@ -5,6 +5,7 @@ import { EXERCICES } from '../catalogue/exercices.ts'
 import { MACHINES } from '../catalogue/machines.ts'
 import { materiel } from '../catalogue/remplacements.ts'
 import type { Exercice, Machine } from '../catalogue/types.ts'
+import { completer } from '../mascotte/garderobe.ts'
 import type { Charge } from '../domaine/types.ts'
 import { db, MASCOTTE_DEFAUT, PREFS_DEFAUT } from './base.ts'
 import type { Club, MachinePerso, Prefs, ReglageExercice, ReglageMachine, ReglageMascotte } from './types.ts'
@@ -32,7 +33,7 @@ export async function lireBrut(): Promise<Brut> {
   const [prefs, clubs, mp, ep, rm, re, mascotte] = await Promise.all([
     db.prefs.get('prefs'), db.clubs.toArray(), db.machinesPerso.toArray(), db.exercicesPerso.toArray(), db.reglagesMachine.toArray(), db.reglagesExercice.toArray(), db.mascotte.get('mascotte'),
   ])
-  return { prefs: { ...PREFS_DEFAUT, ...prefs }, clubs, mp, ep, rm, re, mascotte: { ...MASCOTTE_DEFAUT, ...mascotte } }
+  return { prefs: { ...PREFS_DEFAUT, ...prefs }, clubs, mp, ep, rm, re, mascotte: { ...MASCOTTE_DEFAUT, ...mascotte, ...(mascotte && { habits: { livio: completer(mascotte.habits.livio), rato: completer(mascotte.habits.rato) } }) } }
 }
 
 export function assembler({ prefs, clubs, mp, ep, rm, re, mascotte }: Brut): Donnees {

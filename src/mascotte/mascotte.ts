@@ -1,8 +1,8 @@
-import { Bone, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, Group, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, Skeleton, SkinnedMesh, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, Vector4, type Material, type Object3D } from 'three'
-import { article, type Look, type Perso, type Rayon } from './garderobe.ts'
+import { Bone, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, Group, MathUtils, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, Skeleton, SkinnedMesh, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, Vector4, type Material, type Object3D } from 'three'
+import { article, COUTURES, type Look, type Perso, type Rayon } from './garderobe.ts'
 import { lireForme, refleter, type Forme } from './lecture.ts'
 import { matiere } from './matieres.ts'
-import { AXE_BRAS, L_AVANT, L_BRAS, OS, PARENT, REPOS, type Os, type V3 } from './os.ts'
+import { AXE_BRAS, CRANE_C, CRANE_R, L_AVANT, L_BRAS, OS, PARENT, REPOS, type Os, type V3 } from './os.ts'
 import { POSES, VISAGES, type Bras, type NomPose, type NomVisage, type Visage } from './poses.ts'
 
 const OEIL: V3 = [0.1, 1.335, 0.168]
@@ -15,12 +15,14 @@ const TRAITS: Record<Perso, Traits> = {
 /** Zones du corps masquées sous les habits, pour que rien ne traverse. */
 const auBras = (x: number, y: number) => (Math.abs(x) - REPOS.brasG[0]) * AXE_BRAS[0] + (y - REPOS.brasG[1]) * AXE_BRAS[1]
 function zone(x: number, y: number): number {
-  if (y > 0.6 && Math.abs(x) > 0.15) { const d = auBras(x, y); if (d > 0.012) return d < 0.1 ? 1 : d < L_BRAS + 0.01 ? 2 : d < L_BRAS + L_AVANT - 0.032 ? 3 : 9 }
+  if (y > 0.6 && Math.abs(x) > 0.15 && Math.abs((Math.abs(x) - REPOS.brasG[0]) * AXE_BRAS[1] - (y - REPOS.brasG[1]) * AXE_BRAS[0]) < 0.085) { const d = auBras(x, y); if (d > 0.012) return d < 0.1 ? 1 : d < L_BRAS + 0.01 ? 2 : d < L_BRAS + L_AVANT - 0.032 ? 3 : 9 }
   if (y > 0.965) return 9
   if (y > 0.6) return y > 0.8 ? 0 : 10
   return y > 0.375 ? 4 : y > 0.262 ? 5 : y > 0.148 ? 6 : y > 0.105 ? 8 : 7
 }
 
+/** Une forme faite sur place n'a pas de creux mesurés : tout y est dégagé. */
+const degager = (g: BufferGeometry) => g.setAttribute('creux', new BufferAttribute(new Float32Array(g.getAttribute('position').count).fill(1), 1))
 const v3 = (v: V3) => new Vector3(...v)
 const repereMain = (d: Vector3, n: Vector3) => {
   const y = d.clone().normalize(), z = n.clone().addScaledVector(y, -n.dot(y)).normalize()
@@ -58,6 +60,11 @@ export class Mascotte {
   private mainsVues = ['repos', 'repos']
   private gants = false
   private tient = 0
+  private porte = ''
+  private vieilles: Material[] = []
+  private age = 0
+  /** Objet à garder droit : l'avant-bras se lève. */
+  private leve = false
 
   constructor() {
     for (const o of OS) {
@@ -82,6 +89,8 @@ export class Mascotte {
   /** Habille la mascotte. Rend faux si une autre tenue a été demandée entre-temps. */
   async vetir(look: Look): Promise<boolean> {
     const n = ++this.jeton
+    const cle = JSON.stringify([look.perso, look.habits])
+    if (cle === this.porte) return true
     const t = TRAITS[look.perso]
     const arts = (Object.keys(look.habits) as Rayon[]).map((r) => ({ r, a: article(r, look.habits[r]) }))
     const lire = (l: string[]) => Promise.all(l.map(lireForme))
@@ -89,7 +98,7 @@ export class Mascotte {
     const rato = look.perso === 'rato'
     const [corps, tete, calque, ...reste] = await lire(['corps', `tete-${look.perso}`, `bouche-${look.perso}`, ...(rato ? ['nez-rato', 'dents-rato', 'moustaches-rato', 'queue-rato'] : [])])
     const mains = await lire(noms.map((m) => `main-${m}`))
-    const pieces = await Promise.all(arts.map(async ({ r, a }) => ({ r, a, l: await Promise.all(a.l.map(async (m) => ({ m, f: await lireForme(m.f) }))) })))
+    const pieces = await Promise.all(arts.map(async ({ r, a }) => ({ r, a, l: await Promise.all(a.l.map(async (m) => ({ m, f: await lireForme(m.visage ? `${m.f}-${look.perso}` : m.f) }))) })))
     if (n !== this.jeton) return false
 
     this.vider()
@@ -99,7 +108,8 @@ export class Mascotte {
 
     // Corps, moins ce que les habits recouvrent.
     const cache = new Set(arts.flatMap(({ a }) => a.cache ?? []))
-    this.poserPeau(this.filtrer(corps!.g, cache), garde(matiere({ m: rato ? 'poil' : 'peau', c: [t.peau] }, { pieds: t.pieds })))
+    const nu = arts.flatMap(({ a }) => a.l).find((m) => m.f === 'debardeur' || m.f === 'stringer')
+    this.poserPeau(this.filtrer(corps!.g, cache, nu ? (nu.f === 'stringer' ? 0.022 : 0) : null), garde(matiere({ m: rato ? 'poil' : 'peau', c: [t.peau] }, { pieds: t.pieds })))
     const peauTete = garde(matiere({ m: rato ? 'poil' : 'peau', c: [t.peau] }, { couleurs: true }))
     this.fixer(tete!, peauTete)
     const mB = garde(new MeshStandardMaterial({ map: this.bouche, transparent: true, roughness: 0.55, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2, depthWrite: false }))
@@ -119,22 +129,31 @@ export class Mascotte {
     }
     const mMain = garde(matiere({ m: 'peau', c: [rato ? '#eba3a6' : t.peau] }))
     noms.forEach((nom, i) => { this.mains[nom] = this.paire(mains[i]!, mMain) })
-    this.gants = look.habits.accessoires === 'gants'
-    this.tient = look.habits.accessoires === 'haltere' ? 2 : pieces.some(({ l }) => l.some(({ m }) => m.main)) ? 1 : 0
+    this.gants = look.habits.mains.startsWith('gants')
+    this.tient = look.habits.mains === 'haltere' ? 2 : pieces.some(({ l }) => l.some(({ m }) => m.main)) ? 1 : 0
 
-    this.faireYeux(garde, rato)
+    this.leve = pieces.some(({ l }) => l.some(({ m }) => m.main && m.f !== 'kettlebell'))
+    this.prendre(this.pose, true)
+    const teinte = article('couleurs', look.habits.couleurs).teinte
+    this.faireYeux(garde, rato, teinte)
 
     // Habits.
+    const pantalon = pieces.find(({ r }) => r === 'bas')?.l[0]?.m.f ?? ''
+    const ourlet = pantalon === 'legging' ? 1 : COUTURES[pantalon]?.bas ?? 1
     const chapeau = article('chapeaux', look.habits.chapeaux)
     this.couvert = !!chapeau.bord
     const coupe = chapeau.bord ? new Vector4(0, 1, -chapeau.bord[1], chapeau.bord[0] + 0.012) : undefined
     for (const { r, l } of pieces) for (const { m, f } of l) {
-      const mat = garde(m.verre !== undefined ? this.verre(m.verre) : matiere(m.t, { coupe: r === 'cheveux' ? coupe : undefined, deuxFaces: r === 'cheveux' && !!coupe }))
+      const fond = article('barbe', look.habits.barbe).fond
+      const poil = fond ? `#${new Color(teinte ?? t.sourcil).lerp(new Color(t.peau), fond).getHexString()}` : teinte ?? t.sourcil
+      const mat = garde(m.verre !== undefined ? this.verre(m.verre) : matiere(r === 'barbe' ? { ...m.t, c: [poil] } : teinte && r === 'cheveux' ? { ...m.t, c: [teinte] } : m.t, { coutures: COUTURES[m.f], coupe: r === 'cheveux' ? coupe : undefined, deuxFaces: r === 'cheveux' && !!coupe }))
       if (m.double) this.paire(f, mat)
       else if (m.main === 'D') this.paire(f, mat)[0].visible = false
-      else if (f.os) this.fixer(f, mat).castShadow = !(r === 'cheveux' && coupe)
-      else this.poserPeau(f.g, mat)
+      else if (r === 'cheveux' && coupe) this.fixer({ ...f, g: this.aplatir(f.g, chapeau.bord!) }, mat).castShadow = false
+      else if (f.os) this.fixer(f, mat)
+      else this.poserPeau(m.f.endsWith('-lacets') && ourlet < 0.3 ? this.sousOurlet(f.g, ourlet) : f.g, mat)
     }
+    this.porte = cle
     this.montrerMains()
     this.dessinee = ''
     this.maj(0, 0, true)
@@ -174,18 +193,53 @@ export class Mascotte {
     return [a, b]
   }
 
-  private filtrer(g: BufferGeometry, cache: Set<number>): BufferGeometry {
+  /** Cheveux sous un chapeau : plaqués au crâne près du bord, libres plus bas. */
+  private aplatir(g: BufferGeometry, [y0, k]: [number, number]): BufferGeometry {
+    const n = g.clone(), p = n.getAttribute('position')
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), y = p.getY(i), z = p.getZ(i)
+      const dx = x / CRANE_R[0], dy = (y - CRANE_C[1]) / CRANE_R[1], dz = (z - CRANE_C[2]) / CRANE_R[2], d = Math.hypot(dx, dy, dz)
+      const libre = Math.min(1, Math.max(0, (y0 + k * z - 0.045 - y) / 0.1)), max = 1.045 + libre * 0.4
+      if (d > max) { const f = max / d; p.setXYZ(i, x * f, CRANE_C[1] + (y - CRANE_C[1]) * f, CRANE_C[2] + (z - CRANE_C[2]) * f) }
+    }
+    n.userData.propre = true
+    return n
+  }
+  /** Lacets que le pantalon recouvre. */
+  private sousOurlet(g: BufferGeometry, y0: number): BufferGeometry {
     const p = g.getAttribute('position'), i = g.getIndex()!, r: number[] = []
-    const z = Array.from({ length: p.count }, (_, k) => cache.has(zone(p.getX(k), p.getY(k))))
-    for (let k = 0; k < i.count; k += 3) { const a = i.getX(k), b = i.getX(k + 1), c = i.getX(k + 2); if (!(z[a] && z[b] && z[c])) r.push(a, b, c) }
-    const n = new BufferGeometry()
-    for (const nom of Object.keys(g.attributes)) n.setAttribute(nom, g.getAttribute(nom))
+    for (let k = 0; k < i.count; k += 3) { const a = i.getX(k); if (p.getY(a) < y0 + 0.012 || p.getZ(a) > 0.105) r.push(a, i.getX(k + 1), i.getX(k + 2)) }
+    const n = g.clone()
     n.setIndex(r)
     n.userData.propre = true
     return n
   }
 
-  private faireYeux(garde: <M extends Material>(m: M) => M, rato: boolean) {
+  /** Retire ce que les habits cachent. `large` : sous un débardeur, la peau couverte rentre de 9 mm, sinon elle perce au col quand la tête penche. */
+  private filtrer(g: BufferGeometry, cache: Set<number>, large: number | null): BufferGeometry {
+    const p = g.getAttribute('position'), i = g.getIndex()!, r: number[] = []
+    const z = Array.from({ length: p.count }, (_, k) => cache.has(zone(p.getX(k), p.getY(k))))
+    for (let k = 0; k < i.count; k += 3) { const a = i.getX(k), b = i.getX(k + 1), c = i.getX(k + 2); if (!(z[a] && z[b] && z[c])) r.push(a, b, c) }
+    const n = new BufferGeometry()
+    for (const nom of Object.keys(g.attributes)) n.setAttribute(nom, g.getAttribute(nom))
+    if (large !== null) {
+      const q = p.clone(), o = g.getAttribute('normal')
+      for (let k = 0; k < p.count; k++) {
+        const x = p.getX(k), y = p.getY(k), w = p.getZ(k)
+        if (y < 0.6 || y > 1.03) continue
+        // Mêmes ouvertures que la pièce : l'encolure et les emmanchures.
+        const col = (Math.hypot(x / 0.1, (y - 1) / 0.085, (w - 0.055) / 0.1) - 1) * 0.09, bras = (Math.hypot((Math.abs(x) - 0.205) / (0.085 + large), (y - 0.94) / (0.13 + large), w / 0.16) - 1) * 0.1
+        const f = 0.009 * MathUtils.smoothstep(Math.min(col, bras), 0.003, 0.018) * (1 - MathUtils.smoothstep(y, 0.99, 1.03))
+        if (f) q.setXYZ(k, x - o.getX(k) * f, y - o.getY(k) * f, w - o.getZ(k) * f)
+      }
+      n.setAttribute('position', q)
+    }
+    n.setIndex(r)
+    n.userData.propre = true
+    return n
+  }
+
+  private faireYeux(garde: <M extends Material>(m: M) => M, rato: boolean, teinte?: string) {
     const r = this.traits.oeil
     const blanc = garde(new MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.16, clearcoat: 1, clearcoatRoughness: 0.08 }))
     const iris = new Color(this.traits.iris)
@@ -203,7 +257,7 @@ export class Mascotte {
         .replace('#include <opaque_fragment>', `{ vec3 e1=normalize(uRegard+vec3(-.30,.34,.05)), e2=normalize(uRegard+vec3(.24,-.28,.05)); float d1=acos(clamp(dot(normalize(vOeil),e1),-1.,1.)), d2=acos(clamp(dot(normalize(vOeil),e2),-1.,1.)); outgoingLight=mix(outgoingLight,vec3(1.),1.-smoothstep(.15,.18,d1)); outgoingLight=mix(outgoingLight,vec3(1.),.55*(1.-smoothstep(.06,.09,d2))); }\n#include <opaque_fragment>`)
     }
     const globe = new SphereGeometry(r, 40, 30), lid = new SphereGeometry(r * 1.05, 40, 14, 0, Math.PI * 2, 0, Math.PI / 2), bord = new TorusGeometry(r * 1.052, r * 0.052, 8, 40, Math.PI)
-    for (const g of [globe, lid, bord]) g.userData.propre = true
+    for (const g of [globe, lid, bord]) { g.userData.propre = true; degager(g) }
     const peau = garde(matiere({ m: rato ? 'poil' : 'peau', c: [rato ? '#e9ddd2' : '#e8a981'] }, { deuxFaces: true })), cil = garde(new MeshStandardMaterial({ color: rato ? '#2a1a16' : '#1c1412', roughness: 0.7 }))
     for (const s of [1, -1]) {
       const pivot = new Group()
@@ -221,7 +275,7 @@ export class Mascotte {
       this.tete.add(pivot)
       this.yeux.push({ globe: e, haut, bas, pivot })
     }
-    const poil = garde(matiere({ m: 'cheveux', c: [this.traits.sourcil] }))
+    const poil = garde(matiere({ m: 'cheveux', c: [teinte ? `#${new Color(teinte).multiplyScalar(0.72).getHexString()}` : this.traits.sourcil] }))
     for (const s of [1, -1]) {
       const k = rato ? 0.92 : 1
       const c = new CatmullRomCurve3([[-0.062, -0.01, 0.0], [-0.03, 0.007, 0.004], [0.012, 0.012, -0.004], [0.062, -0.006, -0.03]].map(([x, y, z]) => new Vector3(x! * k * s, y!, z!)))
@@ -231,6 +285,7 @@ export class Mascotte {
         p.setXYZ(i, q.x + nr.getX(i) * R, q.y + nr.getY(i) * R, q.z + nr.getZ(i) * R * 0.62)
       }
       t.computeVertexNormals()
+      degager(t)
       t.userData.propre = true
       const m = new Mesh(t, poil), gr = new Group()
       m.castShadow = true
@@ -245,10 +300,17 @@ export class Mascotte {
     this.tete.traverse((o) => { if (o instanceof Mesh && o.geometry.userData.propre) o.geometry.dispose() })
     this.tete.clear()
     this.yeux = []; this.sourcils = []; this.habits = []; this.mains = {}
-    for (const m of this.bebe) (m.userData.liberer as (() => void) | undefined ?? (() => m.dispose()))()
+    // Jetées seulement après la première image de la nouvelle tenue : les programmes graphiques communs n'ont pas à être recompilés.
+    this.jeter()
+    this.vieilles = this.bebe; this.age = 0
     this.bebe = []
+    this.porte = ''
   }
-  liberer() { this.jeton++; this.vider(); this.bouche.dispose() }
+  private jeter() {
+    for (const m of this.vieilles) (m.userData.liberer as (() => void) | undefined ?? (() => m.dispose()))()
+    this.vieilles = []
+  }
+  liberer() { this.jeton++; this.vider(); this.jeter(); this.bouche.dispose() }
 
   private montrerMains() {
     for (const [nom, [g, d]] of Object.entries(this.mains)) { g.visible = !this.gants && nom === (this.tient === 2 ? 'poing' : this.mainsVues[0]); d.visible = !this.gants && nom === (this.tient ? 'poing' : this.mainsVues[1]) }
@@ -256,7 +318,8 @@ export class Mascotte {
 
   prendre(p: NomPose, direct = false) {
     this.pose = p
-    const q = POSES[p] as { G: Bras; D: Bras; tete?: V3; buste?: V3 }
+    const base = POSES[p] as { G: Bras; D: Bras; tete?: V3; buste?: V3 }
+    const q = this.leve && (p === 'repos' || p === 'hanches') ? { ...base, D: POSES.tient.D } : base
     this.mainsVues = [q.G.main, q.D.main]
     this.montrerMains()
     const deg = (v: V3 = [0, 0, 0]) => new Quaternion().setFromRotationMatrix(new Matrix4().makeRotationFromEuler(new Bone().rotation.set(...(v.map((a) => (a * Math.PI) / 180) as V3))))
@@ -297,6 +360,7 @@ export class Mascotte {
 
   /** Une image d'animation. `fixe` : va droit à la pose, sans mouvement. */
   maj(t: number, dt: number, fixe = false) {
+    if (this.vieilles.length && ++this.age > 2) this.jeter()
     const f = fixe ? 1 : 1 - Math.exp(-dt * 9), fv = fixe ? 1 : 1 - Math.exp(-dt * 14)
     for (const o of OS) this.os[o].quaternion.slerp(this.cible[o], f)
     this.allonger(f)

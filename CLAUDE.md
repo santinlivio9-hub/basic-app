@@ -80,7 +80,9 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - La table `messages` est privée : ni dans la sauvegarde, ni synchronisée.
 - Ton « méchant » : dur avec la flemme et les excuses, jamais avec le physique ou le poids, et ne pousse jamais à moins manger. Pas d'accord au féminin ou au masculin en s'adressant à la personne.
 - Uniforme sans nom, grade ni insigne. Aucune marque sur les habits.
-- 3D seulement dans la garde-robe et la discussion ; partout ailleurs, des images (`Portrait`, `Tete`), refaites après un changement de tenue (`images.ts`). Si la 3D échoue, l'image la remplace.
+- 3D seulement dans la garde-robe et la discussion ; partout ailleurs, des images (`Portrait`, `Tete`), refaites après un changement de tenue (`images.ts`). Si la 3D échoue, l'image la remplace. Elle s'affiche d'abord en image au même cadrage (`Attente`), et le moteur 3D reste en vie 25 s après la fermeture : ne pas en recréer un par écran.
+- Tenue = un article par rayon (`RAYONS` : dont `couleurs`, `barbe`, `mains`). Un nouveau rayon passe par `completer`, qui répare les tenues déjà gardées : ne jamais retirer un identifiant sans l'y traduire. Un grand chapeau donne son `sommet`, pour rester dans le cadre.
+- Ne jamais rendre d'image pendant que `npm run mascottes` tourne. Regarder col, ourlets et cheveux sous les chapeaux après tout nouvel habit, tête penchée comprise (pose `dort`).
 - Un repas noté, une séance : la mascotte lit les données, elle ne les invente pas.
 
 ## Règles 3D

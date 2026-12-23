@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
-import type { Look } from './garderobe.ts'
+import { sommet, type Look } from './garderobe.ts'
 import { Mascotte } from './mascotte.ts'
 import type { NomPose, NomVisage } from './poses.ts'
 import { allumer, cadrerPlan, CHAMP, type Plan } from './studio.ts'
@@ -21,6 +21,29 @@ interface Props {
   capture?: (f: () => Promise<Blob | null>) => void
 }
 
+interface Moteur { r: WebGLRenderer; scene: Scene; masc: Mascotte; perdu: boolean; fermer: () => void }
+function creerMoteur(): Moteur {
+  const r = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' })
+  const scene = new Scene(), eteindre = allumer(scene, r), masc = new Mascotte()
+  scene.add(masc.groupe)
+  r.domElement.className = 'block size-full touch-pan-y'
+  const e: Moteur = { r, scene, masc, perdu: false, fermer: () => { masc.liberer(); eteindre(); r.dispose(); r.forceContextLoss() } }
+  r.domElement.addEventListener('webglcontextlost', (x) => { x.preventDefault(); e.perdu = true })
+  return e
+}
+/** Un seul moteur, gardé un moment après la fermeture : de la discussion à la garde-robe, rien n'est à refaire. */
+let reserve: { e: Moteur; fin: number } | null = null
+const reprendre = (): Moteur => {
+  const x = reserve
+  reserve = null
+  if (x) { clearTimeout(x.fin); if (!x.e.perdu) return x.e; x.e.fermer() }
+  return creerMoteur()
+}
+const ranger = (e: Moteur) => {
+  if (reserve) { clearTimeout(reserve.fin); reserve.e.fermer() }
+  reserve = { e, fin: window.setTimeout(() => { reserve = null; e.fermer() }, 25_000) }
+}
+
 /** La mascotte en 3D. Un doigt la fait tourner, un appui la fait réagir. S'arrête quand la page est cachée. */
 export default function Vue3D(p: Props) {
   const boite = useRef<HTMLDivElement>(null)
@@ -32,15 +55,14 @@ export default function Vue3D(p: Props) {
 
   useEffect(() => {
     const b = boite.current!
-    let r: WebGLRenderer
-    try { r = new WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' }) } catch { props.current.onEchec(); return }
+    let e: Moteur
+    try { e = reprendre() } catch { props.current.onEchec(); return }
+    const { r, scene, masc } = e
     const fixe = matchMedia('(prefers-reduced-motion: reduce)').matches
-    const scene = new Scene(), eteindre = allumer(scene, r), masc = new Mascotte(), c = new PerspectiveCamera(CHAMP, 1, 0.1, 20)
-    let vivant = true, image = 0, avant = performance.now(), t = 0, az = 0, elan = 0, vise = cadrerPlan(c, props.current.plan), habille = false, lent = 0, dpr = Math.min(2, devicePixelRatio)
+    const c = new PerspectiveCamera(CHAMP, 1, 0.1, 20)
+    let vivant = true, image = 0, avant = performance.now(), t = 0, az = 0, elan = 0, vise = cadrerPlan(c, props.current.plan, 0, 1, sommet(props.current.look.habits)), habille = false, lent = 0, dpr = Math.min(2, devicePixelRatio)
     const but = new PerspectiveCamera(CHAMP, 1, 0.1, 20), regardCam = vise.clone()
     m.current = masc
-    scene.add(masc.groupe)
-    r.domElement.className = 'block size-full touch-pan-y'
     b.append(r.domElement)
 
     const tailler = () => {
@@ -53,7 +75,7 @@ export default function Vue3D(p: Props) {
     }
     const dessiner = (direct: boolean) => {
       const q = props.current
-      vise = cadrerPlan(but, q.plan, 0, q.zoom)
+      vise = cadrerPlan(but, q.plan, 0, q.zoom, sommet(q.look.habits))
       const f = direct ? 1 : 0.14
       c.position.lerp(but.position as Vector3, f)
       regardCam.lerp(vise, f)
@@ -100,12 +122,14 @@ export default function Vue3D(p: Props) {
     el.addEventListener('pointerdown', bas); el.addEventListener('pointermove', bouger); el.addEventListener('pointerup', haut); el.addEventListener('pointercancel', quitter)
     const voir = () => { cancelAnimationFrame(image); if (!document.hidden && !fixe) { avant = performance.now(); image = requestAnimationFrame(boucle) } }
     document.addEventListener('visibilitychange', voir)
-    const perdu = (e: Event) => { e.preventDefault(); props.current.onEchec() }
+    const perdu = () => props.current.onEchec()
     el.addEventListener('webglcontextlost', perdu)
     const obs = new ResizeObserver(tailler)
     obs.observe(b)
     tailler()
-    void masc.vetir(props.current.look).then((ok) => {
+    void masc.vetir(props.current.look).then(async (ok) => {
+      // Les programmes graphiques se préparent à côté : l'image d'attente reste fluide.
+      if (ok && vivant) await r.compileAsync(scene, c).catch(() => undefined)
       if (!vivant || !ok) return
       habille = true
       dessiner(true)
@@ -120,11 +144,9 @@ export default function Vue3D(p: Props) {
       obs.disconnect()
       document.removeEventListener('visibilitychange', voir)
       el.removeEventListener('webglcontextlost', perdu)
-      masc.liberer()
-      eteindre()
-      r.dispose()
-      r.forceContextLoss()
+      el.removeEventListener('pointerdown', bas); el.removeEventListener('pointermove', bouger); el.removeEventListener('pointerup', haut); el.removeEventListener('pointercancel', quitter)
       el.remove()
+      ranger(e)
       m.current = null
     }
   }, [])
