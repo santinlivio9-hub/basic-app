@@ -5,7 +5,7 @@ import { MASCOTTE_DEFAUT, PREFS_DEFAUT } from '../db/base.ts'
 import { NOMS_SUJETS, sujetDe } from '../domaine/comprendre.ts'
 import { detailsDe } from '../domaine/details.ts'
 import { RACCOURCIS } from '../domaine/repasParle.ts'
-import { compterRepliques, TONS_MASCOTTE, type Banque, type Ton } from '../domaine/repliques.ts'
+import { compterRepliques, possibles, TONS_MASCOTTE, type Banque, type Ton } from '../domaine/repliques.ts'
 import { chercheurAliments, construireContexte, type Matiere } from './contexte.ts'
 import { repondre, SUGGESTIONS_TOUTES, type Suite } from './discussion.ts'
 import { PHRASES } from './phrases.ts'
@@ -19,9 +19,12 @@ import { CONVERSATION } from './repliques/conversation.ts'
 import { HUMEURS_DITES } from './repliques/humeurs.ts'
 import { JEUX, MOTIVE } from './repliques/jeux.ts'
 import { EXCUSES, PRECISES } from './repliques/precises.ts'
+import { RELANCE, RELANCE_CRUE, REPETE } from './repliques/relances.ts'
+import { CRUES_CIBLES } from './repliques/crues.ts'
 import { FIN, PENDANT } from './repliques/seance.ts'
 import { TRASH_CLES } from './repliques/trash.ts'
 
+const RELANCES = new Set([RELANCE, RELANCE_CRUE].flatMap((l) => (['livio', 'rato'] as const).flatMap((p) => possibles({ gentil: l, muscle: l, mechant: l }, 'mechant', p, { prochaine: 'Haut A' }))))
 const VIDE: Matiere = {
   maintenant: new Date(2026, 11, 23, 12, 30).getTime(), encours: false, prochaine: null, depuis: null, total: 0, records: 0, meilleurs: [], poids: null, annulable: false, negliges: null, plats: [],
   variables: { moi: 'Livio', semaine: '0 séance', total: 0, heurenette: '12 h 30', datelongue: 'mercredi 23 décembre' }, jour: { mange: 0, p: 0, quota: null, pquota: null },
@@ -148,6 +151,24 @@ describe('agir et suivre le fil', () => {
     expect(dire('il pleut').sujet).toBe('meteo')
     expect(dire('non', apres('nonseance')).sujet).toBe('insiste')
     expect(dire('t’es con', apres('insulte')).sujet).toBe('insulte2')
+    expect(dire('t’es nul', apres('insulte')).sujet).toBe('tesnul')
+    expect(dire('t’es nul', apres('tesnul')).sujet).toBe('insulte2')
+  })
+  it('répartie : déjà en méchant, « insulte-moi » lance un clash ; un message répété se remarque ; les relances restent aux bavardages', () => {
+    const m = contexte(PLEIN, 'mechant')
+    expect(dire('insulte moi', RIEN, m)).toMatchObject({ sujet: 'clash' })
+    expect(dire('insulte moi', RIEN, m).faire).toBeUndefined()
+    expect(dire('insulte moi').faire).toEqual({ type: 'ton', ton: 'mechant' })
+    expect(dire('encore', { ...RIEN, sujet: 'clash' }, m).sujet).toBe('clash')
+    expect(dire('ta gueule', { ...RIEN, avant: 'Ta gueule !' }, m).textes).toHaveLength(2)
+    expect(dire('pierre', { ...RIEN, avant: 'Pierre' }, m).textes).toHaveLength(1)
+    const longueur = (t: string, x = m) => Math.max(...Array.from({ length: 40 }, (_, g) => repondre(t, x, RIEN, g).textes.length))
+    expect(longueur('t’es nul')).toBe(2)
+    expect(longueur('t’es nul', contexte(PLEIN, 'gentil'))).toBe(1)
+    for (const t of ['je suis triste', 'j’ai mal au dos', 'sale arabe', 'tu m’as vexé', 'je suis malade']) for (let g = 0; g < 40; g++) for (const x of repondre(t, m, RIEN, g).textes) expect(RELANCES.has(x)).toBe(false)
+  })
+  it('haine et personne blessée : même réponse posée dans les trois tons', () => {
+    for (const t of ['sale arabe', 'tu m’as vexé']) expect(new Set(TONS_MASCOTTE.map(({ v }) => dire(t, RIEN, contexte(PLEIN, v)).textes.join())).size).toBe(1)
   })
   it('compare la charge dite au vrai record', () => {
     expect(dire('j’ai fait 70 kg au développé assis')).toMatchObject({ sujet: 'chargemieux', textes: [expect.stringContaining('60')] })
@@ -194,10 +215,11 @@ describe('agir et suivre le fil', () => {
 
 describe('répliques', () => {
   const toutes = { ...ACCUEIL, ...CHIFFRES, ...CONSEILS_DITS, ...CONVERSATION, ...HUMEURS_DITES, ...JEUX, ...PENDANT, ...Object.fromEntries(Object.entries(FIN).map(([k, b]) => [`fin-${k}`, b])), motive: MOTIVE, ...Object.fromEntries(CIBLES.map((x) => [x.id, banqueDe(x)])) } as Record<string, Banque>
-  const detaillees: Record<string, Banque> = { ...PRECISES, ...Object.fromEntries(EXCUSES.map(([, b], i) => [`excuse-${i}`, b])) }
+  const detaillees: Record<string, Banque> = { ...PRECISES, ...Object.fromEntries(EXCUSES.map(([, b], i) => [`excuse-${i}`, b])), relances: { gentil: '', muscle: '', mechant: RELANCE, trash: RELANCE_CRUE }, repete: REPETE }
   it('chaque réplique précise reprend un détail, et chaque liste crue a son sujet', () => {
     for (const [k, b] of Object.entries(PRECISES)) for (const { v } of TONS_MASCOTTE) for (const l of b[v].split('\n')) expect(l, k).toMatch(/\{(zone|peudormi|biendormi|ecart|quand|plaisir|verres|effort|dispo|mot|matiere|qui)\}/)
     const groupes: Record<string, Record<string, Banque>> = { accueil: ACCUEIL, chiffres: CHIFFRES, conseils: CONSEILS_DITS, conversation: CONVERSATION, humeurs: HUMEURS_DITES, jeux: { ...JEUX, motive: MOTIVE }, seance: PENDANT, fin: FIN }
+    for (const id of Object.keys(CRUES_CIBLES)) expect([id, !!banqueDe(CIBLES.find((x) => x.id === id) ?? CIBLES[0]!).trash]).toEqual([id, true])
     for (const [g, k] of TRASH_CLES) expect([g, k, !!groupes[g]?.[k]?.trash]).toEqual([g, k, true])
   })
   const cas = [['vide', VIDE], ['plein', PLEIN]] as const

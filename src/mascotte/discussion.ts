@@ -16,6 +16,8 @@ import { CONVERSATION } from './repliques/conversation.ts'
 import { HUMEURS_DITES } from './repliques/humeurs.ts'
 import { COUPS, JEUX, MOTIVE } from './repliques/jeux.ts'
 import { EXCUSES, PRECISES } from './repliques/precises.ts'
+import { PIQUES } from './repliques/cibles/repartie.ts'
+import { RELANCE, RELANCE_CRUE, REPETE } from './repliques/relances.ts'
 
 /** Tout ce que la mascotte sait. Rien n'est inventé : chaque valeur vient des données notées. */
 export interface Contexte {
@@ -66,7 +68,8 @@ export interface Reponse {
   /** Ce qui se passe si la réponse est « oui ». */
   propose?: Action
 }
-export interface Suite { sujet: string | null; propose: Action | null; dites: ReadonlySet<string> }
+/** `avant` : le message d'avant de la personne, pour voir si elle se répète. */
+export interface Suite { sujet: string | null; propose: Action | null; dites: ReadonlySet<string>; avant?: string | null }
 
 const HUMEURS: Partial<Record<string, Humeur | [Humeur, Humeur, Humeur]>> = {
   absence: ['content', 'explique', 'mechant'], promesse: ['pense', 'severe', 'blase'], doute: ['calme', 'fort', 'severe'], compare: ['explique', 'fort', 'severe'], ennui: ['content', 'fort', 'blase'], ecran: ['explique', 'explique', 'mechant'], juron: ['surpris', 'explique', 'mechant'], insiste: ['calme', 'severe', 'mechant'], excuse: ['explique', 'explique', 'mechant'], ettoi: ['content', 'fort', 'blase'], effort: ['fete', 'fort', 'surpris'], insulte2: ['calme', 'fort', 'mechant'], chargemieux: ['fete', 'fort', 'surpris'], chargemoins: ['content', 'explique', 'blase'],
@@ -140,10 +143,27 @@ const DOUX: ReadonlySet<string> = new Set(['douleur', 'malade', 'triste', 'doute
 /** « Et pour le dos ? » reprend la question d'avant. */
 const REPRISES: Record<string, string> = { exosmuscle: 'exercice pour', technique: 'comment faire', rm: 'mon max au', chargeconseil: 'je mets combien au', valeuraliment: 'combien de calories dans' }
 
+/** Bavardages après lesquels une relance passe bien. Jamais après une excuse (elle pose déjà sa question) ni après un vrai problème. */
+const RELANCABLES: ReadonlySet<string> = new Set([...PIQUES, 'cava', 'bonjour', 'compliment', 'rire', 'saispas', 'juron', 'silence', 'quitues', 'ia', 'merci', 'amour', 'pourquoitoi', 'paschef', 'respecte', 'tropmechant', 'boude', 'pleurer', 'excusetoi', 'arretecrier', 'tonmax', 'tupensesmoi', 'star', 'daccord', 'pasdaccord'])
+/** Sujets où redire la même chose se remarque. Une commande (« encore », « pierre ») se répète sans commentaire. */
+const REMARQUABLES: ReadonlySet<string> = new Set([...RELANCABLES, 'flemme', 'insiste', 'excuse', 'ennui', 'saispas', 'meteo', 'inconnu', 'question'])
+
 export function repondre(texte: string, c: Contexte, s: Suite, graine: number): Reponse {
+  const r = chercher(texte, c, s, graine)
+  if (r.textes.length !== 1 || r.faire || r.humeur === 'calme') return r
+  const dire = (b: Banque, k: number) => majuscule(tirer(b, c.ton, c.perso, c.variables, graine + k, s.dites))
+  if (s.avant && REMARQUABLES.has(r.sujet) && sujetDe(texte) !== 'encore' && deplier(s.avant) === deplier(texte)) return { ...r, textes: [dire(REPETE, 101), ...r.textes] }
+  if (c.ton === 'mechant' && RELANCABLES.has(r.sujet) && !r.propose && hasard(graine * 53 + 11) < 0.3) {
+    const x = dire({ gentil: '', muscle: '', mechant: RELANCE, trash: RELANCE_CRUE }, 211)
+    if (x && !s.dites.has(x)) return { ...r, textes: [...r.textes, x] }
+  }
+  return r
+}
+
+function chercher(texte: string, c: Contexte, s: Suite, graine: number): Reponse {
   const t = deplier(texte)
   const reprise = s.sujet && s.sujet in REPRISES ? /^et (?:(?:pour|avec|dans|au|aux|a|la|le|les|l|du|des|de|une?) )*(?!toi)(\w.*?) ?\??$/.exec(t) : null
-  if (reprise) return repondre(`${REPRISES[s.sujet!]} ${reprise[1]}`, c, { ...s, sujet: null }, graine)
+  if (reprise) return chercher(`${REPRISES[s.sujet!]} ${reprise[1]}`, c, { ...s, sujet: null }, graine)
 
   const details = detailsDe(texte)
   const v: Variables = { ...c.variables, ...details }
@@ -275,7 +295,13 @@ export function repondre(texte: string, c: Contexte, s: Suite, graine: number): 
     }
     if (enExcuse && brut && EXCUSE.has(brut) && !Object.keys(details).length) return proposerSeance('insiste', [dire(HUMEURS_DITES.insiste)])
   }
-  if (brut === 'insulte' && (s.sujet === 'insulte' || s.sujet === 'insulte2')) return faire('insulte2', [dire(CONVERSATION.insulte2)])
+  // Déjà en mode méchant, « insulte-moi » veut dire « envoie la suite ».
+  if (brut === 'tonmechant' && c.ton === 'mechant' && !/\bmode\b/.test(t)) return cibler(CIBLE_PAR_ID.get('clash')!)
+  // Deuxième pique de suite : une réponse visée si le message en a une nouvelle, sinon on monte d'un cran.
+  if (brut === 'insulte' && s.sujet && PIQUES.has(s.sujet)) {
+    const x = cibleDe(brut)
+    return x && x.id !== s.sujet ? cibler(x) : faire('insulte2', [dire(CONVERSATION.insulte2)])
+  }
   // « Pourquoi ? » après un conseil : un autre fait sur le même sujet, s'il en reste.
   if (brut === 'pourquoi' && t.length < 14 && s.sujet && (s.sujet in CONSEILS_DITS || CIBLE_PAR_ID.has(s.sujet))) {
     const f = faitNeuf(s.sujet)
@@ -294,9 +320,9 @@ export function repondre(texte: string, c: Contexte, s: Suite, graine: number): 
     const mots = t.replace(/\?/g, '').split(' ').filter((x) => x.length > 3)
     if (mots.length && mots.length <= 4) {
       const e = c.exercice(texte), nom = e ? plat(e.nom).split(' ') : []
-      if (e?.consignes.length && mots.every((m) => nom.some((w) => w.startsWith(m.replace(/s$/, ''))))) return repondre(`comment faire ${texte}`, c, s, graine)
+      if (e?.consignes.length && mots.every((m) => nom.some((w) => w.startsWith(m.replace(/s$/, ''))))) return chercher(`comment faire ${texte}`, c, s, graine)
       const l = lireRepas(texte, c.maintenant, c.aliment)
-      if (l.items.length === 1 && !l.inconnus.length) return repondre(`combien de calories dans ${texte}`, c, s, graine)
+      if (l.items.length === 1 && !l.inconnus.length) return chercher(`combien de calories dans ${texte}`, c, s, graine)
     }
     // « Le skyr, c'est bien ? » : ses vrais chiffres. Riche en protéines : 20 % de l'énergie au moins (règlement CE 1924/2006).
     if (/\b(biens?|bon|bonne|bons|mauvais\w*|sain\w*|utile|interdit|peux|droit|grossir|aime|adore|bois)\b/.test(t)) {

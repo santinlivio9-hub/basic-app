@@ -90,7 +90,7 @@ export default function Discussion() {
     ecrire('')
     try {
       const dites = new Set(messages.slice(-60).flatMap((q) => (q.de === 'mascotte' ? [q.texte] : [])))
-      const r = repondre(t.trim(), x.contexte, { sujet: parlant?.sujet ?? null, propose: parlant?.propose ?? null, dites }, graineDe(`${t}${Date.now()}`))
+      const r = repondre(t.trim(), x.contexte, { sujet: parlant?.sujet ?? null, propose: parlant?.propose ?? null, dites, avant: messages.findLast((q) => q.de === 'moi')?.texte ?? null }, graineDe(`${t}${Date.now()}`))
       await ajouterMessages([{ de: 'moi', texte: t.trim() }])
       const [fait] = await Promise.all([r.faire ? agir(r.faire) : undefined, attendre(350 + Math.min(550, r.textes.join('').length * 5))])
       const l = versMessages(r, r.faire?.type === 'perso' ? r.faire.perso : m.perso)

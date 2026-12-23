@@ -6,7 +6,9 @@ import { ENCORE } from './cibles/encore.ts'
 import { PERSO } from './cibles/perso.ts'
 import { QUOTIDIEN } from './cibles/quotidien.ts'
 import { REACTIONS, SANTE } from './cibles/reactions.ts'
+import { REPARTIE } from './cibles/repartie.ts'
 import { VIE } from './cibles/vie.ts'
+import { CRUES_CIBLES } from './crues.ts'
 
 /**
  * Réponses ciblées : un motif précis, sa banque de répliques, et au besoin un conseil (`faits`).
@@ -30,7 +32,11 @@ export type Cible = {
   bouton?: [string, string]
 } & ({ fixe: string } | Banque)
 
-export const CIBLES: readonly Cible[] = [...SANTE, ...VIE.filter((c) => c.calme), ...ENCORE, ...QUOTIDIEN, ...CORPS, ...ASSIETTE, ...VIE.filter((c) => !c.calme), ...PERSO, ...REACTIONS]
+const TOUTES: Cible[] = [...SANTE, ...VIE.filter((c) => c.calme), ...ENCORE, ...QUOTIDIEN, ...CORPS, ...ASSIETTE, ...VIE.filter((c) => !c.calme), ...PERSO, ...REPARTIE, ...REACTIONS]
+export const CIBLES: readonly Cible[] = TOUTES.map((c) => {
+  const crue = 'fixe' in c ? undefined : CRUES_CIBLES[c.id]
+  return crue && !('fixe' in c) ? { ...c, trash: c.trash ? `${c.trash}\n${crue}` : crue } : c
+})
 export const banqueDe = (c: Cible): Banque => ('fixe' in c ? { gentil: c.fixe, muscle: c.fixe, mechant: c.fixe } : c)
 export const CIBLE_PAR_ID = new Map(CIBLES.map((c) => [c.id, c]))
 export const HUMEUR_CIBLE = (c: Cible, ton: Ton): Humeur => c.humeur ?? (c.faits ? (ton === 'mechant' ? 'severe' : 'explique') : ton === 'gentil' ? 'content' : ton === 'muscle' ? 'fort' : 'severe')

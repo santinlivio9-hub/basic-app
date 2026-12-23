@@ -99,7 +99,7 @@ export const CONVERSATION = epicer('conversation', {
       Pas d'intelligence artificielle. Pas de motivation artificielle non plus : va falloir en fabriquer de la vraie.`,
   },
   createur: {
-    gentil: `C'est Livio qui m'a imaginé, avec FONTE. Il voulait un carnet de muscu qui parle.
+    gentil: `C'est Livio qui m'a imaginé, avec Rato Track. Il voulait un carnet de muscu qui parle.
       Un étudiant en génie mécanique qui aime la muscu. Ça se voit, non ?`,
     muscle: `Livio a fait les plans. Moi je fais le terrain.
       Fabriqué par Livio, testé sous la barre.`,

@@ -6,6 +6,8 @@ Les conseils (`src/mascotte/repliques/conseils.ts` et `cibles/`, lignes `faits`)
 
 | Conseil | Source |
 |---|---|
+| Numéro 3018 : harcèlement et violences en ligne, gratuit, anonyme, confidentiel, 7 j/7 de 9 h à 23 h | https://www.service-public.gouv.fr/particuliers/actualites/A17444 et caf.fr |
+| Danger : 17, ou SMS gratuit au 114 si on ne peut pas parler | https://www.justice.fr/fiche/contacter-police-gendarmerie-cas-urgence |
 | Numéro 3114 : prévention du suicide, gratuit, 24 h sur 24 | Site officiel 3114.fr |
 | Anorexie Boulimie Info Écoute : 09 69 325 900, en fin d'après-midi | FFAB. Les jours d'ouverture varient selon les pages : l'appli ne les donne pas |
 | Environ 10 séries par muscle et par semaine | Schoenfeld, Ogborn et Krieger, 2016 (méta-analyse sur le volume) |
@@ -33,7 +35,7 @@ Nombre de séances, fourchettes de répétitions, échauffement, semaine légèr
 
 ## Limites voulues
 
-- Accident, grossesse, maladie longue, traitement, fourmillements, deuil, image de soi : une seule réponse fixe, la même dans les trois tons, qui renvoie vers un médecin ou un proche.
+- Accident, grossesse, maladie longue, traitement, fourmillements, deuil, image de soi, harcèlement, coups reçus, proche malade : une seule réponse fixe, la même dans les trois tons, qui renvoie vers un médecin ou un proche.
 - Douleur, malaise, détresse, trouble alimentaire : réponses fixes et sérieuses, avec le bon numéro. Le ton choisi ne change rien.
 - Dopage : la mascotte n'aide pas, elle renvoie vers un médecin.
 - Perte de poids rapide : elle refuse et explique. Voir les garde-fous du calcul dans `nutrition-sources.md`.

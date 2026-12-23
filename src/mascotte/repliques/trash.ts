@@ -1,4 +1,5 @@
 import type { Banque } from '../../domaine/repliques.ts'
+import { CRUES } from './crues.ts'
 import { PLUS } from './plus.ts'
 
 /**
@@ -318,8 +319,8 @@ const joindre = (...l: (string | undefined)[]) => l.filter(Boolean).join('\n')
 /** Ajoute à chaque liste ses lignes en plus (`plus.ts`) et sa version crue, si elles existent. */
 export function epicer<T extends Record<string, Banque>>(groupe: string, b: T): T {
   return Object.fromEntries(Object.entries(b).map(([k, x]) => {
-    const p = PLUS[groupe]?.[k], trash = joindre(TRASH[groupe]?.[k], p?.trash)
+    const p = PLUS[groupe]?.[k], trash = joindre(TRASH[groupe]?.[k], p?.trash, CRUES[groupe]?.[k])
     return [k, { ...x, gentil: joindre(x.gentil, p?.gentil), muscle: joindre(x.muscle, p?.muscle), mechant: joindre(x.mechant, p?.mechant), ...(trash && { trash }) }]
   })) as T
 }
-export const TRASH_CLES = [TRASH, PLUS].flatMap((t) => Object.entries(t).flatMap(([g, l]) => Object.keys(l).map((k) => [g, k] as const)))
+export const TRASH_CLES = [TRASH, PLUS, CRUES].flatMap((t) => Object.entries(t).flatMap(([g, l]) => Object.keys(l).map((k) => [g, k] as const)))

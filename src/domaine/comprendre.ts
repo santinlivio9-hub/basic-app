@@ -64,7 +64,7 @@ const SUJETS = [
   ['lancer', /(lance|demarre|commence|on (y )?(va|commence|attaque)|je (commence|demarre|lance|vais)|c est parti pour).{0,20}(seance|entrainement|muscu|salle)|^(on s entraine|(allez )?on y va|allez on y va|go|let s go|c est parti)$/],
   ['seancefinie', /(j ai|je viens de|on a) .{0,14}(fini|termine|boucle|fait).{0,14}(seance|entrainement|muscu|salle|training)|seance (finie|terminee|faite|bouclee)|je (sors|rentre) de la salle|retour de la salle/],
   ['chargedite', /^j ai (fait|mis|pousse|tire|souleve|porte|passe) (a )?\d{2,3} ?(kg|kilos?)?( (au|a la|a l|sur|en) .*)?$/],
-  ['seancesautee', /(saute|rate|loupe|manque|sech[ea]\w*) (la|ma|une|mes|les|des|deux|2) (seance|entrainement)|pas (ete|alle|allee) (a la salle|m entrainer)|pas fait (ma|la) seance/],
+  ['seancesautee', /(saute|rate|loupe|manque|sech[ea]\w*) (la|ma|une|mes|les|des|deux|2) (seance|entrainement)|pas (ete|alle|allee) (a la salle|m entrainer)|pas fait (ma|la) seance|^j ai (encore )?(seche|saute|zappe)$/],
   ['recordbattu', /(battu|explose|nouveau|fait un).{0,16}(record|pr\b|max)/],
   ['records', /(mes|voir|quel|quels|mon|meilleur).{0,14}(records?|perfs?|performances?)|\brecords?\b/],
   ['rm', /\b1 ?rm\b|\brm\b|mon max|charge max|maximum au|max (au|en|a la|a l)/],
