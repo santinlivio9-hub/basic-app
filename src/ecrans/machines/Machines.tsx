@@ -1,5 +1,6 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router'
+import { effortsDe } from '../../catalogue/chefs.ts'
 import { GROUPES, type Muscle } from '../../catalogue/muscles.ts'
 import { NOMS_ZONES, type Zone } from '../../catalogue/types.ts'
 import { useDonnees } from '../../db/donnees.tsx'
@@ -68,7 +69,7 @@ export default function Machines() {
         <Feuille ouvert titre="Filtrer" onFermer={() => ouvrir(false)} pied={<Bouton variante="principal" className="w-full" disabled={!res.length} onClick={() => ouvrir(false)}>{res.length ? `Voir ${compter(res.length)}` : 'Aucune machine'}</Bouton>}>
           <div className="carte grid place-items-center">
             <CarteCorps
-              teintes={Object.fromEntries(muscles.map((m) => [m, 1]))} className="h-[270px]"
+              efforts={effortsDe({ principaux: muscles, secondaires: [] })} className="h-[290px] max-w-full"
               description={muscles.length ? undefined : 'Corps de face et de dos. Touche un muscle, ou choisis dans la liste.'}
               onMuscle={(m: Muscle) => { const g = GROUPES.find((x) => x.muscles.includes(m)); if (g) regler('m', g.id === groupe ? null : g.id) }}
             />

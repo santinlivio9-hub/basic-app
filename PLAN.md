@@ -61,7 +61,7 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | A. Style Braise | Fait. Une couleur par univers, relief, clair et sombre |
 | B. Records et 1RM | Fait. Annonce dès la série validée, 1RM en direct, page des records |
 | C. Profil et calories | Fait. Profil, mensurations et courbes, quota selon l'objectif et recalé sur le poids réel, 260 aliments hors ligne, idées de repas ajustées |
-| D. Écorché | Mannequin aux fibres visibles, muscles par chefs, trois niveaux de couleur |
+| D. Écorché | Fait. Mannequin aux fibres visibles, muscles par chefs, trois niveaux de couleur |
 
 ### Phase 5 : progression, statistiques, import
 Volume par muscle, courbes de 1RM, import Hevy (après lecture des vraies colonnes), export CSV.

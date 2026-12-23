@@ -9,6 +9,7 @@ Appli de suivi de musculation, PWA iPhone, en français, hors ligne. Le plan est
 - `npm run e2e` : tests Playwright en 390 × 844 (sur le build)
 - `npm run captures` : captures de tous les écrans, clair et sombre, dans `captures/` (ignoré par git)
 - `npm run vignettes` : régénère les vignettes WebP depuis les modèles 3D. À relancer après toute modification de `src/scene3d/` (un test le vérifie)
+- `npm run carte` : retrace la carte 2D des muscles depuis le mannequin 3D
 - `npm run captures3d` : face, profil et trois quarts de chaque machine 3D, départ et arrivée, dans `captures/3d/`
 
 ## Publication
@@ -55,8 +56,9 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 
 ## Règles 3D
 - Mètres, Y vers le haut, utilisateur tourné vers +Z, sol à Y = 0.
-- Châssis orange, sellerie anthracite, pile noire, câbles gris, réglages blancs, mannequin gris neutre (`kit/matieres.ts`). Bouton « Réglages » : machine en gris, pièces à régler en orange.
+- Châssis orange, sellerie anthracite, pile noire, câbles gris, réglages blancs (`kit/matieres.ts`). Bouton « Réglages » : machine en gris, pièces à régler en orange.
 - Géométrie uniquement par le kit (`src/scene3d/kit/`). Une machine = une pose, puis des pièces assemblées autour du corps avec `machines/montage.ts` (coussins et boudins se posent au contact, câbles et pile se calculent).
+- Mannequin « écorché » : gris, seuls les muscles travaillés sont colorés, sur trois niveaux. Parties de muscles et niveaux dans `src/catalogue/chefs.ts`, volumes dans `mannequin/formes.ts`, fibres et sillons calculés au pixel dans `mannequin/ecorche.ts`. Après modification de `src/scene3d/mannequin/` : `npm run carte`, puis `npm run vignettes`.
 - Un seul canvas actif, chargé à la demande, détruit en quittant la fiche. Jamais de 3D au démarrage ni dans la saisie.
 - Moins de 95 000 triangles (corps 37 000, machine 58 000 au plus) et 60 appels de dessin par scène. La visionneuse baisse seule la définition si l'image ralentit.
 - Contacts des mains et des pieds calculés (cinématique inverse) et testés à moins de 1 cm.

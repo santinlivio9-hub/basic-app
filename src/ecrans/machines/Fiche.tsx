@@ -2,6 +2,8 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { chargeAVide, chargesAVerifier } from '../../catalogue/charges.ts'
+import { effortsDe, type Efforts, NIVEAUX, nommer } from '../../catalogue/chefs.ts'
+import { effortsMachine } from '../../catalogue/efforts.ts'
 import { MUSCLES } from '../../catalogue/muscles.ts'
 import { NOMS_TYPES, NOMS_ZONES, referencesDe } from '../../catalogue/types.ts'
 import { ajouterExercices, basculerMachine, seanceEnCours } from '../../db/actions.ts'
@@ -10,21 +12,28 @@ import { useDonnees } from '../../db/donnees.tsx'
 import { nombreFr } from '../../domaine/crans.ts'
 import { Apercu3D } from '../../ui/Apercu3D.tsx'
 import { AVerifier, Bouton, BoutonIcone, EnTete, Feuille, Interrupteur, Ligne, PageSecondaire, Section } from '../../ui/base.tsx'
-import { CarteCorps, teintesDe } from '../../ui/CarteCorps.tsx'
+import { CarteCorps, COULEURS } from '../../ui/CarteCorps.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { usePhoto } from '../../ui/Vignette.tsx'
 import { FeuilleReglages } from '../seance/Feuilles.tsx'
 
 const liste = (m: (keyof typeof MUSCLES)[]) => m.map((x) => MUSCLES[x]).join(', ')
 
-/** Carte face et dos, avec la légende écrite : la couleur n'est jamais seule à parler. */
-export function CarteMuscles({ principaux, secondaires }: { principaux: (keyof typeof MUSCLES)[]; secondaires: (keyof typeof MUSCLES)[] }) {
+/** Écorché face et dos, avec la légende écrite : la couleur n'est jamais seule à parler. */
+export function CarteMuscles({ efforts }: { efforts: Efforts }) {
   return (
-    <section aria-label="Muscles travaillés" className="carte mt-3 grid grid-cols-[1.05fr_1fr] items-center gap-4">
-      <CarteCorps teintes={teintesDe({ principaux, secondaires })} className="w-full" />
-      <dl className="grid gap-4">
-        <div><dt className="mb-0.5 flex items-center gap-2 text-[15px] text-encre-2"><span className="size-3.5 rounded-full bg-[var(--muscle-1)]" />{principaux.length > 1 ? 'Principaux' : 'Principal'}</dt><dd className="font-semibold">{liste(principaux)}</dd></div>
-        {secondaires.length > 0 && <div><dt className="mb-0.5 flex items-center gap-2 text-[15px] text-encre-2"><span className="size-3.5 rounded-full bg-[var(--muscle-2)]" />{secondaires.length > 1 ? 'Secondaires' : 'Secondaire'}</dt><dd>{liste(secondaires)}</dd></div>}
+    <section aria-label="Muscles travaillés" className="carte mt-3">
+      <CarteCorps efforts={efforts} className="mx-auto w-full max-w-[380px]" />
+      <dl className="mt-4 grid gap-3.5">
+        {([3, 2, 1] as const).map((n) => {
+          const noms = nommer(efforts, n)
+          return noms.length > 0 && (
+            <div key={n} className="flex gap-3">
+              <span aria-hidden="true" className="mt-1 flex h-4 shrink-0 items-end gap-[3px]">{[1, 2, 3].map((i) => <span key={i} className="w-[5px] rounded-full" style={{ height: 4 + i * 4, background: i <= n ? COULEURS[n] : 'var(--surface-3)' }} />)}</span>
+              <div><dt className="text-[15px] text-encre-2">{NIVEAUX[n]}</dt><dd className={`leading-snug ${n === 3 ? 'font-semibold' : ''}`}>{noms.join(', ')}</dd></div>
+            </div>
+          )
+        })}
       </dl>
     </section>
   )
@@ -76,7 +85,7 @@ export default function Fiche() {
 
       {!m.perso && m.modele3d && <div className="mt-4"><Apercu3D key={m.id} machine={m} /></div>}
       {photo && <img src={photo} alt={`Photo de ${m.nomFr}`} className="mt-4 max-h-96 w-full rounded-l object-cover" />}
-      <CarteMuscles {...m.muscles} />
+      <CarteMuscles efforts={m.perso ? effortsDe(m.muscles) : effortsMachine(m.id)} />
 
       <div className="groupe mt-3">
         <Interrupteur titre="Dans mon club" detail={m.perso ? d.club.nom : m.statut === 'confirme' ? 'Citée par Basic-Fit, à confirmer sur place' : 'Présence en club à vérifier'} actif={d.machinesClub.has(m.id)} onChange={() => void basculerMachine(d.club.id, m.id)} />

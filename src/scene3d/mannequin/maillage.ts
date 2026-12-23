@@ -1,5 +1,4 @@
 import { BufferAttribute, BufferGeometry, Vector3, Matrix4 } from 'three'
-import type { Muscles } from '../../catalogue/types.ts'
 import { couper, distance, distanceCorps, fondre, volumesCorps, volumesMain, volumesPied, type Volume } from './formes.ts'
 import { OS, VOISINS, type Os, type Squelette } from './squelette.ts'
 
@@ -93,24 +92,20 @@ const TRONCS = new Set<string>(['bassin', 'lombaires', 'thorax', 'cou', 'tete'])
  * Peau du mannequin pour un exercice. Elle est fabriquée dans la pose `liaison`, choisie au milieu du mouvement :
  * chaque articulation ne tourne donc que de la moitié de sa course par rapport à la peau d'origine.
  */
-export function maillerCorps(liaison: Squelette, muscles: Muscles, pas = 0.0138): BufferGeometry {
+export function maillerCorps(liaison: Squelette, pas = 0.0138): BufferGeometry {
   const corps = volumesCorps(liaison.os)
   const s = peau(corps, pas)
   const n = s.pos.length / 3
-  // Chaque sommet est ramené sur la surface exacte. Sinon l'écart de la grille, moins d'un millimètre,
-  // suffit à décaler d'un centimètre le bord d'un muscle qui affleure.
+  // Chaque sommet est ramené sur la surface exacte, pour que les volumes des muscles y affleurent là où il faut.
   for (let tour = 0; tour < 2; tour++) for (let i = 0; i < n; i++) {
     const o = i * 3
     const e = distanceCorps(corps, s.pos[o]!, s.pos[o + 1]!, s.pos[o + 2]!)
     for (let c = 0; c < 3; c++) s.pos[o + c]! -= e * s.nor[o + c]!
   }
-  const osIdx: number[] = [], poids: number[] = [], champs: number[] = []
+  const osIdx: number[] = [], poids: number[] = [], chaussure: number[] = []
 
   const parOs = OS.map((o) => corps.filter((w) => w.osA === o || w.osB === o))
   const lien = OS.map((a) => OS.map((b) => voisins(a, b)))
-  const teinte = (w: Volume) => (w.muscle && muscles.principaux.includes(w.muscle) ? 1 : w.muscle && muscles.secondaires.includes(w.muscle) ? 2 : 0)
-  const mus = corps.filter((w) => w.muscle)
-
   for (let i = 0; i < n; i++) {
     const x = s.pos[i * 3]!, y = s.pos[i * 3 + 1]!, z = s.pos[i * 3 + 2]!
     // Poids : l'os le plus proche et ses voisins, avec une transition de quelques centimètres.
@@ -135,22 +130,7 @@ export function maillerCorps(liaison: Squelette, muscles: Muscles, pas = 0.0138)
     const quatre = w.map((p, o) => ({ p, o })).sort((a, b) => b.p - a.p).slice(0, 4)
     const somme = quatre.reduce((t, q) => t + q.p, 0)
     for (const q of quatre) { osIdx.push(q.o); poids.push(q.p / somme) }
-
-    // Champs des muscles : distance au muscle visé, bornée par la frontière avec le muscle voisin.
-    let d1 = 0.08, d2 = 0.08, dn = 0.08, premier = 0.08, second = 0.08
-    let nomPremier: string | null = null
-    for (const m of mus) {
-      if (loin(m, x, y, z)) continue
-      const e = distance(m, x, y, z)
-      const t = teinte(m)
-      if (t === 1) d1 = fondre(d1, e, 0.03)
-      else if (t === 2) d2 = fondre(d2, e, 0.012)
-      else dn = Math.min(dn, e)
-      if (e < premier) { if (m.muscle !== nomPremier) second = premier; premier = e; nomPremier = m.muscle }
-      else if (m.muscle !== nomPremier) second = Math.min(second, e)
-    }
-    const bord = 0.009
-    champs.push(Math.max(d1 - bord, (d1 - Math.min(d2, dn)) / 2), Math.max(d2 - bord, (d2 - Math.min(d1, dn)) / 2), Math.max(second - premier, premier - bord))
+    chaussure.push(0)
   }
 
   // Mains et pieds : rigides, maillés plus fin, puis recopiés en miroir.
@@ -169,8 +149,8 @@ export function maillerCorps(liaison: Squelette, muscles: Muscles, pas = 0.0138)
         s.nor.push(n.x, n.y, n.z)
         osIdx.push(o, 0, 0, 0)
         poids.push(1, 0, 0, 0)
-        // Chaussures : entre -1 et -2, la hauteur au-dessus de la semelle, pour peindre la semelle et la tige.
-        champs.push(1, 1, os === 'pied' ? -1 - Math.min(0.99, Math.max(0, hauteurs[i / 3]!) * 5) : 1)
+        // Chaussures : 1 plus la hauteur au-dessus de la semelle, pour peindre la semelle et la tige. Main : 0,5.
+        chaussure.push(os === 'pied' ? 1 + Math.max(0, hauteurs[i / 3]!) : 0.5)
       }
       for (let i = 0; i < m.idx.length; i += 3) s.idx.push(...(c > 0 ? [m.idx[i]! + base, m.idx[i + 1]! + base, m.idx[i + 2]! + base] : [m.idx[i]! + base, m.idx[i + 2]! + base, m.idx[i + 1]! + base]))
     }
@@ -181,7 +161,7 @@ export function maillerCorps(liaison: Squelette, muscles: Muscles, pas = 0.0138)
   g.setAttribute('normal', new BufferAttribute(new Float32Array(s.nor), 3))
   g.setAttribute('skinIndex', new BufferAttribute(new Uint16Array(osIdx), 4))
   g.setAttribute('skinWeight', new BufferAttribute(new Float32Array(poids), 4))
-  g.setAttribute('muscles', new BufferAttribute(new Float32Array(champs), 3))
+  g.setAttribute('chaussure', new BufferAttribute(new Float32Array(chaussure), 1))
   g.setIndex(s.idx)
   return g
 }

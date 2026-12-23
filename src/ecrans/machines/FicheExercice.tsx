@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Navigate, useParams } from 'react-router'
+import { effortsDe } from '../../catalogue/chefs.ts'
 import { passages } from '../../db/actions.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { dateLongue } from '../../domaine/dates.ts'
@@ -37,7 +38,7 @@ export default function FicheExercice() {
           <div className="carte"><dt className="text-[15px] font-semibold text-or">1RM estimé</dt><dd className="chiffres text-[38px] leading-tight">{rm ? nombreFr(rm, 0) : '–'}<span className="text-[17px] font-medium tracking-normal text-encre-2"> kg</span></dd></div>
         </dl>
       )}
-      <CarteMuscles {...e.muscles} />
+      <CarteMuscles efforts={effortsDe(e.muscles, e.id)} />
       {m && <div className="groupe mt-3"><Ligne vers={`/machines/${m.id}`} debut={<VignetteMachine machine={m} className="h-14 w-16" />} titre={m.nomFr} detail="Réglages, charges et mouvement" /></div>}
       <Conseils consignes={e.consignes ?? m?.consignes ?? []} erreurs={e.erreurs ?? m?.erreurs ?? []} />
       {rm > 0 && m && m.sens !== 'assistance' && m.charges.mode !== 'corps' && (

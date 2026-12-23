@@ -28,8 +28,11 @@
   --glucides: #4f97f2;
   --lipides: #e0a800;
   --muscle-1: #ff2d55;
-  --muscle-2: #8f2f48;
-  --corps: #4a4145;
+  --muscle-2: #a63552;
+  --muscle-3: #7a4854;
+  --corps: #625a5f;
+  --tendon: #857c80;
+  --sillon: #1e181b;
   --clarte: #ffffff17;
   --lumiere: #ffffff2e;
   --creux: #08050799;
@@ -54,8 +57,11 @@
   --glucides: #2f74d0;
   --lipides: #b98600;
   --muscle-1: #ff2d55;
-  --muscle-2: #ffa9ba;
-  --corps: #d8c9c2;
+  --muscle-2: #ff9db1;
+  --muscle-3: #f0c3cb;
+  --corps: #c3b7b2;
+  --tendon: #e2d8d2;
+  --sillon: #ffffff;
   --clarte: #ffffff00;
   --lumiere: #ffffff;
   --creux: #b9947a59;

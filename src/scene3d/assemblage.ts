@@ -1,8 +1,9 @@
 import { Bone, Group, Matrix4, Mesh, Skeleton, SkinnedMesh, Vector3, type BufferGeometry, type Material } from 'three'
-import type { Muscles } from '../catalogue/types.ts'
+import type { Efforts } from '../catalogue/chefs.ts'
 import { MaillageCables } from './kit/cable.ts'
 import type { Modele } from './machines/type.ts'
 import { materiauCorps, materiauMachine, type Teintes, type Uniformes } from './materiaux.ts'
+import { ecorcher } from './mannequin/ecorche.ts'
 import { maillerCorps } from './mannequin/maillage.ts'
 import { OS, resoudre } from './mannequin/squelette.ts'
 
@@ -17,11 +18,10 @@ export interface Scene3D {
 }
 
 /** Construit la machine et le mannequin. Six à huit appels de dessin en tout. */
-export function assembler(m: Modele, muscles: Muscles, teintes: Teintes): Scene3D {
+export function assembler(m: Modele, efforts: Efforts, teintes: Teintes): Scene3D {
   const uniformes: Uniformes = { uReglage: { value: 0 } }
   const groupe = new Group()
   const matiere = materiauMachine(uniformes)
-  const peau = materiauCorps(teintes, uniformes)
   const maille = (g: Mesh) => { g.castShadow = true; g.receiveShadow = true; g.frustumCulled = false; groupe.add(g); return g }
 
   maille(new Mesh(m.fixe.geometrie(), matiere))
@@ -31,10 +31,12 @@ export function assembler(m: Modele, muscles: Muscles, teintes: Teintes): Scene3
   if (cables) maille(new Mesh(cables.geometrie, matiere))
 
   const liaison = resoudre(m.poser(m.liaison).pose)
+  const ecorche = ecorcher(liaison, efforts)
+  const peau = materiauCorps(teintes, uniformes, ecorche)
   const os = OS.map((o) => { const b = new Bone(); b.name = o; b.matrixAutoUpdate = false; b.matrixWorldAutoUpdate = false; return b })
   const inverses = OS.map((o) => liaison.os[o].clone().invert())
   const squelette = new Skeleton(os, inverses)
-  const corps = new SkinnedMesh(maillerCorps(liaison, muscles), peau)
+  const corps = new SkinnedMesh(maillerCorps(liaison), peau)
   corps.bind(squelette, new Matrix4())
   maille(corps)
 
@@ -66,6 +68,7 @@ export function assembler(m: Modele, muscles: Muscles, teintes: Teintes): Scene3
       groupe.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose() })
       for (const x of [matiere, peau] as Material[]) x.dispose()
       squelette.dispose()
+      ecorche.liberer()
     },
   }
 }

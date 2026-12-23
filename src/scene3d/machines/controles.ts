@@ -107,7 +107,7 @@ export const controler = (part: number) => describe.each(Object.keys(MODELES_3D)
   })
 
   it('tient dans le budget de 95 000 triangles', () => {
-    const corps = maillerCorps(resoudre(m.poser(m.liaison).pose), { principaux: [], secondaires: [] })
+    const corps = maillerCorps(resoudre(m.poser(m.liaison).pose))
     const total = m.fixe.triangles + m.mobiles.reduce((s, p) => s + p.triangles, 0) + corps.index!.count / 3 + m.poser(0).cables.reduce((s, c) => s + (c.length - 1) * 12, 0)
     expect(total).toBeLessThan(95_000)
     // Chaque sommet suit au moins un os, et ses poids font 1.

@@ -3,7 +3,7 @@
  * Pilotée par scripts/vignettes.mjs et scripts/captures3d.mjs.
  */
 import { PerspectiveCamera, Scene, Vector3, WebGLRenderer } from 'three'
-import { MACHINES } from '../catalogue/machines.ts'
+import { effortsMachine } from '../catalogue/efforts.ts'
 import { assembler } from './assemblage.ts'
 import { cadrer, CHAMP, eclairer, reglerRendu, type Vue } from './decor.ts'
 import { MODELES_3D } from './machines/index.ts'
@@ -28,7 +28,7 @@ function rendre(q: Demande): string {
   if (!s) {
     const scene = new Scene()
     eclairer(scene, rendu, !!q.sombre)
-    const a = assembler(m, MACHINES.find((x) => x.id === q.id)!.muscles, TEINTES[q.teintes ?? (q.sombre ? 'sombre' : 'clair')])
+    const a = assembler(m, effortsMachine(q.id), TEINTES[q.teintes ?? (q.sombre ? 'sombre' : 'clair')])
     scene.add(a.groupe)
     s = { scene, poser: a.poser, points: a.points, regler: (v) => { a.uniformes.uReglage.value = v } }
     cache.set(cle, s)

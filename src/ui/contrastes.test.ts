@@ -29,4 +29,6 @@ test.each([['sombre', sombre], ['clair', clair], ['feuille sombre', feuille]])('
   // Un muscle travaillé se voit sur le corps, et le principal se distingue du secondaire.
   expect(contraste(c['muscle-1']!, c.surface!)).toBeGreaterThanOrEqual(3)
   expect(contraste(c['muscle-1']!, c['muscle-2']!)).toBeGreaterThanOrEqual(1.7)
+  // Le travail léger se lit à sa teinte, et la légende l'écrit : un écart plus faible suffit.
+  expect(contraste(c['muscle-2']!, c['muscle-3']!)).toBeGreaterThanOrEqual(1.1)
 })

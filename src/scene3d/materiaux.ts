@@ -1,4 +1,5 @@
-import { MeshStandardMaterial } from 'three'
+import { Color, MeshStandardMaterial } from 'three'
+import { DECLARATIONS, type Ecorche, PEINTURE } from './mannequin/ecorche.ts'
 
 /** Bruit doux et sa pente, pour un relief sans image à télécharger. */
 const BRUIT = `
@@ -12,7 +13,10 @@ float bruit(vec3 x) {
 vec3 relief(vec3 n, vec3 vue, float h, float force) {
   vec3 dx = dFdx(vue), dy = dFdy(vue), r1 = cross(dy, n), r2 = cross(n, dx);
   float det = dot(dx, r1);
-  return normalize(abs(det) * n - sign(det) * force * (dFdx(h) * r1 + dFdy(h) * r2));
+  // Pente bornée : sans ça, un sillon franchi dans un même pixel laisse des points noirs.
+  vec2 dh = vec2(dFdx(h), dFdy(h)) * force, pas = vec2(length(dx), length(dy));
+  dh = clamp(dh, -0.9 * pas, 0.9 * pas);
+  return normalize(abs(det) * n - sign(det) * (dh.x * r1 + dh.y * r2));
 }`
 
 export interface Uniformes {
@@ -52,37 +56,37 @@ export function materiauMachine(u: Uniformes): MeshStandardMaterial {
 }
 
 export interface Teintes {
-  corps: string
-  principal: string
-  secondaire: string
+  /** Muscle au repos, puis les trois niveaux d'effort. */
+  efforts: [repos: string, leger: string, moyen: string, fort: string]
+  /** Os affleurants, tendons, mains et visage. */
+  tendon: string
+  chaussure: string
 }
 
-/** Couleurs du mannequin, un peu plus sombres que dans l'interface : l'éclairage les remonte. */
+/** Couleurs de l'écorché, un peu plus sombres que dans l'interface : l'éclairage les remonte. */
 export const TEINTES: Record<'sombre' | 'clair' | 'vignette', Teintes> = {
-  sombre: { corps: '#8d8d93', principal: '#ff2763', secondaire: '#a3445c' },
-  clair: { corps: '#a9a9b0', principal: '#ff2763', secondaire: '#e58fa2' },
-  vignette: { corps: '#97979d', principal: '#ff2763', secondaire: '#b85a70' },
+  sombre: { efforts: ['#77767c', '#9a5e6c', '#d0476a', '#ff1f5c'], tendon: '#aeaaa8', chaussure: '#8d8d93' },
+  clair: { efforts: ['#98979d', '#cf96a2', '#e85a7f', '#f5164f'], tendon: '#c6c1bd', chaussure: '#a9a9b0' },
+  vignette: { efforts: ['#807f85', '#ac6b79', '#dc4f73', '#ff1f5c'], tendon: '#b5b0ae', chaussure: '#97979d' },
 }
 
-/** Peau : les muscles sont des distances interpolées, seuillées au pixel. Le bord reste net même sur un maillage léger. */
-export function materiauCorps(t: Teintes, u: Uniformes): MeshStandardMaterial {
-  const m = new MeshStandardMaterial({ color: t.corps, roughness: 0.62, metalness: 0 })
-  const c1 = { value: new MeshStandardMaterial({ color: t.principal }).color }
-  const c2 = { value: new MeshStandardMaterial({ color: t.secondaire }).color }
+/** Corps écorché : chaque muscle, ses fibres et ses sillons sont calculés au pixel (voir `mannequin/ecorche.ts`). */
+export function materiauCorps(t: Teintes, u: Uniformes, e: Ecorche): MeshStandardMaterial {
+  const m = new MeshStandardMaterial({ color: t.chaussure, roughness: 0.6, metalness: 0 })
   m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, { uPrincipal: c1, uSecondaire: c2, uReglage: u.uReglage })
+    Object.assign(s.uniforms, {
+      uReglage: u.uReglage, uDonnees: { value: e.donnees }, uProches: { value: e.proches }, uOrigine: { value: e.origine }, uTaille: { value: e.taille },
+      uEfforts: { value: t.efforts.map((c) => new Color(c)) }, uTendon: { value: new Color(t.tendon) },
+    })
     s.vertexShader = s.vertexShader
-      .replace('#include <common>', '#include <common>\nattribute vec3 muscles;\nvarying vec3 vMuscles;')
-      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMuscles = muscles;')
+      .replace('#include <common>', '#include <common>\nattribute float chaussure;\nvarying float vChaussure;\nvarying vec3 vLieu;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvChaussure = chaussure;\nvLieu = position;')
     s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', '#include <common>\nuniform vec3 uPrincipal;\nuniform vec3 uSecondaire;\nuniform float uReglage;\nvarying vec3 vMuscles;\nfloat aire(float d) { float w = max(fwidth(d), 0.0006); return 1.0 - smoothstep(-w, w, d); }')
-      .replace('#include <color_fragment>', `#include <color_fragment>
-float mp = aire(vMuscles.x), ms = aire(vMuscles.y);
-// Sillon entre deux muscles, et chaussures un ton plus sombre.
-float sillon = vMuscles.z < -0.5 ? 0.0 : 1.0 - smoothstep(0.0, 0.0035, vMuscles.z);
-if (vMuscles.z < -0.5) { float hs = (-1.0 - vMuscles.z) / 5.0; float semelle = 1.0 - smoothstep(0.019, 0.0205, hs); diffuseColor.rgb *= mix(0.3, 1.15, semelle) * (1.0 - 0.45 * semelle * smoothstep(0.35, 0.5, abs(fract(hs * 160.0) - 0.5))); }
-vec3 teinte = mix(mix(diffuseColor.rgb, uSecondaire, ms), uPrincipal, mp);
-diffuseColor.rgb = mix(teinte * (1.0 - 0.16 * sillon), diffuseColor.rgb * 0.7, uReglage * 0.85);`)
+      .replace('#include <common>', '#include <common>\nuniform float uReglage;\nvarying float vChaussure;\nvarying vec3 vLieu;' + BRUIT + DECLARATIONS)
+      .replace('#include <color_fragment>', `#include <color_fragment>${PEINTURE}
+diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.7 * dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2))), uReglage * 0.85);`)
+      .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = mix(roughness, 0.44, chair);')
+      .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\nnormal = relief(normal, -vViewPosition, bosse, 1.0);')
   }
   return m
 }

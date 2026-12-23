@@ -2,6 +2,7 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useRef, useState } from 'react'
 import { NoToneMapping, PerspectiveCamera, Vector3 } from 'three'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
+import { effortsMachine } from '../catalogue/efforts.ts'
 import type { Machine } from '../catalogue/types.ts'
 import { Segments } from '../ui/base.tsx'
 import { Icone } from '../ui/icones.tsx'
@@ -42,7 +43,7 @@ function Scene({ machine, vue, lecture, reglages, onTourne, onPret, onEchec }: P
     tour.current = modele.cycle
     reglerRendu(gl)
     const eteindre = eclairer(scene, gl, !clair)
-    const a = assembler(modele, machine.muscles, TEINTES[clair ? 'clair' : 'sombre'])
+    const a = assembler(modele, effortsMachine(machine.id), TEINTES[clair ? 'clair' : 'sombre'])
     scene.add(a.groupe)
     s.current = a
     const o = new OrbitControls(camera, gl.domElement)

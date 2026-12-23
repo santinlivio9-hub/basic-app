@@ -1,5 +1,5 @@
-import type { Matrix4, Vector3 } from 'three'
-import type { Muscle } from '../../catalogue/muscles.ts'
+import { Vector3, type Matrix4 } from 'three'
+import type { Chef } from '../../catalogue/chefs.ts'
 import { v } from '../kit/piece.ts'
 import { estTronc, SEMELLE, type Os, type OsCote, type OsTronc } from './squelette.ts'
 
@@ -19,7 +19,11 @@ interface Forme {
   tourne?: [number, number]
   /** Rayon de fondu avec les voisins. */
   k?: number
-  muscle?: Muscle
+  chef?: Chef
+  /** Sépare d'un sillon deux volumes du même chef : les tablettes des abdominaux, les digitations du dentelé. */
+  bloc?: number
+  /** Inclinaison des fibres sur l'axe du muscle : positive, elles partent en V depuis la ligne médiane. */
+  penne?: number
   /** Forme unique, sur l'axe du corps. */
   seul?: boolean
 }
@@ -45,7 +49,7 @@ const FORMES: Forme[] = [
   { a: ['tete', 0.077, 0.09, -0.005], r: [0.008, 0.026, 0.017], k: 0.008 },
   // Clavicules et muscles du cou
   { a: ['thorax', 0.022, 0.244, 0.05], b: ['clavicule', -0.02, 0.026, 0.018], r: [0.0085, 0.01], k: 0.018 },
-  { a: ['thorax', 0.014, 0.25, 0.046], b: ['tete', 0.05, 0.045, -0.02], r: [0.012, 0.016], k: 0.016 },
+  { chef: 'sterno', a: ['thorax', 0.014, 0.25, 0.046], b: ['tete', 0.05, 0.045, -0.02], r: [0.012, 0.016], k: 0.014 },
   // Bras
   { a: ['clavicule', -0.01, 0, 0], b: ['bras', 0, 0.02, 0], r: [0.048, 0.05], k: 0.03 },
   { a: ['bras', 0, 0.02, 0], b: ['bras', 0, 0.318, 0], r: [0.04, 0.033], k: 0.025 },
@@ -60,46 +64,72 @@ const FORMES: Forme[] = [
   { a: ['tibia', 0.006, 0.06, 0.016], b: ['tibia', 0, 0.36, 0.006], r: [0.032, 0.024], k: 0.02 },
   { a: ['tibia', 0, 0.4, -0.006], b: ['pied', 0, 0.0, -0.02], r: [0.034, 0.038], k: 0.015 },
 
-  // Muscles du tronc
-  { muscle: 'pectoraux', a: ['thorax', 0.044, 0.195, 0.066], b: ['bras', -0.006, 0.09, 0.02], r: [0.026, 0.018], k: 0.018 },
-  { muscle: 'pectoraux', a: ['thorax', 0.043, 0.155, 0.08], b: ['bras', -0.01, 0.085, 0.018], r: [0.027, 0.018], k: 0.018 },
-  { muscle: 'pectoraux', a: ['thorax', 0.05, 0.115, 0.08], b: ['bras', -0.014, 0.075, 0.014], r: [0.029, 0.018], k: 0.018 },
-  { muscle: 'pectoraux', a: ['thorax', 0.082, 0.135, 0.07], r: [0.062, 0.056, 0.034], tourne: [0.3, -0.1], k: 0.02 },
-  { muscle: 'dorsaux', a: ['thorax', 0.098, 0.05, -0.05], r: [0.062, 0.15, 0.045], tourne: [-0.16, 0], k: 0.022 },
-  { muscle: 'dorsaux', a: ['lombaires', 0.045, 0.075, -0.058], b: ['thorax', 0.1, 0.05, -0.05], r: [0.028, 0.042], k: 0.026 },
-  { muscle: 'dorsaux', a: ['thorax', 0.12, 0.11, -0.055], b: ['bras', -0.018, 0.07, -0.012], r: [0.042, 0.02], k: 0.024 },
-  { muscle: 'milieu_dos', a: ['thorax', 0.058, 0.15, -0.08], r: [0.052, 0.075, 0.026], tourne: [0.4, 0], k: 0.014 },
-  { muscle: 'trapezes', a: ['cou', 0.012, 0.03, -0.03], b: ['clavicule', -0.03, 0.03, -0.018], r: [0.033, 0.024], k: 0.03 },
-  { muscle: 'trapezes', a: ['thorax', 0.018, 0.13, -0.09], r: [0.026, 0.13, 0.018], tourne: [-0.12, 0.05], k: 0.014 },
-  { muscle: 'lombaires', a: ['bassin', 0.034, 0.06, -0.072], b: ['thorax', 0.034, 0.02, -0.082], r: [0.028, 0.026], k: 0.02 },
-  { muscle: 'abdominaux', a: ['lombaires', 0.034, -0.05, 0.072], r: [0.032, 0.062, 0.022], k: 0.01 },
-  { muscle: 'abdominaux', a: ['lombaires', 0.034, 0.03, 0.081], r: [0.032, 0.032, 0.023], k: 0.008 },
-  { muscle: 'abdominaux', a: ['lombaires', 0.034, 0.083, 0.083], r: [0.033, 0.032, 0.023], k: 0.008 },
-  { muscle: 'abdominaux', a: ['lombaires', 0.034, 0.136, 0.082], r: [0.034, 0.033, 0.022], k: 0.008 },
-  { muscle: 'obliques', a: ['lombaires', 0.1, 0.045, 0.03], r: [0.036, 0.11, 0.06], k: 0.018 },
-  // Dentelés : trois digitations sur les côtes.
-  ...[0, 1, 2].map((i): Forme => ({ a: ['thorax', 0.108 - i * 0.004, 0.08 - i * 0.032, 0.052], b: ['thorax', 0.136 - i * 0.004, 0.094 - i * 0.032, 0.012], r: [0.0105, 0.0125], k: 0.01 })),
-  { muscle: 'fessiers', a: ['bassin', 0.072, -0.01, -0.062], r: [0.076, 0.086, 0.062], tourne: [0.25, 0], k: 0.02 },
-  { muscle: 'fessiers', a: ['bassin', 0.09, 0, -0.045], b: ['cuisse', 0.03, 0.085, -0.028], r: [0.062, 0.05], k: 0.026 },
-  { muscle: 'abducteurs', a: ['bassin', 0.116, 0.055, 0.016], b: ['cuisse', 0.045, 0.02, 0.022], r: [0.034, 0.03], k: 0.026 },
+  // Pectoraux : trois faisceaux qui partent de la clavicule, du sternum et des côtes, et se rejoignent sur le bras.
+  { chef: 'pec_haut', a: ['thorax', 0.026, 0.202, 0.064], b: ['bras', -0.004, 0.092, 0.022], r: [0.022, 0.017], k: 0.012 },
+  { chef: 'pec_haut', a: ['thorax', 0.084, 0.176, 0.066], r: [0.023, 0.062, 0.028], tourne: [-1.72, -0.05], k: 0.012 },
+  { chef: 'pec_milieu', a: ['thorax', 0.026, 0.158, 0.08], b: ['bras', -0.01, 0.086, 0.018], r: [0.024, 0.017], k: 0.01 },
+  { chef: 'pec_milieu', a: ['thorax', 0.082, 0.143, 0.074], r: [0.026, 0.064, 0.031], tourne: [-1.5, 0], k: 0.01 },
+  { chef: 'pec_bas', a: ['thorax', 0.032, 0.114, 0.082], b: ['bras', -0.014, 0.076, 0.014], r: [0.023, 0.017], k: 0.01 },
+  { chef: 'pec_bas', a: ['thorax', 0.085, 0.108, 0.069], r: [0.024, 0.06, 0.031], tourne: [-1.2, 0], k: 0.01 },
+  // Dos
+  { chef: 'grand_dorsal', a: ['thorax', 0.098, 0.04, -0.05], r: [0.062, 0.14, 0.045], tourne: [-0.2, 0], k: 0.018 },
+  { chef: 'grand_dorsal', a: ['lombaires', 0.04, 0.06, -0.06], b: ['thorax', 0.1, 0.05, -0.05], r: [0.024, 0.042], k: 0.022 },
+  { chef: 'grand_dorsal', a: ['thorax', 0.128, 0.08, -0.05], b: ['bras', -0.018, 0.08, -0.008], r: [0.036, 0.018], k: 0.018 },
+  { chef: 'grand_rond', a: ['thorax', 0.108, 0.112, -0.078], b: ['bras', -0.012, 0.06, -0.018], r: [0.026, 0.019], k: 0.018 },
+  { chef: 'infra_epineux', a: ['thorax', 0.086, 0.152, -0.083], b: ['clavicule', -0.012, -0.012, -0.034], r: [0.031, 0.018], k: 0.02 },
+  { chef: 'rhomboides', a: ['thorax', 0.05, 0.128, -0.086], b: ['thorax', 0.076, 0.1, -0.082], r: [0.022, 0.022], k: 0.02 },
+  { chef: 'trap_haut', a: ['cou', 0.012, 0.035, -0.03], b: ['clavicule', -0.03, 0.03, -0.018], r: [0.031, 0.023], k: 0.024 },
+  { chef: 'trap_haut', a: ['tete', 0.014, 0.05, -0.066], b: ['cou', 0.016, 0.02, -0.034], r: [0.016, 0.026], k: 0.02 },
+  { chef: 'trap_milieu', a: ['thorax', 0.012, 0.205, -0.076], b: ['clavicule', -0.03, 0.014, -0.034], r: [0.028, 0.019], k: 0.02 },
+  { chef: 'trap_bas', a: ['thorax', 0.01, 0.0, -0.09], b: ['thorax', 0.05, 0.172, -0.086], r: [0.011, 0.026], k: 0.016 },
+  { chef: 'trap_bas', a: ['thorax', 0.009, 0.05, -0.09], b: ['thorax', 0.014, 0.165, -0.088], r: [0.013, 0.022], k: 0.016 },
+  { chef: 'lombaires', a: ['bassin', 0.034, 0.05, -0.072], b: ['thorax', 0.034, 0.0, -0.082], r: [0.028, 0.026], k: 0.016 },
+  // Ventre
+  { chef: 'abdos_bas', bloc: 1, a: ['lombaires', 0.034, -0.014, 0.083], b: ['bassin', 0.015, -0.01, 0.083], r: [0.029, 0.015], k: 0.008 },
+  { chef: 'abdos_bas', bloc: 2, a: ['lombaires', 0.034, 0.03, 0.081], r: [0.032, 0.03, 0.023], k: 0.007 },
+  { chef: 'abdos_haut', bloc: 1, a: ['lombaires', 0.034, 0.083, 0.083], r: [0.033, 0.03, 0.023], k: 0.007 },
+  { chef: 'abdos_haut', bloc: 2, a: ['lombaires', 0.034, 0.136, 0.082], r: [0.034, 0.031, 0.022], k: 0.007 },
+  { chef: 'obliques', a: ['lombaires', 0.1, 0.04, 0.03], r: [0.036, 0.108, 0.06], tourne: [0.12, 0], penne: 0.5, k: 0.014 },
+  // Dentelés : quatre digitations sur les côtes.
+  ...[0, 1, 2, 3].map((i): Forme => ({ chef: 'dentele', bloc: i, a: ['thorax', 0.104 - i * 0.004, 0.084 - i * 0.027, 0.058], b: ['thorax', 0.138 - i * 0.003, 0.1 - i * 0.027, 0.01], r: [0.0105, 0.0135], k: 0.007 })),
+  // Hanches
+  { chef: 'grand_fessier', a: ['bassin', 0.072, -0.016, -0.062], r: [0.076, 0.082, 0.062], tourne: [0.6, 0], k: 0.016 },
+  { chef: 'grand_fessier', a: ['bassin', 0.084, -0.012, -0.05], b: ['cuisse', 0.032, 0.09, -0.024], r: [0.06, 0.046], k: 0.022 },
+  { chef: 'moyen_fessier', a: ['bassin', 0.09, 0.066, -0.02], b: ['cuisse', 0.05, 0.0, -0.004], r: [0.04, 0.024], k: 0.016 },
+  { chef: 'tenseur', a: ['bassin', 0.108, 0.05, 0.034], b: ['cuisse', 0.05, 0.075, 0.03], r: [0.024, 0.018], k: 0.014 },
 
-  // Muscles du bras
-  { muscle: 'epaules_avant', a: ['clavicule', -0.016, 0.014, 0.034], b: ['bras', 0.014, 0.115, 0.018], r: [0.031, 0.021], k: 0.016 },
-  { muscle: 'epaules_cote', a: ['clavicule', 0.018, 0.014, 0], b: ['bras', 0.026, 0.12, 0], r: [0.037, 0.021], k: 0.016 },
-  { muscle: 'epaules_arriere', a: ['clavicule', -0.012, 0.008, -0.034], b: ['bras', 0.014, 0.115, -0.02], r: [0.032, 0.02], k: 0.016 },
-  { muscle: 'biceps', a: ['bras', -0.004, 0.185, 0.024], r: [0.031, 0.09, 0.03], k: 0.014 },
-  { muscle: 'triceps', a: ['bras', 0.004, 0.16, -0.024], r: [0.036, 0.105, 0.032], k: 0.014 },
-  { muscle: 'avant_bras', a: ['avantBras', 0.008, 0.075, 0.004], r: [0.04, 0.085, 0.037], k: 0.018 },
+  // Épaule et bras
+  { chef: 'epaules_avant', a: ['clavicule', -0.016, 0.014, 0.034], b: ['bras', 0.014, 0.12, 0.018], r: [0.031, 0.019], k: 0.01 },
+  { chef: 'epaules_cote', a: ['clavicule', 0.018, 0.014, 0], b: ['bras', 0.026, 0.128, 0], r: [0.037, 0.018], k: 0.01 },
+  { chef: 'epaules_arriere', a: ['clavicule', -0.012, 0.008, -0.034], b: ['bras', 0.014, 0.12, -0.02], r: [0.032, 0.018], k: 0.01 },
+  { chef: 'biceps_long', a: ['bras', 0.011, 0.182, 0.024], r: [0.021, 0.094, 0.029], k: 0.008 },
+  { chef: 'biceps_court', a: ['bras', -0.015, 0.188, 0.023], r: [0.02, 0.09, 0.028], k: 0.008 },
+  { chef: 'brachial', a: ['bras', 0.025, 0.235, 0.003], r: [0.016, 0.075, 0.02], k: 0.01 },
+  { chef: 'triceps_lateral', a: ['bras', 0.021, 0.15, -0.021], r: [0.022, 0.092, 0.028], tourne: [0.08, 0], k: 0.008 },
+  { chef: 'triceps_long', a: ['bras', -0.013, 0.145, -0.026], r: [0.024, 0.108, 0.03], k: 0.008 },
+  { chef: 'triceps_medial', a: ['bras', -0.018, 0.255, -0.014], r: [0.018, 0.05, 0.02], k: 0.01 },
+  // Tendon du triceps
+  { a: ['bras', 0.002, 0.2, -0.036], b: ['bras', 0, 0.3, -0.026], r: [0.011, 0.012], k: 0.012 },
+  { chef: 'brachio_radial', a: ['bras', 0.026, 0.262, 0.012], b: ['avantBras', 0.022, 0.16, 0.014], r: [0.015, 0.0125], k: 0.012 },
+  { chef: 'flechisseurs', a: ['avantBras', -0.01, 0.08, 0.014], r: [0.028, 0.092, 0.025], k: 0.01 },
+  { chef: 'extenseurs', a: ['avantBras', 0.014, 0.085, -0.01], r: [0.03, 0.092, 0.026], k: 0.01 },
 
-  // Muscles de la jambe
-  { muscle: 'quadriceps', a: ['cuisse', 0.034, 0.24, 0.028], r: [0.045, 0.15, 0.046], k: 0.018 },
-  { muscle: 'quadriceps', a: ['cuisse', 0.002, 0.225, 0.043], r: [0.044, 0.15, 0.041], k: 0.016 },
-  { muscle: 'quadriceps', a: ['cuisse', -0.03, 0.33, 0.026], r: [0.031, 0.072, 0.034], k: 0.016 },
-  { muscle: 'ischios', a: ['cuisse', 0.022, 0.235, -0.036], r: [0.04, 0.165, 0.042], k: 0.016 },
-  { muscle: 'ischios', a: ['cuisse', -0.02, 0.24, -0.038], r: [0.036, 0.16, 0.04], k: 0.016 },
-  { muscle: 'adducteurs', a: ['cuisse', -0.034, 0.12, -0.002], r: [0.043, 0.13, 0.055], k: 0.02 },
-  { muscle: 'mollets', a: ['tibia', 0.02, 0.12, -0.03], r: [0.034, 0.1, 0.036], k: 0.014 },
-  { muscle: 'mollets', a: ['tibia', -0.02, 0.13, -0.028], r: [0.035, 0.11, 0.036], k: 0.014 },
+  // Cuisse
+  { chef: 'vaste_externe', a: ['cuisse', 0.038, 0.24, 0.022], r: [0.041, 0.152, 0.046], penne: 0.35, k: 0.01 },
+  { chef: 'droit_femoral', a: ['cuisse', 0.004, 0.205, 0.05], r: [0.032, 0.162, 0.035], penne: 0.45, k: 0.01 },
+  { chef: 'vaste_interne', a: ['cuisse', -0.028, 0.312, 0.028], r: [0.032, 0.09, 0.035], tourne: [0.12, 0], penne: 0.45, k: 0.01 },
+  { chef: 'couturier', a: ['cuisse', 0.034, 0.0, 0.054], b: ['cuisse', -0.03, 0.17, 0.042], r: [0.013, 0.012], k: 0.008 },
+  { chef: 'couturier', a: ['cuisse', -0.03, 0.17, 0.042], b: ['cuisse', -0.05, 0.36, -0.002], r: [0.012, 0.01], k: 0.008 },
+  { chef: 'biceps_femoral', a: ['cuisse', 0.022, 0.24, -0.034], r: [0.038, 0.162, 0.038], tourne: [-0.05, 0], penne: 0.25, k: 0.01 },
+  { chef: 'semi_tendineux', a: ['cuisse', -0.02, 0.235, -0.034], r: [0.035, 0.162, 0.0345], k: 0.01 },
+  { chef: 'adducteurs', a: ['cuisse', -0.034, 0.12, -0.002], r: [0.043, 0.13, 0.055], tourne: [-0.12, 0], k: 0.016 },
+
+  // Jambe
+  { chef: 'jumeau_externe', a: ['tibia', 0.02, 0.118, -0.031], r: [0.034, 0.096, 0.035], penne: 0.3, k: 0.008 },
+  { chef: 'jumeau_interne', a: ['tibia', -0.02, 0.13, -0.029], r: [0.035, 0.106, 0.036], penne: 0.3, k: 0.008 },
+  { chef: 'soleaire', a: ['tibia', 0.001, 0.21, -0.016], r: [0.043, 0.125, 0.029], k: 0.01 },
+  { chef: 'tibial', a: ['tibia', 0.02, 0.05, 0.02], b: ['tibia', 0.004, 0.33, 0.014], r: [0.021, 0.0115], k: 0.01 },
+  { chef: 'fibulaires', a: ['tibia', 0.034, 0.06, 0.0], b: ['tibia', 0.024, 0.34, -0.006], r: [0.015, 0.0095], k: 0.01 },
   // Tendon d'Achille
   { a: ['tibia', 0, 0.26, -0.026], b: ['tibia', 0, 0.41, -0.034], r: [0.017, 0.012], k: 0.02 },
 ]
@@ -140,7 +170,12 @@ export interface Volume {
   /** Ellipsoïde : axes du repère, en ligne. */
   axes: number[]
   k: number
-  muscle: Muscle | null
+  chef: Chef | null
+  bloc: number
+  penne: number
+  cote: 1 | -1
+  /** Direction qui regarde vers l'extérieur du corps : le départ des fibres autour de l'axe. */
+  repere: Vector3
   osA: Os
   osB: Os
   /** Plan de coupe : rien ne dépasse du côté de la normale. Donne une semelle plate. */
@@ -159,7 +194,7 @@ function placer(os: Record<Os, Matrix4>, p: Point, cote: 1 | -1): { q: Vector3; 
 
 function volume(os: Record<Os, Matrix4>, f: Forme, cote: 1 | -1): Volume {
   const A = placer(os, f.a, cote)
-  const commun = { k: f.k ?? 0.02, muscle: f.muscle ?? null }
+  const commun = { k: f.k ?? 0.02, chef: f.chef ?? null, bloc: f.bloc ?? 0, penne: f.penne ?? 0, cote, repere: new Vector3(A.M.elements[8], A.M.elements[9], A.M.elements[10]) }
   if (f.b) {
     const B = placer(os, f.b, cote)
     const m = Math.max(f.r[0], f.r[1])
