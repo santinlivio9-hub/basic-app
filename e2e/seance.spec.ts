@@ -50,7 +50,7 @@ test('créer une routine, faire la séance, puis valider en un appui la fois sui
   await bouton(page, 'Valider la série 3').click()
   await bouton(page, 'Terminer').last().click()
   await bouton(page, 'Terminer et enregistrer').click()
-  await expect(page.getByText('Séance terminée')).toBeVisible()
+  await expect(page.getByText('Séance terminée', { exact: true })).toBeVisible()
   // 72,57 kg exacts × 9 × 3
   await expect(page.getByText(/1\s?959 kg/)).toBeVisible()
   await bouton(page, 'Fini').click()
@@ -158,7 +158,7 @@ test('une séance complète se fait sans réseau', async ({ page, context }) => 
   await bouton(page, /^Valider/).click()
   await bouton(page, 'Terminer').first().click()
   await bouton(page, 'Terminer et enregistrer').click()
-  await expect(page.getByText('Séance terminée')).toBeVisible()
+  await expect(page.getByText('Séance terminée', { exact: true })).toBeVisible()
 })
 
 test('exporter, tout perdre, restaurer', async ({ page, browser }, info) => {
@@ -168,7 +168,7 @@ test('exporter, tout perdre, restaurer', async ({ page, browser }, info) => {
   await bouton(page, /^Valider/).click()
   await bouton(page, 'Terminer').first().click()
   await bouton(page, 'Terminer et enregistrer').click()
-  await page.getByText('Séance terminée').waitFor()
+  await page.getByText('Séance terminée', { exact: true }).waitFor()
 
   await page.goto('./#/moi/donnees')
   // Le partage natif n'existe pas ici : le fichier se télécharge.

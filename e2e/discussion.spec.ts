@@ -58,6 +58,7 @@ test('la mascotte lance la séance et la commente', async ({ page }) => {
   await page.goto('./#/modeles')
   await page.getByRole('button', { name: /^Full body/ }).click()
   await page.getByRole('button', { name: /^Ajouter ces/ }).click()
+  await page.waitForURL(/routines/)
   await page.goto('./#/mascotte')
   await ecrire(page, 'on fait quoi aujourd’hui ?')
   await page.getByRole('button', { name: /^Oui/ }).click()
