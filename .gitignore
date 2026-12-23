@@ -8,4 +8,5 @@ playwright-report
 # Données personnelles : jamais dans le dépôt (public)
 *.csv
 fonte-sauvegarde*.json
+rato-track-sauvegarde*.json
 /prive

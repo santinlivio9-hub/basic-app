@@ -42,6 +42,6 @@ test('le manifeste permet l’installation', async ({ page, request }) => {
   await page.goto('./')
   const href = await page.locator('link[rel=manifest]').getAttribute('href')
   const m = await (await request.get(new URL(href!, page.url()).href)).json()
-  expect(m).toMatchObject({ short_name: 'FONTE', display: 'standalone', lang: 'fr' })
+  expect(m).toMatchObject({ short_name: 'Rato Track', display: 'standalone', lang: 'fr' })
   for (const i of m.icons) expect((await request.get(new URL(i.src, new URL(href!, page.url())).href)).status()).toBe(200)
 })

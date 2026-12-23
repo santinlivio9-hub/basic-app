@@ -1,4 +1,4 @@
-# PLAN : FONTE
+# PLAN : Rato Track
 
 Carnet de musculation personnel, en français, pour iPhone, hors ligne, utilisable d'une main.
 
@@ -14,7 +14,7 @@ Carnet de musculation personnel, en français, pour iPhone, hors ligne, utilisab
 | Appoint | Facultatif, réglé machine par machine (2,3 kg sur les fiches Versa) |
 | Progression | On monte quand la charge suivante permet environ le bas de la fourchette. Plafond 15. Au plafond, on propose quand même de monter en prévenant |
 | 1RM | Masqué au-delà de 12 répétitions, mais utilisé pour le calcul ci-dessus |
-| Nom | FONTE |
+| Nom | Rato Track (FONTE jusqu'au 23 décembre 2026) |
 | Publication | Push sur `main` à chaque étape, seulement si build et tests passent |
 
 ## Étapes
@@ -75,6 +75,7 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | K. Mascottes plus précises | Fait. Corps et visages resculptés, environ 225 articles contre 110, barbes, couleurs de cheveux, objets en main ; image immédiate, puis 3D |
 | L. Réponses précises et crues | Fait. Reprend les mots du message, comprend abréviations et fautes, suit la conversation, compare aux vrais records ; mode méchant avec gros mots |
 | M. Habits cohérents et mises à jour | Fait. Aucune pièce ne traverse l'autre (testé sur toutes les formes de hauts) ; nouvelle version cherchée en continu, annoncée dès le téléchargement, version visible dans les réglages |
+| O. Nom, logo et répartie | Fait. Rato Track, tête de Rato pour l'appli et de Livio pour l'administration ; 47 situations de répartie (clash, insultes, provocations), relances, message répété relevé, plus de lignes crues partout |
 | N. Réponses ciblées | Fait. 166 situations précises en plus (santé, études, travail, repas, technique, réactions courtes), aide de l'appli, calculs, muscles négligés, repas du jour, avis chiffré sur un aliment |
 
 ### Phase 5 : progression, statistiques, import
@@ -87,6 +88,6 @@ Première ouverture, accessibilité, performances, README en français.
 - Export CSV Hevy, avant la phase 5. Il ne sera jamais mis dans le dépôt.
 
 ## Réglé sans lui
-- Dépôt : il garde le nom `basic-app`. L'appli s'appelle FONTE, et changer l'adresse casserait l'icône déjà installée.
+- Dépôt : il garde le nom `basic-app`. L'appli s'appelle Rato Track, et changer l'adresse casserait l'icône déjà installée.
 - Piles : pas de photos. Crans par défaut avec de la marge en haut, modifiables dans l'appli.
 - Pages : reste sur « Deploy from a branch ». GitHub sert le code brut jusqu’à 1 min 40 à chaque publication (mesuré, cache compris) ; `index.html` affiche alors un message et se recharge.

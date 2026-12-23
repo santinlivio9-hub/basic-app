@@ -15,7 +15,7 @@ for (const [nom, { page: html, manque }] of Object.entries(cas)) {
     await page.route('http://localhost:4173/', (r) => r.fulfill({ contentType: 'text/html', body: html() }))
     await page.route(manque, (r) => r.fulfill({ status: 404, contentType: 'text/html', body: 'absent' }))
     await page.goto('./')
-    await expect(page.getByRole('status')).toContainText('FONTE se met à jour')
+    await expect(page.getByRole('status')).toContainText('Rato Track se met à jour')
     await page.unrouteAll()
     await page.clock.fastForward(15_000)
     await expect(page.getByRole('heading', { level: 1, name: 'Aujourd’hui' })).toBeVisible()

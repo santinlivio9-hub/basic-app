@@ -44,7 +44,7 @@ function Porte({ motif, onEntre }: { motif: string; onEntre: () => void }) {
   }
   return (
     <main className="mx-auto grid min-h-dvh max-w-[440px] content-center px-4 py-10">
-      <Logo taille={48} />
+      <Logo taille={64} admin />
       <h1 className="grand-titre mt-4 mb-5">Administration</h1>
       <form onSubmit={(e) => void valider(e)} noValidate>
         <Champ nom="E-mail" type="email" inputMode="email" autoCapitalize="none" autoComplete="username" valeur={email} onChange={setEmail} />
@@ -84,7 +84,7 @@ function Tableau({ onSortir }: { onSortir: (motif: string) => void }) {
   return (
     <main className="mx-auto max-w-[960px] px-4 pt-[calc(env(safe-area-inset-top)+16px)] pb-12">
       <header className="mb-5 flex items-center gap-3">
-        <Logo taille={40} />
+        <Logo taille={44} admin />
         <h1 className="min-w-0 flex-1 text-[19px] leading-tight font-extrabold sm:text-[24px]">Administration</h1>
         <BoutonIcone icone="retablir" nom="Actualiser" onClick={() => void charger()} />
         <Bouton onClick={() => onSortir('')}>Quitter</Bouton>
@@ -180,7 +180,7 @@ function Fiche({ m, rate, onFermer, onChange, onEnvoyer }: { m: Membre; rate: (x
             <p className="creux my-3 rounded-m bg-surface px-3 py-4 text-center text-[20px] font-bold tracking-[0.06em] select-all">{mdp}</p>
             <div className="grid grid-cols-2 gap-2">
               <Bouton icone="copie" onClick={() => void copier(mdp, 'Mot de passe copié')}>Copier</Bouton>
-              <a className="touche inline-flex min-h-12 items-center justify-center gap-2 rounded-m bg-surface-2 px-5 font-semibold" href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Ton accès à FONTE')}&body=${encodeURIComponent(`Salut ${m.prenom},\n\nVoici ton mot de passe provisoire : ${mdp}\nIl marche pendant 7 jours. L’appli te demandera d’en choisir un autre.`)}`}><Icone nom="courrier" taille={22} />L’envoyer</a>
+              <a className="touche inline-flex min-h-12 items-center justify-center gap-2 rounded-m bg-surface-2 px-5 font-semibold" href={`mailto:${encodeURIComponent(m.email)}?subject=${encodeURIComponent('Ton accès à Rato Track')}&body=${encodeURIComponent(`Salut ${m.prenom},\n\nVoici ton mot de passe provisoire : ${mdp}\nIl marche pendant 7 jours. L’appli te demandera d’en choisir un autre.`)}`}><Icone nom="courrier" taille={22} />L’envoyer</a>
             </div>
           </div>
         ) : (
@@ -244,7 +244,7 @@ function Envoi({ membres, depart, rate, onFermer }: { membres: Membre[]; depart:
 /** L'e-mail part de la messagerie de l'administrateur, en copie cachée : personne ne voit l'adresse des autres. */
 function Courrier({ membres, onFermer }: { membres: Membre[]; onFermer: () => void }) {
   const l = membres.filter((m) => m.nouvelles && m.id !== moi()?.userId)
-  const [objet, setObjet] = useState('Du nouveau dans FONTE')
+  const [objet, setObjet] = useState('Du nouveau dans Rato Track')
   const [texte, setTexte] = useState('')
   const lien = `mailto:?bcc=${l.map((m) => encodeURIComponent(m.email)).join(',')}&subject=${encodeURIComponent(objet)}&body=${encodeURIComponent(`${texte}\n\nPour ne plus recevoir ces messages : Mon compte, Mes informations.`)}`
   return (

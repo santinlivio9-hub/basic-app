@@ -56,7 +56,7 @@ export default function Bienvenue({ compte }: { compte: Compte | null }) {
   )
   if (etape === 'choix') return (
     <main className="entre mx-auto flex min-h-dvh max-w-[640px] flex-col px-4 pt-[calc(env(safe-area-inset-top)+24px)] pb-[calc(env(safe-area-inset-bottom)+18px)]">
-      <div className="flex items-center gap-3"><Logo taille={44} /><span className="text-[24px] font-extrabold">FONTE</span></div>
+      <div className="flex items-center gap-3"><Logo taille={44} /><span className="text-[24px] font-extrabold">Rato Track</span></div>
       <div className="relative mx-auto my-auto flex w-full max-w-[380px] items-end justify-center py-4">
         <img src={imageDefaut('rato', 'coucou')} alt="" width={400} height={440} className="vivant -mr-10 w-[46%]" />
         <img src={imageDefaut('livio', 'fort')} alt="" width={400} height={440} className="vivant relative w-[62%]" />

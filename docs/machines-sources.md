@@ -60,7 +60,7 @@ Marge en haut, choisie faute de relevé : 134 kg pour les machines guidées (pil
 
 Point de départ : la liste de machines d'un prototype fourni par l'auteur du projet. Chaque page ci-dessous a été ouverte le 22/12/2026 et existe (une référence inventée renvoie une erreur 404). Elles prouvent que **le modèle existe chez Matrix**, pas qu'il est présent dans un club : les machines ajoutées ainsi restent `a_verifier`. Les noms français, consignes et réglages sont les nôtres.
 
-| Référence | Machine dans FONTE | Page Matrix |
+| Référence | Machine dans Rato Track | Page Matrix |
 |---|---|---|
 | G3-S10 | Développé assis convergent | [g3-s10-chest-press](https://us.matrixfitness.com/eng/strength/single-station/us-g3-s10-chest-press) |
 | G3-S12 | Écarté pectoraux / deltoïde postérieur | [g3-s12-pectoral-fly](https://us.matrixfitness.com/eng/strength/single-station/us-g3-s12-pectoral-fly) |

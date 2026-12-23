@@ -1,4 +1,4 @@
-# FONTE : règles du projet
+# Rato Track : règles du projet
 
 Appli de suivi de musculation, PWA iPhone, en français, hors ligne, avec un compte facultatif. Le plan est dans `PLAN.md`.
 
@@ -11,6 +11,7 @@ Appli de suivi de musculation, PWA iPhone, en français, hors ligne, avec un com
 - `npm run vignettes` : régénère les vignettes WebP depuis les modèles 3D. À relancer après toute modification de `src/scene3d/` (un test le vérifie)
 - `npm run carte` : retrace la carte 2D des muscles depuis le mannequin 3D
 - `npm run mascottes` : resculpte les pièces 3D des mascottes (`public/mascottes/*.bin`), puis `npm run mascottes:images` refait portraits et planches. À relancer après toute modification de `src/mascotte/forge`, `garderobe.ts`, `matieres.ts`, `poses.ts` (un test le vérifie)
+- `npm run icones` : refait les icônes (tête de Rato pour l'appli, tête de Livio et bandeau « ADMIN » pour l'administration). À relancer si leurs têtes changent
 - `npm run captures3d` : face, profil et trois quarts de chaque machine 3D, départ et arrivée, dans `captures/3d/`
 
 ## Publication
@@ -59,6 +60,9 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Base : `supabase/migrations/`, jamais modifiée en place. Dans le code, seulement la clé publique ; la clé secrète ne quitte pas Supabase.
 - Les tests utilisent un faux serveur, jamais la vraie base.
 
+## Nom
+- Nom affiché : « Rato Track » (« Rato Admin » pour l'administration). Les identifiants techniques restent `fonte` (base Dexie, `localStorage`, `format` des sauvegardes, partages, verrou, id d'habit, projet Supabase) : les renommer ferait perdre les carnets.
+
 ## Interface
 - Style « Braise » : sombre et chaud, lumière venue du haut, relief. Couleurs uniquement par les variables de `src/styles.css` ; `src/ui/contrastes.test.ts` vérifie l'AA.
 - Une couleur par univers, posée par `data-univers` : orange muscu, vert nutrition, bleu suivi, or records. `accent` suit l'univers ; `orange`, `vert`, `bleu`, `or` teintent un titre ou un chiffre hors de leur univers.
@@ -82,6 +86,7 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Discussion : `domaine/comprendre.ts` trouve le sujet (liste ordonnée, le premier gagne), `mascotte/discussion.ts` répond, `db/messages.ts` écrit. Nouveau sujet : un motif, une banque de répliques, une phrase dans `discussion.test.ts`. Un aliment inconnu se dit, il ne se devine pas.
 - Précision : `domaine/details.ts` relève ce qui est dit (douleur où, heures de sommeil, « lundi », « le McDo »…) et `repliques/precises.ts` le redit ; ces lignes passent avant les générales. `SMS` déplie les abréviations. Une phrase à deux sujets reçoit deux réponses (`avecSuite`), une excuse répétée est relevée.
 - Réponses ciblées : `repliques/cibles.ts` et `cibles/*.ts`. Une cible = un motif précis, ses répliques dans les trois tons, au besoin un conseil (`faits`), des suggestions et un écran. Elles passent avant les sujets généraux, jamais avant une urgence, une action ou un chiffre demandé (`FERMES`), sauf `avant`. `fixe` : même texte sérieux dans tous les tons. `calme` : permise à quelqu'un qui a mal ou qui va mal. `faible` : mot isolé. Chaque cible a au moins une phrase dans `mascotte/phrases.ts` (testé). `AIDES` (`cibles/perso.ts`) envoie vers le bon écran : n'y citer que des boutons qui existent.
+- Répartie : `cibles/repartie.ts` (insultes, provocations, clash) et `crues.ts` (lignes crues en plus). `PIQUES` : à la deuxième pique sans réponse visée, elle monte d'un cran (`insulte2`). `relances.ts` : message répété relevé, et parfois une pique de plus en « méchant », seulement après un bavardage (`RELANCABLES`). Propos haineux, personne blessée, insultée, frappée ou qui se déteste : réponse fixe et sérieuse.
 - Les conseils ont leur source dans `docs/conseils-sources.md`. Détresse, malaise et trouble alimentaire : réponse fixe et sérieuse, même en « méchant ».
 - La table `messages` est privée : ni dans la sauvegarde, ni synchronisée.
 - Ton « méchant » : dur avec la flemme et les excuses, jamais avec le physique ou le poids, et ne pousse jamais à moins manger. Gros mots permis, dans `repliques/trash.ts` (tirés trois fois sur quatre) ; ni insulte qui vise un groupe, ni « crève ». Mal, malade, triste ou nuit trop courte : on ne pousse pas à s'entraîner. Pas d'accord au féminin ou au masculin en s'adressant à la personne.

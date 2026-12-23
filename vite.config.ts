@@ -22,11 +22,11 @@ export default defineConfig({
       registerType: 'prompt',
       // L'appli l'enregistre elle-même : src/ui/nouveaute.ts.
       injectRegister: false,
-      includeAssets: ['icones/apple-touch-icon.png', 'icones/favicon.svg'],
+      includeAssets: ['icones/apple-touch-icon.png', 'icones/favicon.png'],
       manifest: {
         id: base,
-        name: 'FONTE, carnet de musculation',
-        short_name: 'FONTE',
+        name: 'Rato Track, carnet de musculation',
+        short_name: 'Rato Track',
         description: 'Carnet de musculation hors ligne : machines, séances, progression.',
         lang: 'fr',
         start_url: base,
@@ -43,7 +43,7 @@ export default defineConfig({
       },
       workbox: {
         // La page d'administration n'est pas dans l'appli : ni gardée hors ligne, ni remplacée par elle.
-        globIgnores: ['admin/**', 'assets/admin-*'],
+        globIgnores: ['admin/**', 'assets/admin-*', 'icones/admin-*'],
         navigateFallbackDenylist: [/\/admin(\/|$)/],
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,bin}'],
         maximumFileSizeToCacheInBytes: 5_000_000,

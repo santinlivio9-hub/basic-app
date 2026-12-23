@@ -15,7 +15,7 @@ export default function EcranDonnees() {
 
   const exporter = async () => {
     const s = await creerSauvegarde()
-    if (!(await donnerFichier(`fonte-sauvegarde-${s.date.slice(0, 10)}.json`, JSON.stringify(s)))) return
+    if (!(await donnerFichier(`rato-track-sauvegarde-${s.date.slice(0, 10)}.json`, JSON.stringify(s)))) return
     await majPrefs({ derniereSauvegarde: Date.now() })
     setMessage({ t: 'Sauvegarde créée. Garde-la dans Fichiers ou iCloud Drive.' })
   }

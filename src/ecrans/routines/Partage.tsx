@@ -20,7 +20,7 @@ export default function Partage() {
   const lire = async (t: string) => {
     const p = await decoder(t)
     setRecu(p)
-    setErreur(p ? '' : 'Ce n’est pas une routine FONTE. Vérifie que le lien est complet.')
+    setErreur(p ? '' : 'Ce n’est pas une routine Rato Track. Vérifie que le lien est complet.')
   }
   useEffect(() => { if (code) void lire(code) }, [code])
 
@@ -36,7 +36,7 @@ export default function Partage() {
           <ol className="carte mb-5 grid gap-2">{recu.exercices.map((e, i) => <li key={i} className="flex items-baseline gap-3"><span className="chiffres w-7 text-xl text-accent-texte">{e.s.replace(/e/g, '').length}×</span>{nom(e.id)}</li>)}</ol>
           {dansSafari && (
             <div className="carte mb-4">
-              <p className="font-semibold">Tu as FONTE sur l’écran d’accueil ?</p>
+              <p className="font-semibold">Tu as Rato Track sur l’écran d’accueil ?</p>
               <p className="mt-1 mb-3 text-encre-2">Copie le lien, ouvre l’appli, puis « Ajouter la routine d’un ami » et colle-le. Ici, tu es dans Safari : la routine n’irait pas dans l’appli.</p>
               <Bouton icone="copie" className="w-full bg-surface-2" onClick={async () => { await navigator.clipboard.writeText(location.href); setCopie(true) }}>{copie ? 'Lien copié' : 'Copier le lien'}</Bouton>
             </div>
