@@ -35,6 +35,9 @@ export default defineConfig({
         ],
       },
       workbox: {
+        // La page d'administration n'est pas dans l'appli : ni gardée hors ligne, ni remplacée par elle.
+        globIgnores: ['admin/**', 'assets/admin-*'],
+        navigateFallbackDenylist: [/\/admin(\/|$)/],
         globPatterns: ['**/*.{js,css,html,svg,png,webp,woff2,bin}'],
         maximumFileSizeToCacheInBytes: 5_000_000,
         cleanupOutdatedCaches: true,
@@ -42,7 +45,7 @@ export default defineConfig({
     }),
   ],
   // Three.js pèse 1 Mo (265 ko compressé) : il n'est chargé qu'à l'ouverture d'une vue 3D.
-  build: { target: 'es2022', chunkSizeWarningLimit: 1100 },
+  build: { target: 'es2022', chunkSizeWarningLimit: 1100, rolldownOptions: { input: { index: 'index.html', admin: 'admin/index.html' } } },
   // Les machines de GitHub sont deux à trois fois plus lentes : un test long ne doit pas bloquer la publication.
   test: { include: ['src/**/*.test.ts'], environment: 'node', setupFiles: ['src/test-config.ts'], testTimeout: 30_000 },
 })

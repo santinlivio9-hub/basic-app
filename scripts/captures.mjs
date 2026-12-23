@@ -13,6 +13,38 @@ let erreurs = 0
 
 await Promise.all(['sombre', 'clair'].map(async (theme) => {
   const ctx = await nav.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: ECHELLE, locale: 'fr-FR', hasTouch: true, isMobile: true, serviceWorkers: 'block', reducedMotion: 'reduce' })
+  // La toute première ouverture, avant de la passer pour la suite.
+  const n = await ctx.newPage()
+  if (!filtre || 'bienvenue'.includes(filtre) || filtre.includes('bienvenue')) {
+    const prendre = async (nom) => { await n.waitForTimeout(250); await n.screenshot({ path: `captures/bienvenue-${nom}-${theme}.png`, fullPage: true }) }
+    await n.addInitScript((t) => localStorage.setItem('fonte-theme', t), theme)
+    await n.goto(URL)
+    await n.getByRole('button', { name: 'Créer un compte' }).waitFor()
+    await prendre('choix')
+    await n.getByRole('button', { name: 'Créer un compte' }).click()
+    await prendre('creer')
+    await n.getByRole('button', { name: 'Retour' }).click()
+    await n.getByRole('button', { name: 'Se connecter' }).click()
+    await prendre('entrer')
+    await n.getByRole('button', { name: 'Retour' }).click()
+    await n.getByRole('button', { name: 'Continuer sans compte' }).click()
+    await n.getByRole('radio', { name: 'Homme' }).click()
+    await n.getByLabel('Date de naissance').fill('2001-03-10')
+    await n.getByLabel('Taille').fill('180')
+    await n.getByLabel('Poids du jour').fill('80')
+    await n.getByLabel('Poids du jour').blur()
+    await prendre('corps')
+    await n.getByRole('button', { name: 'Continuer', exact: true }).click()
+    await n.getByRole('radio', { name: 'Masse' }).click()
+    await n.getByLabel(/Poids visé/).fill('84')
+    await n.getByLabel(/Poids visé/).blur()
+    await prendre('objectif')
+    await n.getByRole('button', { name: 'Continuer', exact: true }).click()
+    await prendre('compagnon')
+    await n.evaluate(async () => { for (const b of await indexedDB.databases()) indexedDB.deleteDatabase(b.name) })
+  }
+  await n.close()
+  await ctx.addInitScript(() => localStorage.setItem('fonte-accueil', 'vu'))
   const p = await ctx.newPage()
   p.setDefaultTimeout(4000)
   p.on('pageerror', (e) => { erreurs++; console.log('ERREUR', theme, e.message) })
@@ -90,7 +122,7 @@ await Promise.all(['sombre', 'clair'].map(async (theme) => {
   for (const m of ['j’ai mangé une banane', 'mode méchant', 'j’ai la flemme']) {
     await p.getByRole('textbox').fill(m)
     await p.getByRole('textbox').press('Enter')
-    await p.waitForFunction(() => document.querySelector('[aria-label="Envoyer"]') && !document.querySelector('[aria-label$=" écrit"]'))
+    await p.waitForFunction(() => document.querySelector('[aria-label="Envoyer"]') && !document.querySelector('[aria-label$=" écrit"]'), null, { timeout: 15_000 })
     await p.waitForTimeout(1200)
   }
   await photo('discussion')

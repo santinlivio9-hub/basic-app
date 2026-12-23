@@ -6,6 +6,7 @@ import type { Habits, Perso } from '../mascotte/garderobe.ts'
 import type { Action, Bouton } from '../mascotte/discussion.ts'
 import type { Humeur } from '../mascotte/poses.ts'
 import type { Ton } from '../domaine/repliques.ts'
+import type { Fiche } from '../compte/serveur.ts'
 import type { Fourchette, Seance, TypeSerie } from '../domaine/types.ts'
 
 export type { Profil, ReglageMachine, Seance }
@@ -51,6 +52,8 @@ export interface Routine {
   exercices: RoutineExercice[]
   creeLe: number
   modifieLe: number
+  /** Prénom de la personne qui l'a envoyée depuis la page d'administration. */
+  de?: string
 }
 
 export type Theme = 'sombre' | 'clair' | 'systeme'
@@ -64,6 +67,8 @@ export interface Prefs {
   /** Sons des boutons, des séries et des messages. */
   clics: boolean
   derniereSauvegarde: number | null
+  /** Faux seulement sur un carnet tout neuf : l'écran de bienvenue s'affiche une fois. */
+  accueilVu: boolean
 }
 
 export const MESURES = {
@@ -133,8 +138,8 @@ export interface Compte {
   id: 'compte'
   userId: string
   email: string
-  /** Peut inviter d'autres personnes. */
-  hote: boolean
+  /** Absente tant que le premier échange n'a pas répondu, ou sur un compte relié avant qu'elle existe. */
+  fiche?: Fiche
   /** Faux après une déconnexion : on garde seulement à qui sont les données. */
   connecte: boolean
   acces: string

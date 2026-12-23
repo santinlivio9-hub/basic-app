@@ -5,7 +5,7 @@ import { uid } from '../domaine/seance.ts'
 import { db } from './base.ts'
 import type { AlimentPerso, Prise, TypeMesure } from './types.ts'
 
-export const PROFIL_DEFAUT: Profil = { id: 'profil', prenom: '', naissance: null, sexe: null, tailleCm: null, activite: 'modere', objectif: 'maintien', rythme: 'doux', quotaManuel: null, recalage: true }
+export const PROFIL_DEFAUT: Profil = { id: 'profil', prenom: '', naissance: null, sexe: null, tailleCm: null, activite: 'modere', objectif: 'maintien', rythme: 'doux', poidsVise: null, quotaManuel: null, recalage: true }
 
 export const majProfil = (p: Partial<Profil>) => db.transaction('rw', db.profil, async () => { await db.profil.put({ ...PROFIL_DEFAUT, ...(await db.profil.get('profil')), ...p }) })
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { ALIMENTS, CATEGORIES, EXEMPLES } from '../catalogue/aliments.ts'
 import { adapter, journeeType } from './menus.ts'
-import { additionner, ageDe, calculerBesoins, decaler, ecartJours, graisseMetreRuban, jourDe, metabolismeBase, observer, pente, pour, repasDeLHeure, repartir, tempsDe, type Profil } from './nutrition.ts'
+import { additionner, ageDe, calculerBesoins, decaler, ecartJours, graisseMetreRuban, jourDe, metabolismeBase, observer, pente, poidsMini, pour, repasDeLHeure, repartir, tempsDe, versPoidsVise, type Profil } from './nutrition.ts'
 
 const JOUR = '2026-06-15'
-const profil = (p: Partial<Profil> = {}): Profil => ({ id: 'profil', prenom: 'Alex', naissance: '2001-03-10', sexe: 'homme', tailleCm: 180, activite: 'modere', objectif: 'maintien', rythme: 'doux', quotaManuel: null, recalage: true, ...p })
+const profil = (p: Partial<Profil> = {}): Profil => ({ id: 'profil', prenom: 'Alex', naissance: '2001-03-10', sexe: 'homme', tailleCm: 180, activite: 'modere', objectif: 'maintien', rythme: 'doux', poidsVise: null, quotaManuel: null, recalage: true, ...p })
 
 describe('dates', () => {
   it('traverse les changements d’heure et les fins de mois', () => {
@@ -138,5 +138,18 @@ describe('menus', () => {
     expect(pour({ kcal: 200, p: 10, g: 20, l: 5 }, 50)).toEqual({ kcal: 100, p: 5, g: 10, l: 2.5 })
     expect(repasDeLHeure(new Date(2026, 5, 15, 8).getTime())).toBe('petit-dejeuner')
     expect(repasDeLHeure(new Date(2026, 5, 15, 21).getTime())).toBe('diner')
+  })
+})
+
+describe('poids visé', () => {
+  it('ne descend pas sous un IMC de 18,5', () => { expect(poidsMini(180)).toBe(60); expect(poidsMini(165)).toBe(50.5) })
+  it('donne la distance et la durée au rythme prévu', () => {
+    expect(versPoidsVise(80, 76, -0.5)).toEqual({ reste: -4, semaines: 8 })
+    expect(versPoidsVise(70, 74.5, 0.25)).toEqual({ reste: 4.5, semaines: 18 })
+  })
+  it('pas de durée quand le quota va dans l’autre sens ou ne bouge pas', () => {
+    expect(versPoidsVise(80, 76, 0.3).semaines).toBeNull()
+    expect(versPoidsVise(80, 76, 0).semaines).toBeNull()
+    expect(versPoidsVise(80, 80, -0.5)).toEqual({ reste: 0, semaines: null })
   })
 })

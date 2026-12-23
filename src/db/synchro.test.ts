@@ -11,7 +11,7 @@ vi.mock('../compte/serveur.ts', () => {
   const verifier = () => { if (s.panne) throw new ErreurServeur(s.panne) }
   return {
     ErreurServeur,
-    estHote: async () => { verifier(); if (s.supprime) throw new ErreurServeur('session'); return true },
+    lireFiche: async () => { verifier(); if (s.supprime) throw new ErreurServeur('session'); return { prenom: 'Alex', nom: 'Exemple', naissance: '2001-03-10', nouvelles: false, provisoire: false } },
     fermerSession: async () => {},
     prolonger: async () => { verifier(); s.prolonge++; return { userId: 'u1', email: 'alex@exemple.fr', acces: 'neuf', refresh: 'neuf', expire: Date.now() + 3600_000 } },
     lireDocuments: async (_: string, apres: number, limite: number) => { verifier(); return structuredClone([...s.lignes.values()].filter((l) => l.version > apres).sort((a, b) => a.version - b.version).slice(0, limite)) },
@@ -22,7 +22,7 @@ vi.mock('../compte/serveur.ts', () => {
     },
   }
 })
-const { aEnvoyer, carnetDUnAutre, delier, relier, synchroniser } = await import('./synchro.ts')
+const { aEnvoyer, carnetDUnAutre, delier, quandRecu, relier, synchroniser } = await import('./synchro.ts')
 
 const session = (userId = 'u1') => ({ userId, email: 'alex@exemple.fr', acces: 'a', refresh: 'r', expire: Date.now() + 3600_000 })
 const ailleurs = (nom_table: string, id: string, data: Record<string, unknown> | null, modifie_le = Date.now() + 1000) => s.lignes.set(`${nom_table}/${id}`, { nom_table, id, data, modifie_le, appareil: 'autre', version: ++s.version })
@@ -171,6 +171,21 @@ describe('synchronisation', () => {
     await synchroniser()
     const b = (await db.tenues.get('t'))!.image!
     expect([b.type, ...new Uint8Array(await b.arrayBuffer())]).toEqual(['image/webp', ...WEBP])
+  })
+
+  it('une routine envoyée par l’administrateur arrive et se signale, sauf au premier échange', async () => {
+    const noms: string[] = []
+    quandRecu((l) => noms.push(...l))
+    const deposer = (id: string, nom: string) => s.lignes.set(`routines/${id}`, { nom_table: 'routines', id, data: { id, nom, exercices: [], dossierId: null, ordre: 1 }, modifie_le: Date.now(), appareil: 'admin', version: ++s.version })
+    deposer('a', 'Ancienne')
+    await relier(session())
+    await synchroniser()
+    expect(noms).toEqual([])
+    deposer('b', 'Jambes')
+    await synchroniser()
+    expect(noms).toEqual(['Jambes'])
+    expect((await db.routines.get('b'))?.nom).toBe('Jambes')
+    quandRecu(() => {})
   })
 
   it('plus de 200 lignes passent en plusieurs fois', async () => {

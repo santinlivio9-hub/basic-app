@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 import { useNavigate } from 'react-router'
 import { majProfil, noterMesure, supprimerMesure } from '../../db/nutrition.ts'
 import { majMascotte } from '../../db/mascotte.ts'
@@ -6,24 +6,15 @@ import { useDonnees } from '../../db/donnees.tsx'
 import { MESURES } from '../../db/types.ts'
 import { nombreFr } from '../../domaine/crans.ts'
 import { TONS_MASCOTTE } from '../../domaine/repliques.ts'
-import { ageDe, FACTEURS, imc, jourDe, type Activite, type Alerte, type Objectif, type Rythme, type Sexe } from '../../domaine/nutrition.ts'
+import { imc } from '../../domaine/nutrition.ts'
 import { Portrait } from '../../mascotte/Portrait.tsx'
 import { PERSOS } from '../../mascotte/garderobe.ts'
-import { AVerifier, Bouton, BoutonIcone, Champ, CHAMP, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments } from '../../ui/base.tsx'
+import { AVerifier, Bouton, BoutonIcone, Champ, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments } from '../../ui/base.tsx'
 import { ChampNombre } from '../../ui/ChampNombre.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
 import { entier, OBJECTIFS, useNutrition } from '../manger/useNutrition.ts'
-
-const ALERTES: Record<Alerte, string> = {
-  mineur: 'Avant 18 ans, on ne se met pas en déficit sans suivi médical : le quota reste au maintien.',
-  maigreur: 'Ton poids est déjà bas pour ta taille : le quota reste au maintien. Pour maigrir encore, vois un médecin.',
-  plancher: 'Le quota s’arrête à ton métabolisme de base : descendre plus bas fait surtout perdre du muscle.',
-}
-const RYTHMES: Record<Exclude<Objectif, 'maintien'>, { v: Rythme; nom: string }[]> = {
-  seche: [{ v: 'doux', nom: 'Douce, −10 %' }, { v: 'soutenu', nom: 'Soutenue, −20 %' }],
-  masse: [{ v: 'doux', nom: 'Propre, +7 %' }, { v: 'soutenu', nom: 'Rapide, +14 %' }],
-}
+import { ALERTES, ChampNaissance, ChoixActivite, ChoixObjectif, ChoixSexe } from './Champs.tsx'
 
 const HUMEUR_DU_TON = { gentil: 'coucou', muscle: 'fort', mechant: 'mechant' } as const
 
@@ -31,12 +22,10 @@ export default function Profil() {
   const t = useMaintenant(true, 60_000)
   const x = useNutrition(t)
   const nav = useNavigate()
-  const idDate = useId()
   const d = useDonnees()
   if (!x) return null
   const { mascotte: m } = d
   const { profil: p, besoins: b, poids, jour } = x
-  const age = p.naissance ? ageDe(p.naissance, jour) : null
   const manque = [!p.sexe && 'ton sexe', !p.naissance && 'ta date de naissance', !p.tailleCm && 'ta taille', !poids && 'ton poids'].filter(Boolean).join(', ')
   const noter = (type: 'poids' | 'graisse') => (v: number | null) => void (v === null ? supprimerMesure(`${type}:${jour}`) : noterMesure(type, jour, v))
 
@@ -68,10 +57,8 @@ export default function Profil() {
 
       <Section titre="Moi" ton="bleu">
         <Prenom valeur={p.prenom} />
-        <Segments<Sexe> nom="Sexe" valeur={p.sexe ?? ('' as Sexe)} options={[{ v: 'homme', nom: 'Homme' }, { v: 'femme', nom: 'Femme' }]} onChange={(sexe) => void majProfil({ sexe })} />
-        <p className="mt-1.5 mb-4 px-1 text-[15px] text-encre-2">Sert seulement à la formule du métabolisme.</p>
-        <label htmlFor={idDate} className="mb-1.5 flex justify-between px-1 text-[15px] font-semibold">Date de naissance{age !== null && <span className="font-normal text-encre-2">{age} ans</span>}</label>
-        <input id={idDate} type="date" defaultValue={p.naissance ?? ''} min="1920-01-01" max={jourDe(t - 12 * 365.25 * 86_400_000)} onChange={(e) => { if (e.target.validity.valid) void majProfil({ naissance: e.target.value || null }) }} className={`${CHAMP} mb-4 block appearance-none`} />
+        <ChoixSexe p={p} />
+        <ChampNaissance valeur={p.naissance ?? ''} jour={jour} onChange={(naissance) => void majProfil({ naissance: naissance || null })} />
         <div className="grid grid-cols-2 gap-3">
           <ChampNombre nom="Taille" unite="cm" valeur={p.tailleCm} min={120} max={230} onChange={(tailleCm) => void majProfil({ tailleCm })} />
           <ChampNombre nom="Poids du jour" unite="kg" valeur={poids} min={MESURES.poids.min} max={MESURES.poids.max} onChange={noter('poids')} />
@@ -81,24 +68,9 @@ export default function Profil() {
         <div className="groupe mt-4"><Ligne vers="/profil/mesures" debut={<Icone nom="progres" className="text-accent-texte" />} titre="Mensurations et courbes" detail="Bras, poitrine, ventre, cuisse…" /></div>
       </Section>
 
-      <Section titre="Mon objectif" ton="vert">
-        <div data-univers="nutrition">
-          <Segments<Objectif> nom="Objectif" valeur={p.objectif} options={[{ v: 'seche', nom: 'Sèche' }, { v: 'maintien', nom: 'Maintien' }, { v: 'masse', nom: 'Masse' }]} onChange={(objectif) => void majProfil({ objectif })} />
-          {p.objectif !== 'maintien' && <div className="mt-2.5"><Segments<Rythme> nom="Rythme" valeur={p.rythme} options={RYTHMES[p.objectif]} onChange={(rythme) => void majProfil({ rythme })} /></div>}
-          {b && Math.abs(b.kgParSemaine) > 0.02 && <p className="mt-2 px-1 text-[15px] text-encre-2">Environ {nombreFr(Math.abs(b.kgParSemaine), 2)} kg {b.kgParSemaine < 0 ? 'perdu' : 'pris'} par semaine.</p>}
-        </div>
-      </Section>
+      <Section titre="Mon objectif" ton="vert"><ChoixObjectif x={x} /></Section>
 
-      <Section titre="Mon activité">
-        <div role="radiogroup" aria-label="Activité" className="groupe">
-          {(Object.keys(FACTEURS) as Activite[]).map((a) => (
-            <button key={a} type="button" role="radio" aria-checked={p.activite === a} onClick={() => void majProfil({ activite: a })} className="flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left active:bg-surface-2">
-              <span className="min-w-0 flex-1"><span className="block leading-snug font-semibold">{FACTEURS[a].nom}</span><span className="block text-[15px] leading-snug text-encre-2">{FACTEURS[a].detail}</span></span>
-              <span className={`grid size-7 shrink-0 place-items-center rounded-full ${p.activite === a ? 'plein' : 'border-2 border-encre-2'}`}>{p.activite === a && <Icone nom="valide" taille={18} strokeWidth={3} />}</span>
-            </button>
-          ))}
-        </div>
-      </Section>
+      <Section titre="Mon activité"><ChoixActivite p={p} /></Section>
 
       <Section titre="Réglages fins">
         <div className="groupe">

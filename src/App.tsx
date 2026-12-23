@@ -1,7 +1,8 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState, type ReactNode } from 'react'
 import { HashRouter, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useNavigationType } from 'react-router'
 import { seanceEnCours } from './db/actions.ts'
+import { db } from './db/base.ts'
 import { FournisseurDonnees, useDonnees } from './db/donnees.tsx'
 import { Routines } from './ecrans/routines/Routines.tsx'
 import { Accueil } from './ecrans/seance/Accueil.tsx'
@@ -13,10 +14,12 @@ import { EntretienPortraits } from './mascotte/Portrait.tsx'
 import { useMaintenant } from './ui/hooks.ts'
 import { MiseAJour } from './ui/MiseAJour.tsx'
 import { Icone } from './ui/icones.tsx'
-import { Annonces } from './ui/Annonces.tsx'
+import { annoncer, Annonces } from './ui/Annonces.tsx'
 import { reglerClics } from './ui/son.ts'
 import { appliquerTheme } from './ui/theme.ts'
 
+const Bienvenue = lazy(() => import('./ecrans/compte/Bienvenue.tsx'))
+const MdpProvisoire = lazy(() => import('./ecrans/compte/Entrer.tsx'))
 const Progres = lazy(() => import('./ecrans/progres/Progres.tsx'))
 const Manger = lazy(() => import('./ecrans/manger/Manger.tsx'))
 const Idees = lazy(() => import('./ecrans/manger/Idees.tsx'))
@@ -94,10 +97,23 @@ function Onglets() {
 function SuiviCompte() {
   useEffect(() => {
     let arreter: (() => void) | undefined, parti = false
-    void import('./db/synchro.ts').then((m) => { if (!parti) arreter = m.suivreCompte() }).catch(() => {})
+    void import('./db/synchro.ts').then((m) => { if (parti) return; m.quandRecu((l) => annoncer(l.length > 1 ? `${l.length} nouvelles séances reçues, dans Routines` : `Nouvelle séance reçue : ${l[0]}`)); arreter = m.suivreCompte() }).catch(() => {})
     return () => { parti = true; arreter?.() }
   }, [])
   return null
+}
+
+/** Les tests et les captures passent l'accueil avec cette marque ; personne d'autre ne la pose. */
+const sansAccueil = () => { try { return localStorage.getItem('fonte-accueil') === 'vu' } catch { return false } }
+
+/** Ce qui passe avant l'appli : l'accueil de la première ouverture, et un mot de passe provisoire à changer. */
+function Portes({ children }: { children: ReactNode }) {
+  const { accueilVu } = useDonnees().prefs
+  const [saute] = useState(sansAccueil)
+  const c = useLiveQuery(async () => (await db.compte.get('compte')) ?? null)
+  if (c === undefined) return accueilVu || saute ? children : null
+  if (c?.connecte && c.fiche?.provisoire) return <MdpProvisoire c={c} />
+  return accueilVu || saute ? children : <Bienvenue compte={c} />
 }
 
 function Theme() {
@@ -136,7 +152,7 @@ export function App() {
         <HautDePage />
         <EntretienPortraits />
         <Suspense fallback={null}>
-          <Routes>
+          <Portes><Routes>
             <Route element={<Onglets />}>
               <Route index element={<Accueil />} />
               <Route path="routines" element={<Routines />} />
@@ -168,7 +184,7 @@ export function App() {
             <Route path="moi/donnees" element={<Sauvegarde />} />
             <Route path="moi/compte" element={<Compte />} />
             <Route path="moi/a-propos" element={<APropos />} />
-          </Routes>
+          </Routes></Portes>
         </Suspense>
         <Annonces />
         <SuiviCompte />

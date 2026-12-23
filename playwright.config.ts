@@ -15,6 +15,8 @@ export default defineConfig({
     locale: 'fr-FR',
     timezoneId: 'Europe/Paris',
     trace: 'off',
+    // L'écran de bienvenue ne s'affiche que dans les tests qui le demandent.
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'fonte-accueil', value: 'vu' }] }] },
     // Un élément introuvable se signale en 8 s, sans attendre la fin du délai du test.
     actionTimeout: 8000,
   },

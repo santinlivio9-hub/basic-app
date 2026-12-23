@@ -132,6 +132,12 @@ export const supprimerSeance = (id: string) => db.seances.delete(id)
 
 // ——— Routines ———
 
+/** L'écran de bienvenue ne reviendra plus. Heure 0 : si le compte a déjà ses réglages en ligne, ce sont eux qui gagnent. */
+export const fermerAccueil = () => db.transaction('rw', db.prefs, db.attente, async () => {
+  await db.prefs.update('prefs', { accueilVu: true })
+  await db.attente.put({ table: 'prefs', id: 'prefs', t: 0 })
+})
+
 export const nouvelleRoutine = (nom: string, exercices: RoutineExercice[], dossierId: string | null = null): Routine => {
   const t = Date.now()
   return { id: uid(), nom, dossierId, ordre: t, exercices, creeLe: t, modifieLe: t }

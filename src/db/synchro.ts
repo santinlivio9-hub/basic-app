@@ -1,5 +1,5 @@
 import { liveQuery, type Table } from 'dexie'
-import { ErreurServeur, envoyerDocuments, estHote, fermerSession, lireDocuments, prolonger, type Document, type Envoi, type Session } from '../compte/serveur.ts'
+import { ErreurServeur, envoyerDocuments, lireFiche, fermerSession, lireDocuments, prolonger, type Document, type Envoi, type Session } from '../compte/serveur.ts'
 import { DISQUES_DEFAUT } from '../domaine/disques.ts'
 import { db, PREFS_DEFAUT } from './base.ts'
 import { imagesEnTexte, texteEnImages } from './sauvegarde.ts'
@@ -33,6 +33,10 @@ export const avecSession = <T>(f: (acces: string) => Promise<T>): Promise<T> => 
   return f(await jeton(c))
 })
 
+/** Appelée avec le nom des routines envoyées depuis la page d'administration. */
+let recu: (noms: string[]) => void = () => {}
+export const quandRecu = (f: (noms: string[]) => void): void => { recu = f }
+
 /** Pose les lignes reçues. Une ligne modifiée ici plus tard que là-bas reste : elle partira à l'envoi. */
 async function poser(docs: Document[], appareil: string, curseur: number): Promise<void> {
   const lots = new Map<Suivie, { doc: Document; ligne: Record<string, unknown> | null }[]>()
@@ -60,6 +64,9 @@ async function recevoir(acces: string, c: Compte): Promise<void> {
   for (;;) {
     const docs = await lireDocuments(acces, curseur, LOT)
     if (docs.length) await poser(docs, c.appareil, (curseur = docs.at(-1)!.version))
+    // Au premier échange, tout arrive d'un coup : rien n'est nouveau.
+    const envoyees = c.curseur ? docs.filter((d) => d.appareil === 'admin' && d.nom_table === 'routines' && d.data) : []
+    if (envoyees.length) recu(envoyees.map((d) => String(d.data!.nom)))
     if (docs.length < LOT) break
   }
   if (c.schema !== db.verno) await db.compte.update('compte', { schema: db.verno })
@@ -101,7 +108,7 @@ export function synchroniser(): Promise<Resultat> {
     if (!c?.connecte) return 'sans-compte'
     try {
       const acces = await jeton(c)
-      await db.compte.update('compte', { hote: await estHote(acces) })
+      await db.compte.update('compte', { fiche: await lireFiche(acces) })
       await recevoir(acces, c)
       await envoyer(acces, c.appareil)
       await db.compte.update('compte', { derniere: Date.now(), souci: null })
@@ -126,11 +133,11 @@ export async function carnetDUnAutre(userId: string): Promise<boolean> {
  * quand une même ligne existe des deux côtés, celle du compte gagne (son heure est toujours plus récente que 0).
  */
 export async function relier(s: Session, repartirDeZero = false): Promise<void> {
-  const hote = await estHote(s.acces)
+  const fiche = await lireFiche(s.acces)
   await db.transaction('rw', [...TOUTES, 'messages', 'portraits'], async () => {
     const avant = await db.compte.get('compte')
     if (avant?.userId === s.userId) {
-      await db.compte.update('compte', { ...s, hote, connecte: true, souci: null })
+      await db.compte.update('compte', { ...s, fiche, connecte: true, souci: null })
       return
     }
     if (repartirDeZero) {
@@ -140,7 +147,7 @@ export async function relier(s: Session, repartirDeZero = false): Promise<void> 
     }
     await db.attente.clear()
     for (const table of SUIVIES) await db.attente.bulkPut((await suivie(table).toCollection().primaryKeys()).map((c) => ({ table, id: versId(c), t: 0 })))
-    await db.compte.put({ id: 'compte', ...s, hote, connecte: true, appareil: crypto.randomUUID(), curseur: 0, schema: db.verno, derniere: null, souci: null })
+    await db.compte.put({ id: 'compte', ...s, fiche, connecte: true, appareil: crypto.randomUUID(), curseur: 0, schema: db.verno, derniere: null, souci: null })
   })
 }
 

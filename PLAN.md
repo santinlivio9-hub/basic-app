@@ -69,8 +69,9 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | E. Mascottes | Fait. Livio et Rato en 3D, garde-robe, décors, avatar en haut des onglets |
 | F. Discussion | Fait. On écrit à la mascotte, elle comprend, répond dans son ton et agit (repas, poids, séance), hors ligne. Bulles dans Manger et pendant la séance |
 | G. Interface | Fait. Appuis francs, sons, feuilles qu'on tire, choix qui glissent, « Annuler » après une suppression, mascotte sur le bilan de séance |
-| H. Compte | Fait. Sur invitation, avec Supabase : carnet copié en ligne et retrouvé sur un autre téléphone ; l'appli marche toujours sans réseau ni compte |
-| I. Sécurité | Fait. Essais limités, inscription fermée sans invitation, images contrôlées par la base, aucune clé secrète dans le code |
+| H. Compte | Fait. Avec Supabase : carnet copié en ligne et retrouvé sur un autre téléphone ; l'appli marche toujours sans réseau ni compte |
+| I. Sécurité | Fait. Essais limités, inscription seulement par l'appli, images contrôlées par la base, aucune clé secrète dans le code |
+| J. Première ouverture et administration | Fait. Accueil unique, inscription libre avec fiche (15 ans au moins), informations du corps et objectif, mot de passe provisoire ; page `/admin/` séparée : inscrits, fiches, séances types, e-mails |
 
 ### Phase 5 : progression, statistiques, import
 Volume par muscle, courbes de 1RM, import Hevy (après lecture des vraies colonnes), export CSV.

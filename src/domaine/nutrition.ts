@@ -15,6 +15,8 @@ export interface Profil {
   activite: Activite
   objectif: Objectif
   rythme: Rythme
+  /** Poids à atteindre, en kg. */
+  poidsVise: number | null
   /** Quota fixé à la main, en kcal : il remplace le calcul. */
   quotaManuel: number | null
   /** Corriger la dépense avec le poids et les repas réels. */
@@ -54,6 +56,13 @@ export function ageDe(naissance: string, jour: string): number {
   return a2 - a - (m2 < m || (m2 === m && j2 < j) ? 1 : 0)
 }
 
+/** Poids le plus bas proposé pour une taille : un IMC de 18,5, le seuil bas de l'OMS. */
+export const poidsMini = (tailleCm: number): number => Math.ceil(18.5 * (tailleCm / 100) ** 2 * 2) / 2
+/** Ce qui sépare du poids visé, et en combien de semaines au rythme prévu. `semaines` est nul si le quota n'y mène pas. */
+export function versPoidsVise(poids: number, vise: number, kgParSemaine: number): { reste: number; semaines: number | null } {
+  const reste = Math.round((vise - poids) * 10) / 10
+  return { reste, semaines: Math.abs(kgParSemaine) > 0.02 && Math.sign(kgParSemaine) === Math.sign(reste) ? Math.max(1, Math.round(reste / kgParSemaine)) : null }
+}
 export const imc = (poids: number, tailleCm: number): number => poids / (tailleCm / 100) ** 2
 
 /** Métabolisme de base : Katch-McArdle si la masse grasse est connue, sinon Mifflin-St Jeor. */

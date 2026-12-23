@@ -18,6 +18,7 @@ function Carte({ r, x }: { r: Routine; x: Demarrage }) {
           {suivante && <span className="shrink-0 rounded-[9px] bg-sur-accent px-2.5 py-1 text-[#fff6ee] text-[13px] font-semibold">Prochaine</span>}
         </span>
         <span className={`mt-0.5 block text-[15px] ${suivante ? '' : 'text-encre-2'}`}>{compter(r.exercices.length, 'exercice')}, {compter(nbSeries(r), 'série')}, {x.derniereFois(r)}</span>
+        {r.de && <span className={`mt-0.5 block text-[15px] font-semibold ${suivante ? '' : 'text-accent-texte'}`}>Envoyée par {r.de}</span>}
         {r.exercices.length > 0 && <span className="mt-3 block"><BandeMachines exercices={r.exercices.map((e) => e.exerciceId)} /></span>}
       </button>
       {!x.encours && r.exercices.length > 0 && <Bouton variante={suivante ? 'heros' : 'second'} icone="lecture" className="mt-3.5 mb-1 min-h-[52px] w-full" aria-label={`Démarrer ${r.nom}`} onClick={() => x.lancer(r)}>Démarrer</Bouton>}

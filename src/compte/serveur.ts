@@ -5,6 +5,8 @@ const CLE = 'sb_publishable_upMU2zjP6jqRVDqyy1VPgA_AuX8NMXx'
 
 export interface Session { userId: string; email: string; acces: string; refresh: string; expire: number }
 export interface Document { nom_table: string; id: string; data: Record<string, unknown> | null; modifie_le: number; appareil: string; version: number }
+/** Ce que le serveur sait de la personne. `provisoire` : le mot de passe vient de l'administrateur, il faut le changer. */
+export interface Fiche { prenom: string; nom: string; naissance: string | null; nouvelles: boolean; provisoire: boolean }
 export type Envoi = Pick<Document, 'nom_table' | 'id' | 'data' | 'modifie_le'>
 
 /** `reseau` : pas de réponse. `session` : la session n'est plus valable. Le reste vient du serveur. */
@@ -15,7 +17,7 @@ export class ErreurServeur extends Error {
   constructor(code: string, attente = 0) { super(code); this.code = code; this.attente = attente }
 }
 
-async function demander<T>(chemin: string, corps?: unknown, acces?: string): Promise<T> {
+export async function demander<T>(chemin: string, corps?: unknown, acces?: string): Promise<T> {
   let r: Response
   try {
     r = await fetch(ADRESSE + chemin, {
@@ -43,16 +45,20 @@ export const ouvrirSession = async (email: string, motdepasse: string) => sessio
 export const prolonger = async (refresh_token: string) => session(await demander<Jetons>('/auth/v1/token?grant_type=refresh_token', { refresh_token }))
 export const fermerSession = (acces: string) => demander<unknown>('/auth/v1/logout?scope=local', {}, acces)
 
-export const creerCompte = (email: string, motdepasse: string, code: string) => demander<{ recuperation: string }>('/functions/v1/compte', { action: 'creer', email, motdepasse, code })
+export interface Identite { prenom: string; nom: string; naissance: string; /** Accepte les nouvelles de l'appli par e-mail. */ nouvelles: boolean }
+export const creerCompte = async (email: string, motdepasse: string, i: Identite) => session(await demander<Jetons>('/functions/v1/compte', { action: 'creer', email, motdepasse, ...i }))
+/** Prévient l'administrateur, qui donne un mot de passe provisoire. */
+export const demanderMotDePasse = (email: string) => demander<unknown>('/functions/v1/compte', { action: 'oubli', email })
+export const remplacerMotDePasse = (acces: string, motdepasse: string, ancien: string) => demander<unknown>('/functions/v1/compte', { action: 'changer', motdepasse, ancien }, acces)
+export const majFiche = (acces: string, i: Identite) => demander<unknown>('/functions/v1/compte', { action: 'fiche', ...i }, acces)
 export const changerMotDePasse = (email: string, motdepasse: string, code: string) => demander<{ recuperation: string }>('/functions/v1/compte', { action: 'recuperer', email, motdepasse, code })
 export const refaireSecours = (acces: string) => demander<{ recuperation: string }>('/functions/v1/compte', { action: 'secours' }, acces)
-export const inviter = (acces: string) => demander<{ code: string }>('/functions/v1/compte', { action: 'inviter' }, acces)
 export const supprimerCompte = (acces: string) => demander<unknown>('/functions/v1/compte', { action: 'supprimer' }, acces)
 /** Une session reste valable jusqu'à une heure après la suppression du compte : sans fiche, le compte n'existe plus. */
-export async function estHote(acces: string): Promise<boolean> {
-  const [fiche] = await demander<{ hote: boolean }[]>('/rest/v1/membres?select=hote', undefined, acces)
-  if (!fiche) throw new ErreurServeur('session')
-  return fiche.hote
+export async function lireFiche(acces: string): Promise<Fiche> {
+  const [f] = await demander<{ prenom: string; nom: string; naissance: string | null; nouvelles: boolean; provisoire_le: string | null }[]>('/rest/v1/membres?select=prenom,nom,naissance,nouvelles,provisoire_le', undefined, acces)
+  if (!f) throw new ErreurServeur('session')
+  return { prenom: f.prenom, nom: f.nom, naissance: f.naissance, nouvelles: f.nouvelles, provisoire: !!f.provisoire_le }
 }
 
 export const lireDocuments = (acces: string, apres: number, limite: number) => demander<Document[]>(`/rest/v1/documents?select=nom_table,id,data,modifie_le,appareil,version&version=gt.${apres}&order=version&limit=${limite}`, undefined, acces)
@@ -61,14 +67,16 @@ export const envoyerDocuments = (acces: string, docs: Envoi[], appareil: string)
 const MESSAGES: Record<string, string> = {
   reseau: 'Pas de réponse du serveur. Vérifie ta connexion et réessaie.',
   session: 'Ta session a expiré. Reconnecte-toi.',
-  invitation: 'Ce code d’invitation n’existe pas, a déjà servi ou a expiré.',
+  identite: 'Il manque ton prénom ou ton nom.',
+  age: 'Il faut avoir 15 ans pour créer un compte. L’appli marche aussi sans compte.',
+  provisoire: 'Ce mot de passe provisoire a plus de 7 jours. Demande-en un nouveau avec « Mot de passe oublié ».',
+  ancien: 'Ton mot de passe actuel n’est pas le bon.',
   recuperation: 'E-mail ou code de secours incorrect.',
   email: 'Cette adresse e-mail n’est pas valable.',
   motdepasse: 'Mot de passe refusé : 8 à 72 caractères, et pas trop facile à deviner.',
   existe: 'Un compte existe déjà avec cet e-mail. Connecte-toi.',
   identifiants: 'E-mail ou mot de passe incorrect.',
   over_request_rate_limit: 'Trop d’essais. Attends quelques minutes.',
-  trop: 'Tu as déjà 20 invitations en attente.',
 }
 export function messageErreur(e: unknown): string {
   if (e instanceof ErreurServeur && e.code === 'patience') { const min = Math.max(1, Math.ceil(e.attente / 60)); return `Trop d’essais. Réessaie dans ${min} ${min > 1 ? 'minutes' : 'minute'}.` }

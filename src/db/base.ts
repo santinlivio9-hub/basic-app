@@ -65,12 +65,12 @@ export class BaseFonte extends Dexie {
     this.use(suivi)
     this.on('populate', () => {
       void this.clubs.add({ id: 'club-1', nom: 'Mon club', machines: [], disques: DISQUES_DEFAUT })
-      void this.prefs.add(PREFS_DEFAUT)
+      void this.prefs.add({ ...PREFS_DEFAUT, accueilVu: false })
     })
   }
 }
 
-export const PREFS_DEFAUT: Prefs = { id: 'prefs', clubActifId: 'club-1', theme: 'sombre', rirVisible: false, son: true, clics: true, derniereSauvegarde: null }
+export const PREFS_DEFAUT: Prefs = { id: 'prefs', clubActifId: 'club-1', theme: 'sombre', rirVisible: false, son: true, clics: true, derniereSauvegarde: null, accueilVu: true }
 
 export const MASCOTTE_DEFAUT: ReglageMascotte = { id: 'mascotte', perso: 'livio', habits: { livio: LOOK_DEFAUT.livio.habits, rato: LOOK_DEFAUT.rato.habits }, fond: 'braise', ton: 'gentil', visible: true }
 
