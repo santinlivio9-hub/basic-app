@@ -24,7 +24,7 @@ test('une feuille se tire vers le bas pour se fermer, et un aliment supprimé se
   await ouvrir.click()
   await feuille.getByRole('searchbox').fill('blanc de poulet')
   await feuille.getByRole('button', { name: /^Blanc de poulet cuit/ }).click()
-  await feuille.getByRole('button', { name: /^Ajouter a/ }).click()
+  await feuille.getByRole('button', { name: /^Ajouter (à|au) / }).click()
   await feuille.getByRole('button', { name: 'Terminer' }).click()
   await expect(feuille).toHaveCount(0)
 
