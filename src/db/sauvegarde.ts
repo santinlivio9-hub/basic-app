@@ -22,10 +22,12 @@ const versBlob = (t: string): Blob => {
 /** Champs qui portent une image : gardés en texte dans le fichier. */
 const IMAGES = [['machinesPerso', 'photo'], ['tenues', 'image']] as const
 
+/** Les portraits se refont tout seuls ; la discussion est privée et reste sur ce téléphone. */
+const HORS_FICHIER = new Set(['portraits', 'messages'])
+
 export async function creerSauvegarde(): Promise<Sauvegarde> {
   const tables: Sauvegarde['tables'] = {}
-  // Les portraits de la mascotte se refont tout seuls : inutile de les emporter.
-  for (const t of db.tables) if (t.name !== 'portraits') tables[t.name] = await t.toArray()
+  for (const t of db.tables) if (!HORS_FICHIER.has(t.name)) tables[t.name] = await t.toArray()
   for (const [table, champ] of IMAGES) tables[table] = await Promise.all((tables[table] as Record<string, unknown>[]).map(async (m) => (m[champ] ? { ...m, [champ]: await versTexte(m[champ] as Blob) } : m)))
   return { format: 'fonte', version: db.verno, date: new Date().toISOString(), tables }
 }

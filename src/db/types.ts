@@ -3,6 +3,7 @@ import type { Exercice, Machine } from '../catalogue/types.ts'
 import type { Aliment } from '../catalogue/aliments.ts'
 import type { Macros, Profil, TypeRepas } from '../domaine/nutrition.ts'
 import type { Habits, Perso } from '../mascotte/garderobe.ts'
+import type { Action, Bouton } from '../mascotte/discussion.ts'
 import type { Humeur } from '../mascotte/poses.ts'
 import type { Ton } from '../domaine/repliques.ts'
 import type { Fourchette, Seance, TypeSerie } from '../domaine/types.ts'
@@ -107,6 +108,22 @@ export interface ReglageMascotte {
   /** Présent sur l'accueil, dans Manger et pendant la séance. */
   visible: boolean
 }
+/** Une bulle de la discussion. Celles de la mascotte gardent de quoi reprendre le fil. */
+export interface Message {
+  id: string
+  t: number
+  de: 'moi' | 'mascotte'
+  texte: string
+  perso?: Perso
+  humeur?: Humeur
+  sujet?: string
+  suggestions?: string[]
+  boutons?: Bouton[]
+  propose?: Action
+  /** Ce que la réponse a écrit ailleurs, pour pouvoir l'annuler. */
+  fait?: Ecrit
+}
+export type Ecrit = { prises: string[] } | { mesure: string; avant: Mesure | null }
 /** Tenue composée et gardée par l'utilisateur. */
 export interface TenuePerso { id: string; nom: string; habits: Habits; perso: Perso; image?: Blob; creeLe: number }
 /** Image de la mascotte dans sa tenue du moment, refaite à chaque changement. `cle` dit de quelle tenue il s'agit. */

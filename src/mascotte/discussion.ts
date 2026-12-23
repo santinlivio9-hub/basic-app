@@ -1,0 +1,301 @@
+import type { Aliment } from '../catalogue/aliments.ts'
+import { sujetDe, GRAVES, plat, poidsDit, serieDite, type Sujet } from '../domaine/comprendre.ts'
+import { nombreFr } from '../domaine/crans.ts'
+import { chargePour, e1rmAffichable } from '../domaine/force.ts'
+import type { TypeRepas } from '../domaine/nutrition.ts'
+import { A_MANGE, lireRepas } from '../domaine/repasParle.ts'
+import { hasard, tirer, typographie, type Banque, type Ton, type Variables } from '../domaine/repliques.ts'
+import type { Perso } from './garderobe.ts'
+import type { Humeur } from './poses.ts'
+import { CHIFFRES, GRAVES_DITES } from './repliques/chiffres.ts'
+import { CONSEILS_DITS, type Conseil } from './repliques/conseils.ts'
+import { CONVERSATION } from './repliques/conversation.ts'
+import { HUMEURS_DITES } from './repliques/humeurs.ts'
+import { COUPS, JEUX, MOTIVE } from './repliques/jeux.ts'
+
+/** Tout ce que la mascotte sait. Rien n'est inventé : chaque valeur vient des données notées. */
+export interface Contexte {
+  ton: Ton
+  perso: Perso
+  maintenant: number
+  /** Prénom, prochaine séance, semaine, total… prêts à être dits. Absent si inconnu. */
+  variables: Variables
+  encours: boolean
+  /** Une routine peut être lancée. */
+  prochaine: string | null
+  /** Jours depuis la dernière séance. */
+  depuis: number | null
+  total: number
+  records: number
+  jour: { mange: number; p: number; quota: number | null; pquota: number | null }
+  poids: { valeur: number; avant: number | null; depuis: string | null } | null
+  annulable: boolean
+  aliment: (nom: string, exact: boolean) => Aliment | undefined
+  idee: (graine: number, repas: TypeRepas | null) => { nom: string; repas: TypeRepas; elements: { id: string; g: number }[]; kcal: number; p: number } | null
+  exercice: (texte: string) => Exo | undefined
+  exosPour: (groupe: string) => { id: string; nom: string }[]
+  remplacants: (id: string) => { id: string; nom: string }[]
+}
+export interface Exo { id: string; machineId: string; nom: string; consignes: string[]; erreurs: string[]; lourde: string | null; rm: number | null }
+
+export type Action =
+  | { type: 'prises'; repas: TypeRepas; hier: boolean; elements: { id: string; g: number }[] }
+  | { type: 'poids'; valeur: number }
+  | { type: 'mesure'; mesure: string; valeur: number }
+  | { type: 'ton'; ton: Ton }
+  | { type: 'perso'; perso: Perso }
+  | { type: 'annuler' }
+  | { type: 'lancer' }
+export type Bouton = { nom: string; icone?: string } & ({ vers: string } | { tel: string } | { action: Action })
+export interface Reponse {
+  sujet: string
+  textes: string[]
+  humeur: Humeur
+  suggestions: string[]
+  boutons?: Bouton[]
+  /** À faire avant d'afficher la réponse. */
+  faire?: Action
+  /** Ce qui se passe si la réponse est « oui ». */
+  propose?: Action
+}
+export interface Suite { sujet: string | null; propose: Action | null; dites: ReadonlySet<string> }
+
+const HUMEURS: Partial<Record<string, Humeur | [Humeur, Humeur, Humeur]>> = {
+  flemme: ['explique', 'fort', 'mechant'], pasletemps: ['pense', 'explique', 'blase'], fatigue: ['calme', 'explique', 'blase'], stress: ['calme', 'explique', 'calme'], triste: 'calme', colere: ['calme', 'fort', 'mechant'], rate: ['calme', 'fort', 'blase'], joie: ['fete', 'fort', 'surpris'], courbatures: ['explique', 'fort', 'blase'], malade: 'calme', peursalle: ['content', 'fort', 'severe'],
+  bonjour: ['coucou', 'fort', 'blase'], merci: ['content', 'fort', 'blase'], aurevoir: ['coucou', 'salut', 'blase'], bonnenuit: 'dort', quitues: ['coucou', 'fort', 'severe'], ia: ['explique', 'explique', 'blase'], compliment: ['content', 'fort', 'blase'], amour: ['content', 'content', 'surpris'], insulte: ['calme', 'fort', 'mechant'], silence: ['calme', 'calme', 'blase'], desinstalle: ['calme', 'explique', 'mechant'], rire: ['content', 'content', 'blase'], inconnu: ['pense', 'pense', 'blase'], question: ['pense', 'pense', 'blase'], militaire: 'salut', blague: ['content', 'content', 'blase'], anniversaire: 'fete', noel: 'fete', nonseance: ['calme', 'explique', 'mechant'], ouiseance: ['content', 'fort', 'surpris'],
+  douleur: 'calme', maigrirvite: ['calme', 'explique', 'severe'], dopage: ['calme', 'severe', 'severe'], recordbattu: 'fete', seancefinie: ['content', 'fort', 'surpris'], seancepasvue: ['pense', 'explique', 'blase'], motive: ['content', 'fort', 'mechant'], quiz: 'explique', defi: ['explique', 'fort', 'mechant'], gagne: ['content', 'surpris', 'surpris'], perd: ['content', 'fort', 'mechant'], repasnote: ['content', 'fort', 'blase'], technique: 'explique', idee: ['pense', 'explique', 'explique'], aide: 'explique',
+}
+const CONSEIL_HUMEUR: [Humeur, Humeur, Humeur] = ['explique', 'explique', 'severe']
+const humeurDe = (sujet: string, ton: Ton): Humeur => {
+  const h = HUMEURS[sujet] ?? (sujet in CONSEILS_DITS ? CONSEIL_HUMEUR : ['content', 'fort', 'severe'] as [Humeur, Humeur, Humeur])
+  return typeof h === 'string' ? h : h[ton === 'gentil' ? 0 : ton === 'muscle' ? 1 : 2]
+}
+
+const SUGGESTIONS: Partial<Record<string, string[]>> = {
+  flemme: ['Oui, on y va', 'Non, pas aujourd’hui', 'Motive-moi'], prochaine: ['Oui, on y va', 'Non, pas aujourd’hui'], motive: ['On y va', 'Encore', 'J’ai la flemme'], pasletemps: ['Oui, on y va', 'Un défi'],
+  blague: ['Encore', 'Un défi', 'Pierre, feuille, ciseaux'], defi: ['C’est fait', 'Un autre', 'Motive-moi'], quiz: ['Encore', 'Une blague'], idee: ['Oui, note-le', 'Une autre', 'Il me reste combien ?'],
+  repasnote: ['Annule', 'Il me reste combien ?', 'Une idée de repas'], repasatteint: ['Annule', 'Il me reste combien ?'], repassansquota: ['Annule', 'Une idée de repas'], repashier: ['Annule'], poidsnote: ['Annule', 'Mon évolution de poids'],
+  quota: ['Une idée de repas', 'Combien de protéines ?'], proteinescombien: ['Une idée de repas', 'La whey, c’est utile ?'],
+  jeudemande: ['Pierre', 'Feuille', 'Ciseaux'], gagne: ['Pierre', 'Feuille', 'Ciseaux'], perd: ['Pierre', 'Feuille', 'Ciseaux'], egalite: ['Pierre', 'Feuille', 'Ciseaux'], piece: ['Pile ou face', 'Une blague'],
+  exosmuscle: ['Combien de séries ?', 'Combien de repos ?', 'On fait quoi aujourd’hui ?'], technique: ['Combien de répétitions ?', 'Combien de repos ?'], records: ['60 kg x 8', 'Motive-moi'], calculrm: ['Mes records', 'Combien de répétitions ?'],
+  fatigue: ['Mal dormi', 'Oui, on y va', 'Un jour de repos ?'], stress: ['Une blague', 'Motive-moi'], triste: ['Une blague', 'Merci'], insulte: ['Désolé', 'Une blague'], cava: ['Ça va bien', 'Je suis fatigué', 'J’ai la flemme'], bonjour: ['Ça va ?', 'On fait quoi aujourd’hui ?', 'Une idée de repas'],
+  sommeil: ['Fatigué quand même', 'Le café, bonne idée ?'], craquage: ['Il me reste combien ?', 'Une blague'], seancefinie: ['Une idée de repas', 'Mes records', 'Des courbatures'], tonchange: ['J’ai la flemme', 'Une blague', 'Motive-moi'], persochange: ['Ça va ?', 'Change de tenue', 'Une blague'],
+}
+const DEFAUT = ['J’ai la flemme', 'Une idée de repas', 'On fait quoi aujourd’hui ?', 'Une blague', 'Mes records', 'Il me reste combien ?', 'Un défi', 'Motive-moi']
+
+const GLOSSAIRE: [RegExp, string][] = [
+  [/hypertroph/, "L'hypertrophie, c'est la prise de volume du muscle. Elle vient de séries difficiles répétées, d'assez de protéines et de sommeil."],
+  [/superset|biset/, "Un superset, ce sont deux exercices enchaînés sans repos. Idéal pour deux muscles opposés, comme biceps et triceps. Tu peux en créer dans tes routines."],
+  [/drop ?set/, "Un drop set : tu finis ta série, tu baisses la charge de 20 à 30 % et tu continues sans repos. À garder pour la dernière série d'un petit exercice."],
+  [/tempo/, "Le tempo, c'est la vitesse du mouvement. Par exemple : deux secondes à la descente, une pause, une seconde à la montée."],
+  [/\brir\b/, "RIR veut dire « répétitions en réserve » : combien tu aurais encore pu en faire. RIR 2, il t'en restait deux."],
+  [/volume|tonnage/, "Le volume, c'est la quantité de travail : charge × répétitions, additionnée sur toutes tes séries. L'appli le compte pour toi."],
+  [/amplitude/, "L'amplitude, c'est le trajet du mouvement. Complète, elle fait mieux travailler le muscle qu'un demi-mouvement plus lourd."],
+  [/1 ?rm|\bpr\b/, "Le 1RM, c'est la charge maximale que tu peux soulever une seule fois. L'appli l'estime sans que tu aies à la tenter. Un PR, c'est un record personnel."],
+  [/congestion/, "La congestion, c'est le muscle qui gonfle pendant la série parce que le sang y afflue. Agréable, mais ce n'est pas une preuve de progrès."],
+  [/excentrique|concentrique|isometri/, "Concentrique : le muscle raccourcit, tu montes. Excentrique : il s'allonge en freinant, tu descends. Isométrique : il force sans bouger, comme au gainage."],
+  [/failure/, "L'échec, c'est quand tu ne peux plus finir une répétition propre."],
+  [/pyramid/, "En pyramide, la charge monte et les répétitions baissent à chaque série : 12, 10, 8, 6."],
+  [/aerobi/, "L'aérobie, c'est l'effort long où tu peux encore parler. L'anaérobie, l'effort court et intense, comme une série."],
+  [/unilateral/, "Unilatéral : un côté à la fois. Pratique pour corriger un déséquilibre entre droite et gauche."],
+  [/compose|polyarticul|isolation/, "Un exercice de base bouge plusieurs articulations, comme le squat. Une isolation n'en bouge qu'une, comme le curl. Commence par les premiers."],
+]
+const GROUPES: [string, string, RegExp][] = [
+  ['pectoraux', 'tes pectoraux', /pec|poitrine/], ['dos', 'ton dos', /\bdos|dorsa|trapez|lombaire/], ['epaules', 'tes épaules', /epaule|deltoide/], ['bras', 'tes bras', /\bbras|bicep|tricep/], ['abdos', 'tes abdos', /abdo|oblique|gainage/],
+  ['fessiers', 'tes fessiers', /fess/], ['mollets', 'tes mollets', /mollet/], ['cuisses', 'tes cuisses', /cuisse|jambe|quadri|ischio|adduct|abduct/],
+]
+const MESURES_DITES: [string, string, RegExp][] = [['avantbras', 'Avant-bras', /avant bras/], ['bras', 'Bras', /bras/], ['poitrine', 'Poitrine', /poitrine/], ['ventre', 'Ventre', /ventre|taille/], ['cuisse', 'Cuisse', /cuisse/], ['mollet', 'Mollet', /mollet/], ['cou', 'Cou', /\bcou\b/], ['hanches', 'Hanches', /hanche/], ['epaules', 'Épaules', /epaule/]]
+
+const n0 = (x: number) => Math.round(x).toLocaleString('fr-FR')
+const lister = (l: string[], et = 'et') => (l.length < 2 ? (l[0] ?? '') : `${l.slice(0, -1).join(', ')} ${et} ${l.at(-1)}`)
+const majuscule = (t: string) => t.replace(/^([«\s"]*)(\p{L})/u, (_, a: string, b: string) => a + b.toUpperCase()).replace(/([.?!…]\s+)(\p{Ll})/gu, (_, a: string, b: string) => a + b.toUpperCase())
+/** Au milieu d'une phrase : « Extension triceps, corde » devient « extension triceps (corde) ». */
+const nommer = (t: string) => minuscule(t).replace(/, (.*)$/, ' ($1)')
+const minuscule = (t: string) => t.charAt(0).toLowerCase() + t.slice(1)
+
+export function repondre(texte: string, c: Contexte, s: Suite, graine: number): Reponse {
+  const v: Variables = { ...c.variables }
+  let g = graine
+  const dire = (b: Banque, plus: Variables = {}) => majuscule(tirer(b, c.ton, c.perso, { ...v, ...plus }, g++, s.dites))
+  const meler = (l: string[], k: number) => l.map((x, i) => [hasard(graine + i * 31), x] as const).sort((a, b) => a[0] - b[0]).slice(0, k).map((x) => x[1])
+  const faire = (sujet: string, textes: string[], plus: Partial<Reponse> = {}): Reponse => {
+    const fixes = SUGGESTIONS[sujet]?.filter((x) => x !== 'Annule' || plus.faire) ?? []
+    return { sujet, textes: textes.filter(Boolean), humeur: humeurDe(sujet, c.ton), suggestions: [...fixes, ...meler(DEFAUT.filter((x) => !fixes.includes(x)), Math.max(0, 4 - fixes.length))], ...plus }
+  }
+  const lancer: Bouton | null = c.encours ? { nom: 'Reprendre la séance', icone: 'lecture', vers: '/seance' } : c.prochaine ? { nom: `Lancer ${c.prochaine}`, icone: 'lecture', action: { type: 'lancer' } } : null
+  const proposerSeance = (sujet: string, textes: string[]) => faire(sujet, textes, lancer && !c.encours ? { propose: { type: 'lancer' } } : {})
+
+  const parler = (sujet: string): Reponse => {
+    if (sujet in GRAVES_DITES) {
+      const x = GRAVES_DITES[sujet as keyof typeof GRAVES_DITES]
+      return { sujet, textes: x.textes, humeur: 'calme', suggestions: [], boutons: [{ nom: x.tel[1], icone: 'telephone', tel: x.tel[0] }] }
+    }
+    if (sujet in CONSEILS_DITS) {
+      const x = CONSEILS_DITS[sujet as keyof typeof CONSEILS_DITS] as Conseil
+      const faits = { gentil: x.faits, muscle: x.faits, mechant: x.faits }
+      return faire(sujet, [dire(x), dire(faits)], sujet === 'debutant' ? { boutons: [{ nom: 'Voir les programmes', vers: '/modeles' }] } : {})
+    }
+    if (sujet in HUMEURS_DITES) {
+      const t = [dire(HUMEURS_DITES[sujet as keyof typeof HUMEURS_DITES])]
+      return ['flemme', 'pasletemps', 'cavabien', 'seancesautee'].includes(sujet) ? proposerSeance(sujet, t) : faire(sujet, t)
+    }
+    return faire(sujet, [dire(CONVERSATION[sujet as keyof typeof CONVERSATION] ?? CONVERSATION.inconnu)])
+  }
+
+  const j = c.jour
+  const chiffresJour = (ajout = 0, p = 0) => ({
+    mange: n0(j.mange + ajout), quota: j.quota && n0(j.quota), pquota: j.pquota && n0(j.pquota), pmange: n0(j.p + p),
+    reste: j.quota ? n0(Math.max(0, j.quota - j.mange - ajout)) : null, pmanque: j.pquota ? n0(Math.max(0, j.pquota - j.p - p)) : null,
+  })
+  Object.assign(v, { pmanque: chiffresJour().pmanque })
+
+  const noter = (r: { elements: { id: string; g: number }[]; repas: TypeRepas; hier: boolean }, liste: string, kcal: number, p: number, inconnus: string[]): Reponse => {
+    const plus = { liste, ajout: n0(kcal), pajout: n0(p), ...chiffresJour(kcal, p) }
+    const sujet = r.hier ? 'repashier' : !j.quota ? 'repassansquota' : j.mange + kcal >= j.quota ? 'repasatteint' : 'repasnote'
+    return faire(sujet, [dire(CHIFFRES[sujet], plus), inconnus.length ? dire(CHIFFRES.inconnualiment, { inconnus: lister(inconnus) }) : ''], { faire: { type: 'prises', ...r }, humeur: humeurDe('repasnote', c.ton) })
+  }
+
+  /** « J'ai mangé 200 g de riz » : nul si aucun aliment n'est reconnu. */
+  const repas = (exige: boolean): Reponse | null => {
+    const r = lireRepas(texte, c.maintenant, c.aliment)
+    if (!r.items.length) return exige && r.inconnus.length ? faire('inconnualiment', [dire(CHIFFRES.inconnualiment, { inconnus: lister(r.inconnus) })], { boutons: [{ nom: 'Ouvrir Manger', vers: '/manger' }] }) : null
+    const total = (k: 'kcal' | 'p') => r.items.reduce((a, x) => a + (x.aliment[k] * x.g) / 100, 0)
+    return noter({ elements: r.items.map((x) => ({ id: x.aliment.id, g: x.g })), repas: r.repas, hier: r.hier }, lister(r.items.map((x) => `${minuscule(x.aliment.nom)} (${n0(x.g)} g)`)), total('kcal'), total('p'), r.inconnus)
+  }
+
+  const t = plat(texte)
+  const brut = sujetDe(texte)
+  if (brut && GRAVES.has(brut)) return parler(brut)
+  if (brut === 'dopage' || brut === 'maigrirvite') return parler(brut)
+
+  // Un repas raconté passe avant le reste, sauf si la phrase est une question ou une plainte.
+  const mange = A_MANGE.test(t) && !/\b(rien|pas|trop|n importe|comme|combien|faim)\b/.test(t) && !texte.includes('?')
+  if (mange) {
+    const r = repas(/\b(mang|bu|bouff|avale|devor|grignot|note|ajoute)/.test(t) && !['poids', 'alcool', 'craquage'].includes(brut ?? ''))
+    if (r) return r
+  } else if (!brut && !texte.includes('?')) {
+    const l = lireRepas(texte, c.maintenant, c.aliment)
+    if (l.items.length && !l.inconnus.length) return repas(false)!
+  } else if (( /^\d/.test(t)) && !texte.includes('?') && /\d/.test(t) && !/\b(kg|kilos?|rep\w*|series?|cm|x)\b/.test(t)) {
+    const r = repas(false)
+    if (r) return r
+  }
+
+  if (brut === 'oui' && s.propose) {
+    if (s.propose.type === 'lancer') return faire('ouiseance', [dire(CONVERSATION.ouiseance)], { boutons: lancer ? [lancer] : [], suggestions: [] })
+    if (s.propose.type === 'prises') {
+      const a = s.propose.elements.map((e) => ({ x: c.aliment(`#${e.id}`, true), g: e.g })).filter((e) => e.x)
+      const total = (k: 'kcal' | 'p') => a.reduce((y, e) => y + (e.x![k] * e.g) / 100, 0)
+      return noter({ elements: s.propose.elements, repas: s.propose.repas, hier: false }, lister(a.map((e) => `${minuscule(e.x!.nom)} (${n0(e.g)} g)`)), total('kcal'), total('p'), [])
+    }
+  }
+  if (brut === 'non' && s.propose?.type === 'lancer') return faire('nonseance', [dire(CONVERSATION.nonseance)])
+
+  const REDITES = new Set(['blague', 'defi', 'quiz', 'idee', 'motive', 'exosmuscle', 'jeudemande'])
+  const sujet: Sujet | 'blague' | null = brut === 'encore' ? ((s.sujet && REDITES.has(s.sujet) ? s.sujet : 'blague') as Sujet) : brut
+
+  switch (sujet) {
+    case null: return faire('inconnu', [dire(CONVERSATION.inconnu)])
+    case 'annuler': return c.annulable ? faire('annule', [dire(CHIFFRES.annule)], { faire: { type: 'annuler' }, suggestions: meler(DEFAUT, 4) }) : faire('rienannuler', [dire(CHIFFRES.rienannuler)])
+    case 'poids': {
+      const p = poidsDit(texte)
+      return p === null ? parler('inconnu') : faire('poidsnote', [dire(CHIFFRES.poidsnote, { poids: nombreFr(p, 1) })], { faire: { type: 'poids', valeur: p } })
+    }
+    case 'mesure': {
+      const m = MESURES_DITES.find((x) => x[2].test(t)), val = Number(/(\d{2,3}(?:\.\d+)?)(?!.*\d)/.exec(t)?.[1])
+      return m && val ? faire('mesurenote', [dire(CHIFFRES.mesurenote, { mesure: m[1], valeur: nombreFr(val, 1) })], { faire: { type: 'mesure', mesure: m[0], valeur: val } }) : parler('inconnu')
+    }
+    case 'poidsevolution': {
+      const p = c.poids
+      if (!p) return faire(sujet, [dire(CHIFFRES.pasdepoids)])
+      const poids = nombreFr(p.valeur, 1)
+      if (p.avant === null) return faire(sujet, [dire(CHIFFRES.poidsseul, { poids })])
+      const e = p.valeur - p.avant
+      return faire(sujet, [dire(CHIFFRES.poidsevolution, { poids, poidsavant: nombreFr(p.avant, 1), depuispoids: p.depuis, ecart: `${e > 0 ? '+' : e < 0 ? '−' : ''}${nombreFr(Math.abs(e), 1)}` })], { boutons: [{ nom: 'Voir la courbe', vers: '/profil/mesures' }] })
+    }
+    case 'calculrm': {
+      const x = serieDite(texte)
+      if (!x) return faire('quelexo', [dire(CHIFFRES.quelexo)])
+      const rm = e1rmAffichable(x.charge, x.reps)
+      const plus = { charge: nombreFr(x.charge, 1), reps: x.reps }
+      return rm === null ? faire(sujet, [dire(CHIFFRES.rmtrop, plus)]) : faire(sujet, [dire(CHIFFRES.calculrm, { ...plus, rm: n0(rm), pour5: n0(chargePour(rm, 5)), pour8: n0(chargePour(rm, 8)), pour10: n0(chargePour(rm, 10)) })])
+    }
+    case 'rm': case 'chargeconseil': {
+      const e = c.exercice(texte)
+      if (!e) return faire('quelexo', [dire(CHIFFRES.quelexo)], { suggestions: ['60 kg x 8', 'Mes records', 'Combien de répétitions ?'] })
+      if (!e.lourde) return faire(sujet, [dire(CHIFFRES.exojamais, { exo: nommer(e.nom) })], { boutons: [{ nom: 'Voir l’exercice', vers: `/exercices/${e.id}` }] })
+      const plus = { exo: nommer(e.nom), lourde: e.lourde, rm: e.rm && n0(e.rm), pour8: e.rm && n0(chargePour(e.rm, 8)), pour10: e.rm && n0(chargePour(e.rm, 10)) }
+      return faire(sujet, [dire(e.rm ? (sujet === 'rm' ? CHIFFRES.rm : CHIFFRES.chargeexo) : CHIFFRES.lourdexo, plus)], { boutons: [{ nom: 'Voir l’exercice', vers: `/exercices/${e.id}` }] })
+    }
+    case 'valeuraliment': {
+      const net = (/\bdans\b(.*)/.exec(t)?.[1] ?? t.replace(/^.*?\b(?:calories?|kcal|prot(?:eine)?s?|glucides?|lipides?|macros?)\b ?(?:pour|dans|d|du|des|de la|de l|de|contient)?/, ' ')).replace(/\?/g, ' ')
+      const a = lireRepas(net, c.maintenant, c.aliment).items[0]
+      if (!a) return faire('inconnualiment', [dire(CHIFFRES.inconnualiment, { inconnus: net.trim() || 'cet aliment' })], { boutons: [{ nom: 'Chercher dans Manger', vers: '/manger' }] })
+      const q = (k: 'kcal' | 'p' | 'g' | 'l') => (k === 'kcal' ? n0 : (x: number) => nombreFr(x, 1))((a.aliment[k] * a.g) / 100)
+      return faire(sujet, [dire(CHIFFRES.valeur, { aliment: a.aliment.nom, g: a.g, kcal: q('kcal'), p: q('p'), gl: q('g'), l: q('l') })])
+    }
+    case 'quota': case 'proteinescombien': {
+      if (!j.quota || !j.pquota) return faire(sujet, [dire(CHIFFRES.pasdequota)], { boutons: [{ nom: 'Remplir mon profil', vers: '/profil' }] })
+      if (sujet === 'quota') return faire(sujet, [dire(j.mange >= j.quota ? CHIFFRES.quotaatteint : CHIFFRES.quota, chiffresJour())])
+      return faire(sujet, [dire(j.p >= j.pquota ? CHIFFRES.proteinesok : CHIFFRES.proteinescombien, chiffresJour())])
+    }
+    case 'idee': {
+      const voulu: TypeRepas | null = /petit ?dej|matin/.test(t) ? 'petit-dejeuner' : /\bmidi|dejeuner/.test(t) ? 'dejeuner' : /gouter|collation|encas|creux/.test(t) ? 'collation' : /\bsoir|diner/.test(t) ? 'diner' : null
+      const i = c.idee(graine, voulu)
+      if (!i) return parler('question')
+      const action: Action = { type: 'prises', repas: i.repas, hier: false, elements: i.elements }
+      return faire(sujet, [dire(CHIFFRES.idee, { repas: i.nom, kcalrepas: n0(i.kcal), prepas: n0(i.p) })], { propose: action, boutons: [{ nom: 'Voir les recettes', vers: '/manger/idees' }] })
+    }
+    case 'lancer': return c.encours ? faire(sujet, [dire(CHIFFRES.encours)], { boutons: [lancer!], suggestions: [] }) : lancer ? faire('ouiseance', [dire(CONVERSATION.ouiseance)], { boutons: [lancer], suggestions: [] }) : faire(sujet, [dire(CHIFFRES.aucuneroutine)], { boutons: [{ nom: 'Choisir un programme', vers: '/modeles' }] })
+    case 'prochaine': return c.encours ? faire(sujet, [dire(CHIFFRES.encours)], { boutons: [lancer!], suggestions: [] }) : c.prochaine ? { ...proposerSeance(sujet, [dire(CHIFFRES.prochaine)]), boutons: [lancer!] } : faire(sujet, [dire(CHIFFRES.aucuneroutine)], { boutons: [{ nom: 'Choisir un programme', vers: '/modeles' }] })
+    case 'seancefinie': return c.depuis === 0 ? faire(sujet, [dire(CHIFFRES.seancefinie)]) : faire('seancepasvue', [dire(CHIFFRES.seancepasvue)])
+    case 'derniere': return c.depuis === null ? faire(sujet, [dire(CHIFFRES.aucuneseance)]) : faire(sujet, [dire(CHIFFRES.derniere)], { boutons: [{ nom: 'Voir mes séances', vers: '/progres' }] })
+    case 'semaine': return c.total ? faire(sujet, [dire(CHIFFRES.semaine)], { boutons: [{ nom: 'Voir mes progrès', vers: '/progres' }] }) : faire(sujet, [dire(CHIFFRES.aucuneseance)])
+    case 'records': return c.records ? faire(sujet, [dire(CHIFFRES.records)], { boutons: [{ nom: 'Tous mes records', icone: 'record', vers: '/records' }] }) : faire(sujet, [dire(CHIFFRES.aucunrecord)])
+    case 'programme': return faire(sujet, [dire(CHIFFRES.programme)], { boutons: [{ nom: 'Voir les programmes', vers: '/modeles' }] })
+    case 'chargedite': { const charge = /\d{2,3}/.exec(t)![0]; return faire(sujet, [dire(CHIFFRES.chargedite, { charge })], { suggestions: [`${charge} kg x 1`, `${charge} kg x 5`, `${charge} kg x 8`] }) }
+    case 'definition': { const x = GLOSSAIRE.find((z) => z[0].test(t)); return x ? faire(sujet, [typographie(x[1])]) : parler('question') }
+    case 'recordbattu': return faire(sujet, [dire(CHIFFRES.recordbattu)])
+    case 'technique': {
+      const e = c.exercice(texte)
+      if (!e || !e.consignes.length) return faire('quelexo', [dire(CHIFFRES.quelexo)], { boutons: [{ nom: 'Toutes les machines', vers: '/machines' }] })
+      return faire(sujet, [dire(CHIFFRES.technique, { exo: nommer(e.nom), consignes: e.consignes.slice(0, 3).join(' ') }), e.erreurs[0] ? dire(CHIFFRES.erreur, { erreur: e.erreurs[0] }) : ''], { boutons: [{ nom: 'Voir la fiche', vers: `/exercices/${e.id}` }] })
+    }
+    case 'exosmuscle': {
+      const x = GROUPES.find((z) => z[2].test(t)) ?? GROUPES.find((z) => z[0] === 'pectoraux')!
+      const l = meler(c.exosPour(x[0]).map((e) => e.nom), 3)
+      return faire(sujet, [dire(CHIFFRES.exosmuscle, { muscle: x[1], exos: lister(l.map(nommer), 'ou') })], { boutons: [{ nom: 'Voir les machines', vers: `/machines?m=${x[0]}` }] })
+    }
+    case 'remplacer': {
+      const e = c.exercice(texte)
+      const l = e ? c.remplacants(e.id) : []
+      return l.length ? faire(sujet, [dire(CHIFFRES.remplacer, { exos: lister(l.slice(0, 3).map((x) => nommer(x.nom)), 'ou') })], { boutons: [{ nom: `Voir ${l[0]!.nom}`, vers: `/exercices/${l[0]!.id}` }] }) : faire(sujet, [dire(CHIFFRES.remplacerquoi)])
+    }
+    case 'tongentil': case 'tonmuscle': case 'tonmechant': {
+      const ton = sujet.slice(3) as Ton
+      return faire('tonchange', [majuscule(tirer(CHIFFRES.tonchange, ton, c.perso, v, g++, s.dites))], { faire: { type: 'ton', ton }, humeur: ton === 'gentil' ? 'coucou' : ton === 'muscle' ? 'fort' : 'mechant' })
+    }
+    case 'persorato': case 'persolivio': {
+      const perso = sujet.slice(5) as Perso
+      return faire('persochange', [majuscule(tirer(CHIFFRES.persochange, c.ton, perso, v, g++, s.dites))], { faire: { type: 'perso', perso }, humeur: 'coucou' })
+    }
+    case 'tenue': return faire(sujet, [dire(CHIFFRES.tenue)], { boutons: [{ nom: 'Ouvrir la garde-robe', icone: 'cintre', vers: '/mascotte/tenue' }] })
+    case 'blague': return faire('blague', [dire(JEUX.avantblague), dire(JEUX.blague)])
+    case 'defi': return faire('defi', [dire(JEUX.avantdefi), dire(JEUX.defi)])
+    case 'quiz': return faire('quiz', [dire(JEUX.avantquiz), dire(JEUX.quiz)])
+    case 'motive': return faire('motive', [dire(MOTIVE)])
+    case 'piece': return faire('piece', [dire(JEUX.piece, { face: hasard(graine) < 0.5 ? 'pile' : 'face' })])
+    case 'jeu': {
+      const coup = /pierre/.test(t) && !/feuille/.test(t) ? 0 : /feuille/.test(t) && !/pierre/.test(t) ? 1 : /ciseaux/.test(t) && !/pierre/.test(t) ? 2 : -1
+      if (coup < 0) return faire('jeudemande', [dire(JEUX.jeudemande)])
+      const moi = Math.floor(hasard(graine * 7 + 13) * 3)
+      const issue = moi === coup ? 'egalite' : (coup - moi + 3) % 3 === 1 ? 'gagne' : 'perd'
+      return faire(issue, [dire(JEUX[issue], { coup: COUPS[moi] })])
+    }
+    default: return parler(sujet)
+  }
+}
+
+/** Premier message d'une conversation, à partir de ce que la mascotte dit déjà sur l'accueil. */
+export const ouvrir = (texte: string, humeur: Humeur, graine: number): Reponse => ({ sujet: 'ouverture', textes: [typographie(texte)], humeur, suggestions: DEFAUT.map((x, i) => [hasard(graine + i * 17), x] as const).sort((a, b) => a[0] - b[0]).slice(0, 4).map((x) => x[1]) })
+export const SUGGESTIONS_TOUTES = [...new Set([...DEFAUT, ...Object.values(SUGGESTIONS).flat()])] as string[]

@@ -12,9 +12,11 @@ export const majProfil = (p: Partial<Profil>) => db.transaction('rw', db.profil,
 export const noterMesure = (type: TypeMesure, jour: string, valeur: number) => db.mesures.put({ id: `${type}:${jour}`, type, jour, valeur })
 export const supprimerMesure = (id: string) => db.mesures.delete(id)
 
-export async function ajouterPrises(jour: string, repas: TypeRepas, l: { aliment: Aliment; g: number }[]): Promise<void> {
+export async function ajouterPrises(jour: string, repas: TypeRepas, l: { aliment: Aliment; g: number }[]): Promise<string[]> {
   const t = Date.now()
-  await db.prises.bulkAdd(l.map(({ aliment: a, g }, i): Prise => ({ id: uid(), jour, repas, alimentId: a.id, nom: a.nom, grammes: g, kcal: a.kcal, p: a.p, g: a.g, l: a.l, ajouteLe: t + i })))
+  const prises = l.map(({ aliment: a, g }, i): Prise => ({ id: uid(), jour, repas, alimentId: a.id, nom: a.nom, grammes: g, kcal: a.kcal, p: a.p, g: a.g, l: a.l, ajouteLe: t + i }))
+  await db.prises.bulkAdd(prises)
+  return prises.map((p) => p.id)
 }
 export const majPrise = (id: string, p: Partial<Pick<Prise, 'grammes' | 'repas'>>) => db.prises.update(id, p)
 export const supprimerPrise = (id: string) => db.prises.delete(id)

@@ -85,6 +85,15 @@ await Promise.all(['sombre', 'clair'].map(async (theme) => {
   await photo('manger', true)
   await aller('/manger/calcul')
   await photo('calcul', true)
+  await aller('/mascotte')
+  await p.locator('[data-pret=true] canvas').waitFor({ timeout: 20_000 })
+  for (const m of ['j’ai mangé une banane', 'mode méchant', 'j’ai la flemme']) {
+    await p.getByRole('textbox').fill(m)
+    await p.getByRole('textbox').press('Enter')
+    await p.waitForFunction(() => document.querySelector('[aria-label="Envoyer"]') && !document.querySelector('[aria-label$=" écrit"]'))
+    await p.waitForTimeout(1200)
+  }
+  await photo('discussion')
   await aller('/profil/mesures')
   await photo('mesures', true)
   await aller('/machines')

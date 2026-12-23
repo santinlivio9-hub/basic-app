@@ -59,6 +59,9 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 ## Mascottes
 - Deux personnages au choix, Livio et Rato, même corps et même garde-robe. Tout est dans `src/mascotte/` ; les habits sont des données (`garderobe.ts`), les répliques aussi (`repliques/`, une par ligne, trois tons).
 - Réponses toutes prêtes, hors ligne et gratuites : aucun appel à une IA.
+- Discussion : `domaine/comprendre.ts` trouve le sujet (liste ordonnée, le premier gagne), `mascotte/discussion.ts` répond, `db/messages.ts` écrit. Nouveau sujet : un motif, une banque de répliques, une phrase dans `discussion.test.ts`. Un aliment inconnu se dit, il ne se devine pas.
+- Les conseils ont leur source dans `docs/conseils-sources.md`. Détresse, malaise et trouble alimentaire : réponse fixe et sérieuse, même en « méchant ».
+- La table `messages` est privée : ni dans la sauvegarde, ni synchronisée.
 - Ton « méchant » : dur avec la flemme et les excuses, jamais avec le physique ou le poids, et ne pousse jamais à moins manger. Pas d'accord au féminin ou au masculin en s'adressant à la personne.
 - Uniforme sans nom, grade ni insigne. Aucune marque sur les habits.
 - 3D seulement dans la garde-robe et la discussion ; partout ailleurs, des images (`Portrait`, `Tete`), refaites après un changement de tenue (`images.ts`). Si la 3D échoue, l'image la remplace.

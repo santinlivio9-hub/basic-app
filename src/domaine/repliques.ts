@@ -1,6 +1,10 @@
 /** Façon de parler de la mascotte. */
 export type Ton = 'gentil' | 'muscle' | 'mechant'
-export const TONS_MASCOTTE: { v: Ton; nom: string }[] = [{ v: 'gentil', nom: 'Gentil' }, { v: 'muscle', nom: 'Musclé' }, { v: 'mechant', nom: 'Méchant' }]
+export const TONS_MASCOTTE: { v: Ton; nom: string; detail: string }[] = [
+  { v: 'gentil', nom: 'Gentil', detail: 'Encourage et rassure, toujours de bonne humeur.' },
+  { v: 'muscle', nom: 'Musclé', detail: 'Coach énergique : direct, motivant, sans chichi.' },
+  { v: 'mechant', nom: 'Méchant', detail: 'Hardcore. Se moque de ta flemme et de tes excuses, jamais de ton physique.' },
+]
 
 /** Une réplique par ligne. « L: » ou « R: » en tête : réservée à Livio ou à Rato. */
 export type Banque = Record<Ton, string>

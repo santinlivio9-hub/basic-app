@@ -67,7 +67,7 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | Étape | Fini quand |
 |---|---|
 | E. Mascottes | Fait. Livio et Rato en 3D, garde-robe, décors, avatar en haut des onglets |
-| F. Discussion | On écrit à la mascotte, elle comprend, répond dans son ton et agit (repas, poids, séance), hors ligne |
+| F. Discussion | Fait. On écrit à la mascotte, elle comprend, répond dans son ton et agit (repas, poids, séance), hors ligne. Bulles dans Manger et pendant la séance |
 | G. Interface | Boutons, appuis, sons et transitions retravaillés |
 | H. Compte | Sur invitation, avec Supabase ; l'appli marche toujours sans réseau ni compte |
 

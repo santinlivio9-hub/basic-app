@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { chargeAVide } from '../../catalogue/charges.ts'
 import { agir, ajouterExercices, conseiller, passages, seanceEnCours } from '../../db/actions.ts'
+import { db } from '../../db/base.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { dureeLisible, minutesSecondes } from '../../domaine/chrono.ts'
 import { chargeSaisie, cranPrecedent, cranSuivant, memeCharge, nombreFr } from '../../domaine/crans.ts'
@@ -11,6 +12,7 @@ import { ajouterSerie, annulerSerie, modifierSerie, nbValidees, prochaineSerie, 
 import { e1rmAffichable } from '../../domaine/force.ts'
 import { recordsSerie, type RecordBattu } from '../../domaine/records.ts'
 import { estTravail, type ExerciceSeance, type Seance, type Serie } from '../../domaine/types.ts'
+import { MascotteSeance } from '../../mascotte/PetiteBulle.tsx'
 import { Bouton, BoutonIcone, Vide } from '../../ui/base.tsx'
 import { ChoixExercice } from '../../ui/ChoixExercice.tsx'
 import { useEcranAllume, useMaintenant } from '../../ui/hooks.ts'
@@ -145,6 +147,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
   const rmDe = (x: Serie) => (x.charge && x.reps ? e1rmAffichable(x.charge.exact, x.reps) : null) ?? 0
   const rmSerie = serie && avecRM ? rmDe(serie) : 0
   const rmMeilleur = avecRM ? Math.max(0, ...[...passees, ...e.series].filter(estTravail).map(rmDe)) : 0
+  const prenom = useLiveQuery(async () => (await db.profil.get('profil'))?.prenom) ?? ''
   const [annonce, annoncer] = useState<RecordBattu[] | null>(null)
   const clavier = AU_CLAVIER.includes(panneau) && !!serie
 
@@ -215,7 +218,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
 
   return (
     <>
-      <div className="px-4"><Repos chrono={s.chrono} prevuS={e.reposS} son={d.prefs.son} onRegler={() => ouvrir('exercice')} /></div>
+      <div className="relative flex gap-2 px-4"><MascotteSeance s={s} e={e} record={annonce !== null} prenom={prenom} /><Repos chrono={s.chrono} prevuS={e.reposS} son={d.prefs.son} onRegler={() => ouvrir('exercice')} /></div>
       {!clavier && <Bande s={s} actif={e.uid} onAjouter={() => ouvrir('ajout')} />}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-3">
         <section className="carte p-3">

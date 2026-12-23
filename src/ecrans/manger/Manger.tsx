@@ -5,6 +5,7 @@ import { majPrise, recopierVeille, supprimerPrise } from '../../db/nutrition.ts'
 import { dateLongue } from '../../domaine/dates.ts'
 import { additionner, decaler, ecartJours, pour, repasDeLHeure, REPAS, tempsDe, type Macros, type TypeRepas } from '../../domaine/nutrition.ts'
 import { Avatar } from '../../mascotte/Avatar.tsx'
+import { PetiteBulle } from '../../mascotte/PetiteBulle.tsx'
 import { Anneau } from '../../ui/Anneau.tsx'
 import { Bouton, BoutonIcone, Feuille, Ligne, Segments, Section, Titre } from '../../ui/base.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
@@ -50,6 +51,8 @@ export default function Manger() {
       )}
 
       <Bouton variante={x.besoins ? 'principal' : 'second'} icone="plus" className="mt-4 mb-1.5 min-h-[60px] w-full text-lg" onClick={() => ajouter(recul ? 'dejeuner' : repasDeLHeure(t))}>Ajouter un aliment</Bouton>
+
+      {recul === 0 && <PetiteBulle quoi={x.besoins && total.kcal >= x.besoins.kcal * 0.95 ? 'mangercomplet' : 'manger'} cle={`${jour}${l.length}`} variables={{ pmanque: x.besoins && x.besoins.p - total.p > 5 ? entier(x.besoins.p - total.p) : null, reste: x.besoins && x.besoins.kcal > total.kcal ? entier(x.besoins.kcal - total.kcal) : null }} className="mt-5" />}
 
       <div className="mt-4 grid gap-3">
         {TYPES.map((r) => <Repas key={r} r={r} l={l.filter((p) => p.repas === r)} hier={hier.some((p) => p.repas === r)} onAjouter={() => ajouter(r)} onPrise={modifier} onHier={() => void recopierVeille(jour, r)} onGarder={() => garder(r)} />)}

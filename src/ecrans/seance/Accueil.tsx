@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router'
 import { useDonnees } from '../../db/donnees.tsx'
 import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
-import { dateLongue, debutJour, ilYA, jourDeSemaine, joursEntre, lundiDe } from '../../domaine/dates.ts'
+import { dateLongue, debutJour, ilYA, jourDeSemaine, lundiDe } from '../../domaine/dates.ts'
 import { nbValidees } from '../../domaine/seance.ts'
 import { Avatar } from '../../mascotte/Avatar.tsx'
 import { Compagnon } from '../../mascotte/Compagnon.tsx'
@@ -13,6 +13,7 @@ import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
 import { entier, useNutrition, type Nutrition } from '../manger/useNutrition.ts'
 import { usePalmares } from '../records/Records.tsx'
+import { momentDe } from '../../mascotte/moment.ts'
 import { compter, nbSeries, useDemarrage } from './demarrage.ts'
 
 const JOURS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
@@ -78,7 +79,6 @@ export function Accueil() {
   if (!x || !n) return null
   const { encours, prochaine: p } = x
   const derniere = x.faites[0]
-  const manges = n.duJour(n.jour)
   const nom = (id: string) => d.exercice(id)?.nomFr ?? 'Exercice supprimé'
   const machine = p?.exercices.map((e) => d.machine(d.exercice(e.exerciceId)?.machineId ?? '')).find((m) => m?.modele3d)
   const premiere = machine ? imageMachine(machine) : null
@@ -89,11 +89,7 @@ export function Accueil() {
       <Titre surtitre={<span className="inline-block first-letter:uppercase">{dateLongue(t)}</span>} actions={<><BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} /><Avatar /></>}>{n.profil.prenom ? `Salut ${n.profil.prenom}` : 'Aujourd’hui'}</Titre>
 
       {d.mascotte.visible && (
-        <Compagnon
-          jour={n.jour}
-          moment={{ heure: new Date(t).getHours(), encours: !!encours, depuis: derniere ? joursEntre(derniere.debut, t) : null, semaine: x.faites.filter((s) => debutJour(s.debut) >= lundiDe(t)).length, record: dernier ? joursEntre(dernier.date, t) : null, quota: !!n.besoins, repasNotes: manges.l.length, proteinesManquantes: n.besoins ? n.besoins.p - manges.total.p : 0 }}
-          variables={{ prenom: n.profil.prenom, seance: encours?.nom, faites: encours && compter(encours.exercices.reduce((a, e) => a + nbValidees(e), 0), 'série faite', 'séries faites'), prochaine: p?.nom, jours: derniere && joursEntre(derniere.debut, t), semaine: x.faites.filter((s) => debutJour(s.debut) >= lundiDe(t)).length, exercice: dernier && nom(dernier.exerciceId), record: dernier && `${dernier.record.charge.etiquette} kg × ${dernier.record.reps}`, prot: n.besoins && entier(n.besoins.p - manges.total.p) }}
-        />
+        <Compagnon jour={n.jour} {...momentDe(t, d, x, n, dernier)} />
       )}
 
       {encours ? (

@@ -5,7 +5,7 @@ import { majMascotte } from '../../db/mascotte.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { MESURES } from '../../db/types.ts'
 import { nombreFr } from '../../domaine/crans.ts'
-import { TONS_MASCOTTE, type Ton } from '../../domaine/repliques.ts'
+import { TONS_MASCOTTE } from '../../domaine/repliques.ts'
 import { ageDe, FACTEURS, imc, jourDe, type Activite, type Alerte, type Objectif, type Rythme, type Sexe } from '../../domaine/nutrition.ts'
 import { Portrait } from '../../mascotte/Portrait.tsx'
 import { PERSOS } from '../../mascotte/garderobe.ts'
@@ -25,7 +25,6 @@ const RYTHMES: Record<Exclude<Objectif, 'maintien'>, { v: Rythme; nom: string }[
   masse: [{ v: 'doux', nom: 'Propre, +7 %' }, { v: 'soutenu', nom: 'Rapide, +14 %' }],
 }
 
-const TON_DETAIL: Record<Ton, string> = { gentil: 'Encourage et rassure, toujours de bonne humeur.', muscle: 'Coach énergique : direct, motivant, sans chichi.', mechant: 'Hardcore. Se moque de ta flemme et de tes excuses, jamais de ton physique.' }
 const HUMEUR_DU_TON = { gentil: 'coucou', muscle: 'fort', mechant: 'mechant' } as const
 
 export default function Profil() {
@@ -63,8 +62,8 @@ export default function Profil() {
       <Section titre="Ma mascotte">
         <Segments nom="Personnage" valeur={m.perso} options={PERSOS} onChange={(perso) => void majMascotte({ perso })} />
         <div className="mt-2.5"><Segments nom="Façon de parler" valeur={m.ton} options={TONS_MASCOTTE} onChange={(ton) => void majMascotte({ ton })} /></div>
-        <p className="mt-2 mb-3 px-1 text-[15px] text-encre-2">{TON_DETAIL[m.ton]}</p>
-        <div className="groupe"><Interrupteur titre="La voir sur l’accueil" actif={m.visible} onChange={(visible) => void majMascotte({ visible })} /></div>
+        <p className="mt-2 mb-3 px-1 text-[15px] text-encre-2">{TONS_MASCOTTE.find((x) => x.v === m.ton)!.detail}</p>
+        <div className="groupe"><Interrupteur titre="La voir dans l’appli" detail="Accueil, repas et séance" actif={m.visible} onChange={(visible) => void majMascotte({ visible })} /></div>
       </Section>
 
       <Section titre="Moi" ton="bleu">

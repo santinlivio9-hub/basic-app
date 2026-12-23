@@ -19,7 +19,7 @@
     "mascottes": "node scripts/mascottes.mts",
     "mascottes:images": "node scripts/images-mascottes.mjs",
     "vignettes": "node scripts/vignettes.mjs",
-    "publier": "npm run verifier && npm run build && npm run e2e && git push -u origin HEAD && git push origin HEAD:main"
+    "publier": "node scripts/publier.mjs"
   },
   "dependencies": {
     "@fontsource-variable/figtree": "^5.3.1",
