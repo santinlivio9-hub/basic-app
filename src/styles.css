@@ -7,6 +7,10 @@
   src: url('@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2') format('woff2-variations');
 }
 
+/* Déclarées comme couleurs, et sans héritage : la lueur change en fondu sans recalculer toute la page. */
+@property --l1 { syntax: '<color>'; inherits: false; initial-value: #000; }
+@property --l2 { syntax: '<color>'; inherits: false; initial-value: #000; }
+
 /* Style « Braise » : sombre et chaud, lumière venue du haut, relief. Une couleur par univers (voir `data-univers`) :
    orange pour la muscu, vert pour la nutrition, bleu pour le suivi, or pour les records.
    Le rouge ne sert qu'aux erreurs et aux suppressions, le framboise qu'aux muscles. */
@@ -92,13 +96,18 @@
 
 /* Univers. `accent` : milieu du dégradé, celui sur lequel on écrit. `tranche` : épaisseur des boutons. `lueur` : lumière en haut de page. */
 :root, [data-univers='muscu'] { --accent-clair: #ffb238; --accent: #ff7a14; --accent-fonce: #f0461c; --sur-accent: #1c0700; --tranche: #8f2c08; --accent-texte: var(--orange); --lueur-1: #7a2600; --lueur-2: #2a0f0a; }
-[data-univers='nutrition'] { --accent-clair: #7df5bf; --accent: #38d68d; --accent-fonce: #17a869; --sur-accent: #04140c; --tranche: #0b5a3d; --accent-texte: var(--vert); --lueur-1: #0b5a3d; --lueur-2: #0a231d; }
-[data-univers='suivi'] { --accent-clair: #b5d8ff; --accent: #6fb0ff; --accent-fonce: #3f82ea; --sur-accent: #04142b; --tranche: #1c4584; --accent-texte: var(--bleu); --lueur-1: #15407a; --lueur-2: #0c1a30; }
+[data-univers='nutrition'], [data-univers='valide'] { --accent-clair: #7df5bf; --accent: #38d68d; --accent-fonce: #17a869; --sur-accent: #04140c; --tranche: #0b5a3d; --accent-texte: var(--vert); --lueur-1: #0b5a3d; --lueur-2: #0a231d; }
+[data-univers='suivi'], [data-univers='repos'] { --accent-clair: #b5d8ff; --accent: #6fb0ff; --accent-fonce: #3f82ea; --sur-accent: #04142b; --tranche: #1c4584; --accent-texte: var(--bleu); --lueur-1: #15407a; --lueur-2: #0c1a30; }
 [data-univers='records'] { --accent-clair: #fff0a8; --accent: #ffcb45; --accent-fonce: #f0a010; --sur-accent: #1f1400; --tranche: #855800; --accent-texte: var(--or); --lueur-1: #7a5200; --lueur-2: #2b1c06; }
 :root[data-theme='clair'], [data-theme='clair'] [data-univers='muscu'] { --lueur-1: #ffc794; --lueur-2: #ffeedd; }
 :root[data-theme='clair'][data-univers='nutrition'] { --lueur-1: #a5efcb; --lueur-2: #e6f9ec; }
 :root[data-theme='clair'][data-univers='suivi'] { --lueur-1: #b4d5ff; --lueur-2: #eaf2fd; }
 :root[data-theme='clair'][data-univers='records'] { --lueur-1: #ffe28f; --lueur-2: #fff5d8; }
+/* Pendant la séance, la lumière suit l'état : bleue au repos, verte quand toutes les séries sont faites (`Lueur`, dans `seance/Repos.tsx`). */
+:root[data-lueur='repos'] { --lueur-1: #15407a; --lueur-2: #0c1d38; }
+:root[data-lueur='fait'] { --lueur-1: #0b5a3d; --lueur-2: #04281b; }
+:root[data-theme='clair'][data-lueur='repos'] { --lueur-1: #b4d5ff; --lueur-2: #eaf2fd; }
+:root[data-theme='clair'][data-lueur='fait'] { --lueur-1: #a5efcb; --lueur-2: #e6f9ec; }
 
 @theme inline {
   --color-*: initial;
@@ -137,7 +146,8 @@
   * { -webkit-tap-highlight-color: transparent; }
   html { background: var(--fond); height: 100%; -webkit-text-size-adjust: 100%; }
   /* La lumière : une lueur de la couleur de l'univers, en haut à droite, qui reste en place quand on défile. */
-  html::before { content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(125% 46% at 88% 0, var(--lueur-1) 0, var(--lueur-2) 48%, var(--fond) 82%); }
+  html::before { --l1: var(--lueur-1); --l2: var(--lueur-2); content: ''; position: fixed; inset: 0; z-index: -1; background: radial-gradient(125% 46% at 88% 0, var(--l1) 0, var(--l2) 48%, var(--fond) 82%); }
+  html[data-lueur]::before { transition: --l1 250ms, --l2 250ms; }
   body {
     color: var(--encre);
     font-family: var(--font-sans);
@@ -197,6 +207,9 @@
   /* Carte ou image entière sur laquelle on appuie : elle recule. */
   .appuyable { transition: transform 220ms var(--ease-ressort), filter 180ms; }
   .appuyable:active { transform: scale(0.965); filter: brightness(1.08); }
+  /* Bouton dessiné plus petit que 48 px : la zone qui répond au doigt, elle, les fait toujours. */
+  .cible { position: relative; }
+  .cible::after { content: ''; position: absolute; inset: min(0px, calc((100% - 48px) / 2)) 0; }
   /* Pastille d'accent : jour fait, série validée, case cochée. */
   .plein { background: linear-gradient(var(--accent-clair), var(--accent)); color: var(--sur-accent); box-shadow: inset 0 0 0 1px #ffffff33, inset 1px 1.5px 1px -0.5px #ffffffd0, inset -1px -1px 1px -0.5px #ffffff66; }
   /* Pastille de repère : une icône dans la couleur de son sujet. */

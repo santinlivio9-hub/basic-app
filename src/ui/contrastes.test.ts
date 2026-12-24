@@ -33,6 +33,22 @@ test.each([['sombre', sombre], ['clair', clair]])('barre en verre, %s', (_, c) =
   }
 })
 
+// Séance : une valeur s'écrit dans sa couleur, sur le même ton en fond léger (`TONS`, dans `seance/Reglette.tsx`).
+test.each([['sombre', sombre, sombre], ['clair', clair, clair]])('couleurs de la séance, %s', (_, c, carte) => {
+  const commandes = c === sombre ? feuille : clair
+  for (const ton of ['orange', 'violet']) {
+    expect(contraste(c[ton]!, melange(c[ton]!, carte.surface!, 0.15)), `${ton}, tableau`).toBeGreaterThanOrEqual(4.5)
+    const bas = melange(c[ton]!, commandes.feuille!, 0.15)
+    expect(contraste(c[ton]!, bas), `${ton}, commandes`).toBeGreaterThanOrEqual(4.5)
+    expect(contraste(c['encre-2']!, bas), `unité sur ${ton}`).toBeGreaterThanOrEqual(4.5)
+  }
+  const fait = melange(c.vert!, carte.surface!, 0.14)
+  for (const t of ['encre', 'encre-2', 'vert']) expect(contraste(c[t]!, fait), `${t}, série faite`).toBeGreaterThanOrEqual(4.5)
+  expect(contraste(c.or!, melange(c.or!, carte.surface!, 0.16)), 'échauffement').toBeGreaterThanOrEqual(4.5)
+  // Le chrono est gros et gras, sur la partie la plus vive de sa barre.
+  expect(contraste(c.bleu!, melange('#6fb0ff', carte.surface!, 0.45)), 'chrono').toBeGreaterThanOrEqual(3)
+})
+
 test.each([['sombre', sombre], ['clair', clair], ['feuille sombre', feuille]])('contrastes AA, %s', (_, c) => {
   const t = (texte: string, ...fonds: string[]) => { for (const f of fonds) expect(contraste(c[texte]!, c[f]!), `${texte} sur ${f}`).toBeGreaterThanOrEqual(4.5) }
   t('encre', 'fond', 'surface', 'surface-2', 'surface-3', 'feuille')

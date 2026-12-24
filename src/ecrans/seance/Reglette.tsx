@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react'
+import { useEffect, useRef } from 'react'
 import { Icone } from '../../ui/icones.tsx'
 
 /** Bouton − ou + : un appui, un cran. En restant appuyé, ça défile. */
@@ -25,9 +25,9 @@ function Touche({ icone, nom, onPas, inactif }: { icone: string; nom: string; on
       onPointerCancel={arreter}
       onContextMenu={(e) => e.preventDefault()}
       onClick={() => { if (!defile.current) onPas(); defile.current = false }}
-      className="grid h-[58px] w-[72px] place-items-center touche rounded-full select-none"
+      className="cible grid size-12 shrink-0 place-items-center touche rounded-full select-none max-[350px]:size-10"
     >
-      <Icone nom={icone} taille={28} strokeWidth={2.6} />
+      <Icone nom={icone} taille={22} strokeWidth={2.6} />
     </button>
   )
 }
@@ -36,24 +36,26 @@ interface Props {
   nom: string
   valeur: string
   unite: string
-  /** Ligne d'appoint sous la valeur (disques par côté, par exemple). */
-  detail?: ReactNode
+  /** Une couleur par réglage, la même que sa colonne du tableau : orange pour le premier, violet pour le second. */
+  ton: Ton
   onMoins: (() => void) | null
   onPlus: (() => void) | null
   onClavier: () => void
 }
 
-export function Reglette({ nom, valeur, unite, detail, onMoins, onPlus, onClavier }: Props) {
+export type Ton = 'orange' | 'violet'
+/** Couleur de la valeur, et le même ton en fond léger. Les contrastes sont testés dans `ui/contrastes.test.ts`. */
+export const TONS: Record<Ton, { texte: string; fond: string }> = { orange: { texte: 'text-orange', fond: 'bg-orange/15' }, violet: { texte: 'text-violet', fond: 'bg-violet/15' } }
+
+/** Un réglage : − valeur +. Deux tiennent côte à côte. Appuyer sur la valeur ouvre le clavier. */
+export function Reglette({ nom, valeur, unite, ton, onMoins, onPlus, onClavier }: Props) {
   return (
-    <div role="group" aria-label={nom} className="grid grid-cols-[72px_1fr_72px] items-center">
+    <div role="group" aria-label={nom} className={`flex h-14 min-w-0 flex-1 items-center rounded-full p-1 ${TONS[ton].fond}`}>
       <Touche icone="moins" nom={`${nom} : moins`} onPas={onMoins ?? (() => {})} inactif={!onMoins} />
-      <div className="flex min-w-0 flex-col items-center">
-        <button type="button" onClick={onClavier} aria-label={`${nom} : ${valeur} ${unite}, saisir au clavier`} className="flex min-h-[56px] max-w-full items-baseline justify-center gap-1.5 rounded-m px-2">
-          <span className={`chiffres leading-none ${valeur.length > 5 ? 'text-[42px]' : 'text-[52px]'}`}>{valeur}</span>
-          <span className="text-[17px] whitespace-nowrap text-encre-2">{unite}</span>
-        </button>
-        {detail}
-      </div>
+      <button type="button" onClick={onClavier} aria-label={`${nom} : ${valeur} ${unite}, saisir au clavier`} className="flex h-12 min-w-0 flex-1 flex-col items-center justify-center">
+        <span className={`chiffres leading-none ${valeur.length > 4 ? 'text-[22px] max-[350px]:text-[18px]' : 'text-[26px]'} ${TONS[ton].texte}`}>{valeur}</span>
+        <span className="mt-0.5 max-w-full truncate text-[12px] leading-none text-encre-2">{unite}</span>
+      </button>
       <Touche icone="plus" nom={`${nom} : plus`} onPas={onPlus ?? (() => {})} inactif={!onPlus} />
     </div>
   )

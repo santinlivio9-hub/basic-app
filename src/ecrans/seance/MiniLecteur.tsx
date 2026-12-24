@@ -5,7 +5,7 @@ import { nbValidees } from '../../domaine/seance.ts'
 import type { Seance } from '../../domaine/types.ts'
 import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
-import { useRepos } from './Repos.tsx'
+import { depuis, useRepos } from './Repos.tsx'
 
 /** Au-dessus des onglets tant qu'une séance est en cours : où j'en suis, le repos, et un appui pour y revenir. */
 export function MiniLecteur({ s }: { s: Seance }) {
@@ -26,10 +26,10 @@ export function MiniLecteur({ s }: { s: Seance }) {
       {s.chrono ? (
         <span className="text-right leading-tight">
           <span className="block text-[13px] text-encre-2">{fini ? 'Repos fini' : 'Repos'}</span>
-          <span role="timer" className="chiffres text-xl text-accent-texte">{minutesSecondes(reste)}</span>
+          <span role="timer" className={`chiffres text-xl ${fini ? 'text-vert' : 'text-bleu'}`}>{fini ? depuis(-reste) : minutesSecondes(reste)}</span>
         </span>
       ) : <Icone nom="haut" className="shrink-0 text-accent-texte" strokeWidth={2.4} />}
-      {s.chrono && !fini && <span className="absolute inset-x-0 bottom-0 h-1 origin-left plein transition-transform duration-250 ease-linear" style={{ transform: `scaleX(${Math.min(1, reste / s.chrono.dureeS)})` }} />}
+      {s.chrono && !fini && <span data-univers="repos" className="absolute inset-x-0 bottom-0 h-1 origin-left plein transition-transform duration-250 ease-linear" style={{ transform: `scaleX(${Math.min(1, reste / s.chrono.dureeS)})` }} />}
     </Link>
   )
 }

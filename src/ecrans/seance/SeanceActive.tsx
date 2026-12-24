@@ -23,14 +23,18 @@ import { jouer } from '../../ui/son.ts'
 import { Clavier, type ChampClavier } from './Clavier.tsx'
 import { FeuilleDisques, FeuilleExercice, FeuilleFin, FeuillePlan, FeuilleReglages, FeuilleRemplacement, FeuilleSerie } from './Feuilles.tsx'
 import { AnnonceRecord, FeuilleRM } from './Record.tsx'
-import { Reglette } from './Reglette.tsx'
-import { Repos } from './Repos.tsx'
+import { Reglette, TONS, type Ton } from './Reglette.tsx'
+import { Lueur, Repos } from './Repos.tsx'
 
 type Panneau = 'plan' | 'ajout' | 'exercice' | 'serie' | 'remplacement' | 'disques' | 'reglages' | 'fin' | 'charge' | 'reps' | 'duree' | 'distance' | 'rm' | null
 /** Un nombre ne se sépare pas de son unité en fin de ligne. */
 const insecable = (t: string) => t.replace(/(\d) (?=kg|fois|rép)/g, '$1\u00a0')
 const AU_CLAVIER: Panneau[] = ['charge', 'reps', 'duree', 'distance']
-const DOCK = 'dock rounded-t-l px-4 pt-4 pb-[calc(env(safe-area-inset-bottom)+12px)]'
+/** Pastille au-dessus du tableau. */
+const PUCE = 'cible flex h-10 shrink-0 items-center touche rounded-full px-3.5 whitespace-nowrap'
+/** Le bouton du bas. */
+const ACTION = 'min-h-[52px] w-full text-[17px]'
+const DOCK = 'dock rounded-t-l px-4 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)]'
 
 export function SeanceActive() {
   // undefined : lecture en cours. null : aucune séance.
@@ -64,7 +68,7 @@ function Bande({ s, actif, onAjouter }: { s: Seance; actif: string; onAjouter: (
   const courante = useRef<HTMLButtonElement>(null)
   useEffect(() => { courante.current?.scrollIntoView({ inline: 'center', block: 'nearest' }) }, [actif])
   return (
-    <nav aria-label="Exercices" className="defile flex shrink-0 gap-2 px-4 pt-3 pb-1">
+    <nav aria-label="Exercices" className="defile flex shrink-0 gap-2 px-4 pt-2 pb-1">
       {s.exercices.map((e, i) => {
         const n = nbValidees(e)
         const part = e.series.length ? n / e.series.length : 0
@@ -72,14 +76,14 @@ function Bande({ s, actif, onAjouter }: { s: Seance; actif: string; onAjouter: (
         const info = d.exercice(e.exerciceId)
         const m = d.machine(e.machineId)
         return (
-          <button key={e.uid} ref={courant ? courante : undefined} type="button" aria-current={courant ? 'step' : undefined} aria-label={`${i + 1}. ${info?.nomFr ?? 'Exercice'}, ${n} séries sur ${e.series.length}`} onClick={() => void agir((x) => ({ ...x, exerciceActif: e.uid }))} className="relative w-[60px] shrink-0">
-            {m ? <VignetteMachine machine={m} muscles={info?.muscles} className={`h-[52px] w-full ${courant ? 'outline-3 -outline-offset-3 outline-encre' : ''}`} /> : <span className="block h-[52px] rounded-m bg-surface-2" />}
+          <button key={e.uid} ref={courant ? courante : undefined} type="button" aria-current={courant ? 'step' : undefined} aria-label={`${i + 1}. ${info?.nomFr ?? 'Exercice'}, ${n} séries sur ${e.series.length}`} onClick={() => void agir((x) => ({ ...x, exerciceActif: e.uid }))} data-univers={part === 1 ? 'valide' : undefined} className="relative w-[54px] shrink-0">
+            {m ? <VignetteMachine machine={m} muscles={info?.muscles} className={`h-[46px] w-full ${courant ? 'outline-3 -outline-offset-3 outline-encre' : ''}`} /> : <span className="block h-[46px] rounded-m bg-surface-2" />}
             {part === 1 && <span className="absolute top-1 right-1 grid size-5 place-items-center rounded-[7px] plein"><Icone nom="valide" taille={14} strokeWidth={3.6} /></span>}
-            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-surface-3"><span className="block h-full rounded-full plein" style={{ width: `${part * 100}%` }} /></span>
+            <span className="mt-1 block h-1 overflow-hidden rounded-full bg-surface-3"><span className="block h-full rounded-full plein" style={{ width: `${part * 100}%` }} /></span>
           </button>
         )
       })}
-      <button type="button" aria-label="Ajouter un exercice" onClick={onAjouter} className="grid h-[52px] w-[60px] shrink-0 place-items-center rounded-m bg-surface text-encre-2 active:bg-surface-2"><Icone nom="plus" /></button>
+      <button type="button" aria-label="Ajouter un exercice" onClick={onAjouter} className="grid h-12 w-[54px] shrink-0 place-items-center rounded-m bg-surface text-encre-2 active:bg-surface-2"><Icone nom="plus" /></button>
     </nav>
   )
 }
@@ -210,19 +214,21 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
   const lire = (t: string) => Number(t.replace(',', '.')) || null
   const champs: ChampClavier[] = mesure === 'charge'
     ? [
-        { id: 'charge', nom: 'Charge', unite: 'kg', valeur: c?.etiquette ?? '', ecrire: (t) => changer({ charge: lire(t) === null && t !== '0' ? null : chargeSaisie(t, crans) }), moins: moinsCharge, plus: plusCharge },
-        { id: 'reps', nom: 'Répétitions', unite: 'rép.', entier: true, valeur: serie?.reps ? String(serie.reps) : '', ecrire: (t) => changer({ reps: lire(t) }), moins: moinsReps, plus: plusReps },
+        { id: 'charge', nom: 'Charge', unite: 'kg', ton: 'orange', valeur: c?.etiquette ?? '', ecrire: (t) => changer({ charge: lire(t) === null && t !== '0' ? null : chargeSaisie(t, crans) }), moins: moinsCharge, plus: plusCharge },
+        { id: 'reps', nom: 'Répétitions', unite: 'rép.', ton: 'violet', entier: true, valeur: serie?.reps ? String(serie.reps) : '', ecrire: (t) => changer({ reps: lire(t) }), moins: moinsReps, plus: plusReps },
       ]
     : [
-        { id: 'duree', nom: 'Durée', unite: mesure === 'cardio' ? 'min' : 's', valeur: serie?.dureeS ? (mesure === 'cardio' ? nombreFr(serie.dureeS / 60, 1) : String(serie.dureeS)) : '', ecrire: (t) => changer({ dureeS: lire(t) && Math.round(lire(t)! * (mesure === 'cardio' ? 60 : 1)) }), moins: moinsDuree, plus: plusDuree },
-        ...(mesure === 'cardio' ? [{ id: 'distance', nom: 'Distance', unite: 'km', valeur: serie?.distanceKm ? nombreFr(serie.distanceKm, 2) : '', ecrire: (t: string) => changer({ distanceKm: lire(t) }), moins: moinsDistance, plus: plusDistance }] : []),
+        { id: 'duree', nom: 'Durée', unite: mesure === 'cardio' ? 'min' : 's', ton: 'orange', valeur: serie?.dureeS ? (mesure === 'cardio' ? nombreFr(serie.dureeS / 60, 1) : String(serie.dureeS)) : '', ecrire: (t) => changer({ dureeS: lire(t) && Math.round(lire(t)! * (mesure === 'cardio' ? 60 : 1)) }), moins: moinsDuree, plus: plusDuree },
+        ...(mesure === 'cardio' ? [{ id: 'distance', nom: 'Distance', unite: 'km', ton: 'violet' as const, valeur: serie?.distanceKm ? nombreFr(serie.distanceKm, 2) : '', ecrire: (t: string) => changer({ distanceKm: lire(t) }), moins: moinsDistance, plus: plusDistance }] : []),
       ]
 
   const rang = nomType(e.series, iSerie)
-  const cellule = (active: boolean, fait: boolean) => `chiffres h-12 w-full rounded-s text-[20px] ${active ? 'creux bg-surface-3' : fait ? '' : 'creux bg-surface-2'}`
+  /** Fait : vert. En cours : la couleur de sa colonne. À venir : en creux. */
+  const cellule = (x: Serie, ton: Ton, p: Panneau) => `cible chiffres h-11 w-full rounded-s text-[18px] leading-none ${x.valideeLe !== null ? 'bg-vert/14' : x.uid === serie?.uid ? `${TONS[ton].fond} ${TONS[ton].texte}` : 'creux bg-surface-2'} ${x.uid === serie?.uid && panneau === p ? 'outline-2 -outline-offset-2 outline-accent' : ''}`
 
   return (
     <>
+      <Lueur chrono={s.chrono} fait={!suivante} />
       <div className="relative flex gap-2 px-4"><MascotteSeance s={s} e={e} record={annonce !== null} prenom={prenom} /><Repos chrono={s.chrono} prevuS={e.reposS} son={d.prefs.son} onRegler={() => ouvrir('exercice')} /></div>
       {!clavier && <Bande s={s} actif={e.uid} onAjouter={() => ouvrir('ajout')} />}
       <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pt-2 pb-3">
@@ -230,28 +236,28 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
           <div className="flex items-start gap-1 pl-1">
             <div className="min-w-0 flex-1 py-0.5">
               {e.supersetId && <p className="flex items-center gap-1.5 text-[15px] font-semibold text-accent-texte"><Icone nom="lien" taille={16} />Supersérie</p>}
-              <h2 className="text-[24px]">{info?.nomFr ?? 'Exercice supprimé'}</h2>
-              <p className="truncate text-[15px] text-encre-2">{machine && machine.nomFr !== info?.nomFr ? machine.nomFr : info?.nomEn}{e.parCote ? ', par côté' : ''}</p>
+              <h2 className="text-[20px] leading-tight">{info?.nomFr ?? 'Exercice supprimé'}</h2>
+              <p className="truncate text-[13px] text-encre-2">{machine && machine.nomFr !== info?.nomFr ? machine.nomFr : info?.nomEn}{e.parCote ? ', par côté' : ''}</p>
             </div>
             <BoutonIcone nu icone="points" nom="Options de l’exercice" onClick={() => ouvrir('exercice')} />
           </div>
 
-          <div className="defile -mx-3 my-2 flex gap-2 px-3">
+          <div className="defile -mx-3 my-1 flex gap-2 px-3 py-1">
             {(rmSerie > 0 || rmMeilleur > 0) && (
-              <button type="button" onClick={() => ouvrir('rm')} aria-label={`1RM estimé : ${nombreFr(rmSerie || rmMeilleur, 0)} kg, voir les charges conseillées`} className="touche flex min-h-12 shrink-0 items-center gap-1.5 rounded-full px-4 whitespace-nowrap"><span className="flex items-baseline gap-1.5">
-                <span className="text-[15px] font-semibold text-or">1RM</span><span className="chiffres text-[24px] leading-none">{nombreFr(rmSerie || rmMeilleur, 0)}</span><span className="text-[15px] text-encre-2">kg</span></span>
+              <button type="button" onClick={() => ouvrir('rm')} aria-label={`1RM estimé : ${nombreFr(rmSerie || rmMeilleur, 0)} kg, voir les charges conseillées`} className={`${PUCE} gap-1.5`}><span className="flex items-baseline gap-1.5">
+                <span className="text-[15px] font-semibold text-or">1RM</span><span className="chiffres text-[19px] leading-none">{nombreFr(rmSerie || rmMeilleur, 0)}</span><span className="text-[15px] text-encre-2">kg</span></span>
                 {rmSerie > rmMeilleur + 0.05 && rmMeilleur > 0 && <Icone nom="haut" taille={16} strokeWidth={3.4} className="text-or" />}
               </button>
             )}
             {machine && machine.reglages.length > 0 && (
-              <button type="button" onClick={() => ouvrir('reglages')} aria-label="Mes réglages sur cette machine" className="flex min-h-12 shrink-0 items-center gap-3 touche rounded-full px-4">
+              <button type="button" onClick={() => ouvrir('reglages')} aria-label="Mes réglages sur cette machine" className={`${PUCE} gap-2.5`}>
                 <Icone nom="reglage" taille={20} />
                 {machine.reglages.some((r) => reglage?.valeurs[r])
-                  ? machine.reglages.filter((r) => reglage?.valeurs[r]).map((r) => <span key={r} className="flex items-baseline gap-1.5 whitespace-nowrap"><span className="text-[15px] text-encre-2">{r}</span><span className="chiffres text-[24px] leading-none">{reglage!.valeurs[r]}</span></span>)
+                  ? machine.reglages.filter((r) => reglage?.valeurs[r]).map((r) => <span key={r} className="flex items-baseline gap-1.5 whitespace-nowrap"><span className="text-[15px] text-encre-2">{r}</span><span className="chiffres text-[19px] leading-none">{reglage!.valeurs[r]}</span></span>)
                   : <span className="text-[15px] font-semibold whitespace-nowrap">Noter mes réglages</span>}
               </button>
             )}
-            <button type="button" aria-label="Machine occupée" onClick={() => ouvrir('remplacement')} className="flex min-h-12 shrink-0 items-center gap-2 touche rounded-full px-4 text-[15px] font-semibold whitespace-nowrap"><Icone nom="echange" taille={20} />Occupée</button>
+            <button type="button" aria-label="Machine occupée" onClick={() => ouvrir('remplacement')} className={`${PUCE} gap-2 text-[15px] font-semibold`}><Icone nom="echange" taille={20} />Occupée</button>
           </div>
 
           {e.note && <button type="button" onClick={() => ouvrir('exercice')} className="mb-1 flex min-h-12 w-full items-center gap-2 px-1 text-left text-[15px] text-encre-2"><Icone nom="note" taille={18} className="shrink-0" />{e.note}</button>}
@@ -260,7 +266,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
             <thead>
               <tr className="text-[13px] text-encre-2 [&>th]:pb-0.5 [&>th]:font-semibold">
                 <th className="w-12">Série</th><th>Avant</th>
-                {mesure === 'charge' ? <><th className="w-[74px]">{assistance ? 'Aide' : 'kg'}</th><th className="w-[62px]">Rép.</th></> : <><th className="w-[74px]">Durée</th><th className="w-[62px]">{mesure === 'cardio' ? 'km' : ''}</th></>}
+                <th className="w-[74px] text-orange">{mesure !== 'charge' ? 'Durée' : assistance ? 'Aide' : 'kg'}</th><th className="w-[62px] text-violet">{mesure === 'charge' ? 'Rép.' : mesure === 'cardio' ? 'km' : ''}</th>
                 <th className="w-12"><span className="sr-only">Valider</span></th>
               </tr>
             </thead>
@@ -273,22 +279,22 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
                 return (
                   <tr key={x.uid} ref={active ? rangee : undefined} aria-current={active ? 'true' : undefined} className="scroll-mt-14 scroll-mb-2 text-center">
                     <th scope="row" className="p-0">
-                      <button type="button" onClick={() => { choisir(x.uid); ouvrir('serie') }} aria-label={`Options de la série ${nom}`} className={`chiffres h-12 w-full rounded-s ${nom.length > 3 ? 'text-[13px]' : 'text-[17px]'} ${active ? 'plein' : 'bg-surface-2'}`}>{nom}{x.cote ? (x.cote === 'gauche' ? ' G' : ' D') : ''}</button>
+                      <button type="button" onClick={() => { choisir(x.uid); ouvrir('serie') }} aria-label={`Options de la série ${nom}`} className={`cible chiffres h-11 w-full rounded-s ${nom.length > 3 ? 'text-[13px]' : 'text-[16px]'} ${fait ? 'bg-vert/14 text-vert' : active ? 'plein' : x.type === 'echauffement' ? 'bg-or/16 text-or' : 'bg-surface-2'}`}>{nom}{x.cote ? (x.cote === 'gauche' ? ' G' : ' D') : ''}</button>
                     </th>
                     <td className="truncate p-0 text-[15px] text-encre-2">{resume(seriePrecedente(e.series, i, passee), mesure)}</td>
                     {mesure === 'charge' ? (
                       <>
-                        <td className="p-0"><button type="button" onClick={() => saisir(x, 'charge')} aria-label={`Série ${nom}, charge ${x.charge?.etiquette ?? 'à saisir'}`} className={`${cellule(active, fait)} ${active && panneau === 'charge' ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}>{x.charge?.etiquette ?? '–'}</button></td>
-                        <td className="p-0"><button type="button" onClick={() => saisir(x, 'reps')} aria-label={`Série ${nom}, ${x.reps ?? 0} répétitions${x.rir != null ? `, ${x.rir} en réserve` : ''}`} className={`${cellule(active, fait)} leading-none ${active && panneau === 'reps' ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}>{x.reps ?? '–'}{x.rir != null && <span className="mt-0.5 block text-[11px] font-semibold text-encre-2">RIR {x.rir}</span>}</button></td>
+                        <td className="p-0"><button type="button" onClick={() => saisir(x, 'charge')} aria-label={`Série ${nom}, charge ${x.charge?.etiquette ?? 'à saisir'}`} className={cellule(x, 'orange', 'charge')}>{x.charge?.etiquette ?? '–'}</button></td>
+                        <td className="p-0"><button type="button" onClick={() => saisir(x, 'reps')} aria-label={`Série ${nom}, ${x.reps ?? 0} répétitions${x.rir != null ? `, ${x.rir} en réserve` : ''}`} className={cellule(x, 'violet', 'reps')}>{x.reps ?? '–'}{x.rir != null && <span className="mt-0.5 block text-[11px] font-semibold text-encre-2">RIR {x.rir}</span>}</button></td>
                       </>
                     ) : (
                       <>
-                        <td className="p-0"><button type="button" onClick={() => saisir(x, 'duree')} aria-label={`Série ${nom}, durée`} className={cellule(active, fait)}>{x.dureeS ? minutesSecondes(x.dureeS) : '–'}</button></td>
-                        <td className="p-0">{mesure === 'cardio' && <button type="button" onClick={() => saisir(x, 'distance')} aria-label={`Série ${nom}, distance`} className={cellule(active, fait)}>{x.distanceKm ? nombreFr(x.distanceKm, 2) : '–'}</button>}</td>
+                        <td className="p-0"><button type="button" onClick={() => saisir(x, 'duree')} aria-label={`Série ${nom}, durée`} className={cellule(x, 'orange', 'duree')}>{x.dureeS ? minutesSecondes(x.dureeS) : '–'}</button></td>
+                        <td className="p-0">{mesure === 'cardio' && <button type="button" onClick={() => saisir(x, 'distance')} aria-label={`Série ${nom}, distance`} className={cellule(x, 'violet', 'distance')}>{x.distanceKm ? nombreFr(x.distanceKm, 2) : '–'}</button>}</td>
                       </>
                     )}
                     <td className="p-0">
-                      <button type="button" data-son={fait || manque(x) ? undefined : 'autre'} data-univers={record ? 'records' : 'muscu'} aria-pressed={fait} aria-label={fait ? `Série ${nom}, validée${record ? ', record' : ''}` : `Série ${nom} : valider`} onClick={() => { if (fait) { choisir(x.uid); void agir((y) => annulerSerie(y, e.uid, x.uid)) } else valider(x) }} className={`grid size-12 place-items-center rounded-[15px] ${fait ? 'plein' : 'border-2 border-surface-3 text-encre-2'} ${fait && Date.now() - x.valideeLe! < 600 ? 'animate-[pulse-valide_240ms_var(--ease-net)]' : ''}`}>{record ? <Icone nom="record" fill="currentColor" /> : <Icone nom="valide" strokeWidth={fait ? 3.2 : 2.2} />}</button>
+                      <button type="button" data-son={fait || manque(x) ? undefined : 'autre'} data-univers={record ? 'records' : 'valide'} aria-pressed={fait} aria-label={fait ? `Série ${nom}, validée${record ? ', record' : ''}` : `Série ${nom} : valider`} onClick={() => { if (fait) { choisir(x.uid); void agir((y) => annulerSerie(y, e.uid, x.uid)) } else valider(x) }} className={`cible grid h-11 w-12 place-items-center rounded-[14px] ${fait ? 'plein' : 'border-2 border-surface-3 text-encre-2'} ${fait && Date.now() - x.valideeLe! < 600 ? 'animate-[pulse-valide_240ms_var(--ease-net)]' : ''}`}>{record ? <Icone nom="record" fill="currentColor" /> : <Icone nom="valide" strokeWidth={fait ? 3.2 : 2.2} />}</button>
                     </td>
                   </tr>
                 )
@@ -309,9 +315,9 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
         ) : (
           <>
             {e.coach && serie?.type === 'normale' && serie.valideeLe === null ? (
-              <p className="mb-2 flex min-h-10 items-center gap-2 px-1 text-[15px] leading-snug text-balance text-encre-2"><Icone nom="couronne" taille={18} className="shrink-0 text-or" /><span><b className="text-encre">Coach</b> : {insecable(e.coach)}</span></p>
+              <p className="mb-2 flex min-h-9 items-center gap-2 px-1 text-[15px] leading-snug text-balance text-encre-2"><Icone nom="couronne" taille={18} className="shrink-0 text-or" /><span><b className="text-encre">Coach</b> : {insecable(e.coach)}</span></p>
             ) : conseil && serie?.type === 'normale' && serie.valideeLe === null && (
-              <div className="mb-2 flex min-h-10 items-center gap-2 px-1 text-[15px] leading-snug text-encre-2">
+              <div className="mb-2 flex min-h-9 items-center gap-2 px-1 text-[15px] leading-snug text-encre-2">
                 <p className="flex-1 text-balance">{insecable(conseil.raison)}</p>
                 {conseil.alternative && !memeCharge(serie.charge, conseil.alternative.charge) && (
                   <Bouton className="shrink-0 bg-surface-2 px-4! text-[15px]" onClick={() => changer({ charge: conseil.alternative!.charge })}>{conseil.alternative.libelle}</Bouton>
@@ -320,47 +326,47 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
             )}
             {serie && mesure === 'charge' && (
               <div className="grid gap-2">
-                <Reglette
-                  nom="Charge" valeur={c?.etiquette ?? '–'} unite={uniteCharge} onMoins={moinsCharge} onPlus={plusCharge} onClavier={() => saisir(serie, 'charge')}
-                  detail={montage && (
-                    <button type="button" onClick={() => ouvrir('disques')} className="-mt-2.5 -mb-1 flex min-h-12 items-center gap-1.5 px-3 text-[15px] text-encre-2">
-                      <Icone nom="disque" taille={16} />{montage.parCote.length ? `par côté : ${montage.parCote.map((x) => nombreFr(x, 2)).join(' + ')}` : 'aucun disque'}
-                    </button>
-                  )}
-                />
-                <Reglette nom="Répétitions" valeur={String(serie.reps ?? '–')} unite={e.parCote ? 'rép. / côté' : 'rép.'} onMoins={moinsReps} onPlus={plusReps} onClavier={() => saisir(serie, 'reps')} />
+                <div className="flex gap-2">
+                  <Reglette nom="Charge" ton="orange" valeur={c?.etiquette ?? '–'} unite={uniteCharge} onMoins={moinsCharge} onPlus={plusCharge} onClavier={() => saisir(serie, 'charge')} />
+                  <Reglette nom="Répétitions" ton="violet" valeur={String(serie.reps ?? '–')} unite={e.parCote ? 'rép. / côté' : 'rép.'} onMoins={moinsReps} onPlus={plusReps} onClavier={() => saisir(serie, 'reps')} />
+                </div>
+                {montage && (
+                  <button type="button" onClick={() => ouvrir('disques')} className="cible mx-auto -my-1 flex h-9 items-center gap-1.5 px-3 text-[15px] text-encre-2">
+                    <Icone nom="disque" taille={16} />{montage.parCote.length ? `par côté : ${montage.parCote.map((x) => nombreFr(x, 2)).join(' + ')}` : 'aucun disque'}
+                  </button>
+                )}
               </div>
             )}
             {serie && mesure !== 'charge' && (
-              <div className="grid gap-2">
-                <Reglette nom="Durée" valeur={minutesSecondes(serie.dureeS ?? 0)} unite={mesure === 'cardio' ? 'min' : 's'} onMoins={moinsDuree} onPlus={plusDuree} onClavier={() => saisir(serie, 'duree')} />
-                {mesure === 'cardio' && <Reglette nom="Distance" valeur={serie.distanceKm ? nombreFr(serie.distanceKm, 2) : '–'} unite="km" onMoins={moinsDistance} onPlus={plusDistance} onClavier={() => saisir(serie, 'distance')} />}
+              <div className="flex gap-2">
+                <Reglette nom="Durée" ton="orange" valeur={minutesSecondes(serie.dureeS ?? 0)} unite={mesure === 'cardio' ? 'min' : 's'} onMoins={moinsDuree} onPlus={plusDuree} onClavier={() => saisir(serie, 'duree')} />
+                {mesure === 'cardio' && <Reglette nom="Distance" ton="violet" valeur={serie.distanceKm ? nombreFr(serie.distanceKm, 2) : '–'} unite="km" onMoins={moinsDistance} onPlus={plusDistance} onClavier={() => saisir(serie, 'distance')} />}
               </div>
             )}
             {d.prefs.rirVisible && mesure === 'charge' && serie && (
-              <div role="group" aria-label="Répétitions en réserve" className="mt-2 flex items-center gap-1">
-                <span className="w-10 text-[15px] text-encre-2">RIR</span>
+              <div role="group" aria-label="Répétitions en réserve" className="mt-2 flex h-10 items-center creux rounded-full bg-surface-2 p-1">
+                <span className="w-12 pl-3 text-[13px] text-encre-2">RIR</span>
                 {[0, 1, 2, 3, 4].map((r) => (
-                  <button key={r} type="button" aria-pressed={serie.rir === r} onClick={() => changer({ rir: serie.rir === r ? null : r })} className={`chiffres min-h-12 flex-1 rounded-s text-lg ${serie.rir === r ? 'plein' : 'touche'}`}>{r}{r === 4 ? '+' : ''}</button>
+                  <button key={r} type="button" aria-pressed={serie.rir === r} onClick={() => changer({ rir: serie.rir === r ? null : r })} className={`cible chiffres h-8 flex-1 rounded-full text-[15px] ${serie.rir === r ? 'plein' : 'text-encre-2'}`}>{r}{r === 4 ? '+' : ''}</button>
                 ))}
               </div>
             )}
 
-            <div className="mt-3">
+            <div className="mt-2.5">
               {serie && serie.valideeLe === null ? (
-                <Bouton variante="principal" className="min-h-[60px] w-full text-xl" data-son={manque(serie) ? undefined : 'autre'} onClick={() => valider(serie)}>
+                <Bouton variante="principal" className={ACTION} data-son={manque(serie) ? undefined : 'autre'} onClick={() => valider(serie)}>
                   {!manque(serie) ? (serie.type === 'echauffement' ? 'Valider l’échauffement' : `Valider la série ${rang}`) : mesure !== 'charge' ? 'Saisir la durée' : serie.charge ? 'Saisir les répétitions' : 'Saisir la charge'}
                 </Bouton>
               ) : serie && choisie && suivante ? (
-                <Bouton className="min-h-[60px] w-full bg-surface-2 text-xl" onClick={() => choisir(null)}>Revenir à la série {nomType(e.series, e.series.indexOf(suivante))}</Bouton>
+                <Bouton className={`${ACTION} bg-surface-2`} onClick={() => choisir(null)}>Revenir à la série {nomType(e.series, e.series.indexOf(suivante))}</Bouton>
               ) : exSuivant ? (
-                <Bouton variante="principal" className="min-h-[60px] w-full text-lg" onClick={() => void agir((x) => ({ ...x, exerciceActif: exSuivant.uid }))}>
+                <Bouton variante="principal" className={ACTION} onClick={() => void agir((x) => ({ ...x, exerciceActif: exSuivant.uid }))}>
                   <span className="min-w-0 truncate">Suivant : {d.exercice(exSuivant.exerciceId)?.nomFr}</span><Icone nom="suivant" strokeWidth={2.6} />
                 </Bouton>
               ) : (
                 <div className="grid grid-cols-2 gap-2">
-                  <Bouton className="min-h-[60px] bg-surface-2 text-lg" icone="plus" onClick={() => ouvrir('ajout')}>Exercice</Bouton>
-                  <Bouton variante="principal" className="min-h-[60px] text-lg" onClick={() => ouvrir('fin')}>Terminer</Bouton>
+                  <Bouton className={`${ACTION} bg-surface-2`} icone="plus" onClick={() => ouvrir('ajout')}>Exercice</Bouton>
+                  <Bouton variante="principal" className={ACTION} onClick={() => ouvrir('fin')}>Terminer</Bouton>
                 </div>
               )}
             </div>

@@ -1,11 +1,13 @@
 import { useState } from 'react'
 import { BoutonIcone, Bouton } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
+import { TONS, type Ton } from './Reglette.tsx'
 
 export interface ChampClavier {
   id: string
   nom: string
   unite: string
+  ton: Ton
   /** Valeur enregistrée, telle qu'on l'affiche. */
   valeur: string
   entier?: boolean
@@ -38,7 +40,7 @@ export function Clavier({ champs, actif, choisir, action, onAction, onFermer }: 
           return (
             <button key={x.id} type="button" aria-pressed={on} onClick={() => { setFrappe(null); choisir(x.id) }} className={`flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center creux rounded-m bg-surface-2 leading-none ${on ? 'outline-2 -outline-offset-2 outline-accent' : ''}`}>
               <span className="text-[13px] font-semibold text-encre-2">{x.nom}</span>
-              <span aria-live={on ? 'polite' : undefined} className="mt-1 max-w-full truncate"><span className="chiffres text-[28px]">{(on && frappe !== null ? frappe : x.valeur) || '–'}</span> <span className="text-[13px] text-encre-2">{x.unite}</span></span>
+              <span aria-live={on ? 'polite' : undefined} className="mt-1 max-w-full truncate"><span className={`chiffres text-[28px] ${on ? TONS[x.ton].texte : ''}`}>{(on && frappe !== null ? frappe : x.valeur) || '–'}</span> <span className="text-[13px] text-encre-2">{x.unite}</span></span>
             </button>
           )
         })}

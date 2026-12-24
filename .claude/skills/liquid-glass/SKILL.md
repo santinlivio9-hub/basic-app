@@ -21,6 +21,7 @@ Flouter partout rend tout laiteux et ralentit l'iPhone. Du verre sur du verre de
 
 - Boutons en pilule, 48 px au moins, action principale en bas. Sous le doigt : réponse en 60 ms, le bouton gonfle un peu et s'éclaire, retour en ressort.
 - Une seule carte vedette par écran.
+- Écran dense (séance, saisie) : boutons dessinés à 40 ou 44 px, zone tactile étendue à 48 px, une seule couleur pleine (l'action principale), les autres en texte coloré sur leur propre ton à 15 %. Une couleur par rôle : valeur 1, valeur 2, fait, en attente.
 - Une couleur par univers de l'appli, posée par une variable `--accent` sur le conteneur. Texte sombre sur les aplats d'accent clairs.
 - Repères : une icône dessinée, dans une pastille à la couleur de son sujet, devant chaque ligne sans image. Jamais d'emoji. La couleur ne porte jamais seule une information.
 - Contraste AA mesuré sur le fond réel, en clair **et** en sombre. Le mode clair demande ses propres arêtes et ombres, pas une inversion.

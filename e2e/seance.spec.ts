@@ -93,6 +93,32 @@ test('un record s’annonce dès la série validée, avec le 1RM en direct', asy
   await expect(page.getByRole('link', { name: /Développé couché/ })).toContainText('102,5')
 })
 
+test('la couleur dit où on en est, et les petits boutons gardent une grande zone tactile', async ({ page }) => {
+  await nouvelleRoutine(page, 'Couleurs', [['leg curl', /^Leg curl/]])
+  await bouton(page, 'Démarrer').click()
+  const html = page.locator('html')
+  await expect(html).toHaveAttribute('data-lueur', 'effort')
+  await saisirCharge(page, '40')
+  await bouton(page, 'Valider la série 1').click()
+  await expect(html).toHaveAttribute('data-lueur', 'repos')
+  // Dessinés plus petits, ces boutons répondent quand même sur 48 px de haut.
+  for (const nom of [/^Passer le repos/, 'Série 2 : valider', 'Machine occupée', 'Charge : plus']) {
+    expect(await page.getByRole('button', { name: nom }).evaluate((e) => {
+      e.scrollIntoView({ block: 'nearest', inline: 'center' })
+      const r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2
+      return [-23, 23].every((d) => e.contains(document.elementFromPoint(x, y + d)))
+    }), String(nom)).toBe(true)
+  }
+  await page.getByRole('button', { name: /^Passer le repos/ }).click()
+  await expect(html).toHaveAttribute('data-lueur', 'effort')
+  await bouton(page, 'Valider la série 2').click()
+  await bouton(page, 'Valider la série 3').click()
+  await expect(html).toHaveAttribute('data-lueur', 'fait')
+  // Hors de la séance, la page reprend la lumière de son univers.
+  await bouton(page, 'Réduire la séance').click()
+  await expect(html).not.toHaveAttribute('data-lueur', /./)
+})
+
 test('fermer l’appli en pleine séance, puis reprendre au même endroit', async ({ context, page }) => {
   await nouvelleRoutine(page, 'Coupure', [['presse a cuisses', /^Presse à cuisses/], ['leg curl', /^Leg curl/]])
   await bouton(page, 'Démarrer').click()

@@ -52,7 +52,7 @@ await Promise.all(['sombre', 'clair'].map(async (theme) => {
   const aller = async (h) => { await p.goto(`${URL}#${h}`); await p.waitForLoadState('networkidle'); await p.waitForTimeout(120) }
   // Au passage, signale les zones tactiles de moins de 48 px.
   const mesurer = async (nom) => {
-    const petits = await p.evaluate(() => [...document.querySelectorAll('button, a, [role=switch], [role=radio], summary, input:not(.sr-only), textarea')].filter((e) => e.checkVisibility()).map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ r }) => r.width > 0 && (r.height < 47.5 || r.width < 43.5)).map(({ e, r }) => `${(e.ariaLabel ?? e.textContent).trim().slice(0, 40)} ${Math.round(r.width)}×${Math.round(r.height)}`))
+    const petits = await p.evaluate(() => [...document.querySelectorAll('button, a, [role=switch], [role=radio], summary, input:not(.sr-only), textarea')].filter((e) => e.checkVisibility()).map((e) => ({ e, r: e.getBoundingClientRect() })).filter(({ e, r }) => r.width > 0 && ((e.classList.contains('cible') ? Math.max(48, r.height) : r.height) < 47.5 || r.width < 43.5)).map(({ e, r }) => `${(e.ariaLabel ?? e.textContent).trim().slice(0, 40)} ${Math.round(r.width)}×${Math.round(r.height)}`))
     for (const x of petits) if (!vus.has(x)) { vus.add(x); if (theme === 'sombre') console.log('PETIT', nom, x) }
   }
   const vus = new Set()

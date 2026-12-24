@@ -50,7 +50,7 @@ export function MascotteSeance({ s, e, record, prenom }: { s: Seance; e: Exercic
   const texte = tirer(PENDANT[quoi], m.ton, m.perso, { prenom, resteseries: ici ? `${ici} série${ici > 1 ? 's' : ''}` : null }, graineDe(s.id + cle + m.ton + m.perso))
   return (
     <>
-      <button type="button" aria-label={`Parler à ${nom}`} onClick={() => void nav('/mascotte')} className="touche size-14 shrink-0 overflow-hidden rounded-full"><Tete className="size-full" /></button>
+      <button type="button" aria-label={`Parler à ${nom}`} onClick={() => void nav('/mascotte')} className="touche size-12 shrink-0 overflow-hidden rounded-full"><Tete className="size-full" /></button>
       <div aria-live="polite" className="pointer-events-none absolute inset-x-4 top-[calc(100%+10px)] z-20">
         {vue !== cle && <p key={cle} className="bulle w-fit max-w-full origin-top-left animate-[bulle_200ms_var(--ease-net)] bg-surface-3! px-4 py-3 text-[17px] leading-snug font-semibold shadow-[0_14px_30px_-6px_var(--ombre)] before:absolute before:-top-[9px] before:left-5 before:h-3 before:w-5 before:bg-surface-3 before:content-[''] before:[clip-path:polygon(35%_0,100%_100%,0_100%)]">{texte}</p>}
       </div>
