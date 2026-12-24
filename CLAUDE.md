@@ -18,9 +18,13 @@ Appli de suivi de musculation, PWA iPhone, en français, hors ligne, avec un com
 - `npm run captures3d` : face, profil et trois quarts de chaque machine 3D, départ et arrivée, dans `captures/3d/`
 
 ## Publication
-- Toujours par `npm run mettre-en-ligne` : il lance `publier` (vérifie, construit, teste, pousse seulement si tout passe), attend l'action GitHub « Vérifier et publier », puis lit la version sur le vrai site. Ne rien annoncer avant « EN LIGNE ».
+- Deux applis sur le même site : **Rato Track** (branche `main`, celle des potes de Livio) et **Rato Test** (`admin/test/`, celle où il essaie). Décision de Livio : rien n'arrive dans Rato Track sans son « oui » pour cette version.
+- Étape terminée : `npm run mettre-en-test`. Il vérifie, construit, teste, pousse la branche, lance l'action GitHub « Vérifier et publier », lit la version de test et contrôle que Rato Track n'a pas bougé. Ne rien annoncer avant « EN TEST ».
+- Après son « oui » : `npm run mettre-en-ligne -- --accord`. Il refuse un commit qui n'est pas celui de l'appli de test. Grouper les changements : une mise à jour de Rato Track dérange tout le monde. Ne rien annoncer avant « EN LIGNE ».
+- `scripts/assembler.mjs` reconstruit Rato Track à chaque publication du test et s'arrête si un seul fichier diffère de ceux en ligne. La construction doit donc rester reproductible : ni date du jour ni hasard dans les fichiers produits.
+- Rato Test : même code avec `ESSAI` (`src/essai.ts`), ses noms de stockage (`nomLocal`), ses icônes (`essai/icones/`, refaites par `npm run icones`). En ligne, elle lit et n'écrit jamais : tout nouvel appel est bloqué tant qu'il n'est pas dans `lectureSeule`. Elle partage la vraie base Supabase : une migration ou une fonction en ligne doit rester compatible avec le Rato Track en place.
 - Méthodes détaillées dans `.claude/skills/` : personnages, machines, répliques, Liquid Glass, vérification, vitesse, publication, administration. Les tenir à jour quand une règle change.
-- Push sur `main` autorisé à chaque étape terminée, uniquement si `verifier`, `build` et `e2e` passent.
+- Push sur `main` seulement par `mettre-en-ligne`, avec l'accord de Livio et si `verifier`, `build` et `e2e` passent. Tout push sur `main` coupe le site une à deux minutes pour qui n'a pas l'appli.
 - Jamais de force push.
 - Dépôt public : jamais d'export Hevy, de sauvegarde, de photo, de nom de club ou d'autre donnée personnelle. Les exemples de test sont inventés.
 
@@ -48,7 +52,7 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 
 ## Mise à jour de l'appli
 - `src/ui/nouveaute.ts` enregistre le service worker et cherche une version : à l'ouverture, au retour dans l'appli, au changement d'écran, au retour du réseau, toutes les 3 min. Le bandeau s'affiche dès le téléchargement, jamais pendant la séance ; rien ne s'installe sans appui.
-- La version (date de construction et commit) est dans les réglages : la donner avec le lien à chaque publication.
+- La version (date et commit du code) est dans les réglages : la donner avec le lien à chaque publication.
 
 ## Compte et synchronisation
 - Seul `src/compte/serveur.ts` parle au réseau. `src/db/suivi.ts` note chaque écriture dans `attente`, dans la même transaction ; `src/db/synchro.ts` reçoit puis envoie. La ligne la plus récente gagne.

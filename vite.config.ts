@@ -1,5 +1,6 @@
 import { execSync } from 'node:child_process'
-import { cpSync, readFileSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Plugin } from 'vite'
 import { defineConfig } from 'vitest/config'
@@ -24,17 +25,25 @@ const version = `${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'lo
 /** `version.txt` dit au monde extérieur (scripts de publication) quel commit est en ligne. */
 const versionLisible = (): Plugin => ({ name: 'version-lisible', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.txt', source: `${commit.slice(0, 7)}\n` }) } })
 
-/** Pose le nom, les icônes et les clés de stockage de l'appli de test. */
+/**
+ * Fichiers publics de l'appli de test : ceux de l'appli, avec ses icônes et son nom par-dessus. À faire avant la construction :
+ * une icône changée après aurait deux empreintes dans le service worker, qui ne garderait alors plus rien hors ligne.
+ */
+function publicEssai(): string {
+  const d = mkdtempSync(join(tmpdir(), 'rato-public-')), m = join(d, 'admin/admin.webmanifest')
+  process.on('exit', () => { rmSync(d, { recursive: true, force: true }) })
+  cpSync('public', d, { recursive: true })
+  cpSync('essai/icones', join(d, 'icones'), { recursive: true })
+  writeFileSync(m, readFileSync(m, 'utf8').replace('"Rato Track, administration"', '"Rato Track, administration de test"').replace('"Rato Admin"', '"Admin Test"'))
+  return d
+}
+
+/** Pose le nom et les clés de stockage de l'appli de test dans ses pages. */
 const habillerEssai = (): Plugin => ({
   name: 'appli-de-test',
   enforce: 'post',
   transformIndexHtml: (html) => html.replaceAll('content="Rato Track"', 'content="Rato Test"').replaceAll('content="Rato Admin"', 'content="Admin Test"')
     .replace('<title>', '<title>Test · ').replaceAll("'fonte-theme'", "'fonte-theme-essai'"),
-  writeBundle({ dir }) {
-    cpSync('essai/icones', join(dir!, 'icones'), { recursive: true })
-    const m = join(dir!, 'admin/admin.webmanifest')
-    writeFileSync(m, readFileSync(m, 'utf8').replace('"Rato Track, administration"', '"Rato Track, administration de test"').replace('"Rato Admin"', '"Admin Test"'))
-  },
 })
 
 /**
@@ -49,6 +58,7 @@ const manifesteAdmin = (): Plugin => ({
 
 export default defineConfig({
   base,
+  ...(ESSAI && { publicDir: publicEssai() }),
   define: { __VERSION__: JSON.stringify(version), __ESSAI__: JSON.stringify(ESSAI) },
   plugins: [
     react(),
