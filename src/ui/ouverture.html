@@ -41,7 +41,8 @@
       // Pas pendant une séance : l'iPhone relance l'appli entre deux séries, il ne faut pas la faire attendre. Ni dans les tests.
       try { sans = sans || localStorage.getItem('fonte-encours') === '1' || localStorage.getItem('fonte-accueil') === 'vu' } catch (e) {}
       if (sans) return o.remove()
-      var partir = function () { o.className = 'fin'; setTimeout(function () { o.remove() }, 230) }
+      // « Quoi de neuf » attend ce signal (App.tsx).
+      var partir = function () { o.className = 'fin'; setTimeout(function () { if (o.isConnected) { o.remove(); dispatchEvent(new Event('ouverture-finie')) } }, 230) }
       var guetter = function () { if (document.querySelector('#racine h1, #racine h2, #racine p')) partir(); else setTimeout(guetter, 40) }
       setTimeout(guetter, 1240)
       // L'appli met trop longtemps : on montre où elle en est plutôt qu'un logo figé.

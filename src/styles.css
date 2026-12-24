@@ -101,10 +101,10 @@
 [data-univers='records'] { --accent-clair: #fff0a8; --accent: #ffcb45; --accent-fonce: #f0a010; --sur-accent: #1f1400; --tranche: #855800; --accent-texte: var(--or); --lueur-1: #7a5200; --lueur-2: #2b1c06; }
 [data-univers='amis'] { --accent-clair: #ddc9ff; --accent: #ba8dff; --accent-fonce: #9b6cf2; --sur-accent: #150828; --tranche: #452694; --accent-texte: var(--violet); --lueur-1: #48298f; --lueur-2: #1a1130; }
 :root[data-theme='clair'], [data-theme='clair'] [data-univers='muscu'] { --lueur-1: #ffc794; --lueur-2: #ffeedd; }
-:root[data-theme='clair'][data-univers='nutrition'] { --lueur-1: #a5efcb; --lueur-2: #e6f9ec; }
-:root[data-theme='clair'][data-univers='suivi'] { --lueur-1: #b4d5ff; --lueur-2: #eaf2fd; }
-:root[data-theme='clair'][data-univers='records'] { --lueur-1: #ffe28f; --lueur-2: #fff5d8; }
-:root[data-theme='clair'][data-univers='amis'] { --lueur-1: #d9c8ff; --lueur-2: #f3edff; }
+:root[data-theme='clair'][data-univers='nutrition'], [data-theme='clair'] dialog[data-univers='nutrition'] { --lueur-1: #a5efcb; --lueur-2: #e6f9ec; }
+:root[data-theme='clair'][data-univers='suivi'], [data-theme='clair'] dialog[data-univers='suivi'] { --lueur-1: #b4d5ff; --lueur-2: #eaf2fd; }
+:root[data-theme='clair'][data-univers='records'], [data-theme='clair'] dialog[data-univers='records'] { --lueur-1: #ffe28f; --lueur-2: #fff5d8; }
+:root[data-theme='clair'][data-univers='amis'], [data-theme='clair'] dialog[data-univers='amis'] { --lueur-1: #d9c8ff; --lueur-2: #f3edff; }
 /* Pendant la séance, la lumière suit l'état : bleue au repos, verte quand toutes les séries sont faites (`Lueur`, dans `seance/Repos.tsx`). */
 :root[data-lueur='repos'] { --lueur-1: #15407a; --lueur-2: #0c1d38; }
 :root[data-lueur='fait'] { --lueur-1: #0b5a3d; --lueur-2: #04281b; }

@@ -15,6 +15,7 @@ import { EntretienAmis } from './amis/EntretienAmis.tsx'
 import { nomLocal } from './essai.ts'
 import { EntretienPortraits } from './mascotte/Portrait.tsx'
 import { useMaintenant } from './ui/hooks.ts'
+import { aLire, derniereLue, toutLu } from './ui/nouveautes.ts'
 import { MiseAJour } from './ui/MiseAJour.tsx'
 import { BarreOnglets } from './ui/BarreOnglets.tsx'
 import { annoncer, Annonces } from './ui/Annonces.tsx'
@@ -28,6 +29,7 @@ const auCalme = (f: () => void) => (window.requestIdleCallback ? window.requestI
 const prechauffer = () => { const f = aVenir.shift(); if (f) void f().catch(() => {}).then(() => auCalme(prechauffer)) }
 
 const Bienvenue = lazy(() => import('./ecrans/compte/Bienvenue.tsx'))
+const QuoiDeNeuf = lazy(() => import('./ui/QuoiDeNeuf.tsx'))
 const MdpProvisoire = lazy(() => import('./ecrans/compte/Entrer.tsx'))
 const Progres = bientot(() => import('./ecrans/progres/Progres.tsx'))
 const Manger = bientot(() => import('./ecrans/manger/Manger.tsx'))
@@ -125,15 +127,34 @@ function CopiesAuto() {
 /** Les tests et les captures passent l'accueil avec cette marque ; personne d'autre ne la pose. */
 const sansAccueil = () => { try { return localStorage.getItem('fonte-accueil') === 'vu' } catch { return false } }
 
+/** « Quoi de neuf », une fois par version : à l'accueil, l'animation d'ouverture finie, jamais pendant une séance. */
+function Nouveautes() {
+  const [liste, setListe] = useState(() => aLire(derniereLue()))
+  const [ouverte, setOuverte] = useState(() => !document.getElementById('ouverture'))
+  const encours = useLiveQuery(async () => !!(await seanceEnCours()))
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const f = () => setOuverte(true)
+    addEventListener('ouverture-finie', f)
+    if (!document.getElementById('ouverture')) f()
+    return () => removeEventListener('ouverture-finie', f)
+  }, [])
+  if (!liste.length || !ouverte || encours !== false || pathname !== '/') return null
+  return <Suspense fallback={null}><QuoiDeNeuf liste={liste} onFermer={() => { toutLu(); setListe([]) }} /></Suspense>
+}
+
 /** Ce qui passe avant l'appli : l'accueil de la première ouverture, et un mot de passe provisoire à changer. */
 function Portes({ children }: { children: ReactNode }) {
   const { accueilVu } = useDonnees().prefs
   const [saute] = useState(sansAccueil)
   const c = useLiveQuery(async () => (await db.compte.get('compte')) ?? null)
+  // Première ouverture : tout est nouveau, il n'y a rien à annoncer.
+  useEffect(() => { if (!accueilVu) toutLu() }, [accueilVu])
   useEffect(() => { const t = setTimeout(() => auCalme(prechauffer), 1500); return () => clearTimeout(t) }, [])
   if (c === undefined) return accueilVu || saute ? children : null
   if (c?.connecte && c.fiche?.provisoire) return <MdpProvisoire c={c} />
-  return accueilVu || saute ? children : <Bienvenue compte={c} />
+  if (saute) return children
+  return accueilVu ? <>{children}<Nouveautes /></> : <Bienvenue compte={c} />
 }
 
 function Theme() {
