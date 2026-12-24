@@ -61,6 +61,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     if (d.length) { console.error(`ARRÊT : ${d.length} fichiers sur ${total} diffèrent de l'appli en ligne (${d.slice(0, 5).join(', ')}). Rien n'est publié.`); process.exit(1) }
     console.log(`Appli ${avant} : ${total} fichiers identiques à ceux en ligne, aucune mise à jour proposée.`)
   } else console.log(`Appli : ${avant || 'site en cours de publication'} → ${appli.slice(0, 7)}`)
+  // Un commit d'avant l'appli de test écrirait dans la base de l'appli : pas d'appli de test pour lui.
+  if (!git('ls-tree', '--name-only', essai, 'src/essai.ts')) { console.log('Test : aucun, ce commit ne le permet pas.'); process.exit(0) }
   const t = mkdtempSync(join(tmpdir(), 'rato-test-'))
   construire(essai, `/${depot}/${CHEMIN_ESSAI}`, t, true)
   cpSync(t, join(sortie, CHEMIN_ESSAI), { recursive: true })
