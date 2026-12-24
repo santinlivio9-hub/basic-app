@@ -39,5 +39,7 @@ test('garde-robe : une tenue, un chapeau, annuler, garder la tenue', async ({ pa
   await expect(page.getByRole('button', { name: 'Jour de jambes', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Terminé' }).click()
   await expect(page.getByRole('region', { name: 'Mon compagnon' })).toBeVisible()
+  // Les images suivent la nouvelle tenue sans rouvrir l'appli.
+  await expect(page.locator('img[src^="blob:"]').first()).toBeVisible({ timeout: 20_000 })
   expect(erreurs).toEqual([])
 })

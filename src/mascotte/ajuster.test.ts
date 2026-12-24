@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { gunzipSync } from 'node:zlib'
 import type { BufferGeometry } from 'three'
 import { describe, expect, it } from 'vitest'
-import { ajuster, bras, Relief, type Morceau3 } from './ajuster.ts'
+import { ajuster, ajusterEnDouceur, bras, Relief, type Morceau3 } from './ajuster.ts'
 import { article, RAYONS } from './garderobe.ts'
 import { decoder } from './lecture.ts'
 
@@ -49,5 +49,13 @@ describe('habits superposés', () => {
     const p = porter({ hauts: 'tshirt-blanc' })
     expect(p.peau).toBe(lire('corps'))
     expect(p.de('hauts')[0]).toBe(lire('tshirt'))
+  })
+  it('par tranches, le résultat est le même, et une tenue déjà vue ne se recalcule pas', async () => {
+    const p: Morceau3[] = (['hauts:costume-bleu', 'bas:costume-bas', 'chaussures:rangers-noires']).flatMap((x) => { const [r, id] = x.split(':') as ['hauts', string]; return article(r, id).l.map((m) => ({ rayon: r, f: m.f, g: lire(m.f) })) })
+    const d = ajuster(lire('corps'), p), t = await ajusterEnDouceur(lire('corps'), p)
+    const points = (g: BufferGeometry) => Array.from(g.getAttribute('position').array)
+    expect(points(t.peau)).toEqual(points(d.peau))
+    expect(t.pieces.map(points)).toEqual(d.pieces.map(points))
+    expect(await ajusterEnDouceur(lire('corps'), p.map((x) => ({ ...x })))).toBe(t)
   })
 })

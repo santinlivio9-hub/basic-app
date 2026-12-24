@@ -1,8 +1,9 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router'
 import { db } from '../db/base.ts'
 import { useDonnees } from '../db/donnees.tsx'
+import type { Portrait as PortraitGarde } from '../db/types.ts'
 import { LOOK_DEFAUT, RAYONS, type Habits, type Perso, type Rayon } from './garderobe.ts'
 import type { Humeur } from './poses.ts'
 import type { Plan } from './studio.ts'
@@ -13,7 +14,16 @@ export const imageDefaut = (perso: Perso, humeur: Photo) => `${import.meta.env.B
 
 type Photo = Humeur | 'tete' | 'pied'
 
-let images: { cle: string; urls: Map<string, string> } = { cle: '', urls: new Map() }
+/** Une adresse par image gardée ; l'ancienne est libérée une fois la nouvelle à l'écran. */
+const urls = new Map<string, { cle: string; url: string }>()
+function adresse(p: PortraitGarde): string {
+  const a = urls.get(p.id)
+  if (a?.cle === p.cle) return a.url
+  if (a) setTimeout(() => URL.revokeObjectURL(a.url), 2000)
+  const url = URL.createObjectURL(p.image)
+  urls.set(p.id, { cle: p.cle, url })
+  return url
+}
 
 /** Refait les images quand la tenue a changé, une fois l'écran au calme. Jamais au démarrage de l'appli, ni pendant une séance. */
 export function EntretienPortraits() {
@@ -22,31 +32,31 @@ export function EntretienPortraits() {
   const h = habits[perso]
   const cle = cleTenue(perso, h)
   const occupe = pathname.startsWith('/mascotte') || pathname === '/seance'
+  // En sortant de la garde-robe, la 3D est encore prête : les photos peuvent suivre aussitôt.
+  const chaude = useRef(false)
   useEffect(() => {
+    if (pathname.startsWith('/mascotte')) chaude.current = true
     if (occupe || cle === cleTenue(perso, LOOK_DEFAUT[perso].habits)) return
     const t = setTimeout(() => void (async () => {
-      if ((await db.portraits.where('perso').equals(perso).first())?.cle === cle) return
+      chaude.current = false
       // Sans 3D, les images d'origine restent : rien à signaler.
       try { await (await import('./images.ts')).refaireImages(cle, perso, h) } catch { /* nouvel essai au prochain écran */ }
-    })(), 1500)
+    })(), chaude.current ? 350 : 1500)
     return () => clearTimeout(t)
   }, [cle, occupe, perso, h, pathname])
   return null
 }
 
-/** Adresses des images de la tenue du moment. Celles d'origine servent tant que les nouvelles ne sont pas faites. */
+/** Adresses des images de la tenue du moment. Tant qu'une nouvelle n'est pas faite, la précédente reste ; sinon, celle d'origine. */
 function useImages(): (h: Photo) => string {
   const { perso, habits } = useDonnees().mascotte
-  const cle = cleTenue(perso, habits[perso])
-  const defaut = cle === cleTenue(perso, LOOK_DEFAUT[perso].habits)
+  const defaut = cleTenue(perso, habits[perso]) === cleTenue(perso, LOOK_DEFAUT[perso].habits)
   const l = useLiveQuery(async () => (defaut ? [] : db.portraits.where('perso').equals(perso).toArray()), [defaut, perso])
-  const bonnes = l?.length && l[0]!.cle === cle ? l : null
-  if (bonnes && images.cle !== cle) {
-    const vieilles = [...images.urls.values()]
-    setTimeout(() => vieilles.forEach((u) => URL.revokeObjectURL(u)), 2000)
-    images = { cle, urls: new Map(bonnes.map((p) => [p.humeur, URL.createObjectURL(p.image)])) }
+  return (h) => {
+    if (defaut) return imageDefaut(perso, h)
+    const p = l?.find((x) => x.perso === perso && x.humeur === h)
+    return p ? adresse(p) : (l ? undefined : urls.get(`${perso}-${h}`)?.url) ?? imageDefaut(perso, h)
   }
-  return (h) => (!defaut && images.cle === cle && images.urls.get(h)) || imageDefaut(perso, h)
 }
 
 /** La mascotte en image : légère, jamais de 3D. Elle respire, et rebondit quand son humeur change. */

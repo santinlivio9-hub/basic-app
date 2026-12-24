@@ -105,7 +105,8 @@ function Deroule({ s, avantFin }: { s: Seance; avantFin: () => void }) {
   const e = s.exercices.find((x) => x.uid === s.exerciceActif) ?? s.exercices[0]
   const fermer = () => ouvrir(null)
   return (
-    <div className="mx-auto flex h-dvh max-w-[640px] animate-[monte_240ms_var(--ease-net)] flex-col pt-[env(safe-area-inset-top)]">
+    // Ancré aux quatre bords : sur iPhone, `100dvh` s'arrête 11 points trop haut une fois l'appli installée.
+    <div className="fixed inset-0 mx-auto flex max-w-[640px] animate-[monte_240ms_var(--ease-net)] flex-col pt-[env(safe-area-inset-top)]">
       <Entete s={s} ouvrir={ouvrir} />
       {e ? (
         <Exercice key={e.uid} s={s} e={e} panneau={panneau} ouvrir={ouvrir} />
@@ -155,7 +156,7 @@ function Exercice({ s, e, panneau, ouvrir }: { s: Seance; e: ExerciceSeance; pan
   const clavier = AU_CLAVIER.includes(panneau) && !!serie
 
   // La série active reste toujours visible au-dessus des commandes, clavier ouvert ou non.
-  useEffect(() => { rangee.current?.scrollIntoView({ block: 'nearest' }) }, [clavier, serie?.uid])
+  useEffect(() => { rangee.current?.scrollIntoView({ block: 'nearest' }) }, [clavier, serie?.uid, !!conseil])
 
   // Une fonction part de la valeur enregistrée, pas de celle affichée : deux appuis rapprochés comptent bien pour deux.
   const changer = (patch: Partial<Serie> | ((a: Serie) => Partial<Serie>)) => {

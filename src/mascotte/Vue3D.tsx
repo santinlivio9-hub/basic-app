@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react'
-import { PerspectiveCamera, Scene, Vector3 } from 'three'
-import { prendreMoteur, rendreMoteur, type Moteur } from '../scene3d/moteur.ts'
+import { PerspectiveCamera, Vector3 } from 'three'
+import { rendreMoteur } from '../scene3d/moteur.ts'
 import { sommet, type Look } from './garderobe.ts'
-import { Mascotte } from './mascotte.ts'
+import { plateauCommun, type Plateau, type Prevu } from './plateau.ts'
 import type { NomPose, NomVisage } from './poses.ts'
-import { allumer, cadrerPlan, CHAMP, type Plan } from './studio.ts'
+import { cadrerPlan, CHAMP, type Plan } from './studio.ts'
+
+const calme = () => matchMedia('(prefers-reduced-motion: reduce)').matches
 
 interface Props {
   look: Look
@@ -22,27 +24,15 @@ interface Props {
   onPret?: () => void
   onEchec: () => void
   capture?: (f: () => Promise<Blob | null>) => void
-}
-
-interface Studio { scene: Scene; masc: Mascotte }
-/** La mascotte et ses lumières restent dans le moteur commun : de la discussion à la garde-robe, rien n'est à refaire. */
-const studios = new WeakMap<Moteur, Studio>()
-function studioDe(e: Moteur): Studio {
-  let s = studios.get(e)
-  if (!s) {
-    const scene = new Scene(), eteindre = allumer(scene, e.r), masc = new Mascotte()
-    scene.add(masc.groupe)
-    studios.set(e, (s = { scene, masc }))
-    e.fins.add(() => { masc.liberer(); eteindre() })
-  }
-  return s
+  /** Articles qu'on risque d'essayer : leurs tissus se préparent en attendant. */
+  prevoir?: Prevu[]
 }
 
 /** La mascotte en 3D. Un doigt la fait tourner, un appui la fait réagir. S'arrête quand la page est cachée. */
 export default function Vue3D(p: Props) {
   const boite = useRef<HTMLDivElement>(null)
   const props = useRef(p)
-  const m = useRef<Mascotte | null>(null)
+  const scene3d = useRef<{ plateau: Plateau; camera: PerspectiveCamera } | null>(null)
   const redessiner = useRef(() => {})
   const tourner = useRef(() => {})
   const [pret, setPret] = useState(false)
@@ -50,16 +40,16 @@ export default function Vue3D(p: Props) {
 
   useEffect(() => {
     const b = boite.current!
-    let e: Moteur
-    try { e = prendreMoteur() } catch { props.current.onEchec(); return }
-    const { r } = e, { scene, masc } = studioDe(e)
+    let commun: ReturnType<typeof plateauCommun>
+    try { commun = plateauCommun() } catch { props.current.onEchec(); return }
+    const { e: { r }, plateau } = commun, { scene } = plateau
     r.domElement.className = 'block size-full touch-pan-y'
     r.setClearColor('#000000', 0)
-    const fixe = matchMedia('(prefers-reduced-motion: reduce)').matches
+    const fixe = calme()
     const c = new PerspectiveCamera(CHAMP, 1, 0.1, 20)
     let vivant = true, image = 0, avant = performance.now(), t = 0, az = 0, elan = 0, reste = 0, vise = cadrerPlan(c, props.current.plan, 0, 1, sommet(props.current.look.habits)), habille = false, lent = 0, dpr = Math.min(2, devicePixelRatio)
     const but = new PerspectiveCamera(CHAMP, 1, 0.1, 20), regardCam = vise.clone()
-    m.current = masc
+    scene3d.current = { plateau, camera: c }
     b.append(r.domElement)
 
     const tailler = () => {
@@ -78,7 +68,7 @@ export default function Vue3D(p: Props) {
       regardCam.lerp(vise, f)
       c.lookAt(regardCam)
       c.updateProjectionMatrix()
-      masc.groupe.rotation.y = az
+      plateau.masc.groupe.rotation.y = az
       r.render(scene, c)
     }
     const boucle = (n: number) => {
@@ -93,15 +83,15 @@ export default function Vue3D(p: Props) {
       if (!appui && reste <= 0) { az += elan * dt; elan *= Math.exp(-dt * 3); if (Math.abs(elan) < 0.2) az *= Math.exp(-dt * 1.4) }
       // Un tour complet : vite au milieu, doux aux deux bouts.
       if (reste > 0) { const a = Math.min(reste, dt * (1.6 + 9 * Math.sin((1 - reste / (Math.PI * 2)) * Math.PI))); az += a; reste -= a; if (reste <= 0) az -= Math.PI * 2 }
-      masc.maj(t, dt)
+      plateau.masc.maj(t, dt)
       dessiner(false)
     }
     tourner.current = () => { if (reste <= 0) { reste = Math.PI * 2; elan = 0 } }
-    redessiner.current = () => { if (vivant && habille) { masc.maj(0, 0, true); dessiner(true) } }
+    redessiner.current = () => { if (vivant && habille) { plateau.masc.maj(0, 0, true); dessiner(true) } }
 
     let appui: { x: number; y: number; bouge: boolean } | null = null
     const bas = (e: PointerEvent) => { appui = { x: e.clientX, y: e.clientY, bouge: false }; elan = 0; viser(e) }
-    const viser = (e: PointerEvent) => { const q = b.getBoundingClientRect(); masc.regarder(((e.clientX - q.left) / q.width) * 2 - 1, 1 - ((e.clientY - q.top) / q.height) * 2) }
+    const viser = (e: PointerEvent) => { const q = b.getBoundingClientRect(); plateau.masc.regarder(((e.clientX - q.left) / q.width) * 2 - 1, 1 - ((e.clientY - q.top) / q.height) * 2) }
     const bouger = (e: PointerEvent) => {
       if (!appui) return
       const dx = e.clientX - appui.x
@@ -113,11 +103,11 @@ export default function Vue3D(p: Props) {
       if (fixe) redessiner.current()
     }
     const haut = () => {
-      if (appui && !appui.bouge) { if (!fixe) masc.sauter(); props.current.onToucher?.() }
+      if (appui && !appui.bouge) { if (!fixe) plateau.masc.sauter(); props.current.onToucher?.() }
       appui = null
-      setTimeout(() => masc.regarder(0, 0), 900)
+      setTimeout(() => plateau.masc.regarder(0, 0), 900)
     }
-    const quitter = () => { appui = null; masc.regarder(0, 0) }
+    const quitter = () => { appui = null; plateau.masc.regarder(0, 0) }
     const el = r.domElement
     el.addEventListener('pointerdown', bas); el.addEventListener('pointermove', bouger); el.addEventListener('pointerup', haut); el.addEventListener('pointercancel', quitter)
     const voir = () => { cancelAnimationFrame(image); if (!document.hidden && !fixe) { avant = performance.now(); image = requestAnimationFrame(boucle) } }
@@ -127,9 +117,7 @@ export default function Vue3D(p: Props) {
     const obs = new ResizeObserver(tailler)
     obs.observe(b)
     tailler()
-    void masc.vetir(props.current.look).then(async (ok) => {
-      // Les programmes graphiques se préparent à côté : l'image d'attente reste fluide.
-      if (ok && vivant) await r.compileAsync(scene, c).catch(() => undefined)
+    void plateau.habiller(props.current.look, c).then((ok) => {
       if (!vivant || !ok) return
       habille = true
       dessiner(true)
@@ -137,7 +125,7 @@ export default function Vue3D(p: Props) {
       props.current.onPret?.()
       if (fixe) redessiner.current(); else voir()
     }, () => vivant && props.current.onEchec())
-    props.current.capture?.(() => { masc.groupe.rotation.y = 0; r.render(scene, c); return new Promise((ok) => el.toBlob(ok, 'image/webp', 0.85)) })
+    props.current.capture?.(() => { plateau.masc.groupe.rotation.y = 0; r.render(scene, c); return new Promise((ok) => el.toBlob(ok, 'image/webp', 0.85)) })
     return () => {
       vivant = false
       cancelAnimationFrame(image)
@@ -146,21 +134,37 @@ export default function Vue3D(p: Props) {
       el.removeEventListener('webglcontextlost', perdu)
       el.removeEventListener('pointerdown', bas); el.removeEventListener('pointermove', bouger); el.removeEventListener('pointerup', haut); el.removeEventListener('pointercancel', quitter)
       if (el.parentElement === b) el.remove()
+      plateau.quitter()
       rendreMoteur()
-      m.current = null
+      scene3d.current = null
     }
   }, [])
 
   useEffect(() => {
     if (!pret) return
     let actuel = true
-    void m.current?.vetir(p.look).then((ok) => { if (ok && actuel) redessiner.current() }, () => actuel && props.current.onEchec())
+    const q = scene3d.current
+    // L'échange se voit à l'image suivante. Animations réduites : rien ne tourne, on redessine.
+    void q?.plateau.habiller(p.look, q.camera, !calme()).then((ok) => { if (ok && actuel) { boite.current!.dataset.tenue = q.plateau.masc.tenue; if (calme()) redessiner.current() } }, () => actuel && props.current.onEchec())
     return () => { actuel = false }
   }, [p.look, pret])
-  useEffect(() => { m.current?.prendre(p.pose); m.current?.humeur(p.visage); redessiner.current() }, [p.pose, p.visage, p.plan, p.zoom, pret])
-  useEffect(() => { if (p.parole) m.current?.parler(p.parole.duree) }, [p.parole])
+  useEffect(() => {
+    const q = scene3d.current
+    // Sans animation, rien ne se dessine en continu : pas de coulisse.
+    if (pret && q && p.prevoir && !calme()) return q.plateau.chauffer(p.prevoir, q.camera)
+  }, [p.prevoir, pret])
+  const posee = useRef(false)
+  useEffect(() => {
+    const m = scene3d.current?.plateau.masc
+    m?.prendre(p.pose)
+    m?.humeur(p.visage)
+    // Elle arrive déjà en pose ; ensuite, l'animation l'amène en douceur d'une pose et d'un cadrage à l'autre.
+    if (!posee.current || calme()) redessiner.current()
+    posee.current = pret
+  }, [p.pose, p.visage, p.plan, p.zoom, pret])
+  useEffect(() => { if (p.parole) scene3d.current?.plateau.masc.parler(p.parole.duree) }, [p.parole])
   useEffect(() => { if (p.tour) tourner.current() }, [p.tour])
-  useEffect(() => { if (p.saut && !matchMedia('(prefers-reduced-motion: reduce)').matches) m.current?.sauter() }, [p.saut])
+  useEffect(() => { if (p.saut && !calme()) scene3d.current?.plateau.masc.sauter() }, [p.saut])
 
   return <div ref={boite} data-pret={pret} className={`size-full transition-opacity duration-250 ${pret ? 'opacity-100' : 'opacity-0'}`} />
 }

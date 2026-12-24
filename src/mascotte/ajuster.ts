@@ -14,13 +14,15 @@ const TOURS = 64, PAS = 0.0125, HAUT = 0.88, BAS = Math.round(HAUT / PAS), ANGLE
 /** Axe de la jambe gauche : la droite se lit en miroir. */
 const X_JAMBE = 0.106
 
-/** Repère autour du corps : tour, hauteur (puis angle au-dessus des épaules), distance à l'axe. */
-function reperer(axe: Axe, x: number, y: number, z: number): [number, number, number] {
-  const X = axe === 'buste' ? x : Math.abs(x) - X_JAMBE, r = Math.hypot(X, z)
-  const t = ((Math.atan2(X, z) / (2 * Math.PI) + 1) % 1) * TOURS
-  if (y <= HAUT) return [t, Math.max(0, y / PAS), r]
-  return [t, BAS + (Math.atan2(y - HAUT, r) * 180) / Math.PI / ANGLE, Math.hypot(r, y - HAUT)]
+// Repère autour du corps : tour, hauteur (puis angle au-dessus des épaules), distance à l'axe.
+// Appelé des centaines de milliers de fois par tenue : trois variables réutilisées, aucun objet créé.
+let rT = 0, rH = 0, rR = 0
+function reperer(axe: Axe, x: number, y: number, z: number): void {
+  const X = axe === 'buste' ? x : Math.abs(x) - X_JAMBE, r = Math.sqrt(X * X + z * z)
+  rT = ((Math.atan2(X, z) / (2 * Math.PI) + 1) % 1) * TOURS
+  if (y <= HAUT) { rH = Math.max(0, y / PAS); rR = r } else { rH = BAS + (Math.atan2(y - HAUT, r) * 180) / Math.PI / ANGLE; rR = Math.sqrt(r * r + (y - HAUT) * (y - HAUT)) }
 }
+const ecart = (a: number, b: number, c: number) => Math.sqrt(a * a + b * b + c * c)
 
 /** Une valeur par case autour du corps. */
 export class Relief {
@@ -31,18 +33,20 @@ export class Relief {
 
   /** Point le plus loin de l'axe, case par case. Les faces sont échantillonnées : sur une pièce allégée, les sommets sont trop espacés. */
   mesurer(l: Mesh3[], garde: Garde = () => true): this {
+    const { v, axe } = this
     for (const g of l) {
       const p = g.getAttribute('position'), i = g.getIndex()!
-      const P = (k: number) => [p.getX(k), p.getY(k), p.getZ(k)] as const
       for (let k = 0; k < i.count; k += 3) {
-        const a = P(i.getX(k)), b = P(i.getX(k + 1)), c = P(i.getX(k + 2))
-        const n = Math.min(12, Math.ceil(Math.max(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]), Math.hypot(b[0] - c[0], b[1] - c[1], b[2] - c[2]), Math.hypot(c[0] - a[0], c[1] - a[1], c[2] - a[2])) / 0.007))
+        const a = i.getX(k), b = i.getX(k + 1), c = i.getX(k + 2)
+        const ax = p.getX(a), ay = p.getY(a), az = p.getZ(a), bx = p.getX(b), by = p.getY(b), bz = p.getZ(b), cx = p.getX(c), cy = p.getY(c), cz = p.getZ(c)
+        const n = Math.min(12, Math.ceil(Math.max(ecart(ax - bx, ay - by, az - bz), ecart(bx - cx, by - cy, bz - cz), ecart(cx - ax, cy - ay, cz - az)) / 0.007))
         for (let u = 0; u <= n; u++) for (let w = 0; w <= n - u; w++) {
           const f = u / n, h = w / n, e = 1 - f - h
-          const x = a[0] * e + b[0] * f + c[0] * h, y = a[1] * e + b[1] * f + c[1] * h, z = a[2] * e + b[2] * f + c[2] * h
+          const x = ax * e + bx * f + cx * h, y = ay * e + by * f + cy * h, z = az * e + bz * f + cz * h
           if (!garde(x, y, z)) continue
-          const [t, q, r] = reperer(this.axe, x, y, z), j = this.caser(Math.floor(t), Math.floor(q))
-          if (r > this.v[j]!) this.v[j] = r
+          reperer(axe, x, y, z)
+          const j = this.caser(Math.floor(rT), Math.floor(rH))
+          if (rR > v[j]!) v[j] = rR
         }
       }
     }
@@ -54,19 +58,25 @@ export class Relief {
     for (let h = 0; h < RANGS; h++) for (let t = 0; t < TOURS; t++) r.v[h * TOURS + t] = f(h * TOURS + t, (h + 0.5) * PAS)
     return r
   }
-  private filtrer(dt: number, dh: number, f: (l: number[]) => number): Relief {
-    const r = new Relief(this.axe)
+  /** Chaque case devient le plus grand de ses voisins, ou leur moyenne. */
+  private filtrer(dt: number, dh: number, moyenne: boolean): Relief {
+    const r = new Relief(this.axe), { v } = this
     for (let h = 0; h < RANGS; h++) for (let t = 0; t < TOURS; t++) {
-      const l: number[] = []
-      for (let b = -dh; b <= dh; b++) if (h + b >= 0 && h + b < RANGS) for (let a = -dt; a <= dt; a++) l.push(this.v[this.caser(t + a, h + b)]!)
-      r.v[h * TOURS + t] = f(l)
+      let s = moyenne ? 0 : -Infinity, n = 0
+      for (let b = Math.max(0, h - dh); b <= Math.min(RANGS - 1, h + dh); b++) for (let a = -dt; a <= dt; a++) {
+        const x = v[b * TOURS + ((t + a + TOURS) % TOURS)]!
+        if (moyenne) s += x; else if (x > s) s = x
+        n++
+      }
+      r.v[h * TOURS + t] = moyenne ? s / n : s
     }
     return r
   }
   /** Le plus grand écart voisin, puis un lissage : pas de marche, et rien de ce qui dépassait ne dépasse encore. */
-  etaler(dt = 2, dh = 2): Relief { return this.filtrer(dt, dh, (l) => Math.max(...l)).filtrer(1, 1, (l) => l.reduce((s, x) => s + x, 0) / l.length).filtrer(1, 1, (l) => l.reduce((s, x) => s + x, 0) / l.length) }
+  etaler(dt = 2, dh = 2): Relief { return this.filtrer(dt, dh, false).filtrer(1, 1, true).filtrer(1, 1, true) }
   lire(x: number, y: number, z: number): number {
-    const [t0, h0] = reperer(this.axe, x, y, z), t = t0 - 0.5, h = Math.max(0, h0 - 0.5), a = Math.floor(t), b = Math.floor(h), u = t - a, w = h - b
+    reperer(this.axe, x, y, z)
+    const t = rT - 0.5, h = Math.max(0, rH - 0.5), a = Math.floor(t), b = Math.floor(h), u = t - a, w = h - b
     const V = (i: number, j: number) => this.v[this.caser(a + i, b + j)]!
     return (V(0, 0) * (1 - u) + V(1, 0) * u) * (1 - w) + (V(0, 1) * (1 - u) + V(1, 1) * u) * w
   }
@@ -78,7 +88,7 @@ export function deformer<G extends BufferGeometry>(g: G, axe: Axe, f: (x: number
   let bouge = false
   for (let k = 0; k < p.count; k++) {
     const x = p.getX(k), y = p.getY(k), z = p.getZ(k)
-    const cx = axe === 'buste' ? 0 : Math.sign(x) * X_JAMBE, cy = Math.min(y, HAUT), r = Math.hypot(x - cx, y - cy, z)
+    const cx = axe === 'buste' ? 0 : Math.sign(x) * X_JAMBE, cy = Math.min(y, HAUT), r = ecart(x - cx, y - cy, z)
     const d = r > 1e-4 ? f(x, y, z, r) / r : 0
     if (d) bouge = true
     q[k * 3] = x + (x - cx) * d; q[k * 3 + 1] = y + (y - cy) * d; q[k * 3 + 2] = z + z * d
@@ -127,7 +137,14 @@ export interface Morceau3 { rayon: string; f: string; g: BufferGeometry }
  * De l'intérieur vers l'extérieur : peau, collant, chaussures, pantalon, haut, salopette, accessoire.
  * Rend la peau et les pièces, dans le même ordre ; une pièce bien placée est rendue telle quelle.
  */
-export function ajuster(peau: BufferGeometry, pieces: Morceau3[]): { peau: BufferGeometry; pieces: BufferGeometry[] } {
+export function ajuster(peau: BufferGeometry, pieces: Morceau3[]): Ajuste {
+  const e = etapes(peau, pieces)
+  for (;;) { const x = e.next(); if (x.done) return x.value }
+}
+interface Ajuste { peau: BufferGeometry; pieces: BufferGeometry[] }
+
+/** Chaque `yield` est un moment où l'écran peut reprendre la main. */
+function* etapes(peau: BufferGeometry, pieces: Morceau3[]): Generator<void, Ajuste> {
   const corps = peau, r = pieces.map((p) => p.g)
   const ou = (f: (p: Morceau3) => boolean) => pieces.flatMap((p, k) => (f(p) ? [k] : []))
   const hauts = ou((p) => p.rayon === 'hauts'), bas = ou((p) => p.rayon === 'bas'), pieds = ou((p) => p.rayon === 'chaussures')
@@ -151,6 +168,7 @@ export function ajuster(peau: BufferGeometry, pieces: Morceau3[]): { peau: Buffe
     for (const k of bas) if (pieces[k]!.f === 'legging' && tige > 0.08) r[k] = rentrer(r[k]!, 0.036)
   }
 
+  yield
   // Chaussettes dans des claquettes : le pied repose sur la semelle.
   if (pieds.some((k) => pieces[k]!.f === 'claquettes-semelle')) for (const k of pieds) if (pieces[k]!.f === 'chaussettes') {
     const g = r[k]!.clone(), p = g.getAttribute('position')
@@ -159,6 +177,7 @@ export function ajuster(peau: BufferGeometry, pieces: Morceau3[]): { peau: Buffe
     r[k] = g
   }
 
+  yield
   // Pantalon : un short passe sur le collant, la peau des hanches reste dessous.
   const taille: Garde = (x, y, z) => y > 0.5 && tronc(x, y, z)
   const dessus = bas.filter((k) => pieces[k]!.f !== 'cordon-bas')
@@ -172,18 +191,23 @@ export function ajuster(peau: BufferGeometry, pieces: Morceau3[]): { peau: Buffe
     peau = deformer(peau, 'buste', (x, y, z, d) => { if (y < 0.5 || y > 0.66 || bras(x, y, z)) return 0; const m = B.lire(x, Math.min(y, 0.635), z) - 0.013; return m > 0.05 && d > m ? (m - d) * doux(0.66, 0.645, y) * doux(0.5, 0.54, y) : 0 })
   }
 
+  yield
   // Haut et bas : une robe recouvre le pantalon, tout autre haut tombe par-dessus la ceinture.
   if (hauts.length && dessus.length) {
     if (jupe) {
       const H = new Relief('buste').mesurer(hauts.map((k) => r[k]!), tronc)
       for (const k of bas) if (pieces[k]!.f !== 'salopette') r[k] = deformer(r[k]!, 'buste', (x, y, z, d) => { const m = H.lire(x, Math.max(y, jupe + 0.03), z) - 0.016; return m > 0.05 && d > m ? (m - d) * doux(jupe - 0.06, jupe + 0.02, y) : 0 })
     } else if (pieces[dessus[0]!]!.f !== 'salopette' || veste) {
-      const B = new Relief('buste').mesurer(dessus.map((k) => r[k]!), (x, y, z) => y < 0.66 && taille(x, y, z)), H = new Relief('buste').mesurer(hauts.map((k) => r[k]!), tronc)
+      const B = new Relief('buste').mesurer(dessus.map((k) => r[k]!), (x, y, z) => y < 0.66 && taille(x, y, z))
+      yield
+      const H = new Relief('buste').mesurer(hauts.map((k) => r[k]!), tronc)
+      yield
       const e = Relief.calculer('buste', (j) => (B.v[j]! && H.v[j]! ? Math.max(0, B.v[j]! + 0.007 - H.v[j]!) : 0)).etaler(2, 2)
       for (const k of hauts) r[k] = deformer(r[k]!, 'buste', (x, y, z) => (y < 0.76 && !bras(x, y, z) ? e.lire(x, y, z) : 0))
     }
   }
 
+  yield
   // Salopette : la bavette passe sur le haut, ou reste cachée sous une veste.
   const salopette = bas.find((k) => pieces[k]!.f === 'salopette')
   if (salopette !== undefined && hauts.length) {
@@ -197,12 +221,16 @@ export function ajuster(peau: BufferGeometry, pieces: Morceau3[]): { peau: Buffe
     }
   }
 
+  yield
   // Accessoires : posés sur tout le reste.
   const poses = ou((p) => p.rayon === 'accessoires')
   if (poses.length) {
     const sous = [...hauts, ...dessus].map((k) => r[k]!)
-    const nu = reliefNu(corps), G = new Relief('buste').mesurer(sous, (x, y, z) => tronc(x, y, z) && y > 0.1)
+    const nu = reliefNu(corps)
+    yield
+    const G = new Relief('buste').mesurer(sous, (x, y, z) => tronc(x, y, z) && y > 0.1)
     for (const k of poses) {
+      yield
       const f = pieces[k]!.f
       if (f === 'cape') {
         const A = new Relief('buste').mesurer([r[k]!]), e = Relief.calculer('buste', (j) => (A.v[j]! && G.v[j]! ? Math.max(0, G.v[j]! + 0.02 - A.v[j]!) : 0)).etaler(2, 3)
@@ -215,6 +243,31 @@ export function ajuster(peau: BufferGeometry, pieces: Morceau3[]): { peau: Buffe
   }
   return { peau, pieces: r }
 }
+
+const derniers: { peau: BufferGeometry; pieces: Morceau3[]; fini: Ajuste }[] = []
+/**
+ * Comme `ajuster`, par tranches courtes pour que le doigt réponde toujours, et sans refaire ce qui vient de l'être :
+ * une autre couleur, un chapeau ou des lunettes ne changent rien au tombé des habits.
+ */
+export async function ajusterEnDouceur(peau: BufferGeometry, pieces: Morceau3[]): Promise<Ajuste> {
+  const connu = () => derniers.findIndex((d) => d.peau === peau && d.pieces.length === pieces.length && d.pieces.every((p, k) => p.g === pieces[k]!.g && p.f === pieces[k]!.f && p.rayon === pieces[k]!.rayon))
+  let i = connu()
+  if (i < 0) {
+    const e = etapes(peau, pieces)
+    let x = e.next()
+    for (let t = performance.now(); !x.done; x = e.next()) if (performance.now() - t > 16) { await new Promise((ok) => setTimeout(ok)); t = performance.now() }
+    const d = { peau, pieces, fini: x.value }
+    // Ces formes appartiennent à la réserve : celle qui se déshabille ne les jette pas, une autre les porte peut-être.
+    for (const g of faites(d)) g.userData = { ...g.userData, propre: false }
+    derniers.push(d)
+    if (derniers.length > 6) for (const g of faites(derniers.shift()!)) g.dispose()
+    i = derniers.length - 1
+  }
+  const d = derniers.splice(i, 1)[0]!
+  derniers.push(d)
+  return d.fini
+}
+const faites = (x: (typeof derniers)[number]) => [x.fini.peau, ...x.fini.pieces].filter((g) => g !== x.peau && !x.pieces.some((p) => p.g === g))
 
 /** Cheveux sous une couronne ou un casque audio : tassés là où l'objet appuie, libres ailleurs. Rien pour les autres chapeaux. */
 export function tasser(g: BufferGeometry, chapeau: string): BufferGeometry {

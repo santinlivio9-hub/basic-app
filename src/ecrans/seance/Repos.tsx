@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { agir } from '../../db/actions.ts'
-import { ajusterChrono, minutesSecondes, restantS } from '../../domaine/chrono.ts'
+import { ajusterChrono, dureeLisible, minutesSecondes, restantS } from '../../domaine/chrono.ts'
 import type { Chrono } from '../../domaine/types.ts'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
@@ -8,6 +8,9 @@ import { jouer } from '../../ui/son.ts'
 
 const ajuster = (delta: number) => agir((s) => (s.chrono ? { ...s, chrono: ajusterChrono(s.chrono, delta, Date.now()) } : s))
 const arreter = () => agir((s) => ({ ...s, chrono: null }))
+
+/** Au-delà de dix minutes, les secondes ne disent plus rien : « 1 h 10 » plutôt que « 70:11 ». */
+const depuis = (s: number) => (s < 600 ? minutesSecondes(s) : dureeLisible(s * 1000))
 
 let dejaSonne: number | null = null
 
@@ -39,10 +42,10 @@ export function Repos({ chrono, prevuS, son, onRegler }: { chrono: Chrono | null
   }
   if (fini) {
     return (
-      <button type="button" onClick={() => void arreter()} className="flex h-14 min-w-0 flex-1 animate-[apparait_200ms] items-center gap-2.5 rounded-[20px] plein px-5">
+      <button type="button" onClick={() => void arreter()} className="flex h-14 min-w-0 flex-1 animate-[apparait_200ms] items-center gap-2.5 rounded-[20px] plein px-4 whitespace-nowrap">
         <Icone nom="valide" taille={22} strokeWidth={3} />
-        <span className="flex-1 text-left text-lg font-bold">Repos terminé</span>
-        <span className="tab">depuis {minutesSecondes(reste)}</span>
+        <span className="flex-1 text-left text-[17px] font-bold">Repos terminé</span>
+        <span className="tab text-[15px] max-[370px]:hidden">depuis {depuis(-reste)}</span>
       </button>
     )
   }

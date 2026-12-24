@@ -49,6 +49,9 @@ export function prendreMoteur(): Moteur {
   return moteur
 }
 
+/** Vrai si personne d'autre ne s'en sert : une photo ne vole pas l'image d'un écran ouvert. */
+export const moteurSeul = (): boolean => usages <= 1
+
 export function rendreMoteur(): void {
   usages = Math.max(0, usages - 1)
   clearTimeout(minuterie)

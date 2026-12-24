@@ -26,4 +26,9 @@ await ouvrir('presse-cuisses')
 await chrono('première machine, Livio', () => p.getByRole('button', { name: /en 3D/ }).click(), occ('livio'))
 await p.goto(`${U}#/mascotte/tenue`)
 await chrono('garde-robe', async () => {}, () => p.locator('[data-pret=true]').first().waitFor({ timeout: 60000 }))
+// Changer d'habits : une tenue jamais mise, puis la même une seconde fois. `data-tenue` change quand elle est portée.
+const mettre = (nom) => [() => p.evaluate(() => { window.avant = document.querySelector('[data-pret]').dataset.tenue }).then(() => p.locator('section').getByRole('button', { name: nom }).first().click()), () => p.waitForFunction(() => document.querySelector('[data-pret]').dataset.tenue !== window.avant, null, { timeout: 60000 })]
+await chrono('tenue Patron, première fois', ...mettre('Patron'))
+await chrono('tenue Motard, première fois', ...mettre('Motard'))
+await chrono('retour à Patron', ...mettre('Patron'))
 await b.close()

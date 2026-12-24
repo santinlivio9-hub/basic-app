@@ -8,5 +8,7 @@ export const majMascotte = (p: Partial<ReglageMascotte>) => db.transaction('rw',
 export const garderTenue = (nom: string, perso: Perso, habits: Habits, image: Blob | null) => db.tenues.add({ id: uid(), nom: nom.trim(), perso, habits, creeLe: Date.now(), ...(image ? { image } : {}) })
 export const supprimerTenue = (id: string) => db.tenues.delete(id)
 
-/** Remplace les images d'un personnage. */
-export const garderPortraits = (perso: Perso, l: Portrait[]) => db.transaction('rw', db.portraits, async () => { await db.portraits.where('perso').equals(perso).delete(); await db.portraits.bulkAdd(l) })
+/** Remplace des images, une par humeur : l'ancienne reste visible tant que la nouvelle n'est pas faite. */
+export const garderPortraits = (l: Portrait[]) => db.portraits.bulkPut(l)
+/** Humeurs déjà photographiées dans cette tenue. */
+export const portraitsAJour = async (perso: Perso, cle: string) => new Set((await db.portraits.where('perso').equals(perso).toArray()).filter((p) => p.cle === cle).map((p) => p.humeur))

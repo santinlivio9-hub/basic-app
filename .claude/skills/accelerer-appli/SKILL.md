@@ -12,7 +12,7 @@ description: À utiliser quand une appli web est lente à s'ouvrir, à changer d
 - Processeur ralenti 4 fois dans Chromium, même machine, même parcours, avant et après.
 - Séparer : téléchargement, exécution du code, préparation des données, premier affichage.
 - Poids : lire les tailles données par la construction. Chercher la bibliothèque chargée pour une seule fonction.
-- Sans carte graphique, les temps 3D sont pessimistes : comparer entre eux, ne pas les annoncer comme ceux d'un téléphone.
+- Sans carte graphique, les temps 3D sont pessimistes : comparer entre eux, ne pas les annoncer comme ceux d'un téléphone. Pour isoler le code, remesurer avec `drawElements` et `drawArrays` neutralisés, sur les deux versions.
 
 Dans Rato Track : `npm run build`, `npm run apercu`, puis `npm run chrono` (`npm run chrono -- profil` montre les fonctions les plus longues).
 
@@ -24,7 +24,7 @@ Dans Rato Track : `npm run build`, `npm run apercu`, puis `npm run chrono` (`npm
 4. **Montrer tout de suite** une image au même cadrage, puis la remplacer sans saut.
 5. **Découper le travail long** en tranches de moins de 50 ms pour que le doigt réponde toujours.
 6. **Alléger les données** : formats binaires compressés, WebP, polices réduites aux caractères utiles.
-7. **Préparer les shaders** (`compileAsync`) avant de montrer la scène, et partager les matières entre objets.
+7. **Préparer les shaders** (`compileAsync`) avant de montrer la scène, et partager les matières entre objets. `compileAsync` ne suffit pas : le pilote finit au premier dessin. Dessiner l'objet une fois hors de vue, puis l'échanger d'un coup avec celui qui est affiché.
 8. **Baisser la définition** seulement si l'image ralentit.
 
 ## 3D sur téléphone

@@ -1,10 +1,12 @@
 import { Bone, BufferAttribute, BufferGeometry, CanvasTexture, CatmullRomCurve3, Color, Group, MathUtils, Matrix4, Mesh, MeshPhysicalMaterial, MeshStandardMaterial, Quaternion, Skeleton, SkinnedMesh, SphereGeometry, SRGBColorSpace, TorusGeometry, TubeGeometry, Vector3, Vector4, type Material, type Object3D } from 'three'
-import { ajuster, tasser } from './ajuster.ts'
+import { ajusterEnDouceur, tasser } from './ajuster.ts'
 import { article, COUTURES, type Look, type Morceau, type Perso, type Rayon } from './garderobe.ts'
 import { lireForme, refleter, type Forme } from './lecture.ts'
 import { HORLOGE, matiere } from './matieres.ts'
 import { AXE_BRAS, CRANE_C, CRANE_R, L_AVANT, L_BRAS, OS, PARENT, REPOS, type Os, type V3 } from './os.ts'
 import { POSES, VISAGES, type Bras, type NomPose, type NomVisage, type Visage } from './poses.ts'
+
+const cleDe = (l: Look) => JSON.stringify([l.perso, l.habits])
 
 const OEIL: V3 = [0.1, 1.335, 0.168]
 interface Traits { peau: string; pieds?: string; oeil: number; iris: string; sourcil: string; ouverture: number; bouche: { trait: string; dents: boolean } }
@@ -101,10 +103,12 @@ export class Mascotte {
     for (const h of this.habits) if (h instanceof Mesh && h.visible) yield { os: h instanceof SkinnedMesh ? null : OS.find((o) => this.os[o] === h.parent) ?? null, m: h }
   }
 
+  porteDeja(look: Look): boolean { return this.porte === cleDe(look) }
+
   /** Habille la mascotte. Rend faux si une autre tenue a été demandée entre-temps. */
   async vetir(look: Look): Promise<boolean> {
     const n = ++this.jeton
-    const cle = JSON.stringify([look.perso, look.habits])
+    const cle = cleDe(look)
     if (cle === this.porte) return true
     const t = TRAITS[look.perso]
     const arts = (Object.keys(look.habits) as Rayon[]).map((r) => ({ r, a: article(r, look.habits[r]) }))
@@ -115,6 +119,9 @@ export class Mascotte {
     const mains = await lire(noms.map((m) => `main-${m}`))
     const pieces = await Promise.all(arts.map(async ({ r, a }) => ({ r, a, l: await Promise.all(a.l.map(async (m) => ({ m, f: await lireForme(m.visage ? `${m.f}-${look.perso}` : m.f) }))) })))
     if (n !== this.jeton) return false
+    const souples = pieces.flatMap(({ r, l }) => l.flatMap(({ m, f }) => (f.os && !(r === 'accessoires' && (f.os === 'torse' || f.os === 'bassin')) ? [] : [{ rayon: r, f: m.f, g: f.g, forme: f }])))
+    const aj = await ajusterEnDouceur(corps!.g, souples)
+    if (n !== this.jeton) return false
 
     this.vider()
     this.perso = look.perso
@@ -123,8 +130,6 @@ export class Mascotte {
 
     // Corps, moins ce que les habits recouvrent.
     const cache = new Set(arts.flatMap(({ r, a }) => (r === 'chaussures' ? [] : a.cache ?? [])))
-    const souples = pieces.flatMap(({ r, l }) => l.flatMap(({ m, f }) => (f.os && !(r === 'accessoires' && (f.os === 'torse' || f.os === 'bassin')) ? [] : [{ rayon: r, f: m.f, g: f.g, forme: f }])))
-    const aj = ajuster(corps!.g, souples)
     const place = new Map(souples.map((q, i) => [q.forme, aj.pieces[i]!]))
     const nu = arts.flatMap(({ a }) => a.l).find((m) => m.f === 'debardeur' || m.f === 'stringer')
     this.poserPeau(this.filtrer(aj.peau, cache, nu ? (nu.f === 'stringer' ? 0.022 : 0) : null), garde(matiere({ m: rato ? 'poil' : 'peau', c: [t.peau] }, { pieds: t.pieds, effort: this.uEffort })))
@@ -379,6 +384,22 @@ export class Mascotte {
   parler(secondes: number) { this.parle = secondes }
   sauter() { this.saut = 1 }
   get poseActuelle() { return this.pose }
+  /** Ni saut, ni parole, ni regard en coin : pour une photo. */
+  calmer() { this.saut = this.parle = 0; this.regard = { x: 0, y: 0, bx: 0, by: 0 }; this.groupe.rotation.y = 0 }
+  /** Prend la place d'une autre en plein mouvement : même pose, même visage, même élan. */
+  remplacer(o: Mascotte) {
+    this.prendre(o.pose)
+    for (const k of OS) { this.os[k].quaternion.copy(o.os[k].quaternion); this.os[k].position.copy(o.os[k].position) }
+    this.visage = { ...o.visage }
+    this.but = o.but
+    this.regard = { ...o.regard }
+    this.clin = o.clin
+    this.parle = o.parle
+    this.saut = o.saut
+    this.groupe.position.copy(o.groupe.position)
+    this.groupe.scale.copy(o.groupe.scale)
+    this.groupe.rotation.copy(o.groupe.rotation)
+  }
 
   /** Une image d'animation. `fixe` : va droit à la pose, sans mouvement. */
   maj(t: number, dt: number, fixe = false) {

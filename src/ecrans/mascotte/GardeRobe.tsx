@@ -8,7 +8,7 @@ import { useDonnees } from '../../db/donnees.tsx'
 import { garderTenue, majMascotte, supprimerTenue } from '../../db/mascotte.ts'
 import type { TenuePerso } from '../../db/types.ts'
 import { decorPremium, Fond, FONDS } from '../../mascotte/Fond.tsx'
-import { completer, PERSOS, RAYONS, TENUES, type Habits, type Look, type Perso, type Rayon } from '../../mascotte/garderobe.ts'
+import { article, completer, PERSOS, RAYONS, TENUES, type Habits, type Look, type Perso, type Rayon } from '../../mascotte/garderobe.ts'
 import { geste, GESTES, type Geste } from '../../mascotte/gestes.ts'
 import { Case } from '../../mascotte/Planche.tsx'
 import type { NomPose, NomVisage } from '../../mascotte/poses.ts'
@@ -76,6 +76,7 @@ export default function GardeRobe() {
     if (window.history.state?.idx > 0) void nav(-1); else void nav('/', { replace: true })
   }
   const [plan, zoom] = PLANS[vue] ?? ['pied', 1.06]
+  const prevoir = useMemo(() => aPrevoir(vue), [vue])
   const portee = (h: Partial<Habits>) => (Object.keys(h) as Rayon[]).every((r) => habits[r] === h[r])
   /** Tenue entière qui ouvre tout ce qui manque : souvent moins chère que les articles un par un. */
   const collection = manque.length ? COLLECTIONS.find((c) => manque.every((o) => contenu(c.tenue.habits).includes(o.id)) && visible(c.id, acces)) : undefined
@@ -85,7 +86,7 @@ export default function GardeRobe() {
   return (
     <main className="fixed inset-0 flex flex-col bg-fond">
       <h1 className="sr-only">Garde-robe</h1>
-      <Scene look={look} pose={etat.pose} visage={etat.visage} saut={etat.saut} tour={etat.tour} plan={plan} zoom={zoom} onToucher={toucher} capture={(f) => { capture.current = f }} marge="inset-x-0 top-[calc(env(safe-area-inset-top)+60px)] bottom-5" className="min-h-0 flex-1">
+      <Scene look={look} prevoir={prevoir} pose={etat.pose} visage={etat.visage} saut={etat.saut} tour={etat.tour} plan={plan} zoom={zoom} onToucher={toucher} capture={(f) => { capture.current = f }} marge="inset-x-0 top-[calc(env(safe-area-inset-top)+60px)] bottom-5" className="min-h-0 flex-1">
         <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 px-4 pt-[calc(env(safe-area-inset-top)+8px)] *:pointer-events-auto">
           <div className="grid gap-2">
             <BoutonIcone icone="retablir" nom="Annuler le dernier changement" disabled={!annulables.length && !essai} onClick={() => { if (essai) return essayer(null); void poser(annulables.at(-1)!); empiler((p) => p.slice(0, -1)) }} />
@@ -127,6 +128,11 @@ export default function GardeRobe() {
     </main>
   )
 }
+
+/** Articles du rayon ouvert, dans l'ordre où on les voit. */
+const aPrevoir = (vue: Vue) => (vue === 'tenues'
+  ? FAMILLES.flatMap((f) => TENUES.filter((t) => t.famille === f)).flatMap((t) => (Object.keys(t.habits) as Rayon[]).map((r) => ({ rayon: r, l: article(r, t.habits[r]!).l })))
+  : vue in RAYONS ? RAYONS[vue as Rayon].map((a) => ({ rayon: vue as Rayon, l: a.l })) : [])
 
 /** Les exclusives d'abord : c'est la nouveauté. */
 const FAMILLES = [...new Set(TENUES.map((t) => t.famille))].sort((a, b) => Number(b === 'Exclusives') - Number(a === 'Exclusives'))
