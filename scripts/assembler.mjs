@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url'
 
 export const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim()
 /** Dernier commit qui change l'appli elle-même : un changement de règle ou de script ne fait pas de nouvelle version. */
-export const commitAppli = (ref) => git('log', '-1', '--format=%H', ref, '--', '.', ...['.github', '.claude', 'scripts', 'docs', 'e2e', '*.md'].map((x) => `:(exclude)${x}`))
+export const commitAppli = (ref) => git('log', '-1', '--format=%H', ref, '--', '.', ...['.github', '.claude', 'scripts', 'docs', 'e2e', 'playwright.config.ts', '*.test.ts', '*.md'].map((x) => `:(exclude)${x}`))
 
 /** Sous `admin/` : c'est le seul endroit du site que l'appli déjà installée ne capte pas (`navigateFallbackDenylist`). */
 export const CHEMIN_ESSAI = 'admin/test/'
