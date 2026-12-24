@@ -15,7 +15,7 @@ Carnet de musculation personnel, en français, pour iPhone, hors ligne, utilisab
 | Progression | On monte quand la charge suivante permet environ le bas de la fourchette. Plafond 15. Au plafond, on propose quand même de monter en prévenant |
 | 1RM | Masqué au-delà de 12 répétitions, mais utilisé pour le calcul ci-dessus |
 | Nom | Rato Track (FONTE jusqu'au 23 décembre 2026) |
-| Publication | Push sur `main` à chaque étape, seulement si build et tests passent |
+| Publication | Chaque étape dans l'appli de test (`admin/test/`) ; l'appli elle-même (`main`) seulement après l'accord de Livio, si build et tests passent |
 
 ## Étapes
 
