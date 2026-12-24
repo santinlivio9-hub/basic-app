@@ -56,3 +56,12 @@ export function depuisPeu(t: number, maintenant: number): string {
   if (j <= 0 || min < 360) return `il y a ${Math.floor(min / 60)} h`
   return j === 1 ? 'hier' : j < 14 ? `il y a ${j} j` : `il y a ${Math.floor(j / 7)} sem.`
 }
+
+/** Qui a dit bravo, en deux morceaux : les noms, puis la suite de la phrase. */
+export function ditBravo(gens: readonly { id: string; pseudo: string }[], moi: string): [qui: string, suite: string] {
+  const avec = gens.some((p) => p.id === moi), noms = [...(avec ? ['Toi'] : []), ...gens.filter((p) => p.id !== moi).map((p) => p.pseudo)]
+  if (noms.length === 1) return avec ? ['Tu', 'as dit bravo'] : [noms[0]!, 'a dit bravo']
+  const reste = noms.length - 2
+  const qui = reste > 0 ? `${noms[0]}, ${noms[1]} et ${reste} autre${reste > 1 ? 's' : ''}` : noms.join(' et ')
+  return [qui, avec ? 'avez dit bravo' : 'ont dit bravo']
+}

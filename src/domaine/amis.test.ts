@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import type { AccueilAmis, SeanceAmie } from '../amis/types.ts'
-import { aVoir, codeLisible, depuisPeu, lireCode, parSemaineAmi, serieDeSemaines, seriesAmi, volumeAmi } from './amis.ts'
+import { aVoir, codeLisible, depuisPeu, ditBravo, lireCode, parSemaineAmi, serieDeSemaines, seriesAmi, volumeAmi } from './amis.ts'
 
 test('le code se lit dans un lien ou recopié à la main', () => {
   expect(lireCode('https://exemple.fr/appli/#/amis?code=K7QMPX4T')).toBe('K7QMPX4T')
@@ -55,4 +55,14 @@ test('pastille : demandes, bravos et commentaires neufs, demandes acceptées', (
 test('temps écoulé, en court', () => {
   const l = (ms: number) => depuisPeu(jeudi - ms, jeudi)
   expect([l(10_000), l(12 * 60_000), l(3 * 3_600_000), l(JOUR), l(4 * JOUR), l(20 * JOUR)]).toEqual(['à l’instant', 'il y a 12 min', 'il y a 3 h', 'hier', 'il y a 4 j', 'il y a 2 sem.'])
+})
+
+test('qui a dit bravo', () => {
+  const p = (id: string) => ({ id, pseudo: id }), dit = (...ids: string[]) => ditBravo(ids.map(p), 'moi').join(' ')
+  expect(dit('moi')).toBe('Tu as dit bravo')
+  expect(dit('Sam')).toBe('Sam a dit bravo')
+  expect(dit('Sam', 'Nora')).toBe('Sam et Nora ont dit bravo')
+  expect(dit('Sam', 'moi')).toBe('Toi et Sam avez dit bravo')
+  expect(dit('Sam', 'Nora', 'moi')).toBe('Toi, Sam et 1 autre avez dit bravo')
+  expect(dit('Sam', 'Nora', 'Malo', 'Lou')).toBe('Sam, Nora et 2 autres ont dit bravo')
 })

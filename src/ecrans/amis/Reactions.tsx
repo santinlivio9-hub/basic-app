@@ -2,10 +2,10 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { agir } from '../../amis/amis.ts'
 import type { Commentaire, SeanceDetail } from '../../amis/types.ts'
 import { Visage } from '../../amis/Visage.tsx'
-import { depuisPeu } from '../../domaine/amis.ts'
+import { depuisPeu, ditBravo } from '../../domaine/amis.ts'
 import { Bouton, BoutonIcone, Feuille, Section } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
-import { compte, tenter } from './morceaux.tsx'
+import { tenter } from './morceaux.tsx'
 
 /** Bravos et commentaires d'une séance, la mienne ou celle d'un ami. `moi` : mon identifiant. */
 export function Reactions({ s, moi, t, ecrire, onChange }: { s: SeanceDetail; moi: string; t: number; ecrire?: boolean; onChange: () => Promise<void> }) {
@@ -28,7 +28,7 @@ export function Reactions({ s, moi, t, ecrire, onChange }: { s: SeanceDetail; mo
       {s.bravos.length > 0 && (
         <div className="mb-3 flex items-center gap-3 px-1">
           <span className="flex">{s.bravos.slice(0, 5).map((p, i) => <Visage key={p.id} p={p} className={`size-9 outline-2 outline-fond ${i ? '-ml-2.5' : ''}`} />)}</span>
-          <p className="min-w-0 text-[15px] leading-snug"><b>{s.bravos.slice(0, 2).map((p) => (p.id === moi ? 'Toi' : p.pseudo)).join(', ')}</b>{s.bravos.length > 2 ? ` et ${compte(s.bravos.length - 2, 'autre')}` : ''}<span className="text-encre-2"> {s.bravos.length > 1 ? 'ont dit bravo' : s.bravos[0]!.id === moi ? 'as dit bravo' : 'a dit bravo'}</span></p>
+          <p className="min-w-0 text-[15px] leading-snug"><b>{ditBravo(s.bravos, moi)[0]}</b> <span className="text-encre-2">{ditBravo(s.bravos, moi)[1]}</span></p>
         </div>
       )}
       {s.commentaires.length > 0 && (

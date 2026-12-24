@@ -70,7 +70,7 @@ test('activer, accepter, ajouter, dire bravo, commenter, puis relire sans résea
   await page.getByLabel('Ton commentaire').fill('Belle séance')
   await page.getByRole('button', { name: 'Envoyer' }).click()
   await expect(page.getByText('Belle séance')).toBeVisible()
-  await expect(page.getByText('as dit bravo')).toBeVisible()
+  await expect(page.getByText('avez dit bravo').or(page.getByText('Tu as dit bravo'))).toBeVisible()
   await page.getByRole('button', { name: 'Options du commentaire de toi' }).click()
   await page.getByRole('button', { name: 'Supprimer' }).click()
   await expect(page.getByText('Belle séance')).toHaveCount(0)
