@@ -15,13 +15,16 @@ export const etatObjet = (o: Objet, a: Acces): string => (possede(o.id, a) ? 'À
 export function BoutonObjet({ o, className = '' }: { o: Objet; className?: string }) {
   const a = useAcces()
   const nav = useNavigate()
-  const { obtenir, occupe } = useObtenir()
+  const { payer, demander, occupe } = useObtenir()
   const c = `min-h-14 w-full ${className}`
   if (possede(o.id, a)) return null
   if (o.mode === 'premium') return <Bouton variante="principal" icone="couronne" className={c} onClick={() => void nav('/premium')}>Voir le Premium</Bouton>
-  if (!a.compte) return <Bouton variante="principal" className={c} onClick={() => obtenir(o.id)}>Créer mon compte pour l’obtenir</Bouton>
-  if (a.demandes.has(o.id)) return <p className="flex min-h-14 items-center justify-center gap-2 font-semibold"><Icone nom="horloge" className="text-accent-texte" />Demandé à Livio, réponse à venir</p>
-  return <Bouton variante="principal" className={c} disabled={!!occupe} onClick={() => obtenir(o.id)}>{a.config.paiement ? `Acheter, ${euros(o.prix)}` : 'Demander à Livio'}</Bouton>
+  if (!a.compte) return <Bouton variante="principal" className={c} onClick={() => void nav('/moi/compte')}>Créer mon compte pour l’obtenir</Bouton>
+  const demande = a.demandes.has(o.id)
+    ? <p className="flex min-h-14 items-center justify-center gap-2 font-semibold"><Icone nom="horloge" className="text-accent-texte" />Demandé à Livio, réponse à venir</p>
+    : <Bouton variante={a.vente ? 'second' : 'principal'} icone={a.vente ? 'cadeau' : undefined} className={c} disabled={!!occupe} onClick={() => demander(o.id)}>Demander à Livio</Bouton>
+  if (!a.vente) return demande
+  return <div className="grid gap-2"><Bouton variante="principal" className={c} onClick={() => payer(o.id)}>Acheter, {euros(o.prix)}</Bouton>{demande}</div>
 }
 
 export function FicheObjet({ o, perso, onFermer, onChoisir }: { o: Objet; perso: Perso; onFermer: () => void; onChoisir: (o: Objet) => void }) {
@@ -33,7 +36,7 @@ export function FicheObjet({ o, perso, onFermer, onChoisir }: { o: Objet; perso:
   return (
     <Feuille ouvert titre={o.nom} onFermer={onFermer} pied={<div className="grid gap-2"><BoutonObjet o={o} /><Bouton icone="cintre" variante={aToi ? 'principal' : 'second'} className="min-h-14 w-full" onClick={() => void nav(`/mascotte/tenue?essai=${encodeURIComponent(o.id)}`)}>{aToi ? 'Mettre' : 'Essayer en 3D'}</Bouton></div>}>
       <div className="vitrine mx-auto mb-4 grid place-items-center overflow-hidden rounded-l p-3"><ImageObjet o={o} perso={perso} className={o.tenue ? 'w-[210px]' : 'w-[170px]'} /></div>
-      <p className="px-1"><strong className="chiffres text-[24px]">{aToi ? 'À toi' : o.mode === 'premium' ? 'Avec le Premium' : euros(o.prix)}</strong>{!aToi && o.mode === 'payant' && !a.config.paiement && <span className="block text-[15px] text-encre-2">Le paiement n’est pas ouvert : c’est Livio qui offre les tenues.</span>}</p>
+      <p className="px-1"><strong className="chiffres text-[24px]">{aToi ? 'À toi' : o.mode === 'premium' ? 'Avec le Premium' : euros(o.prix)}</strong>{!aToi && o.mode === 'payant' && !a.vente && <span className="block text-[15px] text-encre-2">Le paiement n’est pas ouvert : c’est Livio qui offre les tenues.</span>}</p>
       {!!articles.length && (
         <>
           <p className="mt-3 mb-2 px-1 text-[15px] text-encre-2">{articles.length} articles exclusifs{!aToi && reste < articles.length ? `, il t’en manque ${reste}` : ''}. Chacun se porte aussi avec le reste de ta garde-robe.</p>

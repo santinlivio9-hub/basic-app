@@ -15,6 +15,9 @@ describe('droits', () => {
     expect(lireAcces(droits({ vie: true, jusqua: T - JOUR }), T)).toMatchObject({ premium: true, jusqua: null })
     expect(lireAcces(droits({ hote: true }), T).premium).toBe(true)
   })
+  it('on achète si la vente est ouverte, ou si on l’essaie', () => {
+    expect([lireAcces(null, T), lireAcces(droits(), T), lireAcces(droits({ testeur: true }), T), lireAcces(droits({ testeur: true, config: { paiement: true } }), T)].map((a) => a.vente)).toEqual([false, false, 'essai', 'reel'])
+  })
   it('les limites se coupent pour tous sans donner le Premium', () => {
     expect(lireAcces(droits({ config: { limites: false } }), T)).toMatchObject({ premium: false, libre: true })
   })

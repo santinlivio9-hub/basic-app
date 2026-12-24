@@ -32,7 +32,8 @@ export const objetBoutique = (id: string, c: Pick<ConfigBoutique, 'articles'>): 
 export function ouvert(id: string, a: Acces): boolean {
   const seul = (x: string): boolean => {
     const o = objetBoutique(x, a.config)
-    return !o || a.hote || a.objets.has(x) || o.mode === 'gratuit' || (o.mode === 'premium' && a.premium)
+    // Pendant l'essai du paiement, l'administrateur achète comme les autres : les articles se referment pour lui.
+    return !o || (a.hote && a.vente !== 'essai') || a.objets.has(x) || o.mode === 'gratuit' || (o.mode === 'premium' && a.premium)
   }
   return seul(id) || collectionsDe(id).some(seul)
 }

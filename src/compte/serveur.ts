@@ -69,8 +69,17 @@ export async function lireFiche(acces: string): Promise<Fiche> {
 export const lireDroits = (acces: string) => demander<Droits>('/rest/v1/rpc/mes_droits', {}, acces)
 /** Demande un objet à l'administrateur. */
 export const demanderObjet = (acces: string, objet: string) => demander<unknown>('/rest/v1/rpc/demander', { objet }, acces)
-/** Ouvre la page de paiement, ou celle où l'on gère son abonnement. Elle est chez Stripe : aucune carte ne passe par l'appli. */
-export const ouvrirPaiement = async (acces: string, objet: string) => (await demander<{ url: string }>('/functions/v1/paiement', { action: 'payer', objet }, acces)).url
+/** Ouvre la page de paiement. Elle est chez Stripe : aucune carte ne passe par l'appli. L'appli de test ne demande que des achats d'essai. */
+export const ouvrirPaiement = (acces: string, objet: string, parents: boolean) => demander<{ url: string; page: string }>('/functions/v1/paiement', { action: 'payer', objet, accord: true, parents, essai: ESSAI }, acces)
+/** `ouvert` : la page de paiement attend encore. `attente` : la banque n'a pas confirmé. */
+export type EtatAchat = 'paye' | 'attente' | 'ouvert' | 'annule'
+export const verifierPaiement = (acces: string, page: string) => demander<{ etat: EtatAchat; objet?: string }>('/functions/v1/paiement', { action: 'verifier', page, essai: ESSAI }, acces)
+/** Rend un achat : remboursé en entier, tout de suite. Donne l'heure du serveur. */
+export const renoncer = async (acces: string, achat: string) => (await demander<{ le: number }>('/functions/v1/paiement', { action: 'renoncer', achat, essai: ESSAI }, acces, 40_000)).le
+export interface Vendeur { nom: string; adresse: string; email: string; telephone: string; siret: string; mediateur: string }
+/** Mentions du vendeur, publiques une fois la vente ouverte. Vide avant. */
+export const lireVendeur = async () => (await demander<{ fiche: Vendeur }[]>('/rest/v1/vendeur?select=fiche'))[0]?.fiche ?? null
+/** Page où l'on gère son abonnement. */
 export const ouvrirAbonnement = async (acces: string) => (await demander<{ url: string }>('/functions/v1/paiement', { action: 'gerer' }, acces)).url
 
 export const lireDocuments = (acces: string, apres: number, limite: number) => demander<Document[]>(`/rest/v1/documents?select=nom_table,id,data,modifie_le,appareil,version&version=gt.${apres}&order=version&limit=${limite}`, undefined, acces)
@@ -100,6 +109,10 @@ const MESSAGES: Record<string, string> = {
   ferme: 'Le paiement n’est pas ouvert.',
   objet: 'Cet article n’est pas en vente.',
   deja: 'Tu l’as déjà. Appuie sur « Retrouver mes achats ».',
+  accord: 'Coche les conditions de vente pour continuer.',
+  parents: 'Avant 18 ans, il faut l’accord de tes parents.',
+  achat: 'Cet achat est introuvable, ou déjà remboursé.',
+  delai: 'Les 14 jours sont passés.',
   abonne: 'Arrête d’abord ton abonnement, puis prends le Premium à vie.',
   abonnement: 'Aucun abonnement payant à gérer.',
   over_request_rate_limit: 'Trop d’essais. Attends quelques minutes.',

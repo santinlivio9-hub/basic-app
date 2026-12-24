@@ -62,3 +62,13 @@ describe('accès', () => {
     expect(['premium', 'premium/vie', 'collection/x-dragon', 'mains/royal-sceptre'].map(nomObjet)).toEqual(['Premium', 'Premium à vie', 'Tenue Dragon', expect.stringMatching(/sceptre/i)])
   })
 })
+
+describe('essai du paiement', () => {
+  it('referme les articles pour l’administrateur seulement pendant l’essai, et garde ce qu’il a', () => {
+    expect(ouvert('collection/x-or', acces({ hote: true }))).toBe(true)
+    const a = acces({ hote: true, testeur: true, objets: ['collection/x-dragon'] })
+    expect([ouvert('collection/x-or', a), ouvert('collection/x-dragon', a), a.premium]).toEqual([false, true, true])
+    // La vente ouverte pour de vrai, il retrouve tout.
+    expect(ouvert('collection/x-or', acces({ hote: true, testeur: true }, { paiement: true }))).toBe(true)
+  })
+})

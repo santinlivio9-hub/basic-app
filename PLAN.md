@@ -86,6 +86,7 @@ Méthode : par lots, les `confirme` d'abord. Contrôle visuel de chaque lot (fac
 | W. Premium et boutique | 12 tenues exclusives, 8 décors, 6 gestes, page Premium, limites façon Hevy, demandes à Livio ; paiement Stripe prêt mais fermé |
 | X. Coach et statistiques | Programme de 4 à 12 semaines avec charges qui montent, séries par muscle, équilibre, comparaison des mois, image du mois à partager |
 | Y. Administration | Offrir Premium ou une tenue, demandes, prix et limites, chiffres, messages dans l'appli, journal |
+| AA. Vente à l'unité | Acheter une tenue ou un article, « Mes achats », rétractation de 14 jours, conditions de vente, essai avec une fausse carte pour le compte de Livio ; vente réelle verrouillée tant qu'il manque la clé réelle, le webhook ou la fiche du vendeur (SIRET) |
 | N. Réponses ciblées | Fait. 166 situations précises en plus (santé, études, travail, repas, technique, réactions courtes), aide de l'appli, calculs, muscles négligés, repas du jour, avis chiffré sur un aliment |
 
 ### Phase 5 : progression, statistiques, import

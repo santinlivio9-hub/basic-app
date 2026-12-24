@@ -74,7 +74,7 @@ export function Demandes({ l, rate, onChange }: { l: Demande[]; rate: Rate; onCh
   )
 }
 
-const SOURCES = { offert: 'Offert', achat: 'Acheté', mois: 'Tenue du mois' }
+const SOURCES = { offert: 'Offert', achat: 'Acheté', mois: 'Tenue du mois', essai: 'Acheté pour essayer, sans argent' }
 /** Dans la fiche d'une personne : ce qu'elle a, et ce qu'on peut reprendre. */
 export function SesDroits({ m, rate, onChange, onOffrir }: { m: Membre; rate: Rate; onChange: () => Promise<void>; onOffrir: () => void }) {
   const [d, poser] = useState<DroitsAdmin | null>(null)

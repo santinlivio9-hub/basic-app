@@ -5,7 +5,8 @@ import { ImageObjet } from '../ecrans/boutique/ImageObjet.tsx'
 import { annoncer } from '../ui/Annonces.tsx'
 import { Bouton, Erreur, Interrupteur, PiedDePage, Section, Segments } from '../ui/base.tsx'
 import { useFaire, type Rate } from './commun.ts'
-import { lireBoutique, regler } from './serveur.ts'
+import { lireBoutique, regler, type EtatVente } from './serveur.ts'
+import { Vente } from './Vente.tsx'
 
 const MODES: [ModeArticle, string][] = [['payant', 'Payant'], ['premium', 'Avec le Premium'], ['gratuit', 'Gratuit'], ['cache', 'Retiré']]
 const FORMULES: [Formule, string][] = [['mois', 'Un mois'], ['an', 'Un an'], ['vie', 'À vie']]
@@ -28,15 +29,15 @@ function Prix({ nom, valeur, onChange }: { nom: string; valeur: number; onChange
 export function Reglages({ rate }: { rate: Rate }) {
   const [garde, garder] = useState<ConfigBoutique | null>(null)
   const [c, poser] = useState<ConfigBoutique | null>(null)
-  const [stripe, setStripe] = useState(false)
+  const [etat, setEtat] = useState<EtatVente | null>(null)
   const [vue, voir] = useState<'tenues' | 'articles'>('tenues')
   const [tour, refaire] = useState(0)
   const { occupe, erreur, faire } = useFaire(rate)
-  const recevoir = (r: { config: Partial<ConfigBoutique>; stripe: boolean }) => { const x = completerConfig(r.config); garder(x); poser(x); setStripe(r.stripe); refaire((n) => n + 1) }
+  const recevoir = (r: EtatVente) => { const x = completerConfig(r.config); garder(x); poser(x); setEtat(r); refaire((n) => n + 1) }
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { void faire(async () => recevoir(await lireBoutique())) }, [])
   const change = useMemo(() => !!c && !!garde && JSON.stringify({ ...c, tarifs: 0 }) !== JSON.stringify({ ...garde, tarifs: 0 }), [c, garde])
-  if (!c) return erreur ? <Erreur>{erreur}</Erreur> : <p role="status" className="py-10 text-encre-2">Lecture de la boutique…</p>
+  if (!c || !etat) return erreur ? <Erreur>{erreur}</Erreur> : <p role="status" className="py-10 text-encre-2">Lecture de la boutique…</p>
   const changer = (o: Objet, x: { mode?: ModeArticle; prix?: number }) => poser({ ...c, articles: { ...c.articles, [o.id]: { ...c.articles[o.id], ...x } } })
   const enregistrer = () => faire(async () => { recevoir(await regler({ ...c, tarifs: tarifsDe(c) })); annoncer('Boutique enregistrée') })
   const mois = Array.from({ length: 12 }, (_, i) => c.mois[i] ?? COLLECTIONS[i % COLLECTIONS.length]!.tenue.id)
@@ -45,12 +46,12 @@ export function Reglages({ rate }: { rate: Rate }) {
     <>
       <div className="groupe">
         <Interrupteur actif={c.limites} onChange={(limites) => poser({ ...c, limites })} titre="Limites du gratuit" detail={`${LIMITES.routines} routines, ${LIMITES.exercices} machines ajoutées, ${LIMITES.moisCourbes} mois de courbes. Coupées : tout le monde a tout, sauf Coach, bilan et tenues.`} />
-        {stripe
-          ? <Interrupteur actif={c.paiement} onChange={(paiement) => poser({ ...c, paiement })} titre="Paiement par carte" detail="Fermé : les gens te demandent, et tu offres." />
-          : <div className="px-4 py-3"><p className="font-semibold">Paiement par carte : fermé</p><p className="text-[15px] leading-snug text-encre-2">Les gens te demandent et tu offres. Pour encaisser, il faudra tes deux clés Stripe dans Supabase.</p></div>}
       </div>
 
+      <Vente etat={etat} rate={rate} actif={c.paiement} onActif={(paiement) => poser({ ...c, paiement })} onEtat={setEtat} />
+
       <Section titre="Prix du Premium">
+        <p className="mb-3 px-1 text-[15px] text-encre-2">Affichés pour information : le Premium se demande et s’offre, il ne se vend pas pour l’instant.</p>
         <div className="groupe">{FORMULES.map(([f, nom]) => <div key={f} className="flex min-h-15 items-center gap-3 px-4 py-1.5"><span className="flex-1 font-semibold">{nom}</span><Prix key={tour} nom={`Prix : ${nom}`} valeur={c.prix[f]} onChange={(n) => poser({ ...c, prix: { ...c.prix, [f]: n } })} /></div>)}</div>
       </Section>
 

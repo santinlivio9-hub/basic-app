@@ -41,7 +41,7 @@ export function Chiffres({ rate }: { rate: Rate }) {
 
 const POUR = { tous: 'Tout le monde', premium: 'Premium', gratuit: 'Gratuit' }
 const ACTIONS: Record<string, string> = {
-  offrir: 'Offert', retirer: 'Retiré', refuser: 'Demande refusée', regler: 'Boutique réglée', annoncer: 'Message publié', retirer_annonce: 'Message retiré',
+  offrir: 'Offert', retirer: 'Retiré', refuser: 'Demande refusée', regler: 'Boutique réglée', vendeur: 'Vendeur modifié', testeur: 'Essai du paiement', annoncer: 'Message publié', retirer_annonce: 'Message retiré',
   modifier: 'Fiche modifiée', provisoire: 'Mot de passe provisoire', supprimer: 'Compte supprimé', envoyer: 'Séance envoyée',
 }
 export function Messages({ rate }: { rate: Rate }) {

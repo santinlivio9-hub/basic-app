@@ -3,7 +3,7 @@ import { useNavigate, useSearchParams } from 'react-router'
 import { useAcces, useApercu, voirEnGratuit } from '../../db/acces.tsx'
 import { relireDroits } from '../../db/synchro.ts'
 import { premier } from '../../domaine/dates.ts'
-import { economie, euros, LIMITES, type Formule } from '../../domaine/premium.ts'
+import { economie, euros, LIMITES, VENTE_PREMIUM, type Formule } from '../../domaine/premium.ts'
 import { FONDS } from '../../mascotte/Fond.tsx'
 import { GESTES } from '../../mascotte/gestes.ts'
 import { Portrait } from '../../mascotte/Portrait.tsx'
@@ -46,8 +46,9 @@ export default function Premium() {
   const nav = useNavigate()
   const [params] = useSearchParams()
   const [f, choisir] = useState<Formule>('an')
-  const { obtenir, gerer, actualiser, occupe } = useObtenir()
-  const { prix, paiement } = a.config
+  const { payer, demander, gerer, actualiser, occupe } = useObtenir()
+  const { prix } = a.config
+  const paiement = VENTE_PREMIUM && a.vente === 'reel'
   const demandee = FORMULES.find((x) => a.demandes.has(`premium/${x.id}`))
   const retour = params.has('merci')
 
@@ -112,7 +113,7 @@ export default function Premium() {
         <div className="groupe">
           {[
             ['Et si j’arrête ?', 'Tu gardes tes séances, tes routines, tes mesures et les tenues reçues. Seule la création au-delà des limites s’arrête.'],
-            ['Comment on paie ?', paiement ? 'Par carte, sur la page sécurisée de Stripe. L’appli ne voit jamais ton numéro de carte. L’abonnement se renouvelle seul et s’arrête d’ici, quand tu veux.' : 'On ne paie pas pour l’instant. Tu fais une demande, Livio la voit et t’offre l’accès s’il est d’accord.'],
+            ['Comment on paie ?', paiement ? 'Par carte, sur la page sécurisée de Stripe. L’appli ne voit jamais ton numéro de carte. L’abonnement se renouvelle seul et s’arrête d’ici, quand tu veux.' : 'Le Premium ne se vend pas pour l’instant. Tu fais une demande, Livio la voit et t’offre l’accès s’il est d’accord.'],
             ['Pourquoi un compte ?', 'L’accès suit ton compte : tu le retrouves si tu changes de téléphone. Il marche ensuite sans réseau.'],
           ].map(([q, r]) => <details key={q} className="group px-4"><summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 font-semibold [&::-webkit-details-marker]:hidden">{q}<Icone nom="bas" taille={18} strokeWidth={2.4} className="shrink-0 text-encre-2 transition-transform group-open:rotate-180" /></summary><p className="pb-4 text-encre-2">{r}</p></details>)}
         </div>
@@ -124,7 +125,7 @@ export default function Premium() {
         <PiedDePage>
           {!a.compte ? <Bouton variante="principal" className="min-h-[60px] w-full text-lg" onClick={() => void nav('/moi/compte')}>Créer mon compte d’abord</Bouton>
             : demandee && !paiement ? <p className="flex min-h-[60px] items-center justify-center gap-2 font-semibold"><Icone nom="horloge" className="text-accent-texte" />Demandé à Livio : Premium, {demandee.nom.toLowerCase()}</p>
-              : <Bouton variante="principal" className="min-h-[60px] w-full text-lg" disabled={!!occupe} onClick={() => obtenir(`premium/${f}`)}>{paiement ? `${f === 'vie' ? 'Acheter' : 'S’abonner'}, ${euros(prix[f])}` : 'Demander à Livio'}</Bouton>}
+              : <Bouton variante="principal" className="min-h-[60px] w-full text-lg" disabled={!!occupe} onClick={() => (paiement ? payer : demander)(`premium/${f}`)}>{paiement ? `${f === 'vie' ? 'Acheter' : 'S’abonner'}, ${euros(prix[f])}` : 'Demander à Livio'}</Bouton>}
         </PiedDePage>
       )}
     </PageSecondaire>

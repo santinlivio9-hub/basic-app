@@ -3,9 +3,9 @@ import { Link } from 'react-router'
 import { ARTICLES, COLLECTIONS, collectionsDe, objetBoutique, possede, tenueDuMois, visible, type Objet } from '../../catalogue/boutique.ts'
 import { useAcces } from '../../db/acces.tsx'
 import { useDonnees } from '../../db/donnees.tsx'
-import { euros } from '../../domaine/premium.ts'
+import { euros, JOURS_RENONCER } from '../../domaine/premium.ts'
 import type { Tenue } from '../../mascotte/garderobe.ts'
-import { EnTete, PageSecondaire, Section } from '../../ui/base.tsx'
+import { EnTete, Ligne, PageSecondaire, Repere, Section } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { etatObjet, FicheObjet } from './FicheObjet.tsx'
 import { ImageObjet } from './ImageObjet.tsx'
@@ -50,7 +50,13 @@ export default function Boutique() {
       </Section>
       <Rangee titre="Compris dans le Premium" l={avecPremium} onChoisir={choisir} />
       <Rangee titre="À l’unité" l={seuls} onChoisir={choisir} />
-      <p className="mt-5 px-1 text-[15px] text-encre-2">Tout ce qui était déjà dans la garde-robe reste gratuit. {a.config.paiement ? `Une tenue achetée reste à toi, à partir de ${euros(Math.min(...articles.map((o) => o.prix)))}.` : 'Le paiement n’est pas ouvert : tu fais une demande, Livio offre.'}</p>
+      <p className="mt-5 px-1 text-[15px] text-encre-2">Tout ce qui était déjà dans la garde-robe reste gratuit. {a.vente ? `Une tenue achetée reste à toi, à partir de ${euros(Math.min(...[...tenues, ...articles].filter((o) => o.mode === 'payant').map((o) => o.prix)))}. Tu peux aussi la demander à Livio.` : 'Le paiement n’est pas ouvert : tu fais une demande, Livio offre.'}</p>
+      {(!!a.vente || !!a.achats.length) && (
+        <div className="groupe mt-4">
+          <Ligne vers="/boutique/achats" debut={<Repere icone="sac" ton="violet" />} titre="Mes achats" detail={`Reçus, et ${JOURS_RENONCER} jours pour changer d’avis`} />
+          <Ligne vers="/boutique/conditions" debut={<Repere icone="note" ton="gris" />} titre="Conditions de vente et vendeur" />
+        </div>
+      )}
       {choisi && <FicheObjet o={choisi} perso={perso} onFermer={() => choisir(null)} onChoisir={choisir} />}
     </PageSecondaire>
   )

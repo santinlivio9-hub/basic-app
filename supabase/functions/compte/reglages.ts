@@ -58,3 +58,27 @@ export function resumer(avant: Partial<Reglages>, apres: Reglages): string {
 
 /** Durée offerte pour une formule demandée ; 0 = à vie. */
 export const JOURS: Record<string, number> = { 'premium/mois': 30, 'premium/an': 365, 'premium/vie': 0 }
+
+// Vente ------------------------------------------------------------------------------------
+/** Ce que la loi demande d'afficher sur le vendeur. */
+export const VENDEUR = ['nom', 'adresse', 'email', 'telephone', 'siret', 'mediateur'] as const
+export type Vendeur = Record<(typeof VENDEUR)[number], string>
+
+/** SIRET : 14 chiffres, le dernier est une clé de contrôle (formule de Luhn). */
+export function siretValable(x: string): boolean {
+  const c = x.replace(/\s/g, '')
+  return /^\d{14}$/.test(c) && [...c].reverse().reduce((t, v, i) => { const n = Number(v) * (i % 2 ? 2 : 1); return t + (n > 9 ? n - 9 : n) }, 0) % 10 === 0
+}
+/** Fiche remise au propre, ou null si un champ rempli ne va pas. Un champ vide est permis tant que la vente est fermée. */
+export function lireVendeur(x: unknown): Vendeur | null {
+  if (!objet(x)) return null
+  const f = {} as Vendeur
+  for (const k of VENDEUR) { const v = x[k] ?? ''; if (typeof v !== 'string' || v.length > 300) return null; f[k] = v.trim() }
+  if (f.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(f.email)) return null
+  if (f.telephone && !/^\+?[\d .]{10,20}$/.test(f.telephone)) return null
+  return f.siret && !siretValable(f.siret) ? null : f
+}
+/** Ce qui manque encore pour vendre. */
+export const manque = (f: Partial<Vendeur> | null | undefined): string[] => VENDEUR.filter((k) => !f?.[k]?.trim())
+/** `essai` : clé de test, aucune carte réelle n'est débitée. */
+export const genreCle = (cle: string | undefined): 'absente' | 'essai' | 'reelle' => (!cle ? 'absente' : /^(sk|rk)_test_/.test(cle) ? 'essai' : 'reelle')

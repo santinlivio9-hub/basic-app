@@ -60,4 +60,5 @@ Chaque écriture locale note dans la même transaction ce qui reste à envoyer. 
 - Tests sur le faux serveur, jamais sur la vraie base.
 - Fonction `compte` : 4 fichiers à renvoyer en entier à chaque déploiement (`index.ts`, `admin.ts`, `outils.ts`, `reglages.ts`), `verify_jwt: false`. Fonction `paiement` : `index.ts` et `noyau.ts`, `verify_jwt: false`.
 - Droits Premium et articles : `droits`, `possessions`, `demandes`, lus par `mes_droits()`. Personne ne les écrit depuis le navigateur ; tout passe par `offrir`, `retirer`, `encaisser`.
+- Vente : `sk_test_` = essai pour le compte de Livio seulement ; `sk_live_`, webhook et fiche du vendeur complète = vente réelle. Après un changement de `compte` ou `paiement`, `src/domaine/*.fonction.test.ts` rejoue la vraie fonction devant une fausse base, puis essayer en ligne : sans compte, avec un compte d'essai ordinaire, et une connexion.
 - Avant d'effacer un compte d'essai rendu administrateur, lui retirer `hote`. Le journal garde les lignes : les relire avant de les effacer.

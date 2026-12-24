@@ -1,4 +1,4 @@
-import { demander, ErreurServeur, messageErreur, ouvrirSession, prolonger, type Session } from '../compte/serveur.ts'
+import { demander, ErreurServeur, messageErreur, ouvrirSession, prolonger, type Session, type Vendeur } from '../compte/serveur.ts'
 import type { ConfigBoutique } from '../domaine/premium.ts'
 import { nomLocal } from '../essai.ts'
 import type { LigneMascotte } from './mascottes.ts'
@@ -13,7 +13,7 @@ export interface Membre {
 export interface Demande { id: number; qui: string; nom: string; objet: string; le: string }
 export interface DroitsAdmin {
   offert_jusqua: string | null; abo_jusqua: string | null; a_vie: boolean; a_vie_source: 'offert' | 'achat' | null
-  objets: { objet: string; source: 'offert' | 'achat' | 'mois'; le: string }[]
+  objets: { objet: string; source: 'offert' | 'achat' | 'mois' | 'essai'; le: string }[]
 }
 export interface Chiffres {
   inscrits: number; actifs7: number; actifs30: number; premium: number; ia_mois: number; ia_entree: number; ia_sortie: number; encaisse_mois: number
@@ -54,8 +54,12 @@ export const offrir = (cibles: string[], objet: string, jours: number) => agir<{
 export const retirer = (id: string, objet: string) => agir<unknown>('retirer', { id, objet })
 export const lireDemandes = () => agir<Demande[]>('demandes')
 export const repondre = (numero: number, accord: boolean) => agir<unknown>('repondre', { numero, accord })
-export const lireBoutique = () => agir<{ config: Partial<ConfigBoutique>; stripe: boolean }>('boutique')
-export const regler = (config: ConfigBoutique) => agir<{ config: ConfigBoutique; stripe: boolean }>('regler', { config })
+/** `stripe` : tout est prêt pour vendre. `cle` : `essai` n'encaisse rien. `testeur` : j'achète comme les autres, avec une fausse carte. */
+export interface EtatVente { config: Partial<ConfigBoutique>; stripe: boolean; cle: 'absente' | 'essai' | 'reelle'; webhook: boolean; vendeur: Partial<Vendeur>; testeur: boolean }
+export const lireBoutique = () => agir<EtatVente>('boutique')
+export const regler = (config: ConfigBoutique) => agir<EtatVente>('regler', { config })
+export const enregistrerVendeur = (fiche: Vendeur) => agir<EtatVente>('vendeur', { fiche })
+export const reglerEssai = (oui: boolean) => agir<EtatVente>('testeur', { oui })
 export const lireChiffres = () => agir<Chiffres>('chiffres')
 export const lireAnnonces = () => agir<AnnonceEnvoyee[]>('annonces')
 export const annoncerATous = (a: { titre: string; texte: string; pour: AnnonceEnvoyee['pour']; jours: number }) => agir<unknown>('annoncer', a)
@@ -67,5 +71,5 @@ export const finie = (e: unknown) => e instanceof ErreurServeur && ['session', '
 export const dire = (e: unknown) => {
   const c = e instanceof ErreurServeur ? e.code : ''
   return c === 'existe' ? 'Un autre compte a déjà cet e-mail.' : c === 'inconnu' ? 'Ce compte n’existe plus.' : c === 'age' ? 'Date refusée : il faut avoir 15 ans.'
-    : c === 'stripe' ? 'Ajoute d’abord tes deux clés Stripe dans Supabase.' : c === 'reglages' ? 'Un prix ou un réglage n’est pas valable.' : c === 'traitee' ? 'Cette demande a déjà une réponse. Actualise la page.' : messageErreur(e)
+    : c === 'stripe' ? 'Ajoute d’abord tes deux clés Stripe dans Supabase.' : c === 'vendeur' ? 'Une information du vendeur manque ou n’est pas valable (e-mail, téléphone ou SIRET).' : c === 'reglages' ? 'Un prix ou un réglage n’est pas valable.' : c === 'traitee' ? 'Cette demande a déjà une réponse. Actualise la page.' : messageErreur(e)
 }

@@ -9,8 +9,9 @@ async function brancher(page: Page, admin = true) {
   const etat = {
     demandes: [{ id: 3, qui: SAM, nom: 'Sam Essai', objet: 'premium/an', le: new Date().toISOString() }, { id: 4, qui: SAM, nom: 'Sam Essai', objet: 'collection/x-dragon', le: new Date().toISOString() }],
     droits: { offert_jusqua: null, abo_jusqua: null, a_vie: false, a_vie_source: null as string | null, objets: [] as { objet: string; source: string; le: string }[] },
-    config: {} as object, annonces: [] as object[],
+    config: {} as object, annonces: [] as object[], testeur: false, vendeur: {} as object, cle: 'absente',
   }
+  const vente = () => ({ config: etat.config, stripe: false, cle: etat.cle, webhook: false, vendeur: etat.vendeur, testeur: etat.testeur })
   const membres = [
     { id: MOI, email: 'alex@exemple.fr', prenom: 'Alex', nom: 'Exemple', naissance: '2001-03-10', nouvelles: true, hote: true, cree_le: '2026-01-01T10:00:00Z', provisoire_le: null, demande_mdp: null, objectif: 'masse', activite: 'modere', seances: 12, derniere: 1, vu: new Date().toISOString() },
     { id: SAM, email: 'sam@exemple.fr', prenom: 'Sam', nom: 'Essai', naissance: '1999-01-02', nouvelles: true, hote: false, cree_le: '2026-01-02T10:00:00Z', provisoire_le: null, demande_mdp: new Date().toISOString(), objectif: null, activite: null, seances: 1, derniere: 1, vu: null },
@@ -44,8 +45,10 @@ async function brancher(page: Page, admin = true) {
       return rendre({ personnes: (b.cibles as string[]).length })
     }
     if (b.action === 'admin:retirer') { if (b.objet === 'premium') etat.droits.a_vie = false; else etat.droits.objets = etat.droits.objets.filter((o) => o.objet !== b.objet); return rendre({ fait: true }) }
-    if (b.action === 'admin:boutique') return rendre({ config: etat.config, stripe: false })
-    if (b.action === 'admin:regler') { etat.config = b.config as object; return rendre({ config: etat.config, stripe: false }) }
+    if (b.action === 'admin:boutique') return rendre(vente())
+    if (b.action === 'admin:testeur') { etat.testeur = b.oui === true; return rendre(vente()) }
+    if (b.action === 'admin:vendeur') { etat.vendeur = b.fiche as object; return rendre(vente()) }
+    if (b.action === 'admin:regler') { etat.config = b.config as object; return rendre(vente()) }
     if (b.action === 'admin:chiffres') return rendre({
       inscrits: 2, actifs7: 2, actifs30: 2, premium: 1, ia_mois: 40, ia_entree: 90_000, ia_sortie: 20_000, encaisse_mois: 0, articles: [{ objet: 'collection/x-or', nombre: 1 }],
       semaines: Array.from({ length: 12 }, (_, i) => ({ lundi: new Date(Date.UTC(2026, 9, 5 + 7 * i)).toISOString().slice(0, 10), seances: [0, 2, 5, 4, 7, 6, 9, 8, 11, 10, 12, 3][i], personnes: 2, inscrits: i === 9 ? 1 : 0 })),
@@ -162,8 +165,12 @@ test('administration : offrir, répondre aux demandes, reprendre', async ({ page
 test('administration : régler la boutique, lire les chiffres, publier un message', async ({ page }) => {
   const appels = await brancher(page)
   await page.getByRole('radio', { name: 'Boutique' }).click()
-  // Sans clé Stripe, le paiement ne s'ouvre pas.
-  await expect(page.getByText('Paiement par carte : fermé')).toBeVisible()
+  // Sans clé Stripe, le paiement ne s'ouvre pas, même pour un essai.
+  const essai = page.getByRole('switch', { name: /Essayer avec mon compte/ })
+  await essai.click()
+  await expect(page.getByText('Il faut d’abord la clé d’essai de Stripe', { exact: true })).toBeVisible()
+  await expect(essai).not.toBeChecked()
+  await expect(page.getByRole('switch', { name: /Vendre pour de vrai/ })).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Enregistrer' })).toHaveCount(0)
   await page.getByRole('textbox', { name: 'Prix : Un mois' }).fill('2,49')
   await page.getByRole('combobox', { name: 'Accès : Lingot' }).selectOption('gratuit')

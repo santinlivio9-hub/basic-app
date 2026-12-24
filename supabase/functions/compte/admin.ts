@@ -1,12 +1,19 @@
 // Page d'administration. Le droit est vérifié ici à chaque appel : cacher la page ne protégerait rien.
 import { admin, arreterAbonnement, court, EMAIL, membre, naissanceValable, non, poserMdp, rendre, tirer } from './outils.ts'
-import { JOURS, lireReglages, OBJET, resumer } from './reglages.ts'
+import { genreCle, JOURS, lireReglages, lireVendeur, manque, OBJET, resumer } from './reglages.ts'
 
 const UUID = /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/
 /** L'appli reste connectée des mois ; l'administration redemande le mot de passe après 12 heures. */
 const DUREE = 12 * 3600
-/** Les deux clés de Stripe, saisies par l'administrateur dans Supabase. Sans elles, le paiement ne s'ouvre pas. */
-const stripePret = () => !!Deno.env.get('STRIPE_SECRET_KEY') && !!Deno.env.get('STRIPE_WEBHOOK_SECRET')
+/** Les clés de Stripe, saisies par l'administrateur dans Supabase. Avec une clé de test, seul lui peut essayer. */
+const cles = () => ({ cle: genreCle(Deno.env.get('STRIPE_SECRET_KEY')), webhook: !!Deno.env.get('STRIPE_WEBHOOK_SECRET') })
+/** Réglages, et ce qui manque encore pour vendre. `stripe` : la vente peut s'ouvrir. */
+async function vente(moi: string) {
+  const [c, v, m] = await Promise.all([admin.from('boutique').select('config').single(), admin.from('vendeur').select('fiche').single(), admin.from('membres').select('testeur').eq('user_id', moi).single()])
+  for (const x of [c, v, m]) if (x.error) throw x.error
+  const k = cles()
+  return { config: c.data!.config, ...k, vendeur: v.data!.fiche, testeur: m.data!.testeur as boolean, stripe: k.cle === 'reelle' && k.webhook && !manque(v.data!.fiche).length }
+}
 
 /** Une ligne du journal, écrite après l'action : si elle échoue, l'action reste faite. Le nom est copié pour rester lisible après la suppression du compte. */
 async function noter(par: string, action: string, cible: string | null, detail = '') {
@@ -117,21 +124,33 @@ export async function administrer(req: Request, action: string, b: Record<string
       if (objet !== 'premium' && !OBJET.test(objet)) return non('action')
       return suite(await admin.rpc('retirer', { par: moi.id, cible: id, p_objet: objet }))
     }
-    case 'boutique': {
-      const { data, error } = await admin.from('boutique').select('config').single()
-      if (error) throw error
-      return rendre({ config: data.config, stripe: stripePret() })
-    }
+    case 'boutique': return rendre(await vente(moi.id))
     case 'regler': {
       const config = lireReglages(b.config)
       if (!config) return non('reglages')
-      if (config.paiement && !stripePret()) return non('stripe')
-      const { data: avant, error: e } = await admin.from('boutique').select('config').single()
-      if (e) throw e
+      const avant = await vente(moi.id)
+      if (config.paiement && !avant.stripe) return non(avant.cle === 'reelle' && avant.webhook ? 'vendeur' : 'stripe')
+      // Les mentions du vendeur paraissent avant l'ouverture, et restent après la fermeture tant qu'on peut renoncer à un achat.
+      if (config.paiement) { const { error } = await admin.from('vendeur').update({ publie: true }).eq('id', true); if (error) throw error }
       const { error } = await admin.from('boutique').update({ config, maj_le: new Date().toISOString() }).eq('id', true)
       if (error) throw error
       await noter(moi.id, 'regler', null, resumer(avant.config, config))
-      return rendre({ config, stripe: stripePret() })
+      return rendre({ ...avant, config })
+    }
+    case 'vendeur': {
+      const fiche = lireVendeur(b.fiche), avant = await vente(moi.id)
+      if (!fiche) return non('vendeur')
+      if (avant.config.paiement && manque(fiche).length) return non('vendeur')
+      const { error } = await admin.from('vendeur').update({ fiche, maj_le: new Date().toISOString() }).eq('id', true)
+      if (error) throw error
+      await noter(moi.id, 'vendeur', null, manque(fiche).length ? 'fiche incomplète' : 'fiche complète')
+      return rendre(await vente(moi.id))
+    }
+    // Essayer d'acheter avec une fausse carte : son propre compte seulement.
+    case 'testeur': {
+      const { error } = await admin.rpc('regler_testeur', { par: moi.id, cible: moi.id, oui: b.oui === true })
+      if (error) throw error
+      return rendre(await vente(moi.id))
     }
     case 'demandes': return suite(await admin.rpc('demandes_admin'))
     case 'repondre': {

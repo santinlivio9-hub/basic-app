@@ -152,7 +152,7 @@ function Obtenir({ offres, perso, onFermer }: { offres: Objet[]; perso: Perso; o
           </button>
         ))}
       </div>
-      {!acces.config.paiement && <p className="mt-3 px-1 text-[15px] text-encre-2">Le paiement n’est pas ouvert : c’est Livio qui offre les tenues.</p>}
+      {!acces.vente && <p className="mt-3 px-1 text-[15px] text-encre-2">Le paiement n’est pas ouvert : c’est Livio qui offre les tenues.</p>}
     </Feuille>
   )
 }

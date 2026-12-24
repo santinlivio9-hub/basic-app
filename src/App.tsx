@@ -54,6 +54,9 @@ const Coach = lazy(() => import('./ecrans/coach/Coach.tsx'))
 const Stats = lazy(() => import('./ecrans/stats/Stats.tsx'))
 const Bilan = lazy(() => import('./ecrans/stats/Bilan.tsx'))
 const Boutique = bientot(() => import('./ecrans/boutique/Boutique.tsx'))
+const Payer = lazy(() => import('./ecrans/boutique/Payer.tsx'))
+const MesAchats = lazy(() => import('./ecrans/boutique/MesAchats.tsx'))
+const Conditions = lazy(() => import('./ecrans/boutique/Conditions.tsx'))
 const Premium = lazy(() => import('./ecrans/boutique/Premium.tsx'))
 const Partage = lazy(() => import('./ecrans/routines/Partage.tsx'))
 
@@ -187,6 +190,9 @@ export function App() {
             <Route path="stats" element={<Stats />} />
             <Route path="bilan" element={<Bilan />} />
             <Route path="boutique" element={<Boutique />} />
+            <Route path="boutique/payer" element={<Payer />} />
+            <Route path="boutique/achats" element={<MesAchats />} />
+            <Route path="boutique/conditions" element={<Conditions />} />
             <Route path="premium" element={<Premium />} />
             <Route path="moi" element={<Moi />} />
             <Route path="moi/club/:id" element={<Club />} />

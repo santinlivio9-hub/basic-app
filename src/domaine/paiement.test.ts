@@ -1,9 +1,10 @@
 import { createHmac } from 'node:crypto'
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { COLLECTIONS, tarifsDe } from '../catalogue/boutique.ts'
-import { lireReglages, resumer } from '../../supabase/functions/compte/reglages.ts'
-import { article, lireEvenement, pagePaiement, signe } from '../../supabase/functions/paiement/noyau.ts'
-import { CONFIG_DEFAUT } from './premium.ts'
+import { genreCle, lireReglages, lireVendeur, manque, resumer, siretValable } from '../../supabase/functions/compte/reglages.ts'
+import { article, cleEssai, CONDITIONS, lireEvenement, pagePaiement, renoncable as renoncableServeur, signe, VENTE_PREMIUM as VENTE_SERVEUR } from '../../supabase/functions/paiement/noyau.ts'
+import { CONFIG_DEFAUT, renoncable, VENTE_PREMIUM } from './premium.ts'
 
 const QUI = '11111111-2222-4333-8444-555555555555'
 const mois = COLLECTIONS.map((c) => c.tenue.id)
@@ -37,15 +38,42 @@ describe('réglages de la boutique', () => {
   })
 })
 
+describe('vendre', () => {
+  it('reconnaît une clé d’essai', () => {
+    expect([undefined, '', 'sk_test_a', 'rk_test_a', 'sk_live_a', 'rk_live_a'].map(genreCle)).toEqual(['absente', 'absente', 'essai', 'essai', 'reelle', 'reelle'])
+    expect(['sk_test_a', 'rk_test_a', 'sk_live_a', 'sk_live_sk_test_a', ''].map(cleEssai)).toEqual([true, true, false, false, false])
+  })
+  it('l’appli et le serveur ont les mêmes règles', () => {
+    expect(VENTE_PREMIUM).toBe(VENTE_SERVEUR)
+    const J = 86_400_000, a = { id: 'x', objet: 'x', centimes: 1, essai: false, le: 0, rembourse: null }
+    for (const t of [0, 14 * J, 17 * J - 1, 17 * J, 30 * J]) expect(renoncable(a, t), String(t)).toBe(renoncableServeur(0, t))
+    expect(renoncable({ ...a, rembourse: 1 }, J)).toBe(false)
+  })
+  it('la date des conditions est la même à l’écran et sur le paiement', () => {
+    const dite = /const VERSION = '(.+)'/.exec(readFileSync('src/ecrans/boutique/Conditions.tsx', 'utf8'))![1]
+    expect(new Date(`${CONDITIONS}T12:00:00Z`).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })).toBe(dite)
+  })
+  it('contrôle les informations du vendeur', () => {
+    const f = { nom: 'Alex Exemple', adresse: '1 rue des Essais', email: 'alex@exemple.fr', telephone: '06 00 00 00 00', siret: '732 829 320 00074', mediateur: 'Médiateur' }
+    expect(lireVendeur({ ...f, intrus: 1 })).toEqual(f)
+    expect(manque(f)).toEqual([])
+    expect(manque(lireVendeur({ nom: ' Alex ' }))).toEqual(['adresse', 'email', 'telephone', 'siret', 'mediateur'])
+    for (const x of [{ siret: '732 829 320 00075' }, { siret: '123' }, { email: 'alex' }, { telephone: 'appelle-moi' }, { nom: 3 }, { adresse: 'a'.repeat(301) }]) expect(lireVendeur({ ...f, ...x }), JSON.stringify(x).slice(0, 40)).toBeNull()
+    expect([siretValable('73282932000074'), siretValable('73282932000047')]).toEqual([true, false])
+  })
+})
+
 describe('page de paiement', () => {
   it('lit le prix dans les réglages, jamais dans la demande', () => {
-    expect(article('premium/an', reglages)).toEqual({ objet: 'premium/an', nom: 'Rato Track Premium, 1 an', centimes: 1499, rythme: 'year' })
-    expect(article('premium/vie', reglages)?.rythme).toBeUndefined()
+    // Vendu seulement si on le décide : par défaut, le Premium se demande et s'offre.
+    expect(article('premium/an', reglages)).toBeNull()
+    expect(article('premium/an', reglages, true)).toEqual({ objet: 'premium/an', nom: 'Rato Track Premium, 1 an', centimes: 1499, rythme: 'year' })
+    expect(article('premium/vie', reglages, true)?.rythme).toBeUndefined()
     expect(article('collection/x-or', reglages)?.centimes).toBe(499)
     for (const x of ['premium/jour', 'collection/inconnue', '__proto__', 'constructor', '']) expect(article(x, reglages)).toBeNull()
   })
   it('un abonnement garde la personne pour ses renouvellements', () => {
-    const p = pagePaiement(article('premium/mois', reglages)!, QUI, null, 'https://exemple.fr/')
+    const p = pagePaiement(article('premium/mois', reglages, true)!, QUI, null, 'https://exemple.fr/')
     expect(p.get('mode')).toBe('subscription')
     expect(p.get('line_items[0][price_data][recurring][interval]')).toBe('month')
     expect(p.get('subscription_data[metadata][qui]')).toBe(QUI)
@@ -58,7 +86,11 @@ describe('page de paiement', () => {
     const p = pagePaiement(a, QUI, 'cus_1', 'https://exemple.fr/')
     expect(p.get('customer')).toBe('cus_1')
     expect(p.has('customer_creation')).toBe(false)
-    expect(p.get('cancel_url')).toBe('https://exemple.fr/#/boutique')
+    expect(p.get('success_url')).toBe('https://exemple.fr/#/boutique/achats')
+    expect(p.get('cancel_url')).toBe('https://exemple.fr/#/boutique/payer?objet=collection/x-or')
+    // Preuve de l'accord, et rappel des droits sur le reçu envoyé par Stripe.
+    expect(p.get('metadata[conditions]')).toBe(CONDITIONS)
+    expect(p.get('payment_intent_data[description]')).toMatch(/14 jours/)
   })
 })
 
@@ -80,8 +112,9 @@ describe('messages de Stripe', () => {
   const ev = (type: string, object: unknown) => ({ id: 'evt_1', type, data: { object } })
   const metadata = { qui: QUI, objet: 'collection/x-or' }
   it('un achat payé donne l’objet ; un achat pas encore payé, non', () => {
-    const x = { mode: 'payment', payment_status: 'paid', metadata, amount_total: 499, payment_intent: 'pi_1', customer: 'cus_1' }
-    expect(lireEvenement(ev('checkout.session.completed', x))).toEqual({ p_id: 'evt_1', p_genre: 'achat', p_qui: QUI, p_objet: 'collection/x-or', p_centimes: 499, p_reference: 'pi_1', p_client: 'cus_1', p_abonnement: null, p_jusqua: null })
+    const x = { mode: 'payment', payment_status: 'paid', metadata, amount_total: 499, payment_intent: 'pi_1', customer: 'cus_1', id: 'cs_live_1', livemode: true }
+    expect(lireEvenement(ev('checkout.session.completed', x))).toEqual({ p_id: 'cs_live_1', p_genre: 'achat', p_qui: QUI, p_objet: 'collection/x-or', p_centimes: 499, p_reference: 'pi_1', p_client: 'cus_1', p_abonnement: null, p_jusqua: null, p_essai: false })
+    expect(lireEvenement(ev('checkout.session.completed', { ...x, livemode: false }))).toMatchObject({ p_essai: true })
     expect(lireEvenement(ev('checkout.session.completed', { ...x, payment_status: 'unpaid' }))).toBeNull()
     expect(lireEvenement(ev('checkout.session.completed', { ...x, mode: 'subscription' }))).toBeNull()
     expect(lireEvenement(ev('checkout.session.completed', { ...x, metadata: {} }))).toBeNull()
@@ -94,7 +127,7 @@ describe('messages de Stripe', () => {
   })
   it('un abonnement arrêté finit à sa date ; seul un remboursement total retire', () => {
     expect(lireEvenement(ev('customer.subscription.deleted', { id: 'sub_1', ended_at: 1_800_000_000, metadata: { qui: QUI, objet: 'premium/an' } }))).toMatchObject({ p_genre: 'fin', p_abonnement: 'sub_1', p_jusqua: '2027-01-15T08:00:00.000Z' })
-    expect(lireEvenement(ev('charge.refunded', { refunded: true, amount_refunded: 499, payment_intent: 'pi_1', customer: 'cus_1' }))).toMatchObject({ p_genre: 'rembourse', p_reference: 'pi_1', p_centimes: -499, p_client: 'cus_1' })
+    expect(lireEvenement(ev('charge.refunded', { refunded: true, amount_refunded: 499, payment_intent: 'pi_1', customer: 'cus_1' }))).toMatchObject({ p_id: 'rembourse:pi_1', p_genre: 'rembourse', p_reference: 'pi_1', p_centimes: -499, p_client: 'cus_1' })
     expect(lireEvenement(ev('charge.refunded', { refunded: false, payment_intent: 'pi_1' }))).toBeNull()
   })
   it('ignore le reste sans planter', () => {

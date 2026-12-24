@@ -89,6 +89,7 @@ test('un record s’annonce dès la série validée, avec le 1RM en direct', asy
   await expect(page.getByRole('button', { name: /^Répétitions : 5/ })).toBeVisible()
   await bouton(page, 'Terminer').first().click()
   await bouton(page, 'Terminer et enregistrer').click()
+  await expect(page.getByText('Séance terminée')).toBeVisible()
   await page.goto('./#/records')
   await expect(page.getByRole('link', { name: /Développé couché/ })).toContainText('102,5')
 })

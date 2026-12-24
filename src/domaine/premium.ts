@@ -31,7 +31,18 @@ export interface Droits {
   demandes: string[]
   config: Partial<ConfigBoutique>
   annonces: Annonce[]
+  /** L'administrateur essaie d'acheter avec une fausse carte. Absent d'une réponse d'avant la vente. */
+  testeur?: boolean
+  achats?: Achat[]
 }
+/** Un article payé. `rembourse` : date à laquelle il a été rendu. */
+export interface Achat { id: string; objet: string; centimes: number; essai: boolean; le: number; rembourse: number | null }
+/** Jours pour changer d'avis, comme la loi le prévoit. */
+export const JOURS_RENONCER = 14
+/** Le bouton reste trois jours de plus : un délai qui finit un week-end ou un jour férié est prolongé. Même règle que `paiement/noyau.ts`. */
+export const renoncable = (a: Achat, maintenant: number): boolean => !a.rembourse && maintenant - a.le < (JOURS_RENONCER + 3) * 86_400_000
+/** Le Premium s'offre ou se demande, il ne se vend pas pour l'instant. Même choix que `paiement/noyau.ts`. */
+export const VENTE_PREMIUM: boolean = false
 
 /** Limites du gratuit, calquées sur Hevy. Les séances, elles, ne sont jamais limitées. */
 export const LIMITES = { routines: 4, exercices: 7, moisCourbes: 3 } as const
@@ -53,14 +64,18 @@ export interface Acces {
   objets: ReadonlySet<string>
   demandes: ReadonlySet<string>
   config: ConfigBoutique
+  /** On peut acheter : `essai`, une fausse carte et rien de débité ; `reel`, de l'argent. */
+  vente: false | 'essai' | 'reel'
+  achats: Achat[]
 }
 
 export function lireAcces(d: Droits | null | undefined, maintenant: number): Acces {
   const config = completerConfig(d?.config)
   const premium = !!d && (d.hote || d.vie || (d.jusqua ?? 0) > maintenant)
+  const vente = config.paiement ? 'reel' : d?.testeur ? 'essai' : false
   return {
     compte: !!d, hote: !!d?.hote, premium, libre: premium || !config.limites, jusqua: premium && !d.vie && !d.hote ? d.jusqua : null, vie: !!d?.vie, abonne: !!d?.abonne,
-    objets: new Set(d?.objets), demandes: new Set(d?.demandes), config,
+    objets: new Set(d?.objets), demandes: new Set(d?.demandes), config, vente, achats: d?.achats ?? [],
   }
 }
 
