@@ -1,0 +1,14 @@
+# Sonde : la branche de travail a-t-elle le droit de publier sur Pages ? Ne publie rien.
+name: Sonde
+on:
+  push:
+    branches: ['claude/**']
+permissions:
+  contents: read
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+    steps:
+      - run: echo ok
