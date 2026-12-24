@@ -1,22 +1,38 @@
+# Un seul site, deux applis : l'appli (branche main) et l'appli de test (n'importe quel commit), sous admin/test/.
+# - Pousser sur main met l'appli à jour, avec le même commit dans l'appli de test.
+# - Lancer à la main avec un commit ne change que l'appli de test : scripts/assembler.mjs refuse de publier
+#   si l'appli reconstruite n'est pas identique à celle en ligne.
 name: Vérifier et publier
+run-name: ${{ github.event_name == 'push' && format('Appli {0}', github.sha) || format('Test {0}', inputs.essai) }}
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+    inputs:
+      essai:
+        description: Commit à mettre dans l'appli de test
+        required: true
 
 permissions:
   contents: read
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
+
+env:
+  ESSAI_COMMIT: ${{ inputs.essai || github.sha }}
 
 jobs:
+  # Avant l'appli de test. Un commit arrive sur main une fois essayé, donc déjà vérifié ici (scripts/mettre-en-ligne.mjs).
   verifier:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.ESSAI_COMMIT }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -26,16 +42,39 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - run: npm run e2e
-      # Le site vit sous /<nom du dépôt>/ : un renommage est pris en compte tout seul.
-      - run: npm run build
+
+  construire:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.ESSAI_COMMIT }}
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node scripts/assembler.mjs origin/main "$ESSAI_COMMIT" site
+      # Après un push sur main, GitHub publie aussi le code brut de lui-même : passer après lui, sinon il nous écrase.
+      - if: github.event_name == 'push'
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 40); do
+            e=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA" --jq '[.workflow_runs[] | select(.path | contains("pages-build-deployment")) | .status] | first // "absent"')
+            echo "$e"; if [ "$e" = completed ] || { [ "$e" = absent ] && [ "$i" -gt 6 ]; }; then break; fi
+            sleep 5
+          done
       - uses: actions/upload-pages-artifact@v4
         with:
-          path: dist
+          path: site
 
   publier:
-    needs: verifier
+    needs: construire
     runs-on: ubuntu-latest
     permissions:
       pages: write
