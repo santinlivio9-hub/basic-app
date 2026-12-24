@@ -4,7 +4,7 @@ import { DISQUES_DEFAUT } from '../domaine/disques.ts'
 import { nomLocal } from '../essai.ts'
 import { LOOK_DEFAUT } from '../mascotte/garderobe.ts'
 import { suivi } from './suivi.ts'
-import type { AlimentPerso, Attente, Club, Compte, Dossier, ExercicePerso, MachinePerso, Mesure, Message, Portrait, Prefs, Prise, Profil, ReglageExercice, ReglageMachine, ReglageMascotte, RepasPerso, Routine, Seance, TenuePerso } from './types.ts'
+import type { AlimentPerso, Attente, Club, Compte, Dossier, ExercicePerso, LigneAmis, MachinePerso, Mesure, Message, Portrait, Prefs, Prise, Profil, ReglageExercice, ReglageMachine, ReglageMascotte, RepasPerso, Routine, Seance, TenuePerso } from './types.ts'
 
 export const NOM_BASE = nomLocal('fonte')
 
@@ -35,6 +35,9 @@ export class BaseFonte extends Dexie {
   messages!: EntityTable<Message, 'id'>
 
   programmes!: EntityTable<Programme, 'id'>
+
+  /** Ce que le serveur a dit des amis, pour l'afficher sans réseau. Jamais copié ailleurs. */
+  amis!: EntityTable<LigneAmis, 'id'>
 
   attente!: Table<Attente, [string, string]>
   compte!: EntityTable<Compte, 'id'>
@@ -68,6 +71,8 @@ export class BaseFonte extends Dexie {
     this.version(5).stores({ attente: '[table+id]', compte: 'id' })
     // Programmes du Coach. Table nouvelle.
     this.version(6).stores({ programmes: 'id' })
+    // Amis, gardés pour être lus sans réseau. Table nouvelle.
+    this.version(7).stores({ amis: 'id' })
     this.use(suivi)
     this.on('populate', () => {
       void this.clubs.add({ id: 'club-1', nom: 'Mon club', machines: [], disques: DISQUES_DEFAUT })

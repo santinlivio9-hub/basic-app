@@ -35,9 +35,11 @@ export async function demander<T>(chemin: string, corps?: unknown, acces?: strin
   let x: unknown = null
   try { x = texte ? JSON.parse(texte) : null } catch { /* une page d'erreur, pas une réponse */ }
   if (r.ok) return x as T
-  const e = x as { erreur?: string; attente?: number; error_code?: string } | null
+  const e = x as { erreur?: string; attente?: number; error_code?: string; code?: string; message?: string } | null
   if (e?.erreur && e.erreur !== 'interdit') throw new ErreurServeur(e.erreur, e.attente)
   if (e?.error_code) throw new ErreurServeur(e.error_code)
+  // Un refus écrit dans la base (`raise exception '…'`) : son texte est un code connu d'ici.
+  if (e?.code === 'P0001' && e.message && e.message in MESSAGES) throw new ErreurServeur(e.message)
   throw new ErreurServeur(r.status === 401 || r.status === 403 ? 'session' : r.status === 429 ? 'over_request_rate_limit' : 'serveur')
 }
 
@@ -82,6 +84,13 @@ export const lireVendeur = async () => (await demander<{ fiche: Vendeur }[]>('/r
 /** Page où l'on gère son abonnement. */
 export const ouvrirAbonnement = async (acces: string) => (await demander<{ url: string }>('/functions/v1/paiement', { action: 'gerer' }, acces)).url
 
+/** Amis : une seule porte. Ce que chacun a le droit de voir se décide dans la base, jamais ici. */
+export async function demanderAmis<T>(acces: string, quoi: string, donnees: Record<string, unknown> = {}): Promise<T> {
+  const r = await demander<T & { erreur?: string }>('/rest/v1/rpc/amis', { quoi, donnees }, acces)
+  if (r?.erreur) throw new ErreurServeur(r.erreur)
+  return r
+}
+
 export const lireDocuments = (acces: string, apres: number, limite: number) => demander<Document[]>(`/rest/v1/documents?select=nom_table,id,data,modifie_le,appareil,version&version=gt.${apres}&order=version&limit=${limite}`, undefined, acces)
 export const envoyerDocuments = (acces: string, docs: Envoi[], appareil: string) => demander<number>('/rest/v1/rpc/pousser', { docs, appareil }, acces)
 
@@ -115,6 +124,14 @@ const MESSAGES: Record<string, string> = {
   delai: 'Les 14 jours sont passés.',
   abonne: 'Arrête d’abord ton abonnement, puis prends le Premium à vie.',
   abonnement: 'Aucun abonnement payant à gérer.',
+  absent: 'Active d’abord les amis.',
+  inconnu: 'Cette personne n’est plus disponible.',
+  soi: 'C’est ton propre code. Envoie-le à un ami.',
+  code: 'Aucun ami avec ce code. Vérifie les 8 lettres et chiffres.',
+  seance: 'Cette séance n’est plus partagée.',
+  texte: 'Écris quelque chose avant d’envoyer.',
+  image: 'Cette image n’a pas pu être envoyée. Essaie une autre photo.',
+  trop: 'Tu vas un peu vite. Réessaie dans un moment.',
   over_request_rate_limit: 'Trop d’essais. Attends quelques minutes.',
 }
 export function messageErreur(e: unknown): string {

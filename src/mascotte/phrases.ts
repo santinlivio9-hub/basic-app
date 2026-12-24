@@ -106,7 +106,7 @@ export const PHRASES: Record<string, string> = {
   negliges: 'quels muscles j’ai négligés ?',
   repasjour: 'j’ai mangé quoi aujourd’hui ?',
   calcul: '12 + 8|combien font 12 x 8 ?|100/4',
-  aideappli: 'comment changer mon mot de passe|comment créer une routine|comment ajouter une machine|comment sauvegarder mes données|comment partager ma routine|où est l’historique|comment supprimer une séance|comment noter une séance|comment changer de mascotte',
+  aideappli: 'comment changer mon mot de passe|comment créer une routine|comment ajouter une machine|comment sauvegarder mes données|comment partager ma routine|comment ajouter un ami|je veux inviter mes potes|où est l’historique|comment supprimer une séance|comment noter une séance|comment changer de mascotte',
   records: 'où je vois mes records',
   flemme: 'j’hésite à y aller|j’ai la flemme de me lever pour y aller',
   douleur: 'j’ai mal aux fesses|mon genou gonfle|g mal au do|j’ai mal aux mollets|douleur à l’épaule en développé',

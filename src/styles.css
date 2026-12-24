@@ -12,7 +12,7 @@
 @property --l2 { syntax: '<color>'; inherits: false; initial-value: #000; }
 
 /* Style « Braise » : sombre et chaud, lumière venue du haut, relief. Une couleur par univers (voir `data-univers`) :
-   orange pour la muscu, vert pour la nutrition, bleu pour le suivi, or pour les records.
+   orange pour la muscu, vert pour la nutrition, bleu pour le suivi, or pour les records, violet pour les amis.
    Le rouge ne sert qu'aux erreurs et aux suppressions, le framboise qu'aux muscles. */
 :root {
   --fond: #0e0a0d;
@@ -99,10 +99,12 @@
 [data-univers='nutrition'], [data-univers='valide'] { --accent-clair: #7df5bf; --accent: #38d68d; --accent-fonce: #17a869; --sur-accent: #04140c; --tranche: #0b5a3d; --accent-texte: var(--vert); --lueur-1: #0b5a3d; --lueur-2: #0a231d; }
 [data-univers='suivi'], [data-univers='repos'] { --accent-clair: #b5d8ff; --accent: #6fb0ff; --accent-fonce: #3f82ea; --sur-accent: #04142b; --tranche: #1c4584; --accent-texte: var(--bleu); --lueur-1: #15407a; --lueur-2: #0c1a30; }
 [data-univers='records'] { --accent-clair: #fff0a8; --accent: #ffcb45; --accent-fonce: #f0a010; --sur-accent: #1f1400; --tranche: #855800; --accent-texte: var(--or); --lueur-1: #7a5200; --lueur-2: #2b1c06; }
+[data-univers='amis'] { --accent-clair: #ddc9ff; --accent: #ba8dff; --accent-fonce: #9b6cf2; --sur-accent: #150828; --tranche: #452694; --accent-texte: var(--violet); --lueur-1: #48298f; --lueur-2: #1a1130; }
 :root[data-theme='clair'], [data-theme='clair'] [data-univers='muscu'] { --lueur-1: #ffc794; --lueur-2: #ffeedd; }
 :root[data-theme='clair'][data-univers='nutrition'] { --lueur-1: #a5efcb; --lueur-2: #e6f9ec; }
 :root[data-theme='clair'][data-univers='suivi'] { --lueur-1: #b4d5ff; --lueur-2: #eaf2fd; }
 :root[data-theme='clair'][data-univers='records'] { --lueur-1: #ffe28f; --lueur-2: #fff5d8; }
+:root[data-theme='clair'][data-univers='amis'] { --lueur-1: #d9c8ff; --lueur-2: #f3edff; }
 /* Pendant la séance, la lumière suit l'état : bleue au repos, verte quand toutes les séries sont faites (`Lueur`, dans `seance/Repos.tsx`). */
 :root[data-lueur='repos'] { --lueur-1: #15407a; --lueur-2: #0c1d38; }
 :root[data-lueur='fait'] { --lueur-1: #0b5a3d; --lueur-2: #04281b; }

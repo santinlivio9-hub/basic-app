@@ -228,7 +228,7 @@ describe('agir et suivre le fil', () => {
     for (const t of ['j’ai mal aux épaules', 'je suis triste, c’est lundi']) expect(CIBLES.map((x) => x.id)).not.toContain(dire(t, RIEN, contexte(PLEIN, 'mechant')).sujet)
     for (const { v } of TONS_MASCOTTE) expect(dire('mon chien est mort', RIEN, contexte(PLEIN, v)).textes).toEqual(dire('mon chien est mort').textes)
   })
-  it('l’aide mène à des écrans qui existent', () => { for (const [, , , vers] of AIDES) expect(['/moi', '/moi/compte', '/moi/donnees', '/routines', '/machines', '/manger', '/profil', '/profil/mesures', '/records', '/progres']).toContain(vers) })
+  it('l’aide mène à des écrans qui existent', () => { for (const [, , , vers] of AIDES) expect(['/amis', '/moi', '/moi/compte', '/moi/donnees', '/routines', '/machines', '/manger', '/profil', '/profil/mesures', '/records', '/progres']).toContain(vers) })
   it('1RM : même formule que l’appli, et rien au-delà de 12', () => {
     expect(dire('60 kg x 8').textes[0]).toContain('76')
     expect(dire('40 kg x 20').textes[0]).toContain('12')

@@ -11,7 +11,7 @@ const LECTURES = [/^\/rest\/v1\/rpc\/mes_droits$/, /^\/auth\/v1\/(token|logout)\
 /** Avec `essai`, le serveur n'accepte qu'une fausse carte : aucun argent ne bouge, et l'administrateur efface tout en fermant l'essai. */
 const ACHATS = ['payer', 'verifier', 'renoncer']
 /** Actions de la fonction `compte` qui ne changent rien, sauf `testeur` : il n'ouvre que son propre essai, sans argent. Une action nouvelle est refusée tant qu'elle n'est pas ajoutée ici. */
-const ACTIONS = ['connexion', 'admin:testeur', ...['liste', 'seances', 'mascottes', 'routines', 'droits', 'demandes', 'boutique', 'chiffres', 'annonces', 'journal'].map((a) => `admin:${a}`)]
+const ACTIONS = ['connexion', 'admin:testeur', ...['liste', 'seances', 'mascottes', 'routines', 'droits', 'demandes', 'boutique', 'chiffres', 'annonces', 'signalements', 'journal'].map((a) => `admin:${a}`)]
 
 /** Cet appel peut-il partir de l'appli de test ? */
 export function lectureSeule(chemin: string, corps?: unknown): boolean {

@@ -22,6 +22,8 @@ export interface Chiffres {
 }
 export interface AnnonceEnvoyee { id: number; titre: string; texte: string; pour: 'tous' | 'premium' | 'gratuit'; le: string; fin: string }
 export interface LigneJournal { id: number; action: string; cible: string; detail: string; le: string }
+/** Signalé par quelqu'un dans les amis. `present` : le commentaire est encore là. */
+export interface Signalement { id: number; cible: string; nom: string; pseudo: string | null; par: string; genre: 'profil' | 'commentaire'; texte: string; present: boolean; photo: string | null; le: string }
 export interface SeanceFaite { nom: string; debut: number; fin: number | null; exercices: number }
 
 // Gardée le temps de l'onglet : fermer la page déconnecte.
@@ -64,6 +66,8 @@ export const lireChiffres = () => agir<Chiffres>('chiffres')
 export const lireAnnonces = () => agir<AnnonceEnvoyee[]>('annonces')
 export const annoncerATous = (a: { titre: string; texte: string; pour: AnnonceEnvoyee['pour']; jours: number }) => agir<unknown>('annoncer', a)
 export const retirerAnnonce = (numero: number) => agir<unknown>('retirer_annonce', { numero })
+export const lireSignalements = () => agir<Signalement[]>('signalements')
+export const moderer = (numero: number, retirer: boolean) => agir<unknown>('moderer', { numero, retirer })
 export const lireJournal = () => agir<LigneJournal[]>('journal')
 
 /** Faut-il redemander le mot de passe ? */

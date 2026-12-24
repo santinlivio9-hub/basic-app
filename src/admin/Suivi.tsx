@@ -5,7 +5,7 @@ import { annoncer } from '../ui/Annonces.tsx'
 import { Bouton, BoutonIcone, Champ, Erreur, Puce, Section, Segments, Zone } from '../ui/base.tsx'
 import { Colonnes } from '../ui/Colonnes.tsx'
 import { date, nombre, useFaire, type Rate } from './commun.ts'
-import { annoncerATous, lireAnnonces, lireChiffres, lireJournal, retirerAnnonce, type AnnonceEnvoyee, type Chiffres as C, type LigneJournal } from './serveur.ts'
+import { annoncerATous, lireAnnonces, lireChiffres, lireJournal, lireSignalements, moderer, retirerAnnonce, type AnnonceEnvoyee, type Chiffres as C, type LigneJournal, type Signalement } from './serveur.ts'
 
 const Attente = ({ erreur }: { erreur: string }) => (erreur ? <Erreur>{erreur}</Erreur> : <p role="status" className="py-10 text-encre-2">Lecture…</p>)
 /** Prix de Claude Haiku 5.5, en dollars par million de jetons. */
@@ -42,17 +42,18 @@ export function Chiffres({ rate }: { rate: Rate }) {
 const POUR = { tous: 'Tout le monde', premium: 'Premium', gratuit: 'Gratuit' }
 const ACTIONS: Record<string, string> = {
   offrir: 'Offert', retirer: 'Retiré', refuser: 'Demande refusée', regler: 'Boutique réglée', vendeur: 'Vendeur modifié', testeur: 'Essai du paiement', annoncer: 'Message publié', retirer_annonce: 'Message retiré',
-  modifier: 'Fiche modifiée', provisoire: 'Mot de passe provisoire', supprimer: 'Compte supprimé', envoyer: 'Séance envoyée',
+  modifier: 'Fiche modifiée', provisoire: 'Mot de passe provisoire', supprimer: 'Compte supprimé', envoyer: 'Séance envoyée', moderer: 'Signalement traité',
 }
 export function Messages({ rate }: { rate: Rate }) {
   const [l, poser] = useState<AnnonceEnvoyee[] | null>(null)
   const [journal, setJournal] = useState<LigneJournal[]>([])
+  const [signales, setSignales] = useState<Signalement[]>([])
   const [titre, setTitre] = useState('')
   const [texte, setTexte] = useState('')
   const [pour, setPour] = useState<keyof typeof POUR>('tous')
   const [jours, setJours] = useState(7)
   const { occupe, erreur, setErreur, faire } = useFaire(rate)
-  const lire = async () => { const [a, j] = await Promise.all([lireAnnonces(), lireJournal()]); poser(a); setJournal(j) }
+  const lire = async () => { const [a, j, s] = await Promise.all([lireAnnonces(), lireJournal(), lireSignalements()]); poser(a); setJournal(j); setSignales(s) }
   // oxlint-disable-next-line react-hooks/exhaustive-deps
   useEffect(() => { void faire(lire) }, [])
   if (!l) return <Attente erreur={erreur} />
@@ -62,6 +63,25 @@ export function Messages({ rate }: { rate: Rate }) {
   }
   return (
     <>
+      {signales.length > 0 && (
+        <Section titre={`${nombre(signales.length, 'signalement')} à regarder`} className="mt-0! mb-6">
+          <ul className="groupe">{signales.map((s) => {
+            const quoi = s.genre === 'commentaire' ? 'Commentaire' : 'Nom ou photo'
+            return (
+              <li key={s.id} className="p-4">
+                <div className="flex items-start gap-3">
+                  {s.photo && <img src={s.photo} alt={`Photo de ${s.nom}`} className="size-16 shrink-0 rounded-full object-cover" />}
+                  <div className="min-w-0 flex-1"><p className="font-semibold break-words">{quoi} de {s.nom}{s.pseudo && s.pseudo !== s.nom && `, affiché « ${s.pseudo} »`}</p>{s.texte && <p className="mt-1 break-words">« {s.texte} »</p>}<p className="mt-1 text-[15px] text-encre-2">{s.par ? `Signalé par ${s.par}, ` : 'Signalé '}{date(s.le)}{s.genre === 'commentaire' && !s.present && ', déjà supprimé'}</p></div>
+                </div>
+                <div className="mt-3 flex gap-2.5">
+                  <Bouton className="flex-1" disabled={occupe} onClick={() => void faire(async () => { await moderer(s.id, false); annoncer('Signalement classé'); await lire() })}>Rien à redire</Bouton>
+                  <Bouton variante="danger" className="flex-1" disabled={occupe} onClick={() => void faire(async () => { await moderer(s.id, true); annoncer(s.genre === 'commentaire' ? 'Commentaire retiré' : 'Photo retirée, nom remis au prénom'); await lire() })}>{s.genre === 'commentaire' ? 'Retirer le commentaire' : 'Retirer photo et nom'}</Bouton>
+                </div>
+              </li>
+            )
+          })}</ul>
+        </Section>
+      )}
       <p className="mb-4 px-1 text-encre-2">Un message s’affiche sur l’accueil de l’appli à la prochaine synchronisation, jusqu’à ce que la personne le ferme.</p>
       <Champ nom="Titre" valeur={titre} onChange={setTitre} maxLength={60} />
       <Zone nom="Message" valeur={texte} onChange={(v) => setTexte(v.slice(0, 400))} lignes={4} />

@@ -23,10 +23,10 @@ const versBlob = (t: string): Blob => {
 /** Champs qui portent une image : gardés en texte dans le fichier. */
 const IMAGES = [['machinesPerso', 'photo'], ['tenues', 'image']] as const
 
-/** Les portraits se refont tout seuls ; la discussion est privée et reste sur ce téléphone. */
-const HORS_FICHIER = new Set(['portraits', 'messages', 'attente', 'compte'])
+/** Les portraits se refont tout seuls ; la discussion et ce qu'on voit de ses amis restent sur ce téléphone. */
+const HORS_FICHIER = new Set(['portraits', 'messages', 'amis', 'attente', 'compte'])
 /** Une restauration n'y touche pas : la file d'envoi se remplit toute seule avec ce qui change. */
-const INTOUCHABLES = new Set(['messages', 'attente', 'compte'])
+const INTOUCHABLES = new Set(['messages', 'amis', 'attente', 'compte'])
 
 const champImage = (table: string) => IMAGES.find(([t]) => t === table)?.[1]
 /** Ligne prête à devenir du JSON. */

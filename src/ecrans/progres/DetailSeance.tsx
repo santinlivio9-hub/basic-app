@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { useMemo, useState } from 'react'
+import { lazy, Suspense, useMemo, useState } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router'
 import { enregistrerRoutine, nouvelleRoutine, planDepuisSeance, refaireSeance, rouvrirSeance, seanceEnCours, supprimerSeance } from '../../db/actions.ts'
 import { db } from '../../db/base.ts'
@@ -17,6 +17,7 @@ import { useLimite } from '../boutique/limite.ts'
 import { texteSerie } from '../machines/FicheExercice.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
 
+const MesReactions = lazy(() => import('../amis/MesReactions.tsx'))
 const kg = (n: number) => Math.round(n).toLocaleString('fr-FR')
 const ecart = (n: number, unite: string) => (n === 0 ? 'identique' : `${n > 0 ? '+' : '−'}${Math.abs(n).toLocaleString('fr-FR')} ${unite}`)
 
@@ -100,6 +101,8 @@ export default function DetailSeance() {
         })}
         </div>
       </Section>
+
+      {!fin && <Suspense fallback={null}><MesReactions seance={s.id} /></Suspense>}
 
       <div className="mt-6 grid gap-2">
         {fin && <Bouton variante="principal" className="min-h-[60px] text-lg" onClick={() => void nav('/', { replace: true })}>Fini</Bouton>}

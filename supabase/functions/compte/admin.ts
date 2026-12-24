@@ -188,6 +188,15 @@ export async function administrer(req: Request, action: string, b: Record<string
       if (data.length) await noter(moi.id, 'retirer_annonce', null, data[0].titre)
       return rendre({ fait: true })
     }
+    // Amis : les noms, photos et commentaires signalés par quelqu'un. Seulement ce qui est en cause.
+    case 'signalements': return suite(await admin.rpc('signalements_admin'))
+    case 'moderer': {
+      const numero = Number(b.numero)
+      if (!Number.isSafeInteger(numero) || typeof b.retirer !== 'boolean') return non('action')
+      const { error } = await admin.rpc('moderer', { par: moi.id, numero, retirer: b.retirer })
+      if (error) { if (error.message === 'traitee') return non('traitee', 404); throw error }
+      return rendre({ fait: true })
+    }
     case 'journal': return suite(await admin.from('journal_admin').select('id, action, cible, detail, le').order('id', { ascending: false }).limit(100))
     default: return non('action')
   }

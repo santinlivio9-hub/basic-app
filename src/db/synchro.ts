@@ -144,12 +144,13 @@ export async function carnetDUnAutre(userId: string): Promise<boolean> {
 export async function relier(s: Session, repartirDeZero = false): Promise<void> {
   const fiche = await lireFiche(s.acces)
   if (repartirDeZero) await viderCopies()
-  await db.transaction('rw', [...TOUTES, 'messages', 'portraits'], async () => {
+  await db.transaction('rw', [...TOUTES, 'messages', 'portraits', 'amis'], async () => {
     const avant = await db.compte.get('compte')
     if (avant?.userId === s.userId) {
       await db.compte.update('compte', { ...s, fiche, connecte: true, souci: null })
       return
     }
+    await db.amis.clear()
     if (repartirDeZero) {
       for (const t of [...SUIVIES, 'messages', 'portraits']) await db.table(t).clear()
       await db.clubs.add({ id: 'club-1', nom: 'Mon club', machines: [], disques: DISQUES_DEFAUT })
@@ -165,12 +166,13 @@ export async function relier(s: Session, repartirDeZero = false): Promise<void> 
 export async function delier(): Promise<void> {
   const c = await db.compte.get('compte')
   if (!c) return
+  await db.amis.clear()
   await db.compte.update('compte', { connecte: false, acces: '', refresh: '', expire: 0 })
   if (c.acces) await fermerSession(c.acces).catch(() => {})
 }
 
 /** Après suppression du compte en ligne : le téléphone redevient un carnet sans compte. */
-export const oublierCompte = () => db.compte.delete('compte')
+export const oublierCompte = async () => { await db.amis.clear(); await db.compte.delete('compte') }
 
 /** Échange dès qu'il y a de quoi : au démarrage, au retour dans l'appli, au retour du réseau, et peu après une écriture. */
 export function suivreCompte(): () => void {

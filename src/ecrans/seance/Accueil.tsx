@@ -1,5 +1,6 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { Link, useNavigate } from 'react-router'
+import { useAmis } from '../../amis/amis.ts'
 import { db } from '../../db/base.ts'
 import { texteOu } from '../../db/coach.ts'
 import { useDonnees } from '../../db/donnees.tsx'
@@ -16,6 +17,7 @@ import { imageMachine } from '../../ui/Vignette.tsx'
 import { Anneau } from '../../ui/Anneau.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
+import { BoutonAmis, InvitationAmis, SectionAmis } from '../amis/SurAccueil.tsx'
 import { entier, useNutrition, type Nutrition } from '../manger/useNutrition.ts'
 import { usePalmares } from '../records/Records.tsx'
 import { momentDe } from '../../mascotte/moment.ts'
@@ -82,6 +84,8 @@ export function Accueil() {
   const dernier = usePalmares()?.records[0]
   const n = useNutrition(t)
   const compte = useLiveQuery(async () => !!(await db.compte.get('compte'))?.connecte)
+  // Deux secondes et demie : l'ouverture passe d'abord.
+  const amis = useAmis(2500)
   if (!x || !n) return null
   const { encours, prochaine: p } = x
   const derniere = x.faites[0]
@@ -93,7 +97,7 @@ export function Accueil() {
 
   return (
     <>
-      <Titre surtitre={<span className="inline-block first-letter:uppercase">{dateLongue(t)}{ESSAI && ' · test'}</span>} actions={<><BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} /><Avatar /></>}>{n.profil.prenom ? `Salut ${n.profil.prenom}` : 'Aujourd’hui'}</Titre>
+      <Titre surtitre={<span className="inline-block first-letter:uppercase">{dateLongue(t)}{ESSAI && ' · test'}</span>} actions={<><BoutonAmis v={amis} /><BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} /><Avatar /></>}>{n.profil.prenom ? `Salut ${n.profil.prenom}` : 'Aujourd’hui'}</Titre>
 
       <AnnonceAdmin t={t} />
       {d.mascotte.visible && (
@@ -144,6 +148,8 @@ export function Accueil() {
         </section>
       )}
 
+      <InvitationAmis v={amis} />
+
       {rappel && (
         <div className="groupe mt-3">
           <Ligne vers="/moi/donnees" debut={<Repere icone="bouclier" ton="vert" />} titre="Mettre mes séances à l’abri" detail={d.prefs.derniereSauvegarde ? `Dernière sauvegarde ${ilYA(d.prefs.derniereSauvegarde, t)}` : 'Elles n’existent que sur cet appareil'} />
@@ -165,6 +171,7 @@ export function Accueil() {
       </div>
 
       <Semaine faites={x.faites} t={t} />
+      <SectionAmis v={amis} t={t} />
 
       {derniere && (
         <Section titre="Dernière séance" ton="orange" icone="horloge">

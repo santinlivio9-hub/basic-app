@@ -11,6 +11,7 @@ import { useDemarrage } from './ecrans/seance/demarrage.ts'
 import { FeuilleDemarrer } from './ecrans/seance/FeuilleDemarrer.tsx'
 import { MiniLecteur } from './ecrans/seance/MiniLecteur.tsx'
 import { SeanceActive } from './ecrans/seance/SeanceActive.tsx'
+import { EntretienAmis } from './amis/EntretienAmis.tsx'
 import { EntretienPortraits } from './mascotte/Portrait.tsx'
 import { useMaintenant } from './ui/hooks.ts'
 import { MiseAJour } from './ui/MiseAJour.tsx'
@@ -58,6 +59,10 @@ const Payer = lazy(() => import('./ecrans/boutique/Payer.tsx'))
 const MesAchats = lazy(() => import('./ecrans/boutique/MesAchats.tsx'))
 const Conditions = lazy(() => import('./ecrans/boutique/Conditions.tsx'))
 const Premium = lazy(() => import('./ecrans/boutique/Premium.tsx'))
+const Amis = bientot(() => import('./ecrans/amis/Amis.tsx'))
+const ProfilAmi = bientot(() => import('./ecrans/amis/ProfilAmi.tsx'))
+const SeanceAmi = lazy(() => import('./ecrans/amis/SeanceAmi.tsx'))
+const ReglagesAmis = lazy(() => import('./ecrans/amis/ReglagesAmis.tsx'))
 const Partage = lazy(() => import('./ecrans/routines/Partage.tsx'))
 
 function Demarrer({ onFermer }: { onFermer: () => void }) {
@@ -138,7 +143,7 @@ function Theme() {
 }
 
 /** La couleur de l'appli suit l'écran : voir les univers dans `styles.css`. */
-const UNIVERS: [debut: string, univers: string][] = [['/manger', 'nutrition'], ['/progres', 'suivi'], ['/profil', 'suivi'], ['/records', 'records'], ['/stats', 'suivi'], ['/bilan', 'suivi'], ['/premium', 'records'], ['/boutique', 'records']]
+const UNIVERS: [debut: string, univers: string][] = [['/manger', 'nutrition'], ['/progres', 'suivi'], ['/profil', 'suivi'], ['/records', 'records'], ['/stats', 'suivi'], ['/bilan', 'suivi'], ['/premium', 'records'], ['/boutique', 'records'], ['/amis', 'amis']]
 const universDe = (chemin: string) => UNIVERS.find(([d]) => chemin.startsWith(d))?.[1] ?? 'muscu'
 
 /** Chaque écran s'ouvre en haut et prend la couleur de son univers. Le retour arrière reste géré par le navigateur. */
@@ -158,6 +163,7 @@ export function App() {
       <HashRouter>
         <HautDePage />
         <EntretienPortraits />
+        <EntretienAmis />
         <Suspense fallback={null}>
           <Portes><Routes>
             <Route element={<Onglets />}>
@@ -186,6 +192,10 @@ export function App() {
             <Route path="mascotte" element={<Discussion />} />
             <Route path="mascotte/tenue" element={<GardeRobe />} />
             <Route path="records" element={<Records />} />
+            <Route path="amis" element={<Amis />} />
+            <Route path="amis/reglages" element={<ReglagesAmis />} />
+            <Route path="amis/:id" element={<ProfilAmi />} />
+            <Route path="amis/:id/:seance" element={<SeanceAmi />} />
             <Route path="coach" element={<Coach />} />
             <Route path="stats" element={<Stats />} />
             <Route path="bilan" element={<Bilan />} />

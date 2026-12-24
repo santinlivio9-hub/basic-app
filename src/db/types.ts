@@ -176,6 +176,9 @@ export interface Portrait { id: string; perso: Perso; cle: string; humeur: Humeu
 
 export type AlimentPerso = Aliment & { perso: true; creeLe: number }
 
+/** `etat` : l'écran des amis. `profil:…`, `img:…`, `pied:…` : une personne. `v` : version de son image. */
+export interface LigneAmis { id: string; valeur: unknown; v?: string; le: number }
+
 /** Un repas enregistré, à remettre en un appui. */
 export interface RepasPerso {
   id: string

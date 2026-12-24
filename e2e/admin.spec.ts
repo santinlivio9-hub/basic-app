@@ -9,7 +9,8 @@ async function brancher(page: Page, admin = true) {
   const etat = {
     demandes: [{ id: 3, qui: SAM, nom: 'Sam Essai', objet: 'premium/an', le: new Date().toISOString() }, { id: 4, qui: SAM, nom: 'Sam Essai', objet: 'collection/x-dragon', le: new Date().toISOString() }],
     droits: { offert_jusqua: null, abo_jusqua: null, a_vie: false, a_vie_source: null as string | null, objets: [] as { objet: string; source: string; le: string }[] },
-    config: {} as object, annonces: [] as object[], testeur: false, vendeur: {} as object, cle: 'absente',
+    config: {} as object, annonces: [] as object[], testeur: false,
+    signalements: [{ id: 7, cible: SAM, nom: 'Sam Essai', pseudo: 'Sam', par: 'Nora Exemple', genre: 'commentaire', texte: 'Un mot de trop', present: true, photo: null, le: new Date().toISOString() }], moderes: [] as unknown[], vendeur: {} as object, cle: 'absente',
   }
   const vente = () => ({ config: etat.config, stripe: false, cle: etat.cle, webhook: false, vendeur: etat.vendeur, testeur: etat.testeur })
   const membres = [
@@ -56,6 +57,8 @@ async function brancher(page: Page, admin = true) {
     if (b.action === 'admin:annonces') return rendre(etat.annonces)
     if (b.action === 'admin:annoncer') { etat.annonces.unshift({ id: 7, titre: b.titre, texte: b.texte, pour: b.pour, le: new Date().toISOString(), fin: new Date(Date.now() + Number(b.jours) * 86_400_000).toISOString() }); return rendre({ fait: true }) }
     if (b.action === 'admin:retirer_annonce') { etat.annonces = []; return rendre({ fait: true }) }
+    if (b.action === 'admin:signalements') return rendre(etat.signalements)
+    if (b.action === 'admin:moderer') { etat.signalements = etat.signalements.filter((x) => x.id !== b.numero); etat.moderes.push([b.numero, b.retirer]); return rendre({ fait: true }) }
     if (b.action === 'admin:journal') return rendre([{ id: 1, action: 'offrir', cible: 'Sam Essai', detail: 'collection/x-or', le: new Date().toISOString() }])
     if (b.action === 'admin:envoyer') return rendre({ personnes: (b.cibles as string[]).length })
     return rendre({ erreur: 'action' }, 400)
@@ -191,6 +194,10 @@ test('administration : régler la boutique, lire les chiffres, publier un messag
   await expect(page.getByText('environ 0,02 $')).toBeVisible()
 
   await page.getByRole('radio', { name: 'Messages' }).click()
+  await expect(page.getByText('« Un mot de trop »')).toBeVisible()
+  await page.getByRole('button', { name: 'Retirer le commentaire' }).click()
+  await expect(page.getByText('« Un mot de trop »')).toHaveCount(0)
+  expect(appels.find((a) => a.action === 'admin:moderer')).toMatchObject({ numero: 7, retirer: true })
   await page.getByLabel('Titre').fill('Nouvelle tenue')
   await page.getByLabel('Message', { exact: true }).fill('Le Dragon est là.')
   await page.getByRole('button', { name: '30 jours' }).click()
