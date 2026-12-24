@@ -1,11 +1,31 @@
 // Icônes de l'appli (tête de Rato) et de l'administration (tête de Livio) : npm run icones
 // Celles de l'appli de test, avec un bandeau bleu « TEST », vont dans essai/icones/ : la construction les pose par-dessus.
+// La tête de l'animation d'ouverture aussi (src/ui/ouverture.webp) ; seule : npm run icones -- ouverture
 // À relancer si le visage ou les cheveux d'origine des mascottes changent.
-import { rm } from 'node:fs/promises'
+import { rm, writeFile } from 'node:fs/promises'
 import { chromium } from '@playwright/test'
 import { ouvrirAtelier } from './atelier/ouvrir.mjs'
 
 const a = await ouvrirAtelier('mascottes')
+/** La tête seule, coupée sous le menton : le cou et les épaules sont effacés le long de la mâchoire. */
+async function ouverture() {
+  const src = `data:image/webp;base64,${(await a.rendre({ perso: 'rato', plan: 'tete', visage: 'content', l: 1080, h: 1080, qualite: 0.95 })).toString('base64')}`
+  const b = await chromium.launch(), p = await b.newPage()
+  const url = await p.evaluate(async (src) => {
+    const i = new Image(), c = document.createElement('canvas'), x = c.getContext('2d')
+    i.src = src
+    await i.decode()
+    c.width = 360; c.height = 306
+    x.beginPath(); x.rect(0, 0, 360, 288); x.ellipse(180, 252, 122, 52.5, 0, 0, 7); x.clip()
+    x.imageSmoothingQuality = 'high'
+    x.drawImage(i, 0, 0, 360, 360)
+    return c.toDataURL('image/webp', 0.86)
+  }, src)
+  await b.close()
+  await writeFile(new URL('../src/ui/ouverture.webp', import.meta.url), Buffer.from(url.split(',')[1], 'base64'))
+}
+await ouverture()
+if (process.argv.includes('ouverture')) { await a.fermer(); process.exit() }
 const tete = async (perso) => `data:image/webp;base64,${(await a.rendre({ perso, plan: 'buste', pose: 'repos', visage: 'content', l: 1200, h: 1200, qualite: 0.95 })).toString('base64')}`
 const images = { rato: await tete('rato'), livio: await tete('livio') }
 await a.fermer()

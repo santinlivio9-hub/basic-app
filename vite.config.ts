@@ -23,6 +23,12 @@ const ESSAI = process.env.ESSAI === '1'
 const [commit, date] = (() => { try { return execSync('git show -s --format=%H,%cI HEAD', { encoding: 'utf8' }).trim().split(',') as [string, string] } catch { return ['local', new Date().toISOString()] as const } })()
 const version = `${new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }).format(new Date(date)).replace(' à ', ', ')} · ${commit.slice(0, 7)}`
 
+/** Pose l'animation d'ouverture dans la page de l'appli, son image comprise : rien à attendre pour la voir. */
+const ouverture = (): Plugin => ({
+  name: 'ouverture',
+  transformIndexHtml: { order: 'pre', handler: (html) => html.replace('<!--ouverture-->', () => readFileSync('src/ui/ouverture.html', 'utf8').replace(/^<!--[\s\S]*?-->\n/, '').replace('%TETE%', `data:image/webp;base64,${readFileSync('src/ui/ouverture.webp', 'base64')}`)) },
+})
+
 /** `version.txt` dit au monde extérieur (scripts de publication) quel commit est en ligne. */
 const versionLisible = (): Plugin => ({ name: 'version-lisible', generateBundle() { this.emitFile({ type: 'asset', fileName: 'version.txt', source: `${commit.slice(0, 7)}\n` }) } })
 
@@ -44,7 +50,7 @@ const habillerEssai = (): Plugin => ({
   name: 'appli-de-test',
   enforce: 'post',
   transformIndexHtml: (html) => html.replaceAll('content="Rato Track"', 'content="Rato Test"').replaceAll('content="Rato Admin"', 'content="Admin Test"')
-    .replace('<title>', '<title>Test · ').replaceAll("'fonte-theme'", "'fonte-theme-essai'"),
+    .replace('<title>', '<title>Test · ').replaceAll(/'(fonte-theme|fonte-encours)'/g, "'$1-essai'"),
 })
 
 /**
@@ -63,6 +69,7 @@ export default defineConfig({
   define: { __VERSION__: JSON.stringify(version), __ESSAI__: JSON.stringify(ESSAI) },
   plugins: [
     react(),
+    ouverture(),
     tailwindcss(),
     VitePWA({
       registerType: 'prompt',

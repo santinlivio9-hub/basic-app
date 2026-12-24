@@ -12,6 +12,7 @@ import { FeuilleDemarrer } from './ecrans/seance/FeuilleDemarrer.tsx'
 import { MiniLecteur } from './ecrans/seance/MiniLecteur.tsx'
 import { SeanceActive } from './ecrans/seance/SeanceActive.tsx'
 import { EntretienAmis } from './amis/EntretienAmis.tsx'
+import { nomLocal } from './essai.ts'
 import { EntretienPortraits } from './mascotte/Portrait.tsx'
 import { useMaintenant } from './ui/hooks.ts'
 import { MiseAJour } from './ui/MiseAJour.tsx'
@@ -101,6 +102,13 @@ function SuiviCompte() {
     void import('./db/synchro.ts').then((m) => { if (parti) return; m.quandRecu((l) => annoncer(l.length > 1 ? `${l.length} nouvelles séances reçues, dans Routines` : `Nouvelle séance reçue : ${l[0]}`)); arreter = m.suivreCompte() }).catch(() => {})
     return () => { parti = true; arreter?.() }
   }, [])
+  return null
+}
+
+/** Une séance en cours : l'appli relancée entre deux séries s'ouvre sans animation (src/ui/ouverture.html). */
+function MarqueSeance() {
+  const oui = useLiveQuery(async () => !!(await seanceEnCours()))
+  useEffect(() => { if (oui !== undefined) try { const cle = nomLocal('fonte-encours'); if (oui) localStorage.setItem(cle, '1'); else localStorage.removeItem(cle) } catch { /* navigation privée */ } }, [oui])
   return null
 }
 
@@ -214,6 +222,7 @@ export function App() {
         <Annonces />
         <SuiviCompte />
         <CopiesAuto />
+        <MarqueSeance />
         <MiseAJour />
       </HashRouter>
     </FournisseurAcces></FournisseurDonnees>
