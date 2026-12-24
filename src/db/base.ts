@@ -1,11 +1,12 @@
 import Dexie, { type EntityTable, type Table } from 'dexie'
 import type { Programme } from '../domaine/coach.ts'
 import { DISQUES_DEFAUT } from '../domaine/disques.ts'
+import { nomLocal } from '../essai.ts'
 import { LOOK_DEFAUT } from '../mascotte/garderobe.ts'
 import { suivi } from './suivi.ts'
 import type { AlimentPerso, Attente, Club, Compte, Dossier, ExercicePerso, MachinePerso, Mesure, Message, Portrait, Prefs, Prise, Profil, ReglageExercice, ReglageMachine, ReglageMascotte, RepasPerso, Routine, Seance, TenuePerso } from './types.ts'
 
-export const NOM_BASE = 'fonte'
+export const NOM_BASE = nomLocal('fonte')
 
 /**
  * Règle : une version publiée ne se modifie jamais. On ajoute `this.version(n + 1)` avec sa migration

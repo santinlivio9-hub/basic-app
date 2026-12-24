@@ -1,4 +1,5 @@
 import type { Droits } from '../domaine/premium.ts'
+import { ESSAI, lectureSeule } from '../essai.ts'
 
 /** Le serveur des comptes (Supabase, Paris). Seul fichier qui parle au réseau. */
 const ADRESSE = 'https://wbltxyoujuxfgqfutgdp.supabase.co'
@@ -20,6 +21,7 @@ export class ErreurServeur extends Error {
 }
 
 export async function demander<T>(chemin: string, corps?: unknown, acces?: string, delai = 20_000): Promise<T> {
+  if (ESSAI && !lectureSeule(chemin, corps)) throw new ErreurServeur('essai')
   let r: Response
   try {
     r = await fetch(ADRESSE + chemin, {
@@ -82,6 +84,7 @@ export const etatIA = async (acces: string) => (await demander<{ etat: EtatIA }>
 export const demanderIA = async (acces: string, d: DemandeIA) => (await demander<{ reponse: unknown }>('/functions/v1/ia', { action: 'repondre', ...d }, acces, 45_000)).reponse
 
 const MESSAGES: Record<string, string> = {
+  essai: 'Appli de test : elle ne change rien en ligne. Fais-le dans la vraie appli.',
   reseau: 'Pas de réponse du serveur. Vérifie ta connexion et réessaie.',
   session: 'Ta session a expiré. Reconnecte-toi.',
   identite: 'Il manque ton prénom ou ton nom.',

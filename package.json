@@ -23,6 +23,7 @@
     "planche": "node scripts/planche.mjs",
     "chrono": "node scripts/chrono.mjs",
     "publier": "node scripts/publier.mjs",
+    "mettre-en-test": "node scripts/mettre-en-test.mjs",
     "mettre-en-ligne": "node scripts/mettre-en-ligne.mjs"
   },
   "dependencies": {

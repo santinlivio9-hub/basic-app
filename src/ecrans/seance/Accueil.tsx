@@ -7,6 +7,7 @@ import type { Seance } from '../../db/types.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
 import { dateLongue, debutJour, ilYA, jourDeSemaine, lundiDe } from '../../domaine/dates.ts'
 import { nbValidees } from '../../domaine/seance.ts'
+import { ESSAI } from '../../essai.ts'
 import { Avatar } from '../../mascotte/Avatar.tsx'
 import { Compagnon } from '../../mascotte/Compagnon.tsx'
 import { Bouton, BoutonIcone, Ligne, Section, Titre, Repere } from '../../ui/base.tsx'
@@ -92,7 +93,7 @@ export function Accueil() {
 
   return (
     <>
-      <Titre surtitre={<span className="inline-block first-letter:uppercase">{dateLongue(t)}</span>} actions={<><BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} /><Avatar /></>}>{n.profil.prenom ? `Salut ${n.profil.prenom}` : 'Aujourd’hui'}</Titre>
+      <Titre surtitre={<span className="inline-block first-letter:uppercase">{dateLongue(t)}{ESSAI && ' · test'}</span>} actions={<><BoutonIcone icone="roue" nom="Réglages" onClick={() => void nav('/moi')} /><Avatar /></>}>{n.profil.prenom ? `Salut ${n.profil.prenom}` : 'Aujourd’hui'}</Titre>
 
       <AnnonceAdmin t={t} />
       {d.mascotte.visible && (

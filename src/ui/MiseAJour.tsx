@@ -1,4 +1,5 @@
 import { useLocation } from 'react-router'
+import { ESSAI } from '../essai.ts'
 import { Bouton } from './base.tsx'
 import { Icone } from './icones.tsx'
 import { chercher, installer, repousser, useVersion, type EtatVersion } from './nouveaute.ts'
@@ -30,7 +31,7 @@ export function CarteVersion() {
   const occupe = etat === 'recherche' || etat === 'telechargement'
   return (
     <div className="carte p-4">
-      <p className="font-semibold">Version du {__VERSION__}</p>
+      <p className="font-semibold">{ESSAI ? 'Version de test' : 'Version'} du {__VERSION__}</p>
       <p role="status" className="mt-0.5 flex items-center gap-1.5 text-[15px] text-encre-2">{etat === 'a-jour' && <Icone nom="valide" taille={18} className="shrink-0 text-accent-texte" />}{DIT[etat]}</p>
       <div className="mt-3">
         {etat === 'prete' ? <Bouton variante="principal" className="w-full" onClick={installer}>Mettre à jour</Bouton>

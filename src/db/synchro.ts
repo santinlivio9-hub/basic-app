@@ -1,6 +1,7 @@
 import { liveQuery, type Table } from 'dexie'
 import { ErreurServeur, envoyerDocuments, lireDroits, lireFiche, fermerSession, lireDocuments, prolonger, type Document, type Envoi, type Session } from '../compte/serveur.ts'
 import { DISQUES_DEFAUT } from '../domaine/disques.ts'
+import { ESSAI, nomLocal } from '../essai.ts'
 import { db, PREFS_DEFAUT } from './base.ts'
 import { viderCopies } from './copies.ts'
 import { imagesEnTexte, texteEnImages } from './sauvegarde.ts'
@@ -13,7 +14,7 @@ const suivie = (t: Suivie) => db.table(t) as Table<Record<string, unknown>, unkn
 const TOUTES = [...SUIVIES, 'attente', 'compte']
 
 /** Un seul échange à la fois, même avec deux onglets : le jeton de prolongation ne sert qu'une fois. */
-const seul = <T>(f: () => Promise<T>): Promise<T> => (globalThis.navigator?.locks ? navigator.locks.request('fonte-compte', f) as Promise<T> : f())
+const seul = <T>(f: () => Promise<T>): Promise<T> => (globalThis.navigator?.locks ? navigator.locks.request(nomLocal('fonte-compte'), f) as Promise<T> : f())
 
 async function jeton(c: Compte): Promise<string> {
   if (c.expire - Date.now() > 60_000) return c.acces
@@ -73,8 +74,9 @@ async function recevoir(acces: string, c: Compte): Promise<void> {
   if (c.schema !== db.verno) await db.compte.update('compte', { schema: db.verno })
 }
 
-/** Ce qui peut partir. La séance en cours attend d'être terminée. */
+/** Ce qui peut partir. La séance en cours attend d'être terminée. De l'appli de test, rien ne part. */
 export async function aEnvoyer(): Promise<Attente[]> {
+  if (ESSAI) return []
   const [l, enCours] = await Promise.all([db.attente.toArray(), db.seances.where('etat').equals('en_cours').primaryKeys()])
   return enCours.length ? l.filter((a) => a.table !== 'seances' || !enCours.includes(a.id)) : l
 }

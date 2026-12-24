@@ -1,4 +1,5 @@
-// Lint, types, build et tests unitaires en même temps, puis les tests Playwright. Pousse seulement si tout passe.
+// Lint, types, build et tests unitaires en même temps, puis les tests Playwright. Pousse la branche de travail seulement si tout passe.
+// L'appli elle-même (main) ne change que par `npm run mettre-en-ligne`, après l'accord de Livio.
 import { spawn } from 'node:child_process'
 
 const lancer = (cmd) => new Promise((ok, non) => {
@@ -19,8 +20,7 @@ try {
   if (r.some((x) => x.status === 'rejected')) throw new Error('vérifications')
   await lancer('npm run e2e')
   await lancer('git push -u origin HEAD')
-  await lancer('git push origin HEAD:main')
 } catch (e) {
-  console.error(`\nRien n’est publié : ${e.message}`)
+  console.error(`\nRien n’est poussé : ${e.message}`)
   process.exit(1)
 }

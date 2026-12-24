@@ -5,6 +5,7 @@ import { db } from '../../db/base.ts'
 import { aEnvoyer, avecSession, delier, oublierCompte, synchroniser } from '../../db/synchro.ts'
 import type { Compte as Fiche } from '../../db/types.ts'
 import { jourDe } from '../../domaine/nutrition.ts'
+import { ESSAI } from '../../essai.ts'
 import { annoncer } from '../../ui/Annonces.tsx'
 import { Bouton, Champ, EnTete, Erreur, Feuille, Ligne, PageSecondaire, Section, Segments, Repere } from '../../ui/base.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
@@ -39,6 +40,7 @@ function etat(c: Fiche, reste: number, maintenant: number): { texte: string; ok:
   if (reste) return { texte: `${reste} ${reste > 1 ? 'changements' : 'changement'} à envoyer${c.souci === 'reseau' ? ', dès que le réseau revient' : ''}`, ok: false }
   if (!c.derniere) return { texte: 'Première synchronisation…', ok: false }
   const min = Math.max(0, Math.round((maintenant - c.derniere) / 60_000))
+  if (ESSAI) return { texte: `Appli de test : ton carnet a été lu ${min < 1 ? 'à l’instant' : `il y a ${min} min`}. Ce que tu fais ici reste ici.`, ok: true }
   return { texte: min < 1 ? 'À jour, à l’instant' : min < 60 ? `À jour, il y a ${min} min` : `À jour, le ${new Date(c.derniere).toLocaleString('fr-FR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })}`, ok: true }
 }
 

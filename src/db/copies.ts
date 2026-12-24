@@ -1,6 +1,7 @@
 import Dexie, { type EntityTable } from 'dexie'
 import { aEffacer, type CopieDatee } from '../domaine/copies.ts'
 import { debutJour } from '../domaine/dates.ts'
+import { nomLocal } from '../essai.ts'
 import { creerSauvegarde, lireSauvegarde, restaurer, type Lecture, type Sauvegarde } from './sauvegarde.ts'
 import { dernierEcrit } from './suivi.ts'
 
@@ -17,7 +18,7 @@ class BaseCopies extends Dexie {
   copies!: EntityTable<Copie, 'id'>
   contenus!: EntityTable<Contenu, 'id'>
   constructor() {
-    super('fonte-copies')
+    super(nomLocal('fonte-copies'))
     this.version(1).stores({ copies: 'id, t', contenus: 'id' })
   }
 }

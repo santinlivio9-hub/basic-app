@@ -1,40 +1,23 @@
-// Publie, attend l'action GitHub, puis lit la version sur le vrai site. Ne dit « EN LIGNE » que si le nouveau commit y est affiché.
-// Usage : npm run mettre-en-ligne   (tout doit être commité ; ne rien modifier tant que « OK : git push origin HEAD:main » n'est pas affiché)
-import { execFileSync, spawnSync } from 'node:child_process'
-import { chromium } from '@playwright/test'
+// Met l'appli de tout le monde à jour, avec exactement le commit essayé dans l'appli de test.
+// Usage : npm run mettre-en-ligne -- --accord   (seulement après un « oui » de Livio pour cette version)
+//         npm run mettre-en-ligne -- --verifier : relire la version, sans rien pousser
+import { execFileSync } from 'node:child_process'
+import { commitAppli, git } from './assembler.mjs'
+import { api, arreter, lireVersion, SITE, suivreAction, TEST } from './site.mjs'
 
-const git = (...a) => execFileSync('git', a, { encoding: 'utf8' }).trim()
-const attendre = (s) => new Promise((ok) => { setTimeout(ok, s * 1000) })
-const arreter = (m) => { console.error(m); process.exit(1) }
-
-if (git('status', '--porcelain')) arreter('Des fichiers ne sont pas commités : rien n’est publié.')
-if (!process.argv.includes('--verifier') && spawnSync('npm', ['run', 'publier'], { stdio: 'inherit' }).status !== 0) process.exit(1)
-
-const commit = git('rev-parse', 'HEAD'), court = commit.slice(0, 7)
-const [proprietaire, depot] = git('remote', 'get-url', 'origin').replace(/\.git$/, '').split(/[/:]/).slice(-2)
-const site = `https://${proprietaire}.github.io/${depot}/`
-
-/** État de l'action pour ce commit, par `gh` s'il est là, sinon par l'API publique. */
-async function action() {
-  const chemin = `repos/${proprietaire}/${depot}/actions/runs?head_sha=${commit}&per_page=5`
-  const gh = spawnSync('gh', ['api', chemin], { encoding: 'utf8' })
-  const r = gh.status === 0 ? JSON.parse(gh.stdout) : await fetch(`https://api.github.com/${chemin}`).then((x) => (x.ok ? x.json() : null)).catch(() => null)
-  return r?.workflow_runs?.[0]
+const commit = git('rev-parse', 'HEAD'), attendu = commitAppli('HEAD').slice(0, 7)
+if (!process.argv.includes('--verifier')) {
+  if (!process.argv.includes('--accord')) arreter('Livio doit d’abord valider cette version dans l’appli de test. Ensuite : npm run mettre-en-ligne -- --accord')
+  if (git('status', '--porcelain')) arreter('Des fichiers ne sont pas commités : rien n’est publié.')
+  const test = await lireVersion(TEST, attendu)
+  if (!test.includes(attendu)) arreter(`L’appli de test affiche « ${test || 'rien'} », pas ${attendu} : ce n’est pas la version essayée.`)
+  const verifie = api('actions/runs?event=workflow_dispatch&status=success&per_page=30').x?.workflow_runs?.some((r) => r.display_title.startsWith('Test ') && commitAppli(r.display_title.slice(5)).slice(0, 7) === attendu)
+  if (!verifie) arreter('Aucune action verte pour cette version dans l’appli de test.')
+  const depuis = Date.now()
+  execFileSync('git', ['push', 'origin', 'HEAD:main'], { stdio: 'inherit' })
+  const a = await suivreAction(`Appli ${commit}`, depuis)
+  if (a.conclusion !== 'success') arreter(`ACTION : ${a.conclusion} ${a.url}`)
 }
-let a
-for (let i = 0; i < 90; i++) { a = await action(); if (a?.status === 'completed') break; await attendre(8) }
-if (a?.conclusion !== 'success') arreter(`ACTION : ${a?.conclusion ?? 'pas de réponse'} ${a?.html_url ?? ''}`)
-console.log('ACTION : verte')
-
-const nav = await chromium.launch()
-let version = ''
-for (let i = 0; i < 10 && !version.includes(court); i++) {
-  if (i) await attendre(10)
-  const page = await nav.newPage({ timezoneId: 'Europe/Paris', locale: 'fr-FR' })
-  await page.addInitScript(() => localStorage.setItem('fonte-accueil', 'vu'))
-  version = await page.goto(`${site}#/moi`, { timeout: 40_000 }).then(() => page.getByText(/^Version du/).innerText({ timeout: 20_000 })).catch(() => '')
-  await page.close()
-}
-await nav.close()
-if (!version.includes(court)) arreter(`PAS EN LIGNE : le site affiche « ${version || 'rien'} », attendu ${court}.`)
-console.log(`EN LIGNE : ${version}\nAppli : ${site}\nAdmin : ${site}admin/`)
+const version = await lireVersion(SITE, attendu)
+if (!version.includes(attendu)) arreter(`PAS EN LIGNE : le site affiche « ${version || 'rien'} », attendu ${attendu}.`)
+console.log(`EN LIGNE : ${version}\nAppli : ${SITE}\nAdmin : ${SITE}admin/`)

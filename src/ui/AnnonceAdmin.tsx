@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { useAcces } from '../db/acces.tsx'
 import { db } from '../db/base.ts'
 import { annoncesVisibles } from '../domaine/premium.ts'
+import { nomLocal } from '../essai.ts'
 import { BoutonIcone, Repere } from './base.tsx'
 
-const CLE = 'fonte-annonces-vues'
+const CLE = nomLocal('fonte-annonces-vues')
 const lireVues = (): number[] => { try { const l: unknown = JSON.parse(localStorage.getItem(CLE) ?? '[]'); return Array.isArray(l) ? l.filter((x) => typeof x === 'number') : [] } catch { return [] } }
 
 /** Message de l'administrateur, une fois : fermé, il ne revient pas sur ce téléphone. */

@@ -3,6 +3,7 @@ import { EXERCICES } from '../catalogue/exercices.ts'
 import { MODELES } from '../catalogue/modeles.ts'
 import { ageDe, jourDe } from '../domaine/nutrition.ts'
 import { ChampMdp } from '../ecrans/compte/Entrer.tsx'
+import { ESSAI } from '../essai.ts'
 import { annoncer } from '../ui/Annonces.tsx'
 import { AVerifier, Bouton, BoutonIcone, Champ, Coche, Erreur, Feuille, Recherche, Section, Segments } from '../ui/base.tsx'
 import { Icone } from '../ui/icones.tsx'
@@ -89,7 +90,7 @@ function Tableau({ onSortir }: { onSortir: (motif: string) => void }) {
     <main className="mx-auto max-w-[960px] px-4 pt-[calc(env(safe-area-inset-top)+16px)] pb-12">
       <header className="mb-5 flex items-center gap-3">
         <Logo taille={44} admin />
-        <h1 className="min-w-0 flex-1 text-[19px] leading-tight font-extrabold sm:text-[24px]">Administration</h1>
+        <h1 className="min-w-0 flex-1 text-[19px] leading-tight font-extrabold sm:text-[24px]">Administration{ESSAI && ' · test, lecture seule'}</h1>
         <BoutonIcone icone="retablir" nom="Actualiser" onClick={() => void charger()} />
         <Bouton onClick={() => onSortir('')}>Quitter</Bouton>
       </header>

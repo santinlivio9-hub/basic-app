@@ -1,5 +1,6 @@
 import { demander, ErreurServeur, messageErreur, ouvrirSession, prolonger, type Session } from '../compte/serveur.ts'
 import type { ConfigBoutique } from '../domaine/premium.ts'
+import { nomLocal } from '../essai.ts'
 import type { LigneMascotte } from './mascottes.ts'
 import type { Doc } from './routines.ts'
 
@@ -24,7 +25,7 @@ export interface LigneJournal { id: number; action: string; cible: string; detai
 export interface SeanceFaite { nom: string; debut: number; fin: number | null; exercices: number }
 
 // Gardée le temps de l'onglet : fermer la page déconnecte.
-const CLE = 'fonte-admin'
+const CLE = nomLocal('fonte-admin')
 let session: Session | null = (() => { try { return JSON.parse(sessionStorage.getItem(CLE) ?? 'null') as Session | null } catch { return null } })()
 const garder = (s: Session | null) => { session = s; try { if (s) sessionStorage.setItem(CLE, JSON.stringify(s)); else sessionStorage.removeItem(CLE) } catch { /* navigation privée stricte : la session tient en mémoire */ } }
 

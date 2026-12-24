@@ -1,11 +1,12 @@
 import { useLiveQuery } from 'dexie-react-hooks'
 import { createContext, use, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import { lireAcces, type Acces, type Droits } from '../domaine/premium.ts'
+import { nomLocal } from '../essai.ts'
 import { useMaintenant } from '../ui/hooks.ts'
 import { db } from './base.ts'
 
 // L'administrateur a tout ; cette marque, sur son téléphone seulement, lui montre l'appli comme la voit un compte gratuit.
-const APERCU = 'fonte-apercu-gratuit'
+const APERCU = nomLocal('fonte-apercu-gratuit')
 const suivis = new Set<() => void>()
 const enApercu = () => { try { return localStorage.getItem(APERCU) === 'oui' } catch { return false } }
 export function voirEnGratuit(oui: boolean): void {
