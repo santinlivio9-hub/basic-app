@@ -31,7 +31,18 @@ function construire(commit, base, sortie, essai) {
   }
 }
 
-const lire = async (url) => { const r = await fetch(url, { cache: 'no-store' }); return r.ok ? Buffer.from(await r.arrayBuffer()) : null }
+/** Contenu en ligne, ou rien si le fichier n'y est pas. Une panne passagère (503, coupure) se réessaie : elle ne dit rien du fichier. */
+async function lire(url) {
+  for (let i = 0; ; i++) {
+    try {
+      const r = await fetch(url, { cache: 'no-store' })
+      if (r.ok) return Buffer.from(await r.arrayBuffer())
+      if (r.status === 404) return null
+      if (i >= 4) throw new Error(`${url} : ${r.status}`)
+    } catch (e) { if (i >= 4) throw e }
+    await new Promise((ok) => { setTimeout(ok, 1000 * (i + 1)) })
+  }
+}
 
 /** Fichiers de `dossier` qui ne sont pas, à l'octet près, sur le site. */
 async function differents(dossier, site) {
@@ -55,7 +66,8 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const site = `https://${proprietaire}.github.io/${depot}/`
   if (existsSync(sortie)) throw new Error(`${sortie} existe déjà`)
   construire(appli, `/${depot}/`, sortie, false)
-  const avant = await enLigne(site)
+  // Après un push sur main, GitHub remplace le site par le code brut au même moment : rien à comparer, et s'arrêter le laisserait en panne.
+  const avant = process.env.GITHUB_EVENT_NAME === 'push' ? '' : await enLigne(site)
   if (avant === appli.slice(0, 7)) {
     const { total, d } = await differents(sortie, site)
     if (d.length) { console.error(`ARRÊT : ${d.length} fichiers sur ${total} diffèrent de l'appli en ligne (${d.slice(0, 5).join(', ')}). Rien n'est publié.`); process.exit(1) }
