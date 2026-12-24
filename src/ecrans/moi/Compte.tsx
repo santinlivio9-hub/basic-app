@@ -34,9 +34,11 @@ function Secours({ code, onFini }: { code: string; onFini: () => void }) {
   )
 }
 
-function etat(c: Fiche, reste: number, maintenant: number): { texte: string; ok: boolean } {
+/** `reste` : ce qui attend de partir. Tant qu'il n'est pas compté, on ne dit pas « À jour ». */
+function etat(c: Fiche, reste: number | undefined, maintenant: number): { texte: string; ok: boolean } {
   if (c.souci === 'session') return { texte: 'Session expirée : reconnecte-toi', ok: false }
   if (c.souci === 'erreur') return { texte: 'Le serveur ne répond pas bien. Tout reste sur ce téléphone, l’appli réessaiera.', ok: false }
+  if (reste === undefined) return { texte: 'Vérification…', ok: false }
   if (reste) return { texte: `${reste} ${reste > 1 ? 'changements' : 'changement'} à envoyer${c.souci === 'reseau' ? ', dès que le réseau revient' : ''}`, ok: false }
   if (!c.derniere) return { texte: 'Première synchronisation…', ok: false }
   const min = Math.max(0, Math.round((maintenant - c.derniere) / 60_000))
@@ -45,7 +47,7 @@ function etat(c: Fiche, reste: number, maintenant: number): { texte: string; ok:
 }
 
 function Connecte({ c, onSecours }: { c: Fiche; onSecours: (code: string) => void }) {
-  const reste = useLiveQuery(async () => (await aEnvoyer()).length) ?? 0
+  const reste = useLiveQuery(async () => (await aEnvoyer()).length)
   const maintenant = useMaintenant(true, 30_000)
   const [occupe, setOccupe] = useState('')
   const [erreur, setErreur] = useState('')
@@ -83,7 +85,7 @@ function Connecte({ c, onSecours }: { c: Fiche; onSecours: (code: string) => voi
       {feuille === 'mdp' && <Mdp c={c} onFermer={() => ouvrir(null)} />}
       <Feuille ouvert={feuille === 'sortir'} titre="Te déconnecter ?" onFermer={() => ouvrir(null)} pied={<Bouton variante="principal" className="w-full" onClick={() => { ouvrir(null); void delier() }}>Me déconnecter</Bouton>}>
         <p>Tes données restent sur ce téléphone. Elles ne seront plus copiées en ligne tant que tu n’es pas reconnecté.</p>
-        {reste > 0 && <p className="mt-2 font-semibold">{reste} {reste > 1 ? 'changements ne sont pas encore envoyés' : 'changement n’est pas encore envoyé'}. Il partira à la prochaine connexion.</p>}
+        {!!reste && <p className="mt-2 font-semibold">{reste > 1 ? `${reste} changements ne sont pas encore envoyés. Ils partiront` : '1 changement n’est pas encore envoyé. Il partira'} à la prochaine connexion.</p>}
       </Feuille>
       <Feuille ouvert={feuille === 'supprimer'} titre="Supprimer ton compte ?" onFermer={() => ouvrir(null)} pied={<div className="grid gap-2"><Bouton variante="danger" icone="corbeille" onClick={() => { ouvrir(null); void faire('supprimer', async () => { await avecSession(supprimerCompte); await oublierCompte(); annoncer('Compte supprimé') })() }}>Supprimer le compte et sa copie en ligne</Bouton><Bouton onClick={() => ouvrir(null)}>Annuler</Bouton></div>}>
         <p>Ton adresse et tout ton carnet en ligne sont effacés pour de bon. Ce qui est sur ce téléphone reste.</p>

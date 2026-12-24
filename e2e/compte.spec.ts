@@ -104,6 +104,8 @@ test('première ouverture : créer un compte, donner ses infos, puis tout retrou
   await p.goto('./#/moi/compte')
   await expect(p.getByText('alex@exemple.fr')).toBeVisible()
   await expect(p.getByRole('status').filter({ hasText: 'À jour' })).toBeVisible()
+  // « À jour » veut dire que tout est arrivé, pas qu'on n'a pas encore compté.
+  expect([...s.docs.keys()].filter((k) => k.startsWith('mesures/poids:'))).toHaveLength(1)
   await c.close()
 
   // Second téléphone : se connecter mène droit à l'accueil, sans rien redemander.
