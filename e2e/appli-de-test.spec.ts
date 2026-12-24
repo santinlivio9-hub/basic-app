@@ -55,12 +55,16 @@ test('l’appli de test vit à côté de l’appli sans rien lui changer', async
   expect(envois).toEqual([])
 
   // Un nouveau test se propose dans l'appli de test, jamais dans l'appli.
-  suffixe = '\n// nouvelle version'
-  await page.goto(`${appli}#/moi`)
-  await page.getByRole('button', { name: 'Vérifier les mises à jour' }).click()
-  await expect(page.getByText('Tu as la dernière version')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Mettre à jour' })).toHaveCount(0)
+  // Elle reste ouverte pendant ce temps : fermée, le navigateur poserait la nouvelle version tout seul, sans rien à proposer.
   await page.goto(`${essai}#/moi`)
+  suffixe = '\n// nouvelle version'
+  const autre = await context.newPage()
+  await autre.goto(`${appli}#/moi`)
+  await autre.getByRole('button', { name: 'Vérifier les mises à jour' }).click()
+  await expect(autre.getByText('Tu as la dernière version')).toBeVisible()
+  await expect(autre.getByRole('button', { name: 'Mettre à jour' })).toHaveCount(0)
+  await autre.close()
+  await page.reload()
   await expect(page.getByRole('button', { name: 'Mettre à jour' }).first()).toBeVisible()
 
   // Les deux s'ouvrent sans réseau.
