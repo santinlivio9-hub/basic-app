@@ -13,9 +13,10 @@ Des gens utilisent Rato Track. Une mise à jour toutes les dix minutes les déra
 
 1. Relire ce qui part : `git status` et `git diff --stat`. Dépôt public : pas d'export, de sauvegarde, de photo, de nom de club, d'e-mail ni de clé secrète.
 2. Commit clair, en français, un par étape.
-3. `npm run mettre-en-test` (environ 10 min). **Ne rien modifier avant la ligne « OK : git push -u origin HEAD ».**
-4. Envoyer le message seulement si la sortie finit par `EN TEST : …`. Branche déjà poussée et vérifiée : `npm run mettre-en-test -- --pousse`.
-5. Livio répond « oui » pour cette version : `npm run mettre-en-ligne -- --accord`. Sans réponse claire, ne pas le lancer. Un « oui » vaut pour ce qu'il a essayé, pas pour la suite.
+3. Quelque chose de visible a changé : le dire en tête de `src/ui/nouveautes.ts` (« Quoi de neuf »). Une entrée par version de Rato Track ; tant qu'elle n'est pas en ligne, on complète la même.
+4. `npm run mettre-en-test` (environ 10 min). **Ne rien modifier avant la ligne « OK : git push -u origin HEAD ».**
+5. Envoyer le message seulement si la sortie finit par `EN TEST : …`. Branche déjà poussée et vérifiée : `npm run mettre-en-test -- --pousse`.
+6. Livio répond « oui » pour cette version : `npm run mettre-en-ligne -- --accord`. Sans réponse claire, ne pas le lancer. Un « oui » vaut pour ce qu'il a essayé, pas pour la suite.
 
 Message de fin :
 

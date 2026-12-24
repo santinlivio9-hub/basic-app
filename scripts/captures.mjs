@@ -63,6 +63,11 @@ await Promise.all(['sombre', 'clair'].map(async (theme) => {
 
   await aller('/moi')
   await p.getByRole('radio', { name: theme === 'sombre' ? 'Sombre' : 'Clair' }).click()
+  await bouton('Quoi de neuf').click()
+  for (let n = 1; n < 9; n++) { await p.waitForTimeout(700); await photo(`quoi-de-neuf-${n}`); if (!(await bouton('Passer').count())) break; await bouton('Suivant').click() }
+  await bouton('C’est parti').click()
+  await aller('/amis')
+  await photo('amis-sans-compte')
   await aller('/')
   await photo('accueil-vide')
   await bouton('Séance', true).click()

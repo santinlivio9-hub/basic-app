@@ -12,7 +12,7 @@ Appli de suivi de musculation, PWA iPhone, en français, hors ligne, avec un com
 - `npm run carte` : retrace la carte 2D des muscles depuis le mannequin 3D
 - `npm run mascottes` : resculpte les pièces 3D des mascottes (`public/mascottes/*.bin`), puis `npm run mascottes:images` refait portraits et planches. À relancer après toute modification de `src/mascotte/forge`, `garderobe.ts`, `matieres.ts`, `poses.ts` (un test le vérifie)
 - `npm run tetes` : replace la tête des mascottes sur chaque machine 3D (`src/mascotte/tetes.ts`). À relancer après toute modification d'une machine (un test le vérifie)
-- `npm run icones` : refait les icônes (tête de Rato pour l'appli, tête de Livio et bandeau « ADMIN » pour l'administration). À relancer si leurs têtes changent
+- `npm run icones` : refait les icônes (tête de Rato pour l'appli, tête de Livio et bandeau « ADMIN » pour l'administration) et la tête de l'animation d'ouverture (`npm run icones -- ouverture` : elle seule). À relancer si leurs têtes changent
 - `npm run planche -- sortie.jpg demandes.json` : planche de mascottes ou de machines à contrôler à l'œil (format en tête du script)
 - `npm run chrono` : temps d'ouverture de la 3D, processeur ralenti 4 fois (l'aperçu doit tourner)
 - `npm run captures3d` : face, profil et trois quarts de chaque machine 3D, départ et arrivée, dans `captures/3d/`
@@ -52,11 +52,13 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 
 ## Mise à jour de l'appli
 - `src/ui/nouveaute.ts` enregistre le service worker et cherche une version : à l'ouverture, au retour dans l'appli, au changement d'écran, au retour du réseau, toutes les 3 min. Le bandeau s'affiche dès le téléchargement, jamais pendant la séance ; rien ne s'installe sans appui.
+- « Quoi de neuf » (choix de Livio : pages façon histoires, présentées par Rato) : une entrée en tête de `src/ui/nouveautes.ts` pour chaque version de Rato Track, `mettre-en-ligne` la réclame. Affiché une fois, à l'accueil, après l'animation, jamais pendant une séance ni à la première ouverture ; à relire dans les réglages. Un identifiant publié ne change plus.
+- Animation d'ouverture : `src/ui/ouverture.html`, posée dans `index.html` par `vite.config.ts` avec son image. L'appli se construit dessous sans attendre. Coupée si « réduire les animations » est actif ou si une séance est en cours (`fonte-encours`) ; un appui la passe. `fonte-accueil` la saute dans les tests.
 - La version (date et commit du code) est dans les réglages : la donner avec le lien à chaque publication.
 
 ## Compte et synchronisation
 - Seul `src/compte/serveur.ts` parle au réseau. `src/db/suivi.ts` note chaque écriture dans `attente`, dans la même transaction ; `src/db/synchro.ts` reçoit puis envoie. La ligne la plus récente gagne.
-- Nouvelle table à copier en ligne : l'ajouter à `SUIVIES`. Jamais `messages`, `portraits`, `compte` ni `attente`, ni en ligne ni dans la sauvegarde.
+- Nouvelle table à copier en ligne : l'ajouter à `SUIVIES`. Jamais `messages`, `portraits`, `amis`, `compte` ni `attente`, ni en ligne ni dans la sauvegarde.
 - Copies automatiques : `src/db/copies.ts`, dans une base à part (`fonte-copies`) que ni la restauration ni la synchronisation ne touchent. À l'ouverture du jour, après un changement (5 min d'écart au moins) et en quittant l'appli ; tri dans `src/domaine/copies.ts` (7 jours, 4 semaines, 3 d'avant restauration). Toute restauration passe par `restaurerAvecFilet`. Elles ne survivent pas à la suppression de l'appli : le dire.
 - Ne jamais afficher « À jour » sans échange réussi. Une panne ne déconnecte pas et ne perd rien ; la séance en cours part une fois terminée.
 - Inscription libre (15 ans au moins) par la fonction `supabase/functions/compte` ; l'accès au carnet exige une fiche dans `membres`. Codes gardés en empreinte. Aucun e-mail automatique : « mot de passe oublié » prévient l'administrateur, qui donne un mot de passe provisoire (7 jours, à changer à la connexion) ; le code de secours est facultatif.
@@ -68,6 +70,14 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 - Images : JPEG, PNG ou WebP, 2 Mo au plus, vrai contenu contrôlé par la base (`image_valable`) et par l'appli (`domaine/images.ts`) : mêmes règles des deux côtés.
 - Base : `supabase/migrations/`, jamais modifiée en place. Dans le code, seulement la clé publique ; la clé secrète ne quitte pas Supabase.
 - Les tests utilisent un faux serveur, jamais la vraie base.
+
+## Amis
+- Décisions de Livio : l'autre doit accepter ; les amis voient les séances en détail (exercices, charges, records), la régularité et la tenue ; « Bravo » et commentaires ; mascotte par défaut, photo possible ; compte obligatoire ; lien et code ; pour l'instant on propose tout le monde (`tous` par défaut), plus tard seulement les amis d'amis.
+- Jamais montrés : poids, mensurations, repas, notes, club, nom de famille. `prive.seance_amie` recopie champ par champ : tout champ nouveau reste caché tant qu'on ne l'y ajoute pas. Personne n'apparaît avant d'avoir activé les amis.
+- Base : migration `20261224200000_amis.sql`, une seule porte, `public.amis(quoi, donnees)` ; aucune table lisible directement. Photo visible par les amis et par qui reçoit une demande. Limites par jour dans la base. Signalements lus et réglés dans l'administration (Messages), au journal.
+- Appli : `src/amis/` (`amis.ts` appelle et garde dans la table `amis`, jamais synchronisée ni sauvegardée), écrans dans `src/ecrans/amis/`, calculs dans `domaine/amis.ts`. Sans réseau, on relit la dernière copie et on le dit.
+- `src/amis/demo.ts` imite la base avec des amis inventés : il sert Rato Test et les tests. Le garder identique à la fonction SQL. Il n'est pas dans la vraie construction.
+- Phrases sans accord : « Tu as bloqué Nora », « Amis depuis 5 j », jamais « ton ami(e) » pour quelqu'un.
 
 ## Premium, boutique et Coach
 - Décisions de Livio : l'essentiel reste gratuit, limites calquées sur Hevy (4 routines, 7 machines ajoutées, 3 mois de courbes, 5 mensurations sur 11), séances toujours illimitées. Premium : Coach, statistiques, image du mois, décors, gestes, tenue du mois. 1,99 € par mois, 14,99 € par an, 39,99 € à vie.
@@ -87,7 +97,7 @@ React, TypeScript strict, Vite, Tailwind CSS 4, Dexie (IndexedDB), React Router 
 
 ## Interface
 - Style « Braise » : sombre et chaud, lumière venue du haut, relief. Couleurs uniquement par les variables de `src/styles.css` ; `src/ui/contrastes.test.ts` vérifie l'AA.
-- Une couleur par univers, posée par `data-univers` : orange muscu, vert nutrition, bleu suivi, or records. `accent` suit l'univers ; `orange`, `vert`, `bleu`, `or` teintent un titre ou un chiffre hors de leur univers.
+- Une couleur par univers, posée par `data-univers` : orange muscu, vert nutrition, bleu suivi, or records, violet amis. `accent` suit l'univers ; `orange`, `vert`, `bleu`, `or` teintent un titre ou un chiffre hors de leur univers.
 - Texte sombre (`sur-accent`) sur les aplats d'accent, jamais blanc.
 - Rouge : erreurs et suppressions, toujours avec une icône. Rouge framboisé : muscles travaillés, et rien d'autre. Une donnée « à vérifier » n'est pas une erreur : composant `AVerifier`.
 - Verre (« Liquid Glass ») par les classes de `styles.css` : `.carte` et `.groupe`, `.heros` (une seule carte vedette par écran), `.touche`, `.touche-accent`, `.touche-sombre` (boutons en pilule, translucides, arête vive en haut à gauche ; ils gonflent et s'éclairent sous le doigt), `.verre` (ce qui flotte sur la page : lui seul floute), `.plein` (pastille d'accent), `.creux` (champs), `.barre`. Un bouton ne prend pas de fond `bg-surface-*` par-dessus `.touche`. Police Figtree, chiffres en `.chiffres`.

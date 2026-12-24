@@ -57,6 +57,7 @@ Chaque écriture locale note dans la même transaction ce qui reste à envoyer. 
 - Ne jamais supprimer un compte `hote` ni ses documents.
 - Nouvelle table synchronisée : `SUIVIES` dans `src/db/suivi.ts` **et** `verifier_document` dans une migration.
 - Seul `src/compte/serveur.ts` parle au réseau ; fonction en ligne dans `supabase/functions/compte`, page dans `admin/` et `src/admin/`.
+- Amis : tout passe par `public.amis(quoi, donnees)`, sans aucune lecture directe des tables. Changer une forme de réponse = nouvelle migration, `src/amis/types.ts` et `src/amis/demo.ts` ensemble. Essayer à deux comptes jetables, invisibles (`personne`), puis les supprimer.
 - Tests sur le faux serveur, jamais sur la vraie base.
 - Fonction `compte` : 4 fichiers à renvoyer en entier à chaque déploiement (`index.ts`, `admin.ts`, `outils.ts`, `reglages.ts`), `verify_jwt: false`. Fonction `paiement` : `index.ts` et `noyau.ts`, `verify_jwt: false`.
 - Droits Premium et articles : `droits`, `possessions`, `demandes`, lus par `mes_droits()`. Personne ne les écrit depuis le navigateur ; tout passe par `offrir`, `retirer`, `encaisser`.
