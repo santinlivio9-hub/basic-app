@@ -8,7 +8,7 @@ import { db } from '../../db/base.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { ageDe, jourDe } from '../../domaine/nutrition.ts'
 import { euros, JOURS_RENONCER } from '../../domaine/premium.ts'
-import { Bouton, Coche, EnTete, Erreur, Ligne, PageSecondaire, PiedDePage, Repere, Vide } from '../../ui/base.tsx'
+import { Bouton, Coche, EnTete, Erreur, Ligne, PageSecondaire, PiedDePage, Vide } from '../../ui/base.tsx'
 import { payerObjet } from './achat.ts'
 import { ImageObjet } from './ImageObjet.tsx'
 
@@ -60,14 +60,14 @@ export default function Payer() {
       </div>
       {/* L’accord avant le détail : sinon il reste caché derrière le bouton. */}
       <div className="groupe mt-3">
-        <Ligne vers="/boutique/conditions" debut={<Repere icone="note" ton="gris" />} titre="Lire les conditions de vente" />
+        <Ligne vers="/boutique/conditions" titre="Lire les conditions de vente" />
         <Accord actif={conditions} onChange={accepter}>J’ai lu et j’accepte les conditions de vente.</Accord>
         {mineur && <Accord actif={parents} onChange={accorder}>J’ai moins de 18 ans : mes parents sont d’accord pour cet achat.</Accord>}
       </div>
       <div className="groupe mt-3">
-        <Ligne debut={<Repere icone="cintre" ton="violet" />} titre="À toi tout de suite" detail="Un contenu numérique pour ta mascotte, dans Rato Track. Il suit ton compte et marche ensuite sans réseau." />
-        <Ligne debut={<Repere icone="retablir" ton="vert" />} titre={`${JOURS_RENONCER} jours pour changer d’avis`} detail="Tu rends l’achat depuis « Mes achats », sans donner de raison. Tu es remboursé en entier." />
-        <Ligne debut={<Repere icone="cadenas" ton="gris" />} titre="Carte jamais vue par l’appli" detail="On paie sur la page sécurisée de Stripe." />
+        <Ligne titre="À toi tout de suite" detail="Un contenu numérique pour ta mascotte, dans Rato Track. Il suit ton compte et marche ensuite sans réseau." />
+        <Ligne titre={`${JOURS_RENONCER} jours pour changer d’avis`} detail="Tu rends l’achat depuis « Mes achats », sans donner de raison. Tu es remboursé en entier." />
+        <Ligne titre="Carte jamais vue par l’appli" detail="On paie sur la page sécurisée de Stripe." />
       </div>
       <PiedDePage>
         {erreur && <Erreur>{erreur}</Erreur>}

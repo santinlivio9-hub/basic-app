@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react'
-import { Icone } from '../../ui/icones.tsx'
+import { Icone, type NomIcone } from '../../ui/icones.tsx'
 
 /** Bouton − ou + : un appui, un cran. En restant appuyé, ça défile. */
-function Touche({ icone, nom, onPas, inactif }: { icone: string; nom: string; onPas: () => void; inactif: boolean }) {
+function Touche({ icone, nom, onPas, inactif }: { icone: NomIcone; nom: string; onPas: () => void; inactif: boolean }) {
   const pas = useRef(onPas)
   const minuterie = useRef<ReturnType<typeof setTimeout>>(undefined)
   const defile = useRef(false)

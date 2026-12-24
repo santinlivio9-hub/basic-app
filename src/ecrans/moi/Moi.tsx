@@ -5,14 +5,33 @@ import { creerClub, majPrefs } from '../../db/actions.ts'
 import { listeCopies } from '../../db/copies.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import type { Theme } from '../../db/types.ts'
+import { nombreFr } from '../../domaine/crans.ts'
 import { quand } from '../../domaine/dates.ts'
-import { Coche, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments, Repere } from '../../ui/base.tsx'
+import { Portrait } from '../../mascotte/Portrait.tsx'
+import { Coche, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments } from '../../ui/base.tsx'
+import { useNutrition } from '../manger/useNutrition.ts'
 import { useIA } from '../mascotte/ia.ts'
 import { ReglageIA } from '../mascotte/ReglageIA.tsx'
+import { useMaintenant } from '../../ui/hooks.ts'
+import { CarteImage } from '../../ui/Images.tsx'
 import { CarteVersion } from '../../ui/MiseAJour.tsx'
 import { LignesPremium } from '../boutique/LignesPremium.tsx'
 
 const THEMES: { v: Theme; nom: string }[] = [{ v: 'sombre', nom: 'Sombre' }, { v: 'clair', nom: 'Clair' }, { v: 'systeme', nom: 'Système' }]
+
+const BUTS = { seche: 'sèche', maintien: 'maintien', masse: 'masse' } as const
+/** Prénom, poids et objectif, avec la mascotte dans sa tenue. */
+function CarteProfil() {
+  const x = useNutrition(useMaintenant(true, 60_000))
+  const { profil, poids } = x ?? {}
+  return (
+    <CarteImage
+      vers="/profil" className="min-h-[128px]!" titre={profil?.prenom || 'Mon profil'}
+      detail={<>{poids ? `${nombreFr(poids, 1)} kg, objectif ${BUTS[profil?.objectif ?? 'maintien']}` : 'Âge, taille, poids, objectif'}<span className="block">{profil?.prenom ? 'Profil et mensurations' : 'Et tes mensurations'}</span></>}
+      image={<Portrait humeur="salut" className="absolute right-0 -bottom-10 h-[180px] w-auto" />}
+    />
+  )
+}
 
 export default function Moi() {
   const { prefs, clubs, club } = useDonnees()
@@ -27,19 +46,20 @@ export default function Moi() {
   return (
     <PageSecondaire>
       <EnTete titre="Réglages" retour="/" />
-      <div className="groupe"><Ligne vers="/profil" debut={<Repere icone="moi" ton="bleu" />} titre="Mon profil" detail="Âge, taille, poids, objectif, mensurations" />
+      <CarteProfil />
+      <div className="groupe mt-3">
         <LignesPremium />
-        <Ligne vers="/moi/compte" debut={<Repere icone="nuage" ton="violet" />} titre="Mon compte" detail={compte?.connecte ? (compte.souci === 'session' ? 'Session expirée, reconnecte-toi' : compte.email) : 'Facultatif : garde une copie en ligne'} />
+        <Ligne vers="/moi/compte" titre="Mon compte" detail={compte?.connecte ? (compte.souci === 'session' ? 'Session expirée, reconnecte-toi' : compte.email) : 'Facultatif : garde une copie en ligne'} />
       </div>
       <Section titre={clubs.length > 1 ? 'Mes clubs' : 'Mon club'}>
         <div className="groupe">
           {clubs.map((c) => (
             <div key={c.id} className="flex items-center">
               {clubs.length > 1 && <button type="button" role="radio" aria-checked={c.id === club.id} aria-label={`S’entraîner à ${c.nom}`} onClick={() => void majPrefs({ clubActifId: c.id })} className="ml-1.5 grid size-12 shrink-0 place-items-center"><Coche actif={c.id === club.id} /></button>}
-              <div className={`min-w-0 flex-1 ${clubs.length > 1 ? '-ml-2.5' : ''}`}><Ligne vers={`/moi/club/${c.id}`} debut={<Repere icone="epingle" ton="orange" />} titre={c.nom} detail={`${c.machines.length} ${c.machines.length > 1 ? 'machines cochées' : 'machine cochée'}${clubs.length > 1 && c.id === club.id ? ', club actuel' : ''}`} /></div>
+              <div className={`min-w-0 flex-1 ${clubs.length > 1 ? '-ml-2.5' : ''}`}><Ligne vers={`/moi/club/${c.id}`} titre={c.nom} detail={`${c.machines.length} ${c.machines.length > 1 ? 'machines cochées' : 'machine cochée'}${clubs.length > 1 && c.id === club.id ? ', club actuel' : ''}`} /></div>
             </div>
           ))}
-          <Ligne onClick={() => void ajouter()} titre="Ajouter un club" debut={<Repere icone="plus" ton="gris" />} droite={null} />
+          <Ligne onClick={() => void ajouter()} titre="Ajouter un club" droite={null} />
         </div>
       </Section>
 
@@ -49,9 +69,9 @@ export default function Moi() {
 
       <Section titre="Pendant la séance">
         <div className="groupe">
-          <Interrupteur debut={<Repere icone="horloge" ton="orange" />} titre="Son à la fin du repos" detail="Joue par-dessus ta musique, si le mode silencieux est coupé" actif={prefs.son} onChange={(son) => void majPrefs({ son })} />
-          <Interrupteur debut={<Repere icone="son" ton="violet" />} titre="Sons des boutons" detail="Un petit clic à chaque appui, et un son par série validée" actif={prefs.clics} onChange={(clics) => void majPrefs({ clics })} />
-          <Interrupteur debut={<Repere icone="jauge" ton="bleu" />} titre="Noter le RIR" detail="Répétitions qu’il te restait en réserve" actif={prefs.rirVisible} onChange={(rirVisible) => void majPrefs({ rirVisible })} />
+          <Interrupteur titre="Son à la fin du repos" detail="Joue par-dessus ta musique, si le mode silencieux est coupé" actif={prefs.son} onChange={(son) => void majPrefs({ son })} />
+          <Interrupteur titre="Sons des boutons" detail="Un petit clic à chaque appui, et un son par série validée" actif={prefs.clics} onChange={(clics) => void majPrefs({ clics })} />
+          <Interrupteur titre="Noter le RIR" detail="Répétitions qu’il te restait en réserve" actif={prefs.rirVisible} onChange={(rirVisible) => void majPrefs({ rirVisible })} />
         </div>
       </Section>
 
@@ -59,8 +79,8 @@ export default function Moi() {
 
       <Section titre="Mes données">
         <div className="groupe">
-          <Ligne vers="/moi/donnees" debut={<Repere icone="bouclier" ton="vert" />} titre="Sauvegarde et restauration" detail={copie ? `Automatique, dernière ${quand(copie.t)}` : 'Automatique, dès que tu notes quelque chose'} />
-          <Ligne vers="/moi/a-propos" debut={<Repere icone="info" ton="gris" />} titre="À propos" />
+          <Ligne vers="/moi/donnees" titre="Sauvegarde et restauration" detail={copie ? `Automatique, dernière ${quand(copie.t)}` : 'Automatique, dès que tu notes quelque chose'} />
+          <Ligne vers="/moi/a-propos" titre="À propos" />
         </div>
       </Section>
 

@@ -11,12 +11,13 @@ import { nbValidees } from '../../domaine/seance.ts'
 import { ESSAI } from '../../essai.ts'
 import { Avatar } from '../../mascotte/Avatar.tsx'
 import { Compagnon } from '../../mascotte/Compagnon.tsx'
-import { Bouton, BoutonIcone, Ligne, Section, Titre, Repere } from '../../ui/base.tsx'
+import { Bouton, BoutonIcone, Ligne, Section, Titre } from '../../ui/base.tsx'
 import { AnnonceAdmin } from '../../ui/AnnonceAdmin.tsx'
 import { imageMachine } from '../../ui/Vignette.tsx'
 import { Anneau } from '../../ui/Anneau.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
+import { VignetteSeance } from '../../ui/Images.tsx'
 import { BoutonAmis, InvitationAmis, SectionAmis } from '../amis/SurAccueil.tsx'
 import { entier, useNutrition, type Nutrition } from '../manger/useNutrition.ts'
 import { usePalmares } from '../records/Records.tsx'
@@ -34,7 +35,7 @@ function Semaine({ faites, t }: { faites: Seance[]; t: number }) {
   const parJour = dates.map((x) => faites.filter((s) => debutJour(s.debut) === x.getTime()).length)
   const n = parJour.reduce((a, b) => a + b, 0)
   return (
-    <Section titre="Cette semaine" ton="bleu" icone="calendrier" droite={n ? compter(n, 'séance') : 'pas encore de séance'}>
+    <Section titre="Cette semaine" droite={n ? compter(n, 'séance') : 'pas encore de séance'}>
       <ol className="carte grid grid-cols-7 px-3!">
         {dates.map((x, i) => (
           <li key={i} aria-label={`${NOMS_JOURS[i]} ${x.getDate()}, ${parJour[i] ? compter(parJour[i]!, 'séance') : 'repos'}`} className="grid justify-items-center gap-2">
@@ -57,21 +58,21 @@ function Calories({ n, seul }: { n: Nutrition; seul: boolean }) {
   const bloc = seul ? 'col-span-2 flex items-center gap-5' : 'flex flex-col'
   if (!b) return (
     <Link to="/profil" data-univers="nutrition" className={`carte p-4! appuyable ${seul ? 'col-span-2' : 'flex flex-col'}`}>
-      <span className="flex items-center gap-1.5 font-bold text-vert"><Icone nom="flamme" taille={20} strokeWidth={2.3} />Calories</span>
+      <span className="block font-bold text-vert">Calories</span>
       <span className="mt-1.5 block text-[20px] leading-tight font-bold">Calcule ton quota du jour</span>
       <span className="mt-1.5 block text-[15px] text-encre-2">Sèche, maintien ou prise de masse</span>
     </Link>
   )
   return (
     <Link to="/manger" data-univers="nutrition" className={`carte p-4! appuyable ${bloc}`}>
-      {!seul && <span className="mb-2.5 flex items-center gap-1.5 font-bold text-vert"><Icone nom="flamme" taille={20} strokeWidth={2.3} />Calories</span>}
+      {!seul && <span className="mb-2.5 block font-bold text-vert">Calories</span>}
       <span className={seul ? '' : 'mx-auto'}>
         <Anneau part={total.kcal / b.kcal} taille={124} trait={14} nom={`${entier(total.kcal)} kilocalories sur ${entier(b.kcal)}`}>
           <span className="chiffres block text-[29px]">{entier(Math.abs(reste))}</span>
           <span className="mt-1 block text-[13px] font-semibold text-encre-2">{reste >= 0 ? 'restantes' : 'en plus'}</span>
         </Anneau>
       </span>
-      {seul && <span className="min-w-0 flex-1"><span className="flex items-center gap-1.5 font-bold text-vert"><Icone nom="flamme" taille={20} strokeWidth={2.3} />Calories</span><span className="tab mt-1 block text-[20px] font-bold">{entier(total.kcal)} sur {entier(b.kcal)}</span><span className="tab mt-1 block text-[15px] text-encre-2">Protéines : {entier(total.p)} sur {entier(b.p)} g</span></span>}
+      {seul && <span className="min-w-0 flex-1"><span className="block font-bold text-vert">Calories</span><span className="tab mt-1 block text-[20px] font-bold">{entier(total.kcal)} sur {entier(b.kcal)}</span><span className="tab mt-1 block text-[15px] text-encre-2">Protéines : {entier(total.p)} sur {entier(b.p)} g</span></span>}
     </Link>
   )
 }
@@ -113,7 +114,7 @@ export function Accueil() {
         </section>
       ) : x.coach ? (
         <section className="heros">
-          <p className="flex items-center gap-1.5 font-semibold"><Icone nom="couronne" taille={18} />{texteOu(x.coach)}</p>
+          <p className="font-semibold">{texteOu(x.coach)}</p>
           <h2 className="mt-1 mb-1.5 text-[38px] wrap-break-word">{x.coach.seance.nom}</h2>
           <p className="mb-4 line-clamp-2 text-[15px] leading-snug">{x.coach.seance.exercices.map((e) => nom(e.exerciceId)).join(', ')}</p>
           <div className="flex gap-2.5">
@@ -152,7 +153,7 @@ export function Accueil() {
 
       {rappel && (
         <div className="groupe mt-3">
-          <Ligne vers="/moi/donnees" debut={<Repere icone="bouclier" ton="vert" />} titre="Mettre mes séances à l’abri" detail={d.prefs.derniereSauvegarde ? `Dernière sauvegarde ${ilYA(d.prefs.derniereSauvegarde, t)}` : 'Elles n’existent que sur cet appareil'} />
+          <Ligne vers="/moi/donnees" titre="Mettre mes séances à l’abri" detail={d.prefs.derniereSauvegarde ? `Dernière sauvegarde ${ilYA(d.prefs.derniereSauvegarde, t)}` : 'Elles n’existent que sur cet appareil'} />
         </div>
       )}
 
@@ -160,7 +161,7 @@ export function Accueil() {
         <Calories n={n} seul={!dernier} />
         {dernier && (
           <Link to="/records" className="carte flex flex-col p-4! appuyable">
-            <span className="flex items-center gap-1.5 font-bold text-or"><Icone nom="record" taille={20} fill="currentColor" />Dernier record</span>
+            <span className="block font-bold text-or">Dernier record</span>
             <span className="my-auto block py-2">
               <span className="block leading-none whitespace-nowrap"><span className="chiffres text-[40px]">{dernier.record.charge.etiquette}</span> <span className="text-[15px] font-semibold text-encre-2">kg × {dernier.record.reps}</span></span>
               <span className="mt-2 block leading-tight font-semibold">{nom(dernier.exerciceId)}</span>
@@ -174,9 +175,9 @@ export function Accueil() {
       <SectionAmis v={amis} t={t} />
 
       {derniere && (
-        <Section titre="Dernière séance" ton="orange" icone="horloge">
+        <Section titre="Dernière séance">
           <div className="groupe">
-            <Ligne vers={`/progres/${derniere.id}`} debut={<Repere icone="seance" ton="orange" />} titre={derniere.nom} detail={<span className="block first-letter:uppercase">{ilYA(derniere.debut, t)}, {dureeLisible((derniere.fin ?? derniere.debut) - derniere.debut)}, {compter(derniere.exercices.length, 'exercice')}</span>} />
+            <Ligne vers={`/progres/${derniere.id}`} debut={<VignetteSeance exercices={derniere.exercices.map((e) => e.exerciceId)} />} titre={derniere.nom} detail={<span className="block first-letter:uppercase">{ilYA(derniere.debut, t)}, {dureeLisible((derniere.fin ?? derniere.debut) - derniere.debut)}, {compter(derniere.exercices.length, 'exercice')}</span>} />
           </div>
         </Section>
       )}

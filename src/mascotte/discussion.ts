@@ -1,3 +1,4 @@
+import type { NomIcone } from '../ui/icones.tsx'
 import type { Aliment } from '../catalogue/aliments.ts'
 import { deplier, sujetDe, GRAVES, plat, poidsDit, serieDite, type Sujet } from '../domaine/comprendre.ts'
 import { nombreFr } from '../domaine/crans.ts'
@@ -57,7 +58,7 @@ export type Action =
   | { type: 'perso'; perso: Perso }
   | { type: 'annuler' }
   | { type: 'lancer' }
-export type Bouton = { nom: string; icone?: string } & ({ vers: string } | { tel: string } | { action: Action } | { claude: { texte: string; repas: boolean } })
+export type Bouton = { nom: string; icone?: NomIcone } & ({ vers: string } | { tel: string } | { action: Action } | { claude: { texte: string; repas: boolean } })
 export interface Reponse {
   sujet: string
   textes: string[]

@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { nomObjet } from '../../catalogue/boutique.ts'
+import { nomObjet, objetBoutique } from '../../catalogue/boutique.ts'
 import { messageErreur } from '../../compte/serveur.ts'
 import { useAcces } from '../../db/acces.tsx'
+import { useDonnees } from '../../db/donnees.tsx'
 import { donnerFichier } from '../../db/sauvegarde.ts'
 import { euros, JOURS_RENONCER, renoncable, type Achat } from '../../domaine/premium.ts'
 import { annoncer } from '../../ui/Annonces.tsx'
-import { Bouton, EnTete, Erreur, Feuille, Ligne, PageSecondaire, Repere, Section, Vide } from '../../ui/base.tsx'
+import { Bouton, EnTete, Erreur, Feuille, Ligne, PageSecondaire, Section, Vide } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { accuse, enCours, moment, oublierAchat, rendreAchat, verifierAchat, type Verdict } from './achat.ts'
+import { ImageObjet } from './ImageObjet.tsx'
 import { useObtenir } from './obtenir.ts'
 
 /** Le paiement qu'on vient de quitter : payé, encore en attente, ou abandonné. */
@@ -78,7 +80,7 @@ export default function MesAchats() {
         <Section titre="Payés">
           <ul className="grid gap-3">{a.achats.map((x) => (
             <li key={x.id} className="groupe">
-              <Ligne debut={<Repere icone={x.rembourse ? 'retablir' : 'cintre'} ton={x.rembourse ? 'gris' : 'violet'} />} titre={nomObjet(x.objet)} detail={<>Payé le {moment(x.le, true)}{x.essai && <span className="block">Essai, sans argent</span>}{x.rembourse && <span className="block font-semibold text-encre">Remboursé le {moment(x.rembourse, true)}</span>}</>} droite={<span className="chiffres self-start text-[17px]">{euros(x.centimes)}</span>} />
+              <Ligne debut={<Achete id={x.objet} />} titre={nomObjet(x.objet)} detail={<>Payé le {moment(x.le, true)}{x.essai && <span className="block">Essai, sans argent</span>}{x.rembourse && <span className="block font-semibold text-encre">Remboursé le {moment(x.rembourse, true)}</span>}</>} droite={<span className="chiffres self-start text-[17px]">{euros(x.centimes)}</span>} />
               {x.rembourse
                 ? <Ligne titre="Garder l’accusé de réception" onClick={() => void donnerFichier('rato-track-retractation.txt', accuse(x), 'text/plain')} droite={<Icone nom="partage" taille={20} className="text-encre-2" />} />
                 : renoncable(x, maintenant) && <Ligne titre="Renoncer à cet achat" detail={`Tu as ${JOURS_RENONCER} jours après le paiement. Remboursé en entier.`} onClick={() => choisir(x)} />}
@@ -87,8 +89,16 @@ export default function MesAchats() {
         </Section>
       ) : !verdict && !cherche && <Vide titre="Aucun achat">Ce que tu achètes dans la boutique s’affiche ici, avec sa date et de quoi changer d’avis.</Vide>}
       {a.compte && <Bouton icone="retablir" className="mt-4 w-full" disabled={!!occupe} onClick={actualiser}>Retrouver mes achats</Bouton>}
-      <div className="groupe mt-4"><Ligne vers="/boutique/conditions" debut={<Repere icone="note" ton="gris" />} titre="Conditions de vente et vendeur" /></div>
+      <div className="groupe mt-4"><Ligne vers="/boutique/conditions" titre="Conditions de vente et vendeur" /></div>
       {rendre && <Renoncer a={rendre} onFermer={() => choisir(null)} />}
     </PageSecondaire>
   )
+}
+
+/** Ce qui a été acheté, sur la mascotte du moment. Le Premium n'a pas d'image. */
+function Achete({ id }: { id: string }) {
+  const a = useAcces()
+  const { perso } = useDonnees().mascotte
+  const o = objetBoutique(id, a.config)
+  return o ? <span className="vitrine grid h-16 w-14 shrink-0 place-items-center overflow-hidden rounded-m"><ImageObjet o={o} perso={perso} className="w-11" /></span> : null
 }

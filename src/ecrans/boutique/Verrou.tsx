@@ -1,17 +1,15 @@
 import { useNavigate } from 'react-router'
 import { useAcces } from '../../db/acces.tsx'
 import { LIMITES, resteACreer, type Limitee } from '../../domaine/premium.ts'
-import { Bouton, Repere } from '../../ui/base.tsx'
+import { Bouton } from '../../ui/base.tsx'
 
 /** Ce qui demande le Premium : on dit quoi, puis comment l'avoir. */
 export function CartePremium({ titre, children, pour, className = '' }: { titre: string; children: React.ReactNode; pour?: string; className?: string }) {
   const nav = useNavigate()
   return (
     <section className={`carte ${className}`}>
-      <div className="flex items-start gap-3">
-        <Repere icone="couronne" ton="or" />
-        <div className="min-w-0 flex-1"><h2 className="text-[19px]">{titre}</h2><p className="mt-1 text-[15px] text-encre-2">{children}</p></div>
-      </div>
+      <h2 className="text-[19px]">{titre}</h2>
+      <p className="mt-1 text-[15px] text-encre-2">{children}</p>
       <Bouton icone="couronne" className="mt-3.5 w-full" onClick={() => void nav(`/premium${pour ? `?pour=${pour}` : ''}`)}>Voir le Premium</Bouton>
     </section>
   )

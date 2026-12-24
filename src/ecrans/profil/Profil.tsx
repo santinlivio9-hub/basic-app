@@ -9,7 +9,7 @@ import { TONS_MASCOTTE } from '../../domaine/repliques.ts'
 import { imc } from '../../domaine/nutrition.ts'
 import { Portrait } from '../../mascotte/Portrait.tsx'
 import { PERSOS } from '../../mascotte/garderobe.ts'
-import { AVerifier, Bouton, BoutonIcone, Champ, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments, Repere } from '../../ui/base.tsx'
+import { AVerifier, Bouton, BoutonIcone, Champ, EnTete, Interrupteur, Ligne, PageSecondaire, Section, Segments } from '../../ui/base.tsx'
 import { ChampNombre } from '../../ui/ChampNombre.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { entier, OBJECTIFS, useNutrition } from '../manger/useNutrition.ts'
@@ -48,14 +48,14 @@ export default function Profil() {
       ) : <p className="carte">Pour calculer tes calories, il me manque : {manque}.</p>}
       {b?.alertes.map((a) => <AVerifier key={a} className="mt-3 px-1 text-[15px]">{ALERTES[a]}</AVerifier>)}
 
-      <Section titre="Ma mascotte" ton="violet" icone="cintre">
+      <Section titre="Ma mascotte">
         <Segments nom="Personnage" valeur={m.perso} options={PERSOS} onChange={(perso) => void majMascotte({ perso })} />
         <div className="mt-2.5"><Segments nom="Façon de parler" valeur={m.ton} options={TONS_MASCOTTE} onChange={(ton) => void majMascotte({ ton })} /></div>
         <p className="mt-2 mb-3 px-1 text-[15px] text-encre-2">{TONS_MASCOTTE.find((x) => x.v === m.ton)!.detail}</p>
-        <div className="groupe"><Interrupteur debut={<Repere icone="oeil" ton="violet" />} titre="La voir dans l’appli" detail="Accueil, repas et séance" actif={m.visible} onChange={(visible) => void majMascotte({ visible })} /></div>
+        <div className="groupe"><Interrupteur titre="La voir dans l’appli" detail="Accueil, repas et séance" actif={m.visible} onChange={(visible) => void majMascotte({ visible })} /></div>
       </Section>
 
-      <Section titre="Moi" ton="bleu" icone="moi">
+      <Section titre="Moi">
         <Prenom valeur={p.prenom} />
         <ChoixSexe p={p} />
         <ChampNaissance valeur={p.naissance ?? ''} jour={jour} onChange={(naissance) => void majProfil({ naissance: naissance || null })} />
@@ -66,17 +66,17 @@ export default function Profil() {
         </div>
         <p className="mt-1.5 px-1 text-[15px] text-encre-2">{poids && p.tailleCm ? `IMC ${nombreFr(imc(poids, p.tailleCm), 1)}. Il ne distingue pas le muscle du gras : la masse grasse et le tour de ventre en disent plus.` : 'Laisse vide si tu ne sais pas : tu pourras l’estimer au mètre ruban.'}</p>
         <div className="groupe mt-4"><LignesPremium /></div>
-        <div className="groupe mt-4"><Ligne vers="/profil/mesures" debut={<Repere icone="regle" ton="bleu" />} titre="Mensurations et courbes" detail="Bras, poitrine, ventre, cuisse…" /></div>
+        <div className="groupe mt-4"><Ligne vers="/profil/mesures" titre="Mensurations et courbes" detail="Bras, poitrine, ventre, cuisse…" /></div>
       </Section>
 
-      <Section titre="Mon objectif" ton="vert" icone="jauge"><ChoixObjectif x={x} /></Section>
+      <Section titre="Mon objectif"><ChoixObjectif x={x} /></Section>
 
-      <Section titre="Mon activité" ton="orange" icone="flamme"><ChoixActivite p={p} /></Section>
+      <Section titre="Mon activité"><ChoixActivite p={p} /></Section>
 
       <Section titre="Réglages fins">
         <div className="groupe">
-          <Interrupteur debut={<Repere icone="progres" ton="vert" />} titre="Corriger avec mes résultats" detail="Le quota suit ton poids réel et tes repas notés" actif={p.recalage} onChange={(recalage) => void majProfil({ recalage })} />
-          <Interrupteur debut={<Repere icone="calcul" ton="orange" />} titre="Choisir mon quota moi-même" detail="Si un coach ou un diététicien t’en a donné un" actif={p.quotaManuel !== null} onChange={(oui) => void majProfil({ quotaManuel: oui ? (b?.kcal ?? 2200) : null })} />
+          <Interrupteur titre="Corriger avec mes résultats" detail="Le quota suit ton poids réel et tes repas notés" actif={p.recalage} onChange={(recalage) => void majProfil({ recalage })} />
+          <Interrupteur titre="Choisir mon quota moi-même" detail="Si un coach ou un diététicien t’en a donné un" actif={p.quotaManuel !== null} onChange={(oui) => void majProfil({ quotaManuel: oui ? (b?.kcal ?? 2200) : null })} />
         </div>
         {p.quotaManuel !== null && <ChampNombre className="mt-3" nom="Mon quota" unite="kcal" valeur={p.quotaManuel} min={1200} max={7000} onChange={(v) => v !== null && void majProfil({ quotaManuel: v })} />}
       </Section>

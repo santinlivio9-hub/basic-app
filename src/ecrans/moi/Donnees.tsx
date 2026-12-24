@@ -5,7 +5,7 @@ import { db } from '../../db/base.ts'
 import { lireCopie, listeCopies, restaurerAvecFilet, texteCopie, type Copie } from '../../db/copies.ts'
 import { creerSauvegarde, donnerFichier, lireSauvegarde, type Lecture, type Sauvegarde } from '../../db/sauvegarde.ts'
 import { dateLongue, quand } from '../../domaine/dates.ts'
-import { Bouton, EnTete, Erreur, Feuille, Ligne, PageSecondaire, Repere, Section } from '../../ui/base.tsx'
+import { Bouton, EnTete, Erreur, Feuille, Ligne, PageSecondaire, Section } from '../../ui/base.tsx'
 
 const nombre = (n: number, un: string, des = `${un}s`) => `${n} ${n > 1 ? des : un}`
 const resume = (seances: number, routines: number, repas: number) => [seances && nombre(seances, 'séance'), routines && nombre(routines, 'routine'), repas && nombre(repas, 'aliment noté', 'aliments notés')].filter(Boolean).join(', ') || 'Réglages et mesures'
@@ -39,21 +39,21 @@ export default function EcranDonnees() {
       <p className="px-1">L’appli copie ton carnet toute seule : chaque jour où tu l’ouvres, après chaque changement et quand tu la quittes.</p>
       <div role="status" className="px-1 pt-2 empty:hidden">{message?.erreur ? <Erreur>{message.t}</Erreur> : message?.t}</div>
 
-      <Section titre="Copies automatiques" icone="bouclier" ton="vert" className="mt-5!">
+      <Section titre="Copies automatiques" className="mt-5!">
         <div className="groupe">
           {copies?.map((c) => (
-            <Ligne key={c.id} onClick={() => void lireCopie(c.id).then((l) => proposer(l, c))} debut={<Repere icone={c.cause === 'avant' ? 'retablir' : 'horloge'} ton={c.cause === 'avant' ? 'gris' : 'vert'} />} titre={<span className="block first-letter:uppercase">{quand(c.t)}</span>} detail={<>{c.cause === 'avant' && <span className="block">Juste avant une restauration</span>}{resume(c.seances, c.routines, c.repas)}</>} />
+            <Ligne key={c.id} onClick={() => void lireCopie(c.id).then((l) => proposer(l, c))} titre={<span className="block first-letter:uppercase">{quand(c.t)}</span>} detail={<>{c.cause === 'avant' && <span className="block">Juste avant une restauration</span>}{resume(c.seances, c.routines, c.repas)}</>} />
           ))}
           {copies && !copies.length && <p className="p-4 text-encre-2">La première se fera dès que tu auras noté quelque chose.</p>}
         </div>
         <p className="mt-2 px-1 text-[15px] text-encre-2">Elles rattrapent une erreur, mais restent dans ce téléphone : si tu le changes ou si tu supprimes l’appli, il faut une copie ailleurs.</p>
       </Section>
 
-      <Section titre="Copie ailleurs" icone="nuage" ton="violet">
+      <Section titre="Copie ailleurs">
         <div className="groupe">
           {compte?.connecte
-            ? <Ligne vers="/moi/compte" debut={<Repere icone="nuage" ton="violet" />} titre="En ligne, automatique" detail={compte.souci === 'session' ? 'Session expirée, reconnecte-toi' : compte.derniere ? `Dernier échange ${quand(compte.derniere)}` : 'Premier échange en cours'} />
-            : <Ligne vers="/moi/compte" debut={<Repere icone="nuage" ton="violet" />} titre="En ligne, automatique" detail="Avec un compte gratuit, ton carnet te suit sur un autre téléphone" />}
+            ? <Ligne vers="/moi/compte" titre="En ligne, automatique" detail={compte.souci === 'session' ? 'Session expirée, reconnecte-toi' : compte.derniere ? `Dernier échange ${quand(compte.derniere)}` : 'Premier échange en cours'} />
+            : <Ligne vers="/moi/compte" titre="En ligne, automatique" detail="Avec un compte gratuit, ton carnet te suit sur un autre téléphone" />}
         </div>
         <div className="mt-3 grid gap-2.5">
           <Bouton variante={compte?.connecte ? 'second' : 'principal'} icone="partage" className="min-h-[56px] text-lg" onClick={() => void exporter()}>Exporter une sauvegarde</Bouton>

@@ -49,7 +49,7 @@ export function Clavier({ champs, actif, choisir, action, onAction, onFermer }: 
       <div className="grid grid-cols-4 gap-2">
         {TOUCHES.map((t) => {
           const nom = { effacer: 'Effacer', moins: `${c.nom} : moins`, plus: `${c.nom} : plus`, ',': 'virgule' }[t as string] ?? t
-          const icone = { effacer: 'effacer', moins: 'moins', plus: 'plus' }[t as string]
+          const icone = t === 'effacer' || t === 'moins' || t === 'plus' ? t : null
           return (
             <button key={t} type="button" aria-label={nom} disabled={(t === ',' && c.entier) || (t === 'moins' && !c.moins) || (t === 'plus' && !c.plus)} onClick={() => taper(t)} className={`chiffres grid h-[54px] place-items-center rounded-full text-[26px] ${icone ? 'active:bg-surface-3' : 'touche'} ${t === ',' ? 'disabled:invisible' : ''}`}>
               {icone ? <Icone nom={icone} taille={28} strokeWidth={2.2} /> : t}

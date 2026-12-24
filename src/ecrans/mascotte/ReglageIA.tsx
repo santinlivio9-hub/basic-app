@@ -1,11 +1,11 @@
 import { majPrefs } from '../../db/actions.ts'
-import { Bouton, Feuille, Interrupteur, Repere } from '../../ui/base.tsx'
+import { Bouton, Feuille, Interrupteur } from '../../ui/base.tsx'
 import { useIA } from './ia.ts'
 
 /** Rien tant que l'IA n'est pas branchée : pas de réglage qui ne fait rien. */
 export function ReglageIA() {
   const { pret, voulue } = useIA()
-  return pret && <Interrupteur debut={<Repere icone="bulle" ton="violet" />} titre="Réponses de l’IA" detail="Repas compliqués, photos et longs messages, lus par Claude" actif={voulue === true} onChange={(ia) => void majPrefs({ ia })} />
+  return pret && <Interrupteur titre="Réponses de l’IA" detail="Repas compliqués, photos et longs messages, lus par Claude" actif={voulue === true} onChange={(ia) => void majPrefs({ ia })} />
 }
 
 export function AccordIA({ nom }: { nom: string }) {

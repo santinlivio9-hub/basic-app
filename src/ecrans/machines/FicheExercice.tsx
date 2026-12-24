@@ -12,7 +12,7 @@ import { jourDe } from '../../domaine/nutrition.ts'
 import { debutCourbe } from '../../domaine/premium.ts'
 import { courbeRM } from '../../domaine/stats.ts'
 import { estTravail, type Serie } from '../../domaine/types.ts'
-import { EnTete, Ligne, PageSecondaire, Repere, Section } from '../../ui/base.tsx'
+import { EnTete, Ligne, PageSecondaire, Section } from '../../ui/base.tsx'
 import { Courbe } from '../../ui/Courbe.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
@@ -78,7 +78,7 @@ function CourbeRM({ h }: { h: Passage[] }) {
   return (
     <Section titre="1RM estimé" ton="or" droite={debut ? '3 mois' : undefined}>
       <div className="carte" data-univers="records">{vus.length > 1 ? <Courbe points={vus.map((p) => ({ jour: jourDe(p.t), valeur: p.valeur }))} unite="kg" nom="1RM estimé" /> : <p className="text-encre-2">Pas assez de séances ces 3 derniers mois pour tracer une courbe.</p>}</div>
-      {caches > 0 && <div className="groupe mt-3"><Ligne vers="/premium?pour=courbes" debut={<Repere icone="couronne" ton="or" />} titre="Voir toute la courbe" detail={`${caches} ${caches > 1 ? 'séances plus anciennes' : 'séance plus ancienne'}, avec le Premium`} /></div>}
+      {caches > 0 && <div className="groupe mt-3"><Ligne vers="/premium?pour=courbes" titre="Voir toute la courbe" detail={`${caches} ${caches > 1 ? 'séances plus anciennes' : 'séance plus ancienne'}, avec le Premium`} /></div>}
     </Section>
   )
 }

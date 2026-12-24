@@ -11,7 +11,7 @@ import { useDonnees } from '../../db/donnees.tsx'
 import { dureeEstimee, NIVEAUX_COACH, OBJECTIFS, type Niveau, type Objectif } from '../../domaine/coach.ts'
 import { Portrait } from '../../mascotte/Portrait.tsx'
 import { annoncer } from '../../ui/Annonces.tsx'
-import { Bouton, Coche, EnTete, Feuille, Ligne, PageSecondaire, PiedDePage, Puce, Repere, Section, Segments } from '../../ui/base.tsx'
+import { Bouton, Coche, EnTete, Feuille, Ligne, PageSecondaire, PiedDePage, Puce, Section, Segments } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
 import { compter } from '../seance/demarrage.ts'
@@ -163,8 +163,8 @@ function EnCours({ x, onRefaire }: { x: Suivi; onRefaire: () => void }) {
       </Section>
       <Explication />
       <div className="groupe mt-4">
-        <Ligne onClick={onRefaire} debut={<Repere icone="retablir" ton="orange" />} titre="Refaire un programme" detail="Autre but, autre rythme" />
-        {!ou.fini && <Ligne onClick={arreter} debut={<Repere icone="croix" ton="gris" />} titre="Arrêter ce programme" detail="Tes séances restent dans l’historique" />}
+        <Ligne onClick={onRefaire} titre="Refaire un programme" detail="Autre but, autre rythme" />
+        {!ou.fini && <Ligne onClick={arreter} titre="Arrêter ce programme" detail="Tes séances restent dans l’historique" />}
       </div>
       {change && <FeuilleExo y={change} x={x} onFermer={() => changer(null)} />}
     </PageSecondaire>

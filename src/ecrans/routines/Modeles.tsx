@@ -6,15 +6,25 @@ import { useDonnees } from '../../db/donnees.tsx'
 import { useLimite, useReste } from '../boutique/limite.ts'
 import { useAcces } from '../../db/acces.tsx'
 import { LIMITES, resteACreer } from '../../domaine/premium.ts'
-import { Bouton, BoutonIcone, EnTete, Ligne, PageSecondaire, PiedDePage, Section, Repere } from '../../ui/base.tsx'
+import { BandeMachines } from '../../ui/BandeMachines.tsx'
+import { Bouton, BoutonIcone, EnTete, PageSecondaire, PiedDePage, Section } from '../../ui/base.tsx'
 
 export default function Modeles() {
+  const d = useDonnees()
   const [choisi, choisir] = useState<ModeleProgramme | null>(null)
   if (choisi) return <Apercu p={choisi} onRetour={() => choisir(null)} />
   return (
     <PageSecondaire>
       <EnTete titre="Programmes" retour="/routines" />
-      <div className="groupe">{MODELES.map((p) => <Ligne key={p.id} onClick={() => choisir(p)} debut={<Repere icone="calendrier" ton="orange" />} titre={<span className="text-[20px]">{p.nom}</span>} detail={p.resume} />)}</div>
+      <ul className="grid gap-3">{MODELES.map((p) => (
+        <li key={p.id}>
+          <button type="button" onClick={() => choisir(p)} className="carte block w-full text-left appuyable">
+            <span className="block text-[24px] leading-tight font-extrabold">{p.nom}</span>
+            <span className="mt-1 mb-3 block text-[15px] leading-snug text-encre-2">{p.resume}</span>
+            <BandeMachines exercices={realiser(p, (id) => { const e = d.exercice(id); return !!e && d.faisable(e) })[0]!.exercices.map((e) => e.exerciceId)} />
+          </button>
+        </li>
+      ))}</ul>
     </PageSecondaire>
   )
 }

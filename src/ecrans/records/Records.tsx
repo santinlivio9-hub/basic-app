@@ -6,9 +6,9 @@ import { nombreFr } from '../../domaine/crans.ts'
 import { dateCourte, dateLongue } from '../../domaine/dates.ts'
 import { palmares, texteRecord } from '../../domaine/records.ts'
 import { Portrait } from '../../mascotte/Portrait.tsx'
-import { EnTete, Ligne, PageSecondaire, Segments, Vide, Repere } from '../../ui/base.tsx'
+import { EnTete, Ligne, PageSecondaire, Segments, Vide } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
-import { VignetteMachine } from '../../ui/Vignette.tsx'
+import { VignetteExercice } from '../../ui/Images.tsx'
 
 /** Records de toutes les séances. Nul tant que la base n'a pas répondu. */
 export function usePalmares() {
@@ -40,20 +40,16 @@ export default function Records() {
           <Segments nom="Affichage" valeur={vue} options={[{ v: 'exercices', nom: 'Par exercice' }, { v: 'dates', nom: 'Par date' }]} onChange={voir} />
           <div className="groupe mt-4">
             {vue === 'exercices'
-              ? meilleurs.map((m) => {
-                const e = d.exercice(m.exerciceId)
-                const machine = e && d.machine(e.machineId)
-                return (
+              ? meilleurs.map((m) => (
                   <Ligne
                     key={m.exerciceId} vers={`/exercices/${m.exerciceId}`} titre={nom(m.exerciceId)}
-                    debut={machine && <VignetteMachine machine={machine} muscles={e.muscles} className="-ml-1.5 h-14 w-16" />}
+                    debut={<VignetteExercice id={m.exerciceId} />}
                     detail={m.rm ? `1RM estimé ${kg(m.rm)} kg` : dateCourte(m.lourdeLe)}
                     droite={<span className="tab shrink-0 text-right leading-tight"><b className="chiffres text-[22px] text-or">{m.lourde.charge!.etiquette}</b><span className="block text-[15px] text-encre-2">kg × {m.lourde.reps}</span></span>}
                   />
-                )
-              })
+              ))
               : p.records.map((r, i) => (
-                <Ligne key={i} vers={`/progres/${r.seanceId}`} titre={nom(r.exerciceId)} debut={<Repere icone="record" ton="or" plein />} detail={<><span className="block">{texteRecord(r.record)}</span><span className="block first-letter:uppercase">{dateLongue(r.date)}</span></>} />
+                <Ligne key={i} vers={`/progres/${r.seanceId}`} titre={nom(r.exerciceId)} debut={<VignetteExercice id={r.exerciceId} />} detail={<><span className="block">{texteRecord(r.record)}</span><span className="block first-letter:uppercase">{dateLongue(r.date)}</span></>} />
               ))}
             {vue === 'dates' && !p.records.length && <p className="p-4 text-encre-2">Rien de battu pour l’instant.</p>}
           </div>

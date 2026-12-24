@@ -7,8 +7,9 @@ import { dureeLisible } from '../../domaine/chrono.ts'
 import { texteRecord } from '../../domaine/records.ts'
 import { bilanMois, moisApres, moisAvant, moisDe } from '../../domaine/stats.ts'
 import { imageDefaut, Portrait } from '../../mascotte/Portrait.tsx'
-import { Bouton, BoutonIcone, EnTete, Erreur, Ligne, PageSecondaire, Repere, Section, Vide } from '../../ui/base.tsx'
+import { Bouton, BoutonIcone, EnTete, Erreur, Ligne, PageSecondaire, Section, Vide } from '../../ui/base.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
+import { VignetteExercice } from '../../ui/Images.tsx'
 import { CartePremium } from '../boutique/Verrou.tsx'
 import { nomMois, poidsLisible, useHistorique } from './lire.ts'
 
@@ -45,8 +46,8 @@ export default function Bilan() {
             <p className="tab mt-2">{poidsLisible(b.volume)} au total, {b.series} {b.series > 1 ? 'séries' : 'série'}, {dureeLisible(b.dureeMs)} à la salle.</p>
           </section>
           <div className="groupe mt-4">
-            {b.favori && <Ligne vers={`/exercices/${b.favori.exerciceId}`} debut={<Repere icone="haltere" ton="orange" />} titre={nom(b.favori.exerciceId)} detail={`Ton exercice du mois, ${b.favori.fois} fois`} />}
-            {records.slice(0, 5).map((r) => <Ligne key={r.exerciceId} vers={`/exercices/${r.exerciceId}`} debut={<Repere icone="record" ton="or" plein />} titre={nom(r.exerciceId)} detail={texteRecord(r.record)} />)}
+            {b.favori && <Ligne vers={`/exercices/${b.favori.exerciceId}`} debut={<VignetteExercice id={b.favori.exerciceId} />} titre={nom(b.favori.exerciceId)} detail={`Ton exercice du mois, ${b.favori.fois} fois`} />}
+            {records.slice(0, 5).map((r) => <Ligne key={r.exerciceId} vers={`/exercices/${r.exerciceId}`} debut={<VignetteExercice id={r.exerciceId} />} titre={nom(r.exerciceId)} detail={texteRecord(r.record)} />)}
           </div>
           {a.premium
             ? <Image key={`${cle}/${b.seances}/${b.series}`} b={b} m={m} records={records.map((r) => nom(r.exerciceId))} />

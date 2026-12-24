@@ -52,12 +52,17 @@ test('« Quoi de neuf » : une fois après une mise à jour, page par page, puis
   await expect(neuf(page)).toBeVisible()
   // Il attend la fin de l'animation, au lieu de s'afficher par-dessus.
   await expect(page.locator('#ouverture')).toHaveCount(0)
-  await expect(neuf(page).getByRole('img', { name: 'Page 1 sur 3' })).toBeVisible()
+  await expect(neuf(page).getByRole('img', { name: 'Page 1 sur 4' })).toBeVisible()
   await page.mouse.click(330, 260)
-  await expect(neuf(page).getByRole('img', { name: 'Page 2 sur 3' })).toBeVisible()
+  await expect(neuf(page).getByRole('img', { name: 'Page 2 sur 4' })).toBeVisible()
   await page.mouse.click(40, 260)
-  await expect(neuf(page).getByRole('img', { name: 'Page 1 sur 3' })).toBeVisible()
+  await expect(neuf(page).getByRole('img', { name: 'Page 1 sur 4' })).toBeVisible()
   await neuf(page).getByRole('button', { name: 'Suivant' }).click()
+  await neuf(page).getByRole('button', { name: 'Suivant' }).click()
+  // Les nouveautés se montrent avec les vraies cartes de l'appli, sans quitter la page.
+  await expect(neuf(page).getByRole('heading', { name: 'De vraies images partout' })).toBeVisible()
+  await expect(neuf(page).getByText('72 machines')).toBeVisible()
+  await expect(neuf(page).getByRole('link')).toHaveCount(0)
   await neuf(page).getByRole('button', { name: 'Suivant' }).click()
   await expect(neuf(page).getByRole('heading', { name: 'Et aussi' })).toBeVisible()
   // Un appui à côté ne ferme pas la dernière page par surprise.

@@ -3,7 +3,7 @@ import { Navigate, useNavigate } from 'react-router'
 import { agir, useAmis } from '../../amis/amis.ts'
 import { photoCarree } from '../../amis/images.ts'
 import { Visage } from '../../amis/Visage.tsx'
-import { Bouton, Champ, EnTete, Feuille, Interrupteur, Ligne, PageSecondaire, Repere, Section } from '../../ui/base.tsx'
+import { Bouton, Champ, EnTete, Feuille, Interrupteur, Ligne, PageSecondaire, Section } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { annoncer } from '../../ui/Annonces.tsx'
 import { compte, tenter } from './morceaux.tsx'
@@ -45,11 +45,11 @@ export default function ReglagesAmis() {
         {nom.trim() && nom.trim() !== moi.pseudo && <Bouton type="submit" variante="principal" className="w-full">Enregistrer ce nom</Bouton>}
       </form>
 
-      <Section titre="Qui peut me trouver" ton="violet" icone="recherche"><ChoixVisible valeur={moi.visible} onChange={(visible) => void tenter(() => agir('regler', { visible }))} /></Section>
-      <Section titre="Ce que voient mes amis" ton="violet" icone="oeil">
+      <Section titre="Qui peut me trouver"><ChoixVisible valeur={moi.visible} onChange={(visible) => void tenter(() => agir('regler', { visible }))} /></Section>
+      <Section titre="Ce que voient mes amis">
         <div className="groupe">
-          <Interrupteur debut={<Repere icone="seance" ton="orange" />} titre="Mes séances" detail="Exercices, charges, records et régularité" actif={moi.partage} onChange={(partage) => void tenter(() => agir('regler', { partage }))} />
-          <Ligne vers={`/amis/${moi.id}`} debut={<Repere icone="moi" ton="violet" />} titre="Voir mon profil comme eux" />
+          <Interrupteur titre="Mes séances" detail="Exercices, charges, records et régularité" actif={moi.partage} onChange={(partage) => void tenter(() => agir('regler', { partage }))} />
+          <Ligne vers={`/amis/${moi.id}`} titre="Voir mon profil comme eux" />
         </div>
         <p className="mt-2 px-1 text-[15px] leading-snug text-encre-2">Jamais ton poids, tes mensurations, tes repas, tes notes, ton club ni ton nom de famille.</p>
       </Section>

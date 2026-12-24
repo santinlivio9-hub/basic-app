@@ -8,7 +8,7 @@ import { db } from '../../db/base.ts'
 import { aVoir, depuisPeu, lireCode } from '../../domaine/amis.ts'
 import { ESSAI, nomLocal } from '../../essai.ts'
 import { imageDefaut } from '../../mascotte/Portrait.tsx'
-import { Bouton, BoutonIcone, EnTete, Ligne, PageSecondaire, PiedDePage, Repere, Section, Segments, Vide } from '../../ui/base.tsx'
+import { Bouton, BoutonIcone, EnTete, Ligne, PageSecondaire, PiedDePage, Section, Segments, Vide } from '../../ui/base.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
 import { Inviter } from './Inviter.tsx'
@@ -40,13 +40,13 @@ function Suggestions({ l }: { l: readonly Suggestion[] }) {
   const vues = l.filter((p) => !caches.includes(p.id))
   if (!vues.length) return null
   const oter = (id: string) => { const n = [...caches, id].slice(-300); try { localStorage.setItem(CACHES, JSON.stringify(n)) } catch { /* navigation privée */ } cacher(n) }
-  return <Section titre="Tu les connais ?" ton="violet" icone="ajouter"><ul className="defile -mx-4 flex gap-3 px-4">{vues.map((p) => <CarteSuggestion key={p.id} p={p} onCacher={() => oter(p.id)} />)}</ul></Section>
+  return <Section titre="Tu les connais ?"><ul className="defile -mx-4 flex gap-3 px-4">{vues.map((p) => <CarteSuggestion key={p.id} p={p} onCacher={() => oter(p.id)} />)}</ul></Section>
 }
 
 function Demandes({ e, t }: { e: AccueilAmis; t: number }) {
   if (!e.recues.length) return null
   return (
-    <Section titre={e.recues.length > 1 ? `${e.recues.length} demandes` : 'Une demande'} ton="violet" icone="cloche" className="mt-0! mb-5">
+    <Section titre={e.recues.length > 1 ? `${e.recues.length} demandes` : 'Une demande'} className="mt-0! mb-5">
       <ul className="groupe">
         {e.recues.map((p) => (
           <li key={p.id} className="p-4">
@@ -70,7 +70,7 @@ function Nouvelles({ e, t }: { e: AccueilAmis; t: number }) {
   ].filter((n) => n.p.id !== moi).toSorted((a, b) => b.le - a.le).slice(0, 8)
   if (!l.length) return null
   return (
-    <Section titre="Pour toi" ton="violet" icone="pouce" className="mt-0! mb-5">
+    <Section titre="Pour toi" className="mt-0! mb-5">
       <div className="groupe">{l.map((n) => <Ligne key={n.id} vers={n.vers} debut={<Visage p={n.p} />} titre={<>{n.p.pseudo} {n.dit}</>} detail={[n.detail, depuisPeu(n.le, t)].filter(Boolean).join(', ')} droite={n.le > vu ? <span className="plein size-3 shrink-0 rounded-full" role="img" aria-label="Nouveau" /> : undefined} />)}</div>
     </Section>
   )
@@ -127,7 +127,7 @@ export default function Amis() {
       {vue === 'liste' && e.amis.length > 0 && <div className="groupe mt-4">{e.amis.map((p) => { const s = e.fil.find((x) => x.qui === p.id); return <LignePersonne key={p.id} p={p} detail={!p.partage ? 'Ne montre pas ses séances' : s ? `${s.nom}, ${depuisPeu(s.fin ?? s.debut, t)}` : 'Pas de séance récente'} /> })}</div>}
       {(vue === 'liste' || e.fil.length < 2 || !e.amis.length) && <Suggestions l={e.suggestions} />}
       {(vue === 'liste' || !e.amis.length) && e.envoyees.length > 0 && <Section titre="Demandes envoyées"><div className="groupe">{e.envoyees.map((p) => <LignePersonne key={p.id} p={p} detail={`Envoyée ${depuisPeu(p.le, t)}`} droite={<Bouton variante="discret" className="px-3!" aria-label={`Annuler la demande à ${p.pseudo}`} onClick={() => void tenter(() => agir('retirer', { qui: p.id }), 'Demande annulée')}>Annuler</Bouton>} />)}</div></Section>}
-      {!e.moi.partage && <div className="groupe mt-6"><Ligne vers="/amis/reglages" debut={<Repere icone="oeil" ton="gris" />} titre="Tes séances sont cachées" detail="Tes amis ne voient que ton nom et ta mascotte" /></div>}
+      {!e.moi.partage && <div className="groupe mt-6"><Ligne vers="/amis/reglages" titre="Tes séances sont cachées" detail="Tes amis ne voient que ton nom et ta mascotte" /></div>}
       <PiedDePage><Bouton variante="principal" icone="ajouter" className="min-h-[60px] w-full text-lg" onClick={() => setInviter(true)}>Inviter un ami</Bouton></PiedDePage>
       {(inviter || recu) && <Inviter code={e.moi.code} recu={recu} onFermer={oublier} />}
     </PageSecondaire>

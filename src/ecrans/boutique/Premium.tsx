@@ -7,7 +7,7 @@ import { economie, euros, LIMITES, VENTE_PREMIUM, type Formule } from '../../dom
 import { FONDS } from '../../mascotte/Fond.tsx'
 import { GESTES } from '../../mascotte/gestes.ts'
 import { Portrait } from '../../mascotte/Portrait.tsx'
-import { Bouton, Coche, EnTete, Interrupteur, Ligne, PageSecondaire, PiedDePage, Repere, Section } from '../../ui/base.tsx'
+import { Bouton, Coche, EnTete, Interrupteur, Ligne, PageSecondaire, PiedDePage, Section } from '../../ui/base.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { useObtenir } from './obtenir.ts'
 
@@ -87,10 +87,10 @@ export default function Premium() {
       {a.premium && (
         <Section titre="À toi">
           <div className="groupe">
-            <Ligne vers="/coach" debut={<Repere icone="haltere" ton="orange" />} titre="Coach" detail="Ton programme, semaine par semaine" />
-            <Ligne vers="/stats" debut={<Repere icone="barres" ton="bleu" />} titre="Statistiques" detail="Muscles, équilibre et mois" />
-            <Ligne vers="/bilan" debut={<Repere icone="partage" ton="or" />} titre="Bilan du mois" detail="L’image à partager" />
-            <Ligne vers="/mascotte/tenue?vue=decor" debut={<Repere icone="cintre" ton="violet" />} titre="Décors et gestes" detail="Dans la garde-robe" />
+            <Ligne vers="/coach" titre="Coach" detail="Ton programme, semaine par semaine" />
+            <Ligne vers="/stats" titre="Statistiques" detail="Muscles, équilibre et mois" />
+            <Ligne vers="/bilan" titre="Bilan du mois" detail="L’image à partager" />
+            <Ligne vers="/mascotte/tenue?vue=decor" titre="Décors et gestes" detail="Dans la garde-robe" />
           </div>
         </Section>
       )}
@@ -119,7 +119,7 @@ export default function Premium() {
         </div>
       </Section>
       {a.compte && <Bouton icone="retablir" className="mt-4 w-full" disabled={!!occupe} onClick={actualiser}>Retrouver mes achats</Bouton>}
-      {(a.hote || apercu) && <div className="groupe mt-4"><Interrupteur debut={<Repere icone="oeil" ton="gris" />} titre="Voir comme un compte gratuit" detail="Sur ce téléphone seulement, pour l’administrateur" actif={apercu} onChange={voirEnGratuit} /></div>}
+      {(a.hote || apercu) && <div className="groupe mt-4"><Interrupteur titre="Voir comme un compte gratuit" detail="Sur ce téléphone seulement, pour l’administrateur" actif={apercu} onChange={voirEnGratuit} /></div>}
 
       {!a.premium && !retour && (
         <PiedDePage>

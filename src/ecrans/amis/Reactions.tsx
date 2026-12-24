@@ -24,7 +24,7 @@ export function Reactions({ s, moi, t, ecrire, onChange }: { s: SeanceDetail; mo
   }
   const faire = (dit: string, quoi: string, donnees: Record<string, unknown>) => async () => { choisir(null); await tenter(async () => { await agir(quoi, donnees); await onChange() }, dit) }
   return (
-    <Section titre="Bravos et commentaires" ton="violet" icone="bulle">
+    <Section titre="Bravos et commentaires">
       {s.bravos.length > 0 && (
         <div className="mb-3 flex items-center gap-3 px-1">
           <span className="flex">{s.bravos.slice(0, 5).map((p, i) => <Visage key={p.id} p={p} className={`size-9 outline-2 outline-fond ${i ? '-ml-2.5' : ''}`} />)}</span>

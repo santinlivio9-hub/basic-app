@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, type PointerEvent, type ReactNode } from 'react'
 import { Link } from 'react-router'
-import { Icone } from './icones.tsx'
+import { Icone, type NomIcone } from './icones.tsx'
 
 export interface Onglet {
   nom: string
-  icone: string
+  icone: NomIcone
   univers: 'muscu' | 'nutrition' | 'suivi'
   /** Écran à ouvrir ; sans lui, l'onglet fait une action. */
   vers?: string
@@ -13,9 +13,9 @@ export interface Onglet {
   vedette?: boolean
 }
 
-const Contenu = ({ o, actif }: { o: Onglet; actif?: boolean }) => (
+const Contenu = ({ o }: { o: Onglet }) => (
   <>
-    <span className={`grid h-[30px] place-items-center ${o.vedette ? 'plein w-[50px] rounded-full' : ''}`}><Icone nom={o.icone} taille={o.vedette ? 23 : 26} strokeWidth={actif || o.vedette ? 2.4 : 1.9} /></span>
+    <span className={`grid h-[30px] place-items-center ${o.vedette ? 'plein w-[50px] rounded-full' : ''}`}><Icone nom={o.icone} taille={o.vedette ? 23 : 26} /></span>
     {o.nom}
   </>
 )
@@ -117,7 +117,7 @@ export function BarreOnglets({ onglets, actif, dessus }: { onglets: Onglet[]; ac
             <span className="loupe-fond" />
             <span className="absolute inset-0 overflow-hidden rounded-full">
               <span className="loupe-vue flex">
-                {onglets.map((o) => <span key={o.nom} data-univers={o.univers} className={`${CASE} text-accent-texte`}><Contenu o={o} actif /></span>)}
+                {onglets.map((o) => <span key={o.nom} data-univers={o.univers} className={`${CASE} text-accent-texte`}><Contenu o={o} /></span>)}
               </span>
             </span>
             <span className="loupe-bord" />

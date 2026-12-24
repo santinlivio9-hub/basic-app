@@ -11,7 +11,7 @@ import { db } from '../../db/base.ts'
 import { useDonnees } from '../../db/donnees.tsx'
 import { nombreFr } from '../../domaine/crans.ts'
 import { Apercu3D } from '../../ui/Apercu3D.tsx'
-import { AVerifier, Bouton, BoutonIcone, EnTete, Feuille, Interrupteur, Ligne, PageSecondaire, Section, Repere } from '../../ui/base.tsx'
+import { AVerifier, Bouton, BoutonIcone, EnTete, Feuille, Interrupteur, Ligne, PageSecondaire, Section } from '../../ui/base.tsx'
 import { CarteCorps, COULEURS } from '../../ui/CarteCorps.tsx'
 import { Icone } from '../../ui/icones.tsx'
 import { usePhoto } from '../../ui/Vignette.tsx'
@@ -88,13 +88,13 @@ export default function Fiche() {
       <CarteMuscles efforts={m.perso ? effortsDe(m.muscles) : effortsMachine(m.id)} />
 
       <div className="groupe mt-3">
-        <Interrupteur debut={<Repere icone="epingle" ton="orange" />} titre="Dans mon club" detail={m.perso ? d.club.nom : m.statut === 'confirme' ? 'Citée par Basic-Fit, à confirmer sur place' : 'Présence en club à vérifier'} actif={d.machinesClub.has(m.id)} onChange={() => void basculerMachine(d.club.id, m.id)} />
+        <Interrupteur titre="Dans mon club" detail={m.perso ? d.club.nom : m.statut === 'confirme' ? 'Citée par Basic-Fit, à confirmer sur place' : 'Présence en club à vérifier'} actif={d.machinesClub.has(m.id)} onChange={() => void basculerMachine(d.club.id, m.id)} />
         {m.reglages.length > 0 && (
-          <Ligne onClick={() => ouvrir('reglages')} debut={<Repere icone="reglage" ton="bleu" />} titre="Mes réglages" detail={m.reglages.some((x) => r?.valeurs[x]) ? undefined : m.reglages.join(', ')} droite={
+          <Ligne onClick={() => ouvrir('reglages')} titre="Mes réglages" detail={m.reglages.some((x) => r?.valeurs[x]) ? undefined : m.reglages.join(', ')} droite={
             <span className="flex items-baseline gap-3">{m.reglages.filter((x) => r?.valeurs[x]).map((x) => <span key={x} className="flex items-baseline gap-1 text-[15px] text-encre-2">{x}<b className="chiffres text-2xl text-encre">{r!.valeurs[x]}</b></span>)}<Icone nom="suivant" taille={18} strokeWidth={2.4} className="self-center text-encre-2" /></span>
           } />
         )}
-        {crans.length > 0 && m.charges.mode !== 'corps' && <Ligne vers={`/machines/${m.id}/charges`} debut={<Repere icone="disque" ton="or" />} titre="Charges" detail={<>{resumeCharges}{chargesAVerifier(m, r) && <AVerifier className="mt-0.5">À vérifier sur la machine</AVerifier>}</>} />}
+        {crans.length > 0 && m.charges.mode !== 'corps' && <Ligne vers={`/machines/${m.id}/charges`} titre="Charges" detail={<>{resumeCharges}{chargesAVerifier(m, r) && <AVerifier className="mt-0.5">À vérifier sur la machine</AVerifier>}</>} />}
       </div>
 
       <Conseils consignes={m.consignes} erreurs={m.erreurs} />

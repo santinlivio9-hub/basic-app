@@ -71,7 +71,7 @@ export function CarteSeance({ s, qui, records, t }: { s: DansLeFil; qui: Personn
         <Chiffres s={s} />
         <ul className="mt-3 grid gap-1.5">
           {s.exercices.slice(0, 3).map((e, i) => { const x = d.exercice(e.exerciceId), m = d.machine(e.machineId); return (
-            <li key={i} className="flex items-center gap-3">{m ? <VignetteMachine machine={m} muscles={x?.muscles} className="h-11 w-[54px]" /> : <span className="grid h-11 w-[54px] shrink-0 place-items-center rounded-m bg-surface-2 text-orange"><Icone nom="haltere" taille={22} /></span>}<span className="min-w-0 text-[15px] leading-snug">{compte(e.series.filter((y) => y.type !== 'echauffement').length, 'série')}, {x?.nomFr ?? e.nom ?? 'exercice perso'}</span></li>
+            <li key={i} className="flex items-center gap-3">{m ? <VignetteMachine machine={m} muscles={x?.muscles} className="h-11 w-[54px]" /> : <span className="grid h-11 w-[54px] shrink-0 place-items-center rounded-m bg-surface-2 text-orange"><Icone nom="seance" taille={22} /></span>}<span className="min-w-0 text-[15px] leading-snug">{compte(e.series.filter((y) => y.type !== 'echauffement').length, 'série')}, {x?.nomFr ?? e.nom ?? 'exercice perso'}</span></li>
           ) })}
         </ul>
         {reste > 0 && <p className="mt-1.5 text-[15px] text-encre-2">et {compte(reste, 'autre exercice', 'autres exercices')}</p>}

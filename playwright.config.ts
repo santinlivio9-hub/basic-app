@@ -21,10 +21,12 @@ export default defineConfig({
     // Un élément introuvable se signale en 8 s, sans attendre la fin du délai du test.
     actionTimeout: 8000,
   },
-  // Ce test construit une appli entière : lancé avec les autres, il les ralentit jusqu'à les faire échouer.
   projects: [
-    { name: 'appli', testIgnore: /appli-de-test/ },
-    { name: 'essai', testMatch: /appli-de-test/, dependencies: ['appli'] },
+    { name: 'appli', testIgnore: /appli-de-test|admin/ },
+    // L'administration photographie les mascottes en 3D : à trois de front, la page se fige et les clics n'aboutissent plus.
+    { name: 'admin', testMatch: /admin/, workers: 1 },
+    // Ce test construit une appli entière : lancé avec les autres, il les ralentit jusqu'à les faire échouer.
+    { name: 'essai', testMatch: /appli-de-test/, dependencies: ['appli', 'admin'] },
   ],
   webServer: { command: 'npm run apercu', url: 'http://localhost:4173/', reuseExistingServer: !process.env.CI },
 })

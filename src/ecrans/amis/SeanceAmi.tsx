@@ -54,7 +54,7 @@ export default function SeanceAmi() {
           {s.exercices.map((y, i) => {
             const info = d.exercice(y.exerciceId), m = d.machine(y.machineId)
             const dedans = <>
-              {m ? <VignetteMachine machine={m} muscles={info?.muscles} className="h-[60px] w-[72px] self-start" /> : <span className="grid h-[60px] w-[72px] shrink-0 place-items-center rounded-m bg-surface-2 text-orange"><Icone nom="haltere" /></span>}
+              {m ? <VignetteMachine machine={m} muscles={info?.muscles} className="h-[60px] w-[72px] self-start" /> : <span className="grid h-[60px] w-[72px] shrink-0 place-items-center rounded-m bg-surface-2 text-orange"><Icone nom="seance" /></span>}
               <span className="min-w-0 flex-1"><span className="block leading-snug font-semibold">{info?.nomFr ?? y.nom ?? 'Exercice perso'}</span><span className="tab flex flex-wrap gap-x-4">{y.series.map((z, k) => <span key={k} className={z.type === 'echauffement' ? 'text-encre-2' : ''}>{texte(z)}{plus(z)}</span>)}</span></span>
             </>
             return info ? <Link key={i} to={`/exercices/${y.exerciceId}`} className="flex items-center gap-3 py-2.5 pr-4 pl-2.5 active:bg-surface-2">{dedans}</Link> : <div key={i} className="flex items-center gap-3 py-2.5 pr-4 pl-2.5">{dedans}</div>

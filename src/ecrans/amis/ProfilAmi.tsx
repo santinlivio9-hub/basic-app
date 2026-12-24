@@ -8,9 +8,10 @@ import { useDonnees } from '../../db/donnees.tsx'
 import { depuisPeu, parSemaineAmi, serieDeSemaines, volumeAmi } from '../../domaine/amis.ts'
 import { nombreFr } from '../../domaine/crans.ts'
 import { dureeLisible } from '../../domaine/chrono.ts'
-import { Bouton, BoutonIcone, EnTete, Erreur, Feuille, Ligne, PageSecondaire, Repere, Section } from '../../ui/base.tsx'
+import { Bouton, BoutonIcone, EnTete, Erreur, Feuille, Ligne, PageSecondaire, Section } from '../../ui/base.tsx'
 import { Colonnes } from '../../ui/Colonnes.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
+import { VignetteSeance } from '../../ui/Images.tsx'
 import { VignetteMachine } from '../../ui/Vignette.tsx'
 import { usePalmares } from '../records/Records.tsx'
 import { BoutonLien, communs, compte, infoDe, tenter } from './morceaux.tsx'
@@ -30,11 +31,11 @@ function Seances({ p, t }: { p: P; t: number }) {
   if (!p.total) return <p className="mt-6 px-1 text-encre-2">{p.pseudo} n’a pas encore terminé de séance.</p>
   return (
     <>
-      <Section titre="Régularité" ton="bleu" icone="calendrier" droite={suite > 1 ? `${suite} semaines d’affilée` : undefined}>
+      <Section titre="Régularité" droite={suite > 1 ? `${suite} semaines d’affilée` : undefined}>
         <div data-univers="suivi"><Colonnes l={semaines.map((s) => ({ lundi: s.lundi, valeur: s.seances }))} nom="Séances par semaine" un="séance" detail={(i) => `${nombreFr(semaines[i]!.heures, 1)} h d’entraînement`} /></div>
       </Section>
       {meilleurs.length > 0 && (
-        <Section titre="Ses meilleures charges" ton="or" icone="record">
+        <Section titre="Ses meilleures charges">
           <div className="groupe">
             {meilleurs.slice(0, tout ? 60 : 5).map((m) => {
               const e = d.exercice(m.exerciceId), machine = d.machine(m.machineId), moi = miens?.find((x) => x.exerciceId === m.exerciceId)?.lourde
@@ -44,8 +45,8 @@ function Seances({ p, t }: { p: P; t: number }) {
           {meilleurs.length > 5 && !tout && <Bouton variante="discret" className="mt-1 w-full" onClick={() => ouvrir(true)}>Voir les {meilleurs.length} exercices</Bouton>}
         </Section>
       )}
-      <Section titre="Ses séances" ton="orange" icone="seance" droite={compte(p.total, 'séance')}>
-        <div className="groupe">{p.seances?.map((s) => { const v = volumeAmi(s, infoDe(d)); return <Ligne key={s.id} vers={`/amis/${p.id}/${encodeURIComponent(s.id)}`} debut={<Repere icone="seance" ton="orange" />} titre={s.nom || 'Séance'} detail={[depuisPeu(s.fin ?? s.debut, t), s.fin && dureeLisible(s.fin - s.debut), v > 0 && `${Math.round(v).toLocaleString('fr-FR')} kg`].filter(Boolean).join(', ')} /> })}</div>
+      <Section titre="Ses séances" droite={compte(p.total, 'séance')}>
+        <div className="groupe">{p.seances?.map((s) => { const v = volumeAmi(s, infoDe(d)); return <Ligne key={s.id} vers={`/amis/${p.id}/${encodeURIComponent(s.id)}`} debut={<VignetteSeance exercices={s.exercices.map((e) => e.exerciceId)} />} titre={s.nom || 'Séance'} detail={[depuisPeu(s.fin ?? s.debut, t), s.fin && dureeLisible(s.fin - s.debut), v > 0 && `${Math.round(v).toLocaleString('fr-FR')} kg`].filter(Boolean).join(', ')} /> })}</div>
       </Section>
     </>
   )

@@ -2,36 +2,47 @@ import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from '
 import { useNavigate } from 'react-router'
 import { useDonnees } from '../db/donnees.tsx'
 import { imageDefaut } from '../mascotte/Portrait.tsx'
-import { Bouton, Repere, type Ton } from './base.tsx'
+import { Vitrine } from '../mascotte/Planche.tsx'
+import { Bouton } from './base.tsx'
 import { Icone } from './icones.tsx'
-import type { Nouveaute, PageNeuve } from './nouveautes.ts'
+import { CarteCoach, CarteMachines, TroisTetes } from './Images.tsx'
+import type { Nouveaute, PageNeuve, Petit } from './nouveautes.ts'
 
-const Rond = ({ quoi, className = '' }: { quoi: string; className?: string }) => <span className={`block shrink-0 overflow-hidden rounded-full bg-surface-3 ${className}`}><img src={`${import.meta.env.BASE_URL}mascottes/images/${quoi}.webp`} alt="" className="size-full object-cover object-top" /></span>
-const Rang = ({ icone, ton, titre, detail, bout }: { icone: string; ton: Ton; titre: string; detail: string; bout: ReactNode }) => (
-  <div className="flex items-center gap-3 px-4 py-3"><Repere icone={icone} ton={ton} /><span className="min-w-0 flex-1"><span className="block leading-snug font-semibold">{titre}</span><span className="block text-[15px] leading-snug text-encre-2">{detail}</span></span>{bout}</div>
+const Rang = ({ titre, detail, bout }: { titre: string; detail: string; bout: ReactNode }) => (
+  <div className="flex items-center gap-3 px-4 py-3"><span className="min-w-0 flex-1"><span className="block leading-snug font-semibold">{titre}</span><span className="block text-[15px] leading-snug text-encre-2">{detail}</span></span>{bout}</div>
 )
 
 /** Petits morceaux d'écran inventés, pour montrer sans expliquer. Le texte de la page dit la même chose. */
 const SCENES: Record<PageNeuve['scene'], ReactNode> = {
   amis: (
     <div className="relative w-full pt-9">
-      <div className="absolute inset-x-0 top-0 flex justify-center"><Rond quoi="livio-content" className="size-[62px] border-4 border-fond" /><Rond quoi="rato-tete" className="z-10 -mx-3 size-[76px] border-4 border-fond" /><Rond quoi="livio-fete" className="size-[62px] border-4 border-fond" /></div>
+      <div className="absolute inset-x-0 top-0"><TroisTetes bord="border-fond" /></div>
       <div className="carte p-4! pt-12!">
         <p className="text-center text-[20px] leading-tight font-bold">Sam, haut du corps</p>
         <p className="mt-1 text-center text-[15px] text-encre-2">1 h 08, 5 640 kg soulevés</p>
-        <p className="mt-2 flex items-center justify-center gap-1.5 text-[15px] font-semibold text-or"><Icone nom="record" taille={19} fill="currentColor" />Record au développé couché</p>
-        <div className="mt-3 flex gap-2.5"><span className="plein flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full font-semibold"><Icone nom="pouce" taille={21} fill="currentColor" />Bravo</span><span className="touche flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full font-semibold"><Icone nom="bulle" taille={21} />2 mots</span></div>
+        <p className="mt-2 flex items-center justify-center gap-1.5 text-[15px] font-semibold text-or"><Icone nom="record" taille={19} />Record au développé couché</p>
+        <div className="mt-3 flex gap-2.5"><span className="plein flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full font-semibold"><Icone nom="pouce" taille={21} />Bravo</span><span className="touche flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full font-semibold"><Icone nom="bulle" taille={21} />2 mots</span></div>
       </div>
     </div>
   ),
   reglages: (
     <div className="groupe w-full">
-      <Rang icone="seance" ton="orange" titre="Mes séances" detail="Charges, records, régularité" bout={<span className="plein flex h-8 w-[54px] shrink-0 items-center justify-end rounded-full px-1"><span className="grid size-6 place-items-center rounded-full bg-sur-accent text-accent"><Icone nom="valide" taille={14} strokeWidth={3.4} /></span></span>} />
-      <Rang icone="recherche" ton="violet" titre="Qui peut me trouver" detail="Tout le monde, amis d’amis ou personne" bout={<Icone nom="suivant" taille={18} strokeWidth={2.4} className="shrink-0 text-encre-2" />} />
-      <Rang icone="cadenas" ton="vert" titre="Poids, repas, mensurations" detail="Jamais montrés" bout={<Icone nom="valide" taille={24} strokeWidth={2.6} className="shrink-0 text-vert" />} />
+      <Rang titre="Mes séances" detail="Charges, records, régularité" bout={<span className="plein flex h-8 w-[54px] shrink-0 items-center justify-end rounded-full px-1"><span className="grid size-6 place-items-center rounded-full bg-sur-accent text-accent"><Icone nom="valide" taille={14} strokeWidth={3.4} /></span></span>} />
+      <Rang titre="Qui peut me trouver" detail="Tout le monde, amis d’amis ou personne" bout={<Icone nom="suivant" taille={18} strokeWidth={2.4} className="shrink-0 text-encre-2" />} />
+      <Rang titre="Poids, repas, mensurations" detail="Jamais montrés" bout={<Icone nom="valide" taille={24} strokeWidth={2.6} className="shrink-0 text-vert" />} />
     </div>
   ),
+  images: <div data-univers="muscu" className="grid w-full gap-3"><CarteCoach vedette /><CarteMachines /></div>,
 }
+
+/** L'image d'une petite nouveauté : une machine, un personnage ou une tenue. */
+const Photo = ({ p }: { p: Petit['image'] }) => (
+  <span aria-hidden="true" className="grid h-[72px] w-[76px] shrink-0 place-items-center overflow-hidden rounded-m bg-surface-2">
+    {'tenue' in p ? <span className="vitrine grid size-full place-items-center"><Vitrine perso="rato" tenue={p.tenue} className="h-[84px]" /></span>
+      : 'machine' in p ? <img src={`${import.meta.env.BASE_URL}vignettes/${p.machine}.webp`} alt="" className="size-full object-contain" />
+        : <img src={imageDefaut(p.perso, p.pose)} alt="" className="size-full scale-115 object-cover object-top" />}
+  </span>
+)
 
 /** Les nouveautés en pages : on avance en touchant l'écran, le bouton ou en balayant. Rien ne défile tout seul. */
 export default function QuoiDeNeuf({ liste, onFermer }: { liste: Nouveaute[]; onFermer: () => void }) {
@@ -72,7 +83,7 @@ export default function QuoiDeNeuf({ liste, onFermer }: { liste: Nouveaute[]; on
           {p && <p className="mt-2.5 text-[17px] leading-snug text-pretty">{p.texte}</p>}
           <div className="my-auto py-5 [@media(max-height:740px)]:py-3">
             {p ? <div aria-hidden="true" className="pointer-events-none animate-[arrive_260ms_var(--ease-net)]">{SCENES[p.scene]}</div>
-              : <ul className="groupe animate-[arrive_260ms_var(--ease-net)]">{petits.map((x) => <li key={x.titre} className="flex items-start gap-3.5 px-4 py-3"><Repere icone={x.icone} ton={x.ton} /><span className="min-w-0"><span className="block leading-snug font-bold">{x.titre}</span><span className="block text-[15px] leading-snug text-encre-2">{x.texte}</span></span></li>)}</ul>}
+              : <ul className="groupe animate-[arrive_260ms_var(--ease-net)]">{petits.map((x) => <li key={x.titre} className="flex items-center gap-3.5 py-2.5 pr-4 pl-2.5"><Photo p={x.image} /><span className="min-w-0"><span className="block leading-snug font-bold">{x.titre}</span><span className="block text-[15px] leading-snug text-encre-2">{x.texte}</span></span></li>)}</ul>}
           </div>
           {m.visible && (
             <div className="flex shrink-0 items-end gap-2">

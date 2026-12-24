@@ -8,10 +8,9 @@ import { Avatar } from '../../mascotte/Avatar.tsx'
 import { PetiteBulle } from '../../mascotte/PetiteBulle.tsx'
 import { Anneau } from '../../ui/Anneau.tsx'
 import { annoncer } from '../../ui/Annonces.tsx'
-import { Bouton, BoutonIcone, Feuille, Ligne, Segments, Section, Titre, Repere } from '../../ui/base.tsx'
+import { Bouton, BoutonIcone, Feuille, Ligne, Segments, Section, Titre } from '../../ui/base.tsx'
 import { useMaintenant } from '../../ui/hooks.ts'
 import { Icone } from '../../ui/icones.tsx'
-import { SIGNES_REPAS } from '../../ui/reperes.ts'
 import { AjoutAliment } from './AjoutAliment.tsx'
 import { GarderRepas } from './GarderRepas.tsx'
 import { Quantite } from './Quantite.tsx'
@@ -62,9 +61,9 @@ export default function Manger() {
 
       <Section titre="Pour t’aider">
         <div className="groupe">
-          <Ligne vers="/manger/idees" debut={<Repere icone="plats" ton="vert" />} titre="Idées de repas et journées types" detail="Quantités calculées pour ton quota" />
-          <Ligne vers="/manger/calcul" debut={<Repere icone="calcul" ton="orange" />} titre="Comprendre mon quota" detail="Le calcul, et comment bien peser" />
-          <Ligne vers="/profil" debut={<Repere icone="moi" ton="bleu" />} titre="Mon profil et mon objectif" />
+          <Ligne vers="/manger/idees" titre="Idées de repas et journées types" detail="Quantités calculées pour ton quota" />
+          <Ligne vers="/manger/calcul" titre="Comprendre mon quota" detail="Le calcul, et comment bien peser" />
+          <Ligne vers="/profil" titre="Mon profil et mon objectif" />
         </div>
       </Section>
 
@@ -105,8 +104,7 @@ function Repas({ r, l, hier, onAjouter, onPrise, onHier, onGarder }: { r: TypeRe
   const { nom, vers } = REPAS[r]
   return (
     <section aria-label={nom} className="groupe">
-      <div className="flex min-h-[68px] items-center gap-3 py-2 pr-2.5 pl-3.5">
-        <Repere {...SIGNES_REPAS[r]} />
+      <div className="flex min-h-[68px] items-center gap-3 py-2 pr-2.5 pl-4">
         <div className="min-w-0 flex-1"><h2 className="text-[20px]">{nom}</h2>{l.length > 0 && <p className="tab text-[15px] text-encre-2">{entier(total.p)} g de protéines</p>}</div>
         {l.length > 0 && <span className="shrink-0"><span className="chiffres text-[24px]">{entier(total.kcal)}</span> <span className="text-[14px] text-encre-2">kcal</span></span>}
         <BoutonIcone icone="plus" nom={`Ajouter ${vers}`} onClick={onAjouter} />
