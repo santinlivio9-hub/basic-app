@@ -83,6 +83,10 @@ describe('page de paiement', () => {
   it('un achat simple crée un client, ou reprend le sien', () => {
     const a = article('collection/x-or', reglages)!
     expect(pagePaiement(a, QUI, null, 'https://exemple.fr/').get('customer_creation')).toBe('always')
+    // Par carte et en euros, comme l'écrivent les conditions de vente : ni autre moyen de payer, ni conversion.
+    const seule = pagePaiement(a, QUI, null, 'https://exemple.fr/')
+    expect([...seule].filter(([k]) => k.includes('payment_method_types'))).toEqual([['allowed_payment_method_types[0]', 'card']])
+    expect(seule.get('adaptive_pricing[enabled]')).toBe('false')
     const p = pagePaiement(a, QUI, 'cus_1', 'https://exemple.fr/')
     expect(p.get('customer')).toBe('cus_1')
     expect(p.has('customer_creation')).toBe(false)

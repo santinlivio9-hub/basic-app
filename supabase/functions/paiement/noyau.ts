@@ -37,6 +37,8 @@ export function pagePaiement(a: Article, qui: string, client: string | null, sit
   const premium = a.objet.startsWith('premium/')
   const p = new URLSearchParams({
     mode: a.rythme ? 'subscription' : 'payment', locale: 'fr', client_reference_id: qui,
+    // Par carte et en euros, comme l'écrivent les conditions de vente : ni autre moyen de payer, ni conversion.
+    'allowed_payment_method_types[0]': 'card', 'adaptive_pricing[enabled]': 'false',
     success_url: `${site}#/${premium ? 'premium?merci=1' : 'boutique/achats'}`, cancel_url: `${site}#/${premium ? 'premium' : `boutique/payer?objet=${a.objet}`}`,
     'line_items[0][quantity]': '1', 'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': String(a.centimes), 'line_items[0][price_data][product_data][name]': a.nom,
     'metadata[qui]': qui, 'metadata[objet]': a.objet, 'metadata[conditions]': CONDITIONS,
